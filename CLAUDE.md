@@ -57,6 +57,7 @@ src/
     useChoreography.ts     ScrollTrigger → stage.world; masked section reveals
     usePrelude.ts          11 s GSAP master timeline, skip control
     activeEnv.ts           Tiny external store for the chapter rail
+  scenes/LivingPigments.tsx Superseded first shader experiment (29c68d2), unused
 public/artwork/            Original artwork (never modify or recompress in place)
 docs/                      Archive + phase docs + IMPLEMENTATION-REPORT.md
 ```

@@ -1,6 +1,6 @@
 # BECOMING 2.0 — Phase 02 / Living Pigments — Implementation report
 
-Branch: `phase-02-living-pigments` (from `main` @ `2bf75b4`, Phase 01 The Awakening).
+Branch: `phase-02-living-pigments` (from `main` @ `2bf75b4`, Phase 01 The Awakening), built on top of the earlier branch commit `29c68d2`.
 Audience: ChatGPT (review), Niels Nielsen (creative sign-off).
 
 ## 1. What changed, in one paragraph
@@ -54,6 +54,8 @@ Modified
 - `src/App.tsx` — rewritten composition (prelude, skip, rail, progress, depth toggle, chapters, editorial edition).
 - `src/App.css`, `src/index.css` — rewritten, readable (no longer minified).
 - `index.html` — description, theme colour, noscript.
+
+Superseded, left in place: `src/scenes/LivingPigments.tsx` (commit `29c68d2`, a single full-screen distortion shader inside the Phase 01 layout). It is no longer imported; it still type-checks. Recommend deleting it once the artist approves this direction.
 
 Unchanged: `README.md`, `docs/PHASE-01.md`, `docs/BETA-05-RESEARCH.md`, `docs/beats.json`, `docs/chapters.js`, `public/artwork/*`, `package.json`, `package-lock.json` (no new dependencies).
 
