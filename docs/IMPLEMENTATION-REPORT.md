@@ -73,7 +73,8 @@ mipmapped downsampling and the Lanczos reference; the warm bias on *I believe*
    cap the works at ~0.4–0.7 of the screen height.
 4. Optional authorised media for Chapter II (photos, recordings); the chapter
    works without them.
-5. Not deployed publicly; not merged to `main`.
+5. Not merged to `main`. On 2026-12-09 the artist approved publishing this
+   phase to the shared preview link (claude.ai artifact); no other deployment.
 
 ## 0. Rendering and art-direction correction (approved basis; superseded in layout by §A)
 
