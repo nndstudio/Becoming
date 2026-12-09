@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three'
 import { ARTWORKS, type ArtworkId, type Palette } from '../content/story'
+import { LIFE, type Effect } from '../content/life'
 import { shaders } from './shaders'
 import { stage } from './store'
 
@@ -157,12 +158,104 @@ export interface Mount {
 const debugRects: Record<string, unknown> = {}
 if (import.meta.env.DEV) (window as unknown as { __rects: unknown }).__rects = debugRects
 
+// ---------------------------------------------------------------------------
+// Living works (content/life.ts). Every mounted work with a recipe is drawn
+// by shaders.life; the clock, the audio level, the visitor's lean and the
+// on/off switch are shared by all of them and set once a frame (Stage).
+
+const LIFE_OFF = typeof location !== 'undefined' && new URLSearchParams(location.search).get('life') === 'off'
+export const LIFE_U = {
+  uTime: { value: 0 },
+  uLive: { value: 0 },
+  uAudio: { value: 0 },
+  uLean: { value: new THREE.Vector2() },
+}
+export function updateLife(time: number, dt: number, reduced: boolean, rms: number) {
+  // DEV: QA can hold the living works' clock to record smooth frames.
+  const qa = import.meta.env.DEV ? (window as unknown as { __lifeTime?: number }).__lifeTime : undefined
+  LIFE_U.uTime.value = qa ?? time
+  LIFE_U.uLive.value = reduced || LIFE_OFF ? 0 : damp(LIFE_U.uLive.value, 1, 1.5, dt)
+  LIFE_U.uAudio.value = damp(LIFE_U.uAudio.value, rms, 6, dt)
+  LIFE_U.uLean.value.set(damp(LIFE_U.uLean.value.x, look.x, 1.2, dt), damp(LIFE_U.uLean.value.y, look.y, 1.2, dt))
+}
+
+const MAX_EFFECTS = 8
+const RAD = Math.PI / 180
+function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
+  const recipe = LIFE[art]
+  if (!recipe || recipe.effects.length === 0) return null
+  const a = ARTWORKS[art]
+  const K: number[] = Array.from({ length: MAX_EFFECTS }, () => 0)
+  const A = Array.from({ length: MAX_EFFECTS }, () => new THREE.Vector4())
+  const B = Array.from({ length: MAX_EFFECTS }, () => new THREE.Vector4())
+  const C = Array.from({ length: MAX_EFFECTS }, () => new THREE.Vector4())
+  const effects = recipe.effects.slice(0, MAX_EFFECTS)
+  effects.forEach((e: Effect, i) => {
+    switch (e.kind) {
+      case 'breathe':
+        K[i] = 1
+        A[i].set(e.at[0], e.at[1], e.r[0], e.r[1])
+        B[i].set(e.amp, e.speed, e.lean ?? 0, 0)
+        C[i].set(e.phase ?? 0, 0, 0, 0)
+        break
+      case 'flow':
+        K[i] = 2
+        A[i].set(e.at[0], e.at[1], e.r[0], e.r[1])
+        B[i].set(e.amp, e.scale, e.speed, e.angle * RAD)
+        C[i].set(e.cross ?? 0.5, e.seed ?? 0, 0, 0)
+        break
+      case 'haze':
+        K[i] = 3
+        A[i].set(e.at[0], e.at[1], e.r[0], e.r[1])
+        B[i].set(e.amp, e.scale, e.speed, 0)
+        break
+      case 'rays':
+        K[i] = 4
+        A[i].set(e.at[0], e.at[1], e.rIn, e.rOut)
+        B[i].set(e.speed, e.y?.[0] ?? 0, e.y?.[1] ?? 1, 0)
+        C[i].set(e.hue?.[0] ?? 14, e.hue?.[1] ?? 58, 0, 0)
+        break
+      case 'glint':
+        K[i] = 5
+        A[i].set(...e.box)
+        B[i].set(e.period, e.width ?? 0.05, e.light ?? 0.55, e.slope ?? 0.5)
+        C[i].set(e.gain ?? 0.45, 0, 0, 0)
+        break
+      case 'pulse':
+        K[i] = 6
+        A[i].set(e.at[0], e.at[1], e.r[0], e.r[1])
+        B[i].set(e.hue[0], e.hue[1], e.sat ?? 0.3, e.speed)
+        C[i].set(e.amp, e.scale, e.angle * RAD, 0)
+        break
+    }
+  })
+  const keep = Array.from({ length: 3 }, (_, i) => {
+    const k = recipe.keep?.[i]
+    return k ? new THREE.Vector4(k.at[0], k.at[1], k.r[0], k.r[1]) : new THREE.Vector4()
+  })
+  return {
+    ...LIFE_U,
+    uAR: { value: a.height / a.width },
+    uN: { value: effects.length },
+    uK: { value: K },
+    uA: { value: A },
+    uB: { value: B },
+    uC: { value: C },
+    uKeep: { value: keep },
+  }
+}
+
 /**
- * `life`: an artist-approved living treatment (a fragment shader with extra
+ * Every work with a recipe in content/life.ts comes to life (shaders.life).
+ * `life`: a bespoke living treatment living treatment (a fragment shader with extra
  * uniforms) drawn in place of the plain single-sample art shader.
  */
 export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: string, life?: { fragment: string; uniforms: Record<string, THREE.IUniform> }): Mount {
   const a = ARTWORKS[art]
+  if (!life) {
+    const u = lifeUniforms(art)
+    if (u) life = { fragment: shaders.life.fragment, uniforms: u }
+  }
   const artMat = new THREE.ShaderMaterial({
     vertexShader: shaders.art.vertex,
     fragmentShader: life?.fragment ?? shaders.art.fragment,

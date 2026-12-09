@@ -356,3 +356,27 @@ Unchanged: `README.md`, `docs/PHASE-01.md`, `docs/BETA-05-RESEARCH.md`, `docs/be
 10. Reduced motion: no prelude, no camera travel, everything readable and present.
 11. `?gl=off`: a complete, attractive editorial edition with all content and the soundtrack.
 12. 390×844: artwork above, copy below with a palette scrim; prelude cues re-placed; no overflow.
+
+---
+
+## D. Every work alive (artist's direction, 2026-12-09)
+
+"Every single piece of my artworks need to come to life now and need to be
+animated and look production quality animations."
+
+| Part | Where |
+|---|---|
+| One shared living-work shader: breathe, flow, haze, rays, glint, pulse; `keep` regions hold faces, eyes and symbols still | `src/gl/shaders/life.frag.glsl` |
+| A recipe per work, written from its own content (45 works: color, ink, ornament, king, lion, az01–az03, n01–n37), each with a note of what moves | `src/content/life.ts` |
+| Every `createMount` with a recipe lives automatically; one shared clock, audio level and lean (`LIFE_U`, set once a frame in Stage) | `src/gl/kit.ts`, `src/gl/Stage.tsx` |
+| Jesus is King keeps its bespoke shader (`shaders.king`), now on the shared clock and switch | `src/gl/scenes/Believe.tsx` |
+| Manifest treatments say how each work lives | `content/manifest.ts`, `docs/ASSET-MANIFEST.md` |
+
+Validation (headless Chromium, SwiftShader):
+- Before/after frame diffs show that every work moves: the Awakening hair, the lion, the ornament, the ink, the Arizona paintings in the opening, and all 37 collection works across the four bays. Faces and symbols stay still where `keep` holds them.
+- Reduced motion: 0.0 % of pixels change between frames, so every work is still and untouched.
+- Fidelity (`settle.cjs` now loads `?life=off`): flat-area error is 0.38–0.52/255, the same as before.
+- Build, lint and type-check pass, and there are no console errors.
+- Clip: `docs/qa/evidence/works-alive.mp4`, recorded with the DEV clock hold `window.__lifeTime`.
+
+Limitations: the motion comes only from each work's pixels (warps and light), so nothing new is drawn. The recipes are a first pass for the artist's review, work by work.

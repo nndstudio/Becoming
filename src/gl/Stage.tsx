@@ -6,7 +6,7 @@ import { gsap } from 'gsap'
 import { CHAPTERS } from '../content/story'
 import { director } from '../director/director'
 import { audio } from '../audio/engine'
-import { FOV, updateLook } from './kit'
+import { FOV, updateLife, updateLook } from './kit'
 import { shaders } from './shaders'
 import { QUALITY, stage, tierDpr, type QualityTier } from './store'
 import { Film } from './scenes/Film'
@@ -101,6 +101,7 @@ function Compositor({ tier, reduced }: { tier: QualityTier; reduced: boolean }) 
   useFrame((state, dt) => {
     audio.update(dt)
     updateLook(dt, reduced)
+    updateLife(state.clock.elapsedTime, dt, reduced, audio.levels.rms)
     const aspect = size.width / size.height
     for (const r of registry) {
       if (r && r.camera.aspect !== aspect) {

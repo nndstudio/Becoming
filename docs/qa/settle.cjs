@@ -14,7 +14,7 @@ const WORK_CHAPTERS = { 1: 'awakening', 4: 'create', 5: 'listen', 6: 'explore', 
   await page.addInitScript(() => { window.__QA = true; });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('http://localhost:5199/?gl=force&quality=high#awakening', { waitUntil: 'load' });
+  await page.goto('http://localhost:5199/?gl=force&quality=high&life=off#awakening', { waitUntil: 'load' });
   for (let k = 0; k < 120; k++) { await page.waitForTimeout(500); if (await page.evaluate(() => document.querySelector('main')?.classList.contains('is-ready'))) break; }
   await page.waitForTimeout(3000);
   const out = [];

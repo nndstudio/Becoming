@@ -2,6 +2,7 @@ import noise from './noise.glsl?raw'
 import wallFrag from './wall.frag.glsl?raw'
 import transitionFrag from './transition.frag.glsl?raw'
 import stringVert from './string.vert.glsl?raw'
+import lifeFrag from './life.frag.glsl?raw'
 
 const withNoise = (src: string) => `${noise}\n${src}`
 
@@ -236,6 +237,8 @@ const kingFragment = /* glsl */ `
 
 export const shaders = {
   king: { fragment: kingFragment },
+  /** Every living work (content/life.ts recipes). */
+  life: { fragment: withNoise(lifeFrag) },
   pigment: { vertex: uvVertex, fragment: withNoise(pigmentFragment) },
   wall: { vertex: worldVertex, fragment: withNoise(wallFrag) },
   art: { vertex: uvVertex, fragment: artFragment },

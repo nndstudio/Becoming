@@ -16,7 +16,7 @@ import * as THREE from 'three'
 import { CHAPTERS } from '../../content/story'
 import { dwell, phaseOf } from '../../director/director'
 import { audio } from '../../audio/engine'
-import { createMount, createWall, damp, fitArt, look, placeCamera, pointInView, smooth, visibleHeight } from '../kit'
+import { createMount, createWall, damp, LIFE_U, fitArt, look, placeCamera, pointInView, smooth, visibleHeight } from '../kit'
 import { shaders } from '../shaders'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
@@ -72,8 +72,8 @@ export function Believe({ index, camera, reduced }: SceneProps) {
     set.wall.setArts([set.mount])
     // The poster lives once the chapter has arrived; still in reduced motion.
     const life = set.mount.uniforms
-    life.uTime.value = state.clock.elapsedTime
-    life.uLive.value = reduced ? 0 : damp(life.uLive.value, ph.enter >= 1 ? 1 : 0, 1.5, dt)
+    life.uTime.value = LIFE_U.uTime.value
+    life.uLive.value = reduced ? 0 : damp(life.uLive.value, ph.enter >= 1 ? LIFE_U.uLive.value : 0, 1.5, dt)
     life.uAudio.value = damp(life.uAudio.value, audio.levels.rms, 6, dt)
     life.uLean.value.set(damp(life.uLean.value.x, look.x, 1.2, dt), damp(life.uLean.value.y, look.y, 1.2, dt))
     if (!reduced && ph.enter >= 1) stage.awakeUntil = Math.max(stage.awakeUntil, performance.now() + 100)

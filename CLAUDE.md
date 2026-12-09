@@ -13,7 +13,7 @@ work's palette, a cast shadow and a mount edge. The room changes for every
 chapter: light through a window, a string across the room, open water.
 Dimensionality comes from placement, camera perspective, independent
 environmental layers, controlled light and typography. It never comes from
-altering the artwork. Atmosphere may move. The art does not, except during the
+altering the artwork. Atmosphere may move, and by the artist's direction every work now lives from its own pixels (principle 2). Beyond that the art does not move, except during the
 brief transition between works. Typography is the voice in that room:
 editorial, masked, deliberate, never a card or a container.
 
@@ -33,10 +33,15 @@ Principles:
    no erosion, no particles in front of it, no tone mapping. It is never
    magnified beyond its native pixels. Pigment motion (flow, billow, tonal
    dissolve, erosion) exists only *between* works or while one retreats.
-   **The one exception is the artist's own:** a work the artist asks to bring
-   to life gets a living shader that uses only its own pixels (`shaders.king`,
-   "Jesus is King", 2026-12-09): no added imagery, no blur, still in reduced
-   motion. Add one only at the artist's request, named work by work.
+   **The artist's direction (2026-12-09): every work comes to life.** Each
+   work has its own recipe in `content/life.ts`, written from what is in it
+   (hair, flame, water, wings, sky, gilding, lettering), drawn by
+   `shaders.life` (Jesus is King by its bespoke `shaders.king`). Motion and
+   light come only from the work's own pixels: no added imagery, no blur, no
+   grain. Displacements stay small and fade at region edges; `keep` holds
+   faces, eyes and sacred symbols still and exact. Reduced motion and
+   `?life=off` show the untouched single-sample work. A new work gets a
+   recipe before it is hung, checked with before/after frame diffs.
 3. **Static first.** Every chapter must hold as a still composition before any
    animation is judged. Add no effect before composition and fidelity are
    resolved.
@@ -104,7 +109,8 @@ src/
     scenes/*.tsx           Film, Awakening, Prologue, Beginning, Create, Listen,
                            Explore, Believe, Becoming — each its own THREE.Scene
                            and camera, its own composition and interaction
-    shaders/               wall.frag (palette room, window, horizon, shaft, spot,
+    shaders/               life.frag (every living work; recipes in
+                           content/life.ts, shared clock in kit LIFE_U), wall.frag (palette room, window, horizon, shaft, spot,
                            shadows), transition.frag (ink stain), string.vert
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
 docs/qa/                   settle.cjs + compare.py (fidelity), evidence.cjs
@@ -133,6 +139,7 @@ the real projected work.
 - On-screen height ≤ native pixels × `MAX_MAGNIFICATION` (1.0) × the parallax margin of 0.96 (`fitArt`). Camera arrive and depart poses never come closer than rest.
 - The art shader is one texture sample. sRGB, trilinear mipmaps, maximum anisotropy, a `flat` canvas, `#include <colorspace_fragment>`. A settled chapter is drawn straight to the screen, never resampled through a render target.
 - DPR = `min(devicePixelRatio, tier cap)` (low 1, medium 1.5, high 2).
+- Fidelity is measured with life off (`settle.cjs` loads `?life=off`).
 - After shader or layout changes, run `node docs/qa/settle.cjs 1920 1080 1 fhd` and `… 1440 900 2 mbp`, then `python3 docs/qa/compare.py` in the same folder. Settled flat-area error must stay under 1/255.
 
 ### Critical implementation rules

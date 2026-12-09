@@ -19,6 +19,7 @@
  * the environment is built from light, type and the artist's works until
  * footage is supplied.
  */
+import { LIFE } from './life'
 import chapterII from './chapter-02.json'
 import { ARTWORKS, ARIZONA_IDS, CHAPTERS, COLLECTION_IDS, type ArtworkId, type ChapterId } from './story'
 import { PALETTES } from './palettes'
@@ -35,7 +36,7 @@ export interface MediaSlot {
 }
 
 export interface Treatment {
-  /** What happens around the work. The work itself is never altered. */
+  /** What happens around the work, and how the work itself comes to life (content/life.ts). */
   description: string
   status: Status
 }
@@ -243,7 +244,8 @@ if (import.meta.env.DEV) {
 }
 
 // ---------------------------------------------------------------------------
-// Every work: where it hangs and how it lives. The work is never altered.
+// Every work: where it hangs and how it lives. Every work comes to life (the
+// artist's direction, 2026-12-09) from its own pixels only.
 
 const STORY_TREATMENT: Partial<Record<ArtworkId, Treatment>> = {
   color: {
@@ -260,6 +262,13 @@ const STORY_TREATMENT: Partial<Record<ArtworkId, Treatment>> = {
 }
 
 export function treatmentOf(id: ArtworkId): Treatment {
+  const base = placementOf(id)
+  const life = LIFE[id]
+  if (!life || id === 'king') return base
+  return { ...base, description: `${base.description} Alive (its own pixels only; still in reduced motion): ${life.note}` }
+}
+
+function placementOf(id: ArtworkId): Treatment {
   const story = STORY_TREATMENT[id]
   if (story) return story
   const p = PALETTES[id]
