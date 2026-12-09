@@ -1,0 +1,22 @@
+{
+ "_note": "Measured in headless Chromium 1440x900 with SwiftShader (software WebGL) via docs/qa/evidence.cjs, 2026-12-09. Not a real GPU.",
+ "transition (held with DEV pose(), I listen -> I explore)": {"t": [0.3, 0.5, 0.7], "released_to": 6},
+ "awakening parallax camera": [-0.079, 0.1, 6],
+ "create drag orbit camera": [3.095, -0.105, 4.533],
+ "create magnification while orbiting": 0.573,
+ "listen pluck": {"audioEnabled": true, "peakRms": 0.103},
+ "believe shaft gain after 13 s still": 0.989,
+ "becoming choose (click work 2)": {"now": 5, "hash": "#listen"},
+ "navigation": {"start": 1, "afterWheel": 2, "afterKey": 3, "afterReel": [5, "#listen"], "afterWheelBurst_30_events_6.4s": 6, "live": "Chapter 7 of 9: I explore"},
+ "film test clip (DEV ?film=, generated test signal)": {"isVideoTexture": true, "w": 1280, "h": 720, "currentTime": 6.85},
+ "film auto-advance": "advanced to chapter 1 when the 12 s clip ended",
+ "audio local file levels": "rms 0.25-0.82 and onset peaks 0.18-0.23 every 0.5 s, tracking the 2 Hz pulses of the test WAV",
+ "reduced motion": {"start": 1, "afterArrowDown": 2, "dissolve_s": 0.55},
+ "chapter II movements via ArrowDown": ["#beginning", "#beginning-2", "#beginning-3", "#beginning-4", "#beginning-5"],
+ "chapter II one movement visible at a time": true,
+ "chapter II boundaries": {"ArrowDown after movement 5": [4, 0], "ArrowUp from I create": [3, 4, "#beginning-5"]},
+ "chapter II strings peakRms": 0.207,
+ "chapter II reading panel": {"open": true, "paragraphs_in_movement_2": 7, "paragraphs_in_DOM": 29},
+ "chapter II deep link #beginning-4": [3, 3],
+ "page errors": []
+}

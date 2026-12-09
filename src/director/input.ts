@@ -1,0 +1,143 @@
+/**
+ * Gestures → director requests. One deliberate gesture moves the film one
+ * chapter; inertia from trackpads and momentum wheels is absorbed so a single
+ * flick never skips several chapters.
+ */
+import { CHAPTERS } from '../content/story'
+import { beatsOf, director, go, next, on, prev } from './director'
+
+const WHEEL_THRESHOLD = 60 // accumulated pixels before a wheel gesture counts
+const QUIET_AFTER_MOVE = 650 // ms of ignored wheel input after a transition ends
+const MOMENTUM_GAP = 320 // ms: wheel events closer than this still belong to the last gesture
+const SWIPE = 48
+
+function isInteractive(el: EventTarget | null) {
+  return el instanceof HTMLElement && !!el.closest('input, textarea, select, iframe, [contenteditable], [data-own-keys]')
+}
+
+export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void } = {}) {
+  let acc = 0
+  let lastWheel = 0
+  let quietUntil = 0
+  const gesture = () => opts.onUserGesture?.()
+
+  const settled = () => {
+    quietUntil = performance.now() + QUIET_AFTER_MOVE
+    acc = 0
+    const id = hashOf(director.to, director.beat)
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id)
+  }
+  const offArrive = on('arrive', settled)
+  const offBeat = on('beat', settled)
+
+  const onWheel = (e: WheelEvent) => {
+    if (isInteractive(e.target)) return
+    e.preventDefault()
+    const now = performance.now()
+    if (director.busy || now < quietUntil) {
+      // Momentum still decaying from the last gesture: keep absorbing it.
+      quietUntil = Math.max(quietUntil, now + MOMENTUM_GAP)
+      acc = 0
+      return
+    }
+    if (now - lastWheel > 260) acc = 0
+    lastWheel = now
+    acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+    if (Math.abs(acc) >= WHEEL_THRESHOLD) {
+      gesture()
+      if (acc > 0) next()
+      else prev()
+      acc = 0
+    }
+  }
+
+  let touchY = 0
+  let touchX = 0
+  let touching = false
+  const onTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1) return
+    touching = true
+    touchY = e.touches[0].clientY
+    touchX = e.touches[0].clientX
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    if (!touching) return
+    touching = false
+    const t = e.changedTouches[0]
+    const dy = touchY - t.clientY
+    const dx = touchX - t.clientX
+    // Vertical swipes navigate; horizontal drags belong to the chapter.
+    if (Math.abs(dy) < SWIPE || Math.abs(dy) < Math.abs(dx) * 1.2) return
+    gesture()
+    if (dy > 0) next()
+    else prev()
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || isInteractive(e.target)) return
+    const onButton = e.target instanceof HTMLElement && !!e.target.closest('button, a')
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowRight':
+      case 'PageDown':
+        next()
+        break
+      case ' ':
+        if (onButton) return
+        if (e.shiftKey) prev()
+        else next()
+        break
+      case 'ArrowUp':
+      case 'ArrowLeft':
+      case 'PageUp':
+        prev()
+        break
+      case 'Home':
+        go(0)
+        break
+      case 'End':
+        go(CHAPTERS.length - 1)
+        break
+      default:
+        if (/^[1-9]$/.test(e.key) && +e.key <= CHAPTERS.length) go(+e.key - 1)
+        else return
+    }
+    gesture()
+    e.preventDefault()
+  }
+
+  const onHash = () => {
+    const target = initialChapter()
+    if (target && (target.index !== director.to || target.beat !== director.beat)) go(target.index, { beat: target.beat })
+  }
+
+  root.addEventListener('wheel', onWheel, { passive: false })
+  root.addEventListener('touchstart', onTouchStart, { passive: true })
+  root.addEventListener('touchend', onTouchEnd, { passive: true })
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('hashchange', onHash)
+  return () => {
+    offArrive()
+    offBeat()
+    root.removeEventListener('wheel', onWheel)
+    root.removeEventListener('touchstart', onTouchStart)
+    root.removeEventListener('touchend', onTouchEnd)
+    window.removeEventListener('keydown', onKey)
+    window.removeEventListener('hashchange', onHash)
+  }
+}
+
+/** URL fragment for a chapter and movement: #listen, #beginning-3. */
+export function hashOf(index: number, beat: number) {
+  const id = CHAPTERS[index].id
+  return beatsOf(index) > 1 ? `${id}-${beat + 1}` : id
+}
+
+/** Chapter (and movement) requested by the URL, if any. */
+export function initialChapter() {
+  const m = /^([a-z]+)(?:-(\d+))?$/.exec(location.hash.slice(1))
+  if (!m) return null
+  const index = CHAPTERS.findIndex((c) => c.id === m[1])
+  if (index < 0) return null
+  return { index, beat: m[2] ? Math.max(0, Math.min(beatsOf(index) - 1, +m[2] - 1)) : 0 }
+}

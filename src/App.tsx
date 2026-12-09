@@ -1,11 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { ARTWORKS, ART_BASE, ENVIRONMENTS, ENV_INDEX, SPOTIFY, STUDIO_URL, WORKS } from './content/story'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, FILM, SOUNDTRACK, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
-import { useActiveEnv } from './hooks/activeEnv'
-import { useSectionChoreography, useWorldTracking } from './hooks/useChoreography'
-import { usePrelude } from './hooks/usePrelude'
-import { PRELUDE_PANELS } from './gl/prelude'
+import { director, getVersion, go, next, prev, setBeat, subscribe } from './director/director'
+import { bindInput, initialChapter } from './director/input'
+import { audio } from './audio/engine'
+import { film } from './film/film'
+import { useChapterText } from './hooks/useChapterText'
+import { useFilmTitles } from './hooks/useFilmTitles'
 import './App.css'
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
@@ -14,38 +16,120 @@ const Stage = lazy(() => import('./gl/Stage'))
 
 type Mode = 'gl' | 'editorial'
 
-const RAIL = [
-  { href: '#opening', label: 'Awakening' },
-  { href: '#first', label: 'Prologue' },
-  ...WORKS.map((w, i) => ({ href: `#work-${i}`, label: w.words.replace('.', '') })),
-  { href: '#becoming', label: 'Still becoming' },
-]
+const pad = (n: number) => String(n).padStart(2, '0')
 
-function envStyle(id: string): CSSProperties {
-  const env = ENVIRONMENTS[ENV_INDEX[id]]
-  return {
-    '--ink': env.ink,
-    '--accent': env.accent,
-    '--sky-0': env.sky[0],
-    '--sky-1': env.sky[1],
-  } as CSSProperties
+function palette(c: Chapter): CSSProperties {
+  return { '--ink': c.palette.ink, '--accent': c.palette.accent, '--bg': c.palette.bg } as CSSProperties
 }
 
-function ChapterRail() {
-  const active = useActiveEnv()
+/** Transition origin (viewport UV, y up) from an element on screen. */
+function originOf(el: Element | null) {
+  if (!el) return undefined
+  const r = el.getBoundingClientRect()
+  return { x: (r.left + r.width / 2) / innerWidth, y: 1 - (r.top + r.height / 2) / innerHeight }
+}
+
+function useDirector() {
+  useSyncExternalStore(subscribe, getVersion)
+  return director
+}
+
+function useAudioState() {
+  useSyncExternalStore(audio.subscribe, () => `${audio.enabled}|${audio.source ?? ''}`)
+  return audio
+}
+
+function ChapterReel() {
+  const d = useDirector()
+  const c = CHAPTERS[d.to]
   return (
-    <nav className="rail" aria-label="Chapters">
+    <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Chapters">
+      <p className="reel-now" aria-hidden="true">
+        <span className="reel-count">
+          {pad(d.to + 1)} <span>/ {pad(CHAPTERS.length)}</span>
+        </span>
+        <span className="reel-title" key={c.id}>
+          {c.nav}
+        </span>
+      </p>
       <ol>
-        {RAIL.map((item, i) => (
-          <li key={item.href} className={i === active ? 'is-active' : undefined}>
-            <a href={item.href} aria-current={i === active ? 'step' : undefined}>
-              <span className="rail-index">0{i + 1}</span>
-              <span className="rail-label">{item.label}</span>
-            </a>
+        {CHAPTERS.map((ch, i) => (
+          <li key={ch.id}>
+            <button
+              className={i === d.to ? 'is-current' : i < d.to ? 'is-past' : undefined}
+              aria-current={i === d.to ? 'step' : undefined}
+              onClick={(e) => go(i, { origin: originOf(e.currentTarget) })}
+            >
+              <span className="reel-tick" aria-hidden="true" />
+              <span className="reel-label">
+                <span aria-hidden="true">{pad(i + 1)} </span>
+                {ch.nav}
+              </span>
+            </button>
           </li>
         ))}
       </ol>
+      <div className="reel-step">
+        <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} disabled={d.to === 0} aria-label="Previous chapter">
+          ↑
+        </button>
+        <button onClick={() => next({ origin: { x: 0.8, y: 0.3 } })} disabled={d.to === CHAPTERS.length - 1} aria-label="Next chapter">
+          ↓
+        </button>
+      </div>
     </nav>
+  )
+}
+
+function SoundPanel({ onClose }: { onClose: () => void }) {
+  const a = useAudioState()
+  const local = new URLSearchParams(location.search).get('audio') === 'local'
+  return (
+    <aside className="sound" aria-label="Sound">
+      <div className="sound-head">
+        <p className="eyeline">Sound</p>
+        <button onClick={onClose}>Close ×</button>
+      </div>
+      <section>
+        <h3>In the exhibition</h3>
+        <p>
+          {a.source
+            ? `Playing ${a.source}. The film follows its cues.`
+            : SOUNDTRACK.src
+              ? 'The soundtrack starts when sound is on.'
+              : 'The string in “I listen” sounds when you touch it. The synchronised soundtrack is waiting for Kazukii’s masters.'}
+        </p>
+        <button className="sound-toggle" aria-pressed={a.enabled} onClick={() => (a.enabled ? a.disable() : void a.enable())}>
+          Sound {a.enabled ? 'on' : 'off'}
+        </button>
+        {local && (
+          <label className="sound-file">
+            Rehearse with a recording on this computer (it stays on this computer)
+            <input
+              type="file"
+              accept="audio/*"
+              onChange={async (e) => {
+                const f = e.currentTarget.files?.[0]
+                if (!f) return
+                await a.enable()
+                a.loadLocalFile(f)
+              }}
+            />
+          </label>
+        )}
+      </section>
+      <section>
+        <h3>Kazukii on Spotify</h3>
+        <p>{SPOTIFY.note}</p>
+        <iframe
+          title={SPOTIFY.title}
+          src={SPOTIFY.src}
+          height="352"
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        />
+      </section>
+    </aside>
   )
 }
 
@@ -55,11 +139,16 @@ function App() {
   const [mode, setMode] = useState<Mode>(caps.webgl ? 'gl' : 'editorial')
   const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
-  const [music, setMusic] = useState(false)
+  const [soundOpen, setSoundOpen] = useState(false)
   const [ready, setReady] = useState(!caps.webgl)
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
+  const d = useDirector()
+  const sound = useAudioState()
+  const gl = mode === 'gl'
   useLayoutEffect(() => setHost(root.current), [])
+
+  director.reduced = !motion
 
   // Follow the OS-level reduced-motion preference live.
   useEffect(() => {
@@ -69,22 +158,62 @@ function App() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Pointer, normalised for camera parallax and pigment dust.
+  // Where the film starts: a deep link, the awakening (reduced motion), or the film.
   useEffect(() => {
-    if (mode !== 'gl' || !motion) return
+    const target = initialChapter()
+    if (target) go(target.index, { instant: true, beat: target.beat })
+    else if (!motion || !gl) go(CHAPTER_INDEX.awakening, { instant: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Gestures drive the director only in the exhibition edition.
+  useEffect(() => {
+    if (!gl || !root.current) return
+    return bindInput(root.current)
+  }, [gl])
+
+  // Pointer, normalised, for every scene's interaction model.
+  useEffect(() => {
+    if (!gl) return
+    const el = root.current!
     const onMove = (e: PointerEvent) => {
-      stage.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
-      stage.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1)
+      stage.pointer.x = (e.clientX / innerWidth) * 2 - 1
+      stage.pointer.y = -((e.clientY / innerHeight) * 2 - 1)
       stage.pointer.active = true
+      if (stage.pointer.down) {
+        stage.drag.x += e.movementX / innerWidth
+        stage.drag.y += e.movementY / innerHeight
+      }
+      stage.lastMove = performance.now()
+      stage.awakeUntil = stage.lastMove + 1500
     }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [mode, motion])
+    const onDown = (e: PointerEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('button, a, input, iframe, .sound')) return
+      stage.pointer.down = true
+    }
+    const onUp = () => (stage.pointer.down = false)
+    const onLeave = () => (stage.pointer.active = false)
+    el.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+    }
+  }, [gl])
+
+  // The soundtrack follows the director's cues.
+  useEffect(() => subscribe(() => audio.followChapter(director.to)), [])
 
   // Never hold the audience behind the curtain: if the stage is slow, open anyway.
   useEffect(() => {
     if (ready) return
-    const id = window.setTimeout(() => setReady(true), 6000)
+    const id = window.setTimeout(() => setReady(true), 7000)
     return () => window.clearTimeout(id)
   }, [ready])
 
@@ -93,64 +222,43 @@ function App() {
     setMode('editorial')
     setNotice(reason)
     setReady(true)
-    stage.intro = 1
   }, [])
 
-  useWorldTracking(root, mode)
-  useSectionChoreography(root, mode, motion)
-  const prelude = usePrelude(root, ready, motion)
+  useChapterText(root, gl, motion)
+  useFilmTitles(root, gl, motion, ready)
 
-  const toggleDepth = () => {
+  const toggleEdition = () => {
     if (!caps.webgl) return
     setMode((m) => (m === 'gl' ? 'editorial' : 'gl'))
     setNotice(undefined)
   }
 
-  const className = [mode === 'gl' ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still'].join(' ')
+  const visible = (i: number) => !gl || i === d.to || (d.busy && i === d.from)
+  const sectionProps = (i: number) => ({
+    'data-chapter': CHAPTERS[i].id,
+    className: `chapter ch-${CHAPTERS[i].id}${visible(i) ? ' is-on' : ''}`,
+    inert: gl && i !== d.to ? true : undefined,
+    style: palette(CHAPTERS[i]),
+    id: CHAPTERS[i].id,
+  })
+
+  const cue = (i: number) =>
+    CHAPTERS[i].interaction && (
+      <p className="cue gl-only" data-wipe="">
+        {CHAPTERS[i].interaction}
+      </p>
+    )
+
+  const current = CHAPTERS[d.to]
+  const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready ? 'is-ready' : ''].join(' ')
 
   return (
-    <main ref={root} className={className} data-quality={QUALITY[tier].name}>
+    <main ref={root} className={className} data-quality={QUALITY[tier].name} style={gl ? palette(current) : undefined}>
       <div className="curtain" aria-hidden="true">
         <span>NN / BECOMING</span>
-        <span className="curtain-sub">Phase 02 · Living Pigments</span>
       </div>
 
-      {motion && (
-        <div className="prelude" aria-hidden="true">
-          <div className="pl-bar pl-bar-top" />
-          <div className="pl-bar pl-bar-bottom" />
-          <div className="pl-meta pl-meta-left">NN / BECOMING — a prelude</div>
-          <div className="pl-meta pl-meta-right">
-            <span className="pl-tc">00:00:00:00</span>
-          </div>
-          <p className="pl pl-0">
-            <span className="pl-eyeline">Prologue / before the beginning</span>
-            <span className="pl-text">Not everything can be said in words.</span>
-            <span className="pl-rule" />
-          </p>
-          {PRELUDE_PANELS.map((p, k) => (
-            <p className={`pl pl-${k + 1}`} key={p.art}>
-              <span className="pl-eyeline">
-                0{k + 3} / {p.label}
-              </span>
-              <span className="pl-text">{p.words}</span>
-              <span className="pl-rule" />
-            </p>
-          ))}
-          <p className="pl pl-4">
-            <span className="pl-eyeline">02 / Color / movement</span>
-            <span className="pl-text">I create.</span>
-            <span className="pl-rule" />
-          </p>
-        </div>
-      )}
-      {prelude.playing && (
-        <button className="skip" onClick={prelude.skip}>
-          Skip intro <span aria-hidden="true">→</span>
-        </button>
-      )}
-
-      {mode === 'gl' && host && (
+      {gl && host && (
         <div className="stage" aria-hidden="true">
           <Suspense fallback={null}>
             <Stage
@@ -166,131 +274,244 @@ function App() {
       )}
 
       <header className="masthead">
-        <a href="#opening">NN / BECOMING</a>
+        <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
+          NN / BECOMING
+        </a>
         <div>
+          <button onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen}>
+            Sound {sound.enabled ? 'on' : 'off'}
+          </button>
           <button onClick={() => setMotion((m) => !m)} aria-pressed={!motion}>
             Motion {motion ? 'on' : 'off'}
           </button>
           {caps.webgl && (
-            <button onClick={toggleDepth} aria-pressed={mode === 'gl'} title="Switch between the real-time and editorial editions">
-              Depth {mode === 'gl' ? 'on' : 'off'}
+            <button onClick={toggleEdition} aria-pressed={!gl} title="Switch between the exhibition and the editorial edition">
+              {gl ? 'Editorial edition' : 'Exhibition'}
             </button>
           )}
-          <button onClick={() => setMusic((m) => !m)} aria-expanded={music}>
-            Soundtrack {music ? '−' : '+'}
-          </button>
         </div>
       </header>
 
-      {music && (
-        <aside className="music">
-          <button onClick={() => setMusic(false)}>Close ×</button>
-          <iframe
-            title={SPOTIFY.title}
-            src={SPOTIFY.src}
-            height="352"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          />
-          <p>{SPOTIFY.note}</p>
-        </aside>
+      {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
+
+      {gl && <ChapterReel />}
+      {gl && (
+        <p className="sr-only" aria-live="polite">
+          {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}
+        </p>
       )}
 
-      <ChapterRail />
-      <div className="progress" aria-hidden="true">
-        <div className="progress-bar" />
-      </div>
+      {/* 00 — Opening film */}
+      {(gl || film.hasFootage()) && (
+        <section {...sectionProps(0)} aria-label="Opening film">
+          <div className="film-bars gl-only" aria-hidden="true" />
+          <div className="film-cards">
+            <p className="film-card">NN / BECOMING</p>
+            <p className="film-card">An interactive autobiography</p>
+            <p className="film-card">Niels Nielsen</p>
+          </div>
+          {!film.hasFootage() ? (
+            <p className="film-slate">Opening film · the artist’s Arizona footage is not yet supplied — title sequence only</p>
+          ) : (
+            film.label() && <p className="film-slate">{film.label()}</p>
+          )}
+          {gl && (
+            <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
+              Skip film <span aria-hidden="true">→</span>
+            </button>
+          )}
+          {!gl && FILM.sources.length > 0 && (
+            <video controls playsInline poster={FILM.poster ?? undefined} preload="metadata">
+              {FILM.sources.map((s) => (
+                <source key={s.src} src={s.src} type={s.type} media={s.media} />
+              ))}
+            </video>
+          )}
+        </section>
+      )}
 
-      <section id="opening" className="chapter opening" data-env="0" style={envStyle('opening')}>
-        <figure className="art-figure opening-art">
+      {/* Awakening */}
+      <section {...sectionProps(CHAPTER_INDEX.awakening)} data-rect="awakening">
+        <figure className="art">
           <img src={ART_BASE + ARTWORKS.color.file} alt={ARTWORKS.color.alt} fetchPriority="high" />
         </figure>
-        <div className="opening-copy">
-          <p className="eyeline">An interactive autobiography / Niels Nielsen</p>
-          <h1 className="opening-title" aria-label="Becoming.">
-            <span className="mask" aria-hidden="true">
-              <span>BE</span>
-            </span>
-            <span className="mask" aria-hidden="true">
-              <span>
-                COMING<span className="dot">.</span>
-              </span>
-            </span>
-          </h1>
-          <p className="intro">A life told through art, sound and faith.</p>
-        </div>
-        <div className="opening-foot">
-          <a href="#first">
-            Enter the story <span aria-hidden="true">↓</span>
-          </a>
-          <span>01 / THE AWAKENING</span>
-        </div>
+        <p className="eyeline" data-wipe="">
+          An interactive autobiography / Niels Nielsen
+        </p>
+        <h1 className="awakening-title gl-sr">
+          BE<span className="dot">COMING.</span>
+        </h1>
+        <p className="intro" data-split="">
+          A life told through art, sound and faith.
+        </p>
+        {cue(CHAPTER_INDEX.awakening)}
       </section>
 
-      <section className="chapter interlude" id="first" data-env="1" style={envStyle('prologue')}>
-        <p className="eyeline">Prologue / before the beginning</p>
-        <h2>
-          Not everything
-          <br />
-          can be said
-          <br />
-          <em>in words.</em>
+      {/* Prologue */}
+      <section {...sectionProps(CHAPTER_INDEX.prologue)}>
+        <p className="eyeline" data-wipe="">
+          Prologue / before the beginning
+        </p>
+        <h2 className="prologue-title gl-sr">
+          Not everything can be said <em>in words.</em>
         </h2>
-        <p data-reveal="0.15">
+        <p className="prologue-copy" data-split="">
           There are parts of my life that are hard to put into words. Music and art have always helped me find a way to
           express them.
         </p>
+        {cue(CHAPTER_INDEX.prologue)}
       </section>
 
-      {WORKS.map((w, i) => {
-        const env = ENVIRONMENTS[ENV_INDEX[w.env]]
+      {/* Chapter II — The Beginning: five movements, the author's complete text */}
+      <section {...sectionProps(CHAPTER_INDEX.beginning)} aria-labelledby="ch2-title">
+        <header className="ch2-head">
+          <p className="eyeline" data-wipe="">
+            Chapter {CHAPTER_II.roman}
+          </p>
+          <h2 id="ch2-title" data-split="">
+            {CHAPTER_II.title}
+          </h2>
+          <p className="ch2-subtitle" data-wipe="">
+            {CHAPTER_II.subtitle}
+          </p>
+        </header>
+        {CHAPTER_II.movements.map((m, k) => {
+          const current = !gl || (d.to === CHAPTER_INDEX.beginning ? d.beat : 0) === k
+          return (
+            <article
+              key={m.id}
+              id={m.id}
+              data-movement={k}
+              className={`movement${current ? ' is-current' : ''}`}
+              inert={gl && !current ? true : undefined}
+              aria-labelledby={`${m.id}-title`}
+            >
+              <p className="eyeline movement-label" data-wipe="">
+                {pad(k + 1)} / {m.label}
+              </p>
+              <h3 id={`${m.id}-title`} className="movement-title" data-wipe="">
+                {m.title}
+              </h3>
+              <blockquote className="movement-line" data-split="">
+                {m.line}
+              </blockquote>
+              {gl ? (
+                <details className="movement-read" data-own-keys="">
+                  <summary data-wipe="">Read this passage</summary>
+                  <div className="movement-text">
+                    {m.paragraphs.map((p, j) => (
+                      <p key={j}>{p}</p>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <div className="movement-text">
+                  {m.paragraphs.map((p, j) => (
+                    <p key={j}>{p}</p>
+                  ))}
+                </div>
+              )}
+            </article>
+          )
+        })}
+        {gl && (
+          <nav className="movements-nav" aria-label="Movements of The Beginning">
+            {CHAPTER_II.movements.map((m, k) => (
+              <button
+                key={m.id}
+                aria-current={d.to === CHAPTER_INDEX.beginning && d.beat === k ? 'step' : undefined}
+                onClick={() => setBeat(k)}
+              >
+                <span aria-hidden="true">{pad(k + 1)}</span> {m.label}
+              </button>
+            ))}
+          </nav>
+        )}
+        <p className="ch2-sound" data-wipe="">
+          Soundtrack reference · {CHAPTER_II.soundtrack.artist} — {CHAPTER_II.soundtrack.track}
+        </p>
+        {gl && d.to === CHAPTER_INDEX.beginning && (d.beat === 1 || d.beat === 4) && (
+          <button className="pluck ch2-strum gl-only" data-wipe="" onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}>
+            Strum the strings
+          </button>
+        )}
+      </section>
+
+      {/* The four works */}
+      {WORKS.map((w) => {
+        const i = CHAPTER_INDEX[w.chapter]
         const art = ARTWORKS[w.art]
         return (
-          <section
-            className={`chapter art-scene scene-${i} side-${env.side > 0 ? 'right' : 'left'}`}
-            key={w.env}
-            id={`work-${i}`}
-            data-env={ENV_INDEX[w.env]}
-            style={envStyle(w.env)}
-          >
-            <div className="scene-sticky">
-              <span className="scene-numeral" aria-hidden="true">
-                0{i + 2}
-              </span>
-              <figure className="art-figure">
-                <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
-              </figure>
-              <p className="scene-caption" aria-hidden="true">
-                <span>Niels Nielsen</span>
-                <span>{w.label}</span>
+          <section {...sectionProps(i)} key={w.chapter} data-rect={w.chapter}>
+            <figure className="art">
+              <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
+            </figure>
+            <p className="label" aria-hidden="true" data-wipe="">
+              <span>Niels Nielsen</span>
+              <span>{w.label}</span>
+            </p>
+            <div className="copy">
+              <p className="eyeline" data-wipe="">
+                {pad(i)} / {w.label}
               </p>
-              <div className="scene-copy">
-                <p className="eyeline">
-                  0{i + 2} / {w.label}
-                </p>
-                <h2 className="scene-title" data-reveal="">
-                  {w.words}
-                </h2>
-                <p data-reveal="0.2">{w.copy}</p>
-              </div>
+              <h2 data-split="">{w.words}</h2>
+              <p data-split="">{w.copy}</p>
+              {cue(i)}
+              {w.chapter === 'listen' && gl && (
+                <button className="pluck" data-wipe="" onClick={() => (stage.pluck = { u: 0.32, velocity: 0.8 })}>
+                  Pluck the string
+                </button>
+              )}
             </div>
           </section>
         )
       })}
 
-      <section className="chapter outro" id="becoming" data-env="6" style={envStyle('becoming')}>
-        <p className="eyeline">The story continues</p>
-        <h2>Still becoming.</h2>
-        <p data-reveal="0.3">The first movement of an unfinished life.</p>
-        <div className="outro-links">
-          <a href="#opening">Return to the beginning ↑</a>
-          <a href={STUDIO_URL} target="_blank" rel="noreferrer">
-            Visit the art studio ↗
-          </a>
+      {/* Still becoming */}
+      <section {...sectionProps(CHAPTER_INDEX.becoming)}>
+        <div className="copy">
+          <p className="eyeline" data-wipe="">
+            The story continues
+          </p>
+          <h2 data-split="">Still becoming.</h2>
+          <p data-split="">The first movement of an unfinished life.</p>
+          <div className="outro-links" data-wipe="">
+            <a href="#film" onClick={(e) => (gl ? (e.preventDefault(), go(0)) : undefined)}>
+              Return to the beginning ↑
+            </a>
+            <a href={STUDIO_URL} target="_blank" rel="noreferrer">
+              Visit the art studio ↗
+            </a>
+          </div>
         </div>
+        <ul className="works">
+          {WORKS.map((w, k) => (
+            <li key={w.chapter} data-rect={`becoming-${k}`}>
+              <a
+                href={`#${w.chapter}`}
+                onPointerEnter={() => (stage.hover = k)}
+                onPointerLeave={() => (stage.hover = -1)}
+                onFocus={() => (stage.hover = k)}
+                onBlur={() => (stage.hover = -1)}
+                onClick={(e) => {
+                  if (!gl) return
+                  e.preventDefault()
+                  stage.hover = -1
+                  go(CHAPTER_INDEX[w.chapter], { origin: originOf(e.currentTarget) })
+                }}
+              >
+                <img className="editorial-only" src={ART_BASE + ARTWORKS[w.art].file} alt="" loading="lazy" />
+                <span className="works-label">
+                  <span>{pad(CHAPTER_INDEX[w.chapter])}</span> {w.words}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <footer>
-        <span>© Niels Nielsen / BECOMING 2.0 · Phase 02 / Living Pigments</span>
+        <span>© Niels Nielsen / BECOMING 2.0</span>
         {notice && <span className="notice">Editorial edition · {notice}</span>}
       </footer>
     </main>

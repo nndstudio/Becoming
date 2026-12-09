@@ -1,19 +1,25 @@
-// The gallery wall — an independent environmental layer behind the artwork.
-// It carries the palette of each world, a controlled light pool and the soft
-// shadow cast by the mounted work, so dimensionality comes from space and
-// light, never from altering the artwork itself.
+// The wall of a chapter's room: an independent environmental layer.
+// Palette, controlled light, the soft shadows of hung works, and — per
+// chapter — a raking spotlight that reveals an engraved pattern (I explore)
+// or a shaft of light from above (I believe). Never drawn over an artwork.
 
-uniform vec3 uTopA;
-uniform vec3 uBottomA;
-uniform vec3 uTopB;
-uniform vec3 uBottomB;
-uniform float uMix;
-uniform float uTime;
-uniform vec2 uArtCenter;   // world xy of the artwork
-uniform vec2 uArtHalf;     // world half-size of the artwork
-uniform float uArtPresence;
-uniform float uLight;      // 0 = unlit void (prelude), 1 = exhibition lighting
+uniform vec3 uTop;
+uniform vec3 uBottom;
+uniform float uSpan;        // world height over which the gradient runs
+uniform float uLight;       // ambient exhibition light 0..1
+uniform vec4 uArts[4];      // hung works: centre xy, half size xy (world)
+uniform int uArtCount;
 uniform vec2 uShadowOffset;
+uniform float uShadow;
+uniform vec4 uPool;         // xy centre, z radius, w gain — a light pool
+uniform vec4 uSpot;         // xy centre, z radius, w gain — the moving light
+uniform float uPattern;     // engraved pattern visibility inside the spot
+uniform vec4 uShaft;        // x centre, y half-width, z top, w gain
+uniform vec4 uWindow;       // sunlight through a window: xy centre, zw half size
+uniform float uWindowGain;
+uniform vec4 uHorizon;      // x: horizon height, y: softness, z: gain
+uniform vec3 uSea;          // tone below the horizon
+uniform float uTime;
 
 varying vec3 vWorld;
 
@@ -22,29 +28,82 @@ float sdBox(vec2 p, vec2 b) {
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
+// An eight-fold rosette lattice, cut as fine lines into plaster.
+float engraving(vec2 p) {
+  vec2 cell = fract(p * 0.9) - 0.5;
+  float r = length(cell);
+  float a = atan(cell.y, cell.x);
+  float petal = abs(r - 0.28 - 0.07 * cos(a * 8.0));
+  float ring = abs(r - 0.47);
+  float diag = abs(abs(cell.x) - abs(cell.y)) * 0.7071;
+  float d = min(min(petal, ring), diag);
+  float w = fwidth(d) * 1.2 + 0.004;
+  return 1.0 - smoothstep(0.0, w, d);
+}
+
 void main() {
   vec2 p = vWorld.xy;
+  float g = smoothstep(-uSpan, uSpan, p.y);
+  vec3 base = mix(uBottom, uTop, g);
 
-  // World change: a slow, noisy tide across the wall.
-  float sweep = (p.y * 0.08 + p.x * 0.05) + 0.5 + snoise(vec3(p * 0.18, uTime * 0.03)) * 0.12;
-  float m = smoothstep(sweep - 0.22, sweep + 0.22, uMix * 1.5 - 0.25);
-  float g = smoothstep(-6.0, 6.0, p.y);
-  vec3 base = mix(mix(uBottomA, uTopA, g), mix(uBottomB, uTopB, g), m);
+  // Ambient: slightly darker towards the room's edges.
+  float vign = exp(-dot(p, p) / (uSpan * uSpan * 6.0));
+  vec3 col = base * mix(1.0, 0.82 + 0.18 * vign, uLight);
 
-  // Controlled lighting: a broad pool above and around the work, falling off
-  // into the room. Applied to the wall only.
-  float r = max(uArtHalf.x, uArtHalf.y);
-  vec2 lc = uArtCenter + vec2(0.0, uArtHalf.y * 0.55);
-  float d = length((p - lc) / vec2(1.25, 1.0));
-  float pool = exp(-(d * d) / (r * r * 3.2));
-  float falloff = exp(-(length(p - uArtCenter) * length(p - uArtCenter)) / (r * r * 28.0));
-  vec3 col = base * mix(1.0, 0.74 + 0.2 * falloff + 0.16 * pool, uLight);
+  // A pool of light (above a work, or under the one the visitor points at).
+  float dp = length((p - uPool.xy) / vec2(1.3, 1.0)) / max(uPool.z, 1e-3);
+  col *= 1.0 + uPool.w * exp(-dp * dp * 1.6);
 
-  // Cast shadow of the floating panel: soft, offset down-right.
-  float sd = sdBox(p - uArtCenter - uShadowOffset, uArtHalf * 1.01);
-  float shadow = (1.0 - smoothstep(-0.08, 0.55, sd)) * 0.34;
-  float contact = (1.0 - smoothstep(-0.02, 0.12, sdBox(p - uArtCenter - uShadowOffset * 0.35, uArtHalf))) * 0.18;
-  col *= 1.0 - (shadow + contact) * uArtPresence * uLight;
+  // The visitor's light, raking across the wall.
+  float ds = length(p - uSpot.xy) / max(uSpot.z, 1e-3);
+  float spot = exp(-ds * ds * 2.2) * uSpot.w;
+  col *= 1.0 + spot * 0.55;
+  col *= 1.0 - engraving(p) * spot * uPattern * 0.32;
+
+  // A shaft from above: soft-edged, strongest high on the wall.
+  float sx = 1.0 - smoothstep(uShaft.y * 0.55, uShaft.y, abs(p.x - uShaft.x));
+  float sy = smoothstep(uShaft.z - uSpan * 2.4, uShaft.z, p.y);
+  col *= 1.0 + sx * sy * uShaft.w * 0.42;
+
+  // Late sunlight through a tall window, slanting across the wall: four
+  // panes, soft edges, a slow drift of leaves outside. Light only, no image.
+  if (uWindowGain > 0.0) {
+    vec2 wp = p - uWindow.xy;
+    wp.x -= wp.y * 0.32;
+    vec2 wq = wp / uWindow.zw;
+    float frame = max(abs(wq.x), abs(wq.y));
+    float lit = 1.0 - smoothstep(0.86, 1.04, frame);
+    float bars = smoothstep(0.015, 0.05, abs(wq.x)) * smoothstep(0.015, 0.05, abs(wq.y - 0.18));
+    float leaves = 0.86 + 0.14 * snoise(vec3(p * 0.9, uTime * 0.07));
+    col *= 1.0 + uWindowGain * 0.42 * lit * bars * leaves;
+  }
+
+  // A horizon: the lower wall takes the tone of open water, a bright seam between.
+  if (uHorizon.z > 0.0) {
+    // Water: pale and hazy at the horizon, deepening towards the viewer, with
+    // slow, very low-contrast swells of reflected light. No hard edge.
+    float d = uHorizon.x - p.y;
+    float below = smoothstep(-uHorizon.y, uHorizon.y * 2.5, d);
+    float depth = smoothstep(0.0, 1.1, d);
+    vec3 sea = mix(mix(col, uSea, 0.55) * 1.12, uSea * 0.86, depth);
+    float swell = sin(p.y * 30.0 / (0.3 + depth) + uTime * 0.35 + sin(p.x * 1.7 + uTime * 0.11) * 1.4);
+    sea *= 1.0 + swell * 0.012 * (1.0 - depth * 0.6);
+    col = mix(col, sea, below * uHorizon.z);
+    col *= 1.0 + exp(-pow((p.y - uHorizon.x) / 0.09, 2.0)) * 0.08 * uHorizon.z;
+  }
+
+  // Hung works cast soft shadows (offset down-right) and contact shadows.
+  float shade = 0.0;
+  for (int i = 0; i < 4; i++) {
+    if (i >= uArtCount) break;
+    vec2 c = uArts[i].xy;
+    vec2 h = uArts[i].zw;
+    float sd = sdBox(p - c - uShadowOffset, h * 1.01);
+    float s = (1.0 - smoothstep(-0.08, 0.5, sd)) * 0.3;
+    s += (1.0 - smoothstep(-0.02, 0.1, sdBox(p - c - uShadowOffset * 0.35, h))) * 0.16;
+    shade = max(shade, s);
+  }
+  col *= 1.0 - shade * uShadow;
 
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>

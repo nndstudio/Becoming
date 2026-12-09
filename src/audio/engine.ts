@@ -1,0 +1,217 @@
+/**
+ * The audiovisual engine.
+ *
+ *   soundtrack <audio> ─┐
+ *   local recording ────┼─▶ bus ─▶ analyser ─▶ destination
+ *   string synthesis ───┘                │
+ *                                         └─▶ levels (read every frame by scenes)
+ *
+ * Sources:
+ * - SOUNDTRACK (content/story.ts): an original or licensed track served from
+ *   this origin, with per-chapter cue points the director follows.
+ * - A recording the artist chooses on their own machine (?audio=local), for
+ *   rehearsing sync before a track is cleared. It never leaves the browser.
+ * - The plucked string in "I listen": synthesised here (Karplus–Strong), so it
+ *   is original sound, not a sample.
+ *
+ * Nothing makes a sound until the visitor turns Sound on (a user gesture, as
+ * browsers require). The Spotify embed is separate and is never analysed.
+ */
+import { CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
+
+export interface Levels {
+  /** Overall loudness, 0..1 (smoothed RMS). */
+  rms: number
+  low: number
+  mid: number
+  high: number
+  /** Spectral flux spike, 0..1, decays quickly: a note or hit just began. */
+  onset: number
+}
+
+type Listener = () => void
+
+class AudioEngine {
+  ctx: AudioContext | null = null
+  private bus: GainNode | null = null
+  private analyser: AnalyserNode | null = null
+  private freq = new Uint8Array(0)
+  private wave = new Float32Array(0)
+  private prevSpectrum = new Float32Array(0)
+  private track: HTMLAudioElement | null = null
+  private trackUrl: string | null = null
+  private cues: Partial<Record<ChapterId, number>> = {}
+  private listeners = new Set<Listener>()
+
+  enabled = false
+  /** Name of what is playing, for the UI. */
+  source: string | null = null
+  levels: Levels = { rms: 0, low: 0, mid: 0, high: 0, onset: 0 }
+
+  subscribe = (fn: Listener) => {
+    this.listeners.add(fn)
+    return () => void this.listeners.delete(fn)
+  }
+  private notify() {
+    this.listeners.forEach((fn) => fn())
+  }
+
+  /** Must be called from a user gesture. */
+  async enable() {
+    if (!this.ctx) {
+      const ctx = new AudioContext({ latencyHint: 'interactive' })
+      const bus = ctx.createGain()
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = 2048
+      analyser.smoothingTimeConstant = 0.6
+      bus.connect(analyser)
+      analyser.connect(ctx.destination)
+      this.ctx = ctx
+      this.bus = bus
+      this.analyser = analyser
+      this.freq = new Uint8Array(analyser.frequencyBinCount)
+      this.wave = new Float32Array(analyser.fftSize)
+      this.prevSpectrum = new Float32Array(analyser.frequencyBinCount)
+      if (SOUNDTRACK.src) this.setTrack(SOUNDTRACK.src, SOUNDTRACK.title || 'Soundtrack', SOUNDTRACK.cues)
+    }
+    await this.ctx.resume()
+    this.bus!.gain.setTargetAtTime(1, this.ctx.currentTime, 0.1)
+    this.enabled = true
+    if (this.track) void this.track.play().catch(() => {})
+    this.notify()
+  }
+
+  disable() {
+    if (!this.ctx || !this.bus) return
+    this.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
+    this.track?.pause()
+    this.enabled = false
+    this.notify()
+  }
+
+  /** Attach a track (same-origin URL or object URL). Cues map chapters to seconds. */
+  setTrack(url: string, name: string, cues: Partial<Record<ChapterId, number>> = {}) {
+    if (!this.ctx || !this.bus) return
+    if (this.track) {
+      this.track.pause()
+      if (this.trackUrl?.startsWith('blob:')) URL.revokeObjectURL(this.trackUrl)
+    }
+    const el = new Audio()
+    el.src = url
+    el.loop = true
+    el.preload = 'auto'
+    this.ctx.createMediaElementSource(el).connect(this.bus)
+    this.track = el
+    this.trackUrl = url
+    this.cues = cues
+    this.source = name
+    if (this.enabled) void el.play().catch(() => {})
+    this.notify()
+  }
+
+  /** A recording chosen by the artist on this machine. */
+  loadLocalFile(file: File) {
+    this.setTrack(URL.createObjectURL(file), file.name)
+  }
+
+  /** Director hook: move the soundtrack to the chapter's cue, if it has one. */
+  followChapter(index: number) {
+    const id = CHAPTERS[index]?.id
+    const cue = id ? this.cues[id] : undefined
+    if (!this.track || cue === undefined || !this.ctx || !this.bus) return
+    const bus = this.bus
+    const now = this.ctx.currentTime
+    bus.gain.setTargetAtTime(0, now, 0.12)
+    window.setTimeout(() => {
+      if (!this.track) return
+      this.track.currentTime = cue
+      bus.gain.setTargetAtTime(this.enabled ? 1 : 0, this.ctx!.currentTime, 0.25)
+    }, 450)
+  }
+
+  /**
+   * A plucked string (Karplus–Strong). `position` 0..1 along the string shapes
+   * the tone (near the bridge is brighter), `velocity` 0..1 the strength.
+   */
+  pluck(frequency: number, velocity = 0.7, position = 0.5) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled) return
+    const sr = ctx.sampleRate
+    const seconds = 3.2
+    const n = Math.floor(sr * seconds)
+    const buffer = ctx.createBuffer(1, n, sr)
+    const out = buffer.getChannelData(0)
+    const period = Math.max(2, Math.round(sr / frequency))
+    const ring = new Float32Array(period)
+    // Excitation: a noise burst comb-filtered by the pluck position.
+    const comb = Math.max(1, Math.round(period * Math.min(0.5, Math.max(0.06, position))))
+    for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1
+    for (let i = period - 1; i >= comb; i--) ring[i] -= ring[i - comb]
+    const damping = 0.4965 + 0.0025 * (1 - position)
+    let idx = 0
+    for (let i = 0; i < n; i++) {
+      const a = ring[idx]
+      const b = ring[(idx + 1) % period]
+      const v = (a + b) * damping
+      ring[idx] = v
+      out[i] = a
+      idx = (idx + 1) % period
+    }
+    const src = ctx.createBufferSource()
+    src.buffer = buffer
+    const gain = ctx.createGain()
+    gain.gain.value = 0.18 + 0.32 * velocity
+    src.connect(gain).connect(this.bus)
+    src.start()
+  }
+
+  /** Called once per rendered frame by the stage. */
+  update(dt: number) {
+    const L = this.levels
+    const a = this.analyser
+    if (!a || !this.enabled) {
+      const k = Math.exp(-dt * 6)
+      L.rms *= k
+      L.low *= k
+      L.mid *= k
+      L.high *= k
+      L.onset *= k
+      return
+    }
+    a.getFloatTimeDomainData(this.wave)
+    let sum = 0
+    for (let i = 0; i < this.wave.length; i++) sum += this.wave[i] * this.wave[i]
+    const rms = Math.min(1, Math.sqrt(sum / this.wave.length) * 3)
+
+    a.getByteFrequencyData(this.freq)
+    const binHz = (this.ctx!.sampleRate / 2) / this.freq.length
+    const band = (lo: number, hi: number) => {
+      const i0 = Math.floor(lo / binHz)
+      const i1 = Math.max(i0 + 1, Math.floor(hi / binHz))
+      let s = 0
+      for (let i = i0; i < i1; i++) s += this.freq[i]
+      return s / ((i1 - i0) * 255)
+    }
+    let flux = 0
+    for (let i = 0; i < this.freq.length; i++) {
+      const v = this.freq[i] / 255
+      flux += Math.max(0, v - this.prevSpectrum[i])
+      this.prevSpectrum[i] = v
+    }
+    flux /= this.freq.length
+
+    const follow = (cur: number, target: number, up: number, down: number) =>
+      cur + (target - cur) * (1 - Math.exp(-dt * (target > cur ? up : down)))
+    L.rms = follow(L.rms, rms, 30, 6)
+    L.low = follow(L.low, band(30, 180), 25, 5)
+    L.mid = follow(L.mid, band(180, 2000), 25, 5)
+    L.high = follow(L.high, band(2000, 9000), 25, 5)
+    L.onset = Math.max(L.onset * Math.exp(-dt * 9), Math.min(1, flux * 14))
+  }
+}
+
+export const audio = new AudioEngine()
+
+if (import.meta.env.DEV) {
+  ;(window as unknown as { __audio: unknown }).__audio = audio
+}

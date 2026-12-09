@@ -1,0 +1,373 @@
+/**
+ * Shared building blocks for the chapter scenes. Imperative on purpose: each
+ * scene updates its camera first and then its objects, in one useFrame, so a
+ * hung work is always exactly fronto-parallel to the camera that sees it.
+ */
+import * as THREE from 'three'
+import { ARTWORKS, type ArtworkId, type Palette } from '../content/story'
+import { shaders } from './shaders'
+import { stage } from './store'
+
+export const FOV = 32
+export const TAN_HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+export const WALL_Z = -1.6
+export const SHADOW_OFFSET = new THREE.Vector2(0.16, -0.22)
+const PANEL_DEPTH = 0.05
+const EDGE_COLOR = new THREE.Color('#1b1a18')
+
+/**
+ * One source pixel may cover at most this many device pixels. The parallax
+ * margin keeps the bound true while the camera breathes around its rest pose.
+ */
+export const MAX_MAGNIFICATION = 1
+const PARALLAX_MARGIN = 0.96
+
+export const FONT_DISPLAY = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+export const FONT_GROTESK = "'Helvetica Neue', Helvetica, Arial, sans-serif"
+
+export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+export const smooth = (t: number) => {
+  const x = clamp01(t)
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+export const damp = THREE.MathUtils.damp
+
+export function cropAspect(id: ArtworkId) {
+  const a = ARTWORKS[id]
+  const [u0, v0, u1, v1] = a.crop
+  return ((u1 - u0) * a.width) / ((v1 - v0) * a.height)
+}
+export function nativeHeight(id: ArtworkId) {
+  const a = ARTWORKS[id]
+  return (a.crop[3] - a.crop[1]) * a.height
+}
+
+/** Visible world height at a depth along the view axis. */
+export const visibleHeight = (depth: number) => 2 * depth * TAN_HALF
+
+/**
+ * Size of a hung work, in world units: as large as the composition asks
+ * (maxW × maxH) but never larger than its native pixels on this display,
+ * seen from `depth` along the camera's axis.
+ */
+export function fitArt(id: ArtworkId, depth: number, maxW: number, maxH: number, canvasPxH: number) {
+  const aspect = cropAspect(id)
+  const nativeMax = ((nativeHeight(id) * visibleHeight(depth)) / canvasPxH) * MAX_MAGNIFICATION * PARALLAX_MARGIN
+  const h = Math.min(maxH, maxW / aspect, nativeMax)
+  return { w: h * aspect, h }
+}
+
+// ---------------------------------------------------------------------------
+// Camera rig: a rest pose, an arrival move, a departure move, and breathing.
+// Arrival and departure offsets must never bring the camera closer to the
+// work than its rest pose (that would magnify the artwork).
+
+export interface Shot {
+  pos: THREE.Vector3
+  target: THREE.Vector3
+  /** Offset the camera arrives from (added at enter = 0). */
+  arrive: THREE.Vector3
+  /** Offset the camera leaves towards (added at exit = 1). */
+  depart: THREE.Vector3
+  /** Pointer parallax in world units. */
+  parallax: number
+}
+
+const tmpV = new THREE.Vector3()
+const tmpT = new THREE.Vector3()
+
+export function placeCamera(camera: THREE.PerspectiveCamera, shot: Shot, enter: number, exit: number, look: { x: number; y: number }, reduced: boolean) {
+  const a = reduced ? 0 : 1 - smooth(enter)
+  const d = reduced ? 0 : smooth(exit)
+  tmpV.copy(shot.pos).addScaledVector(shot.arrive, a).addScaledVector(shot.depart, d)
+  const px = reduced ? 0 : look.x * shot.parallax
+  const py = reduced ? 0 : look.y * shot.parallax * 0.6
+  tmpV.x += px
+  tmpV.y += py
+  tmpT.copy(shot.target).addScaledVector(shot.arrive, a * 0.35).addScaledVector(shot.depart, d * 0.35)
+  tmpT.x += px * 0.25
+  tmpT.y += py * 0.25
+  camera.position.copy(tmpV)
+  camera.lookAt(tmpT)
+  camera.updateMatrixWorld()
+}
+
+/** Depth of a world point along a (rest) view axis. */
+export function depthAlong(pos: THREE.Vector3, target: THREE.Vector3, point: THREE.Vector3) {
+  const f = tmpV.copy(target).sub(pos).normalize()
+  return tmpT.copy(point).sub(pos).dot(f)
+}
+
+/**
+ * The world position of a point seen at viewport fraction (fx, fy) — centre is
+ * (0, 0), edges ±0.5 — at `depth` along the rest view of `shot`.
+ */
+export function pointInView(shot: Shot, aspect: number, fx: number, fy: number, depth: number, out = new THREE.Vector3()) {
+  const f = new THREE.Vector3().copy(shot.target).sub(shot.pos).normalize()
+  const right = new THREE.Vector3().crossVectors(f, THREE.Object3D.DEFAULT_UP).normalize()
+  const up = new THREE.Vector3().crossVectors(right, f)
+  const vh = visibleHeight(depth)
+  return out
+    .copy(shot.pos)
+    .addScaledVector(f, depth)
+    .addScaledVector(right, fx * vh * aspect)
+    .addScaledVector(up, fy * vh)
+}
+
+// ---------------------------------------------------------------------------
+// Textures
+
+export function configureTexture(t: THREE.Texture, gl: THREE.WebGLRenderer) {
+  if (t.userData.configured) return t
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.magFilter = THREE.LinearFilter
+  t.generateMipmaps = true
+  t.userData.configured = true
+  t.needsUpdate = true
+  return t
+}
+
+// ---------------------------------------------------------------------------
+// A hung work: the pristine artwork plus its mount edge.
+
+const CORNERS = [
+  [-0.5, 0.5],
+  [0.5, 0.5],
+  [0.5, -0.5],
+  [-0.5, -0.5],
+] as const
+
+export interface Mount {
+  group: THREE.Group
+  art: ArtworkId
+  w: number
+  h: number
+  center: THREE.Vector3
+  update(camera: THREE.Camera, center: THREE.Vector3, w: number, h: number): void
+  /** Publish the projected rectangle as CSS variables on `[data-rect=key]`. */
+  publish(camera: THREE.Camera, width: number, height: number, dpr: number): void
+}
+
+const debugRects: Record<string, unknown> = {}
+if (import.meta.env.DEV) (window as unknown as { __rects: unknown }).__rects = debugRects
+
+export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: string): Mount {
+  const a = ARTWORKS[art]
+  const artMat = new THREE.ShaderMaterial({
+    vertexShader: shaders.art.vertex,
+    fragmentShader: shaders.art.fragment,
+    uniforms: { uMap: { value: texture }, uCrop: { value: new THREE.Vector4(...a.crop) } },
+  })
+  const edgeMat = new THREE.ShaderMaterial({
+    vertexShader: shaders.edge.vertex,
+    fragmentShader: shaders.edge.fragment,
+    uniforms: { uEdge: { value: EDGE_COLOR } },
+  })
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), artMat)
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), edgeMat)
+  edge.position.z = -PANEL_DEPTH / 2 - 0.002
+  const group = new THREE.Group()
+  group.add(edge, plane)
+
+  let el: HTMLElement | null = null
+  const last = [0, 0, 0, 0]
+  const v = new THREE.Vector3()
+
+  const mount: Mount = {
+    group,
+    art,
+    w: 1,
+    h: 1,
+    center: new THREE.Vector3(),
+    update(camera, center, w, h) {
+      mount.w = w
+      mount.h = h
+      mount.center.copy(center)
+      group.position.copy(center)
+      group.quaternion.copy(camera.quaternion)
+      plane.scale.set(w, h, 1)
+      edge.scale.set(w, h, PANEL_DEPTH)
+      group.updateMatrixWorld()
+    },
+    publish(camera, width, height, dpr) {
+      let l = Infinity,
+        r = -Infinity,
+        t = Infinity,
+        b = -Infinity
+      const corners = CORNERS.map(([cx, cy]) => {
+        v.set(cx, cy, 0).applyMatrix4(plane.matrixWorld).project(camera)
+        const px = ((v.x + 1) / 2) * width
+        const py = ((1 - v.y) / 2) * height
+        l = Math.min(l, px)
+        r = Math.max(r, px)
+        t = Math.min(t, py)
+        b = Math.max(b, py)
+        return [px, py]
+      })
+      if (Math.abs(last[0] - l) + Math.abs(last[1] - t) + Math.abs(last[2] - r) + Math.abs(last[3] - b) > 0.5) {
+        last[0] = l
+        last[1] = t
+        last[2] = r
+        last[3] = b
+        if (!el || !el.isConnected) el = document.querySelector(`[data-rect="${rectKey}"]`)
+        if (el) {
+          el.style.setProperty('--art-l', `${l.toFixed(1)}px`)
+          el.style.setProperty('--art-t', `${t.toFixed(1)}px`)
+          el.style.setProperty('--art-r', `${r.toFixed(1)}px`)
+          el.style.setProperty('--art-b', `${b.toFixed(1)}px`)
+        }
+      }
+      if (import.meta.env.DEV) {
+        const pxH = Math.hypot(corners[3][0] - corners[0][0], corners[3][1] - corners[0][1]) * dpr
+        debugRects[rectKey] = { art, corners, dpr, magnification: pxH / nativeHeight(art) }
+      }
+    },
+  }
+  return mount
+}
+
+// ---------------------------------------------------------------------------
+// The wall
+
+export interface Wall {
+  mesh: THREE.Mesh
+  u: {
+    uTop: { value: THREE.Color }
+    uBottom: { value: THREE.Color }
+    uSpan: { value: number }
+    uLight: { value: number }
+    uArts: { value: THREE.Vector4[] }
+    uArtCount: { value: number }
+    uShadowOffset: { value: THREE.Vector2 }
+    uShadow: { value: number }
+    uPool: { value: THREE.Vector4 }
+    uSpot: { value: THREE.Vector4 }
+    uPattern: { value: number }
+    uShaft: { value: THREE.Vector4 }
+    uWindow: { value: THREE.Vector4 }
+    uWindowGain: { value: number }
+    uHorizon: { value: THREE.Vector4 }
+    uSea: { value: THREE.Color }
+    uTime: { value: number }
+  }
+  /** Copy hung works' positions into the wall's shadow list. */
+  setArts(mounts: Mount[]): void
+}
+
+export function createWall(palette: Palette, opts: { span?: number; light?: number } = {}): Wall {
+  const u: Wall['u'] = {
+    uTop: { value: new THREE.Color(palette.wallTop) },
+    uBottom: { value: new THREE.Color(palette.wallBottom) },
+    uSpan: { value: opts.span ?? 4 },
+    uLight: { value: opts.light ?? 1 },
+    uArts: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uArtCount: { value: 0 },
+    uShadowOffset: { value: SHADOW_OFFSET.clone() },
+    uShadow: { value: 1 },
+    uPool: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uSpot: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uPattern: { value: 0 },
+    uShaft: { value: new THREE.Vector4(0, 1, 10, 0) },
+    uWindow: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uWindowGain: { value: 0 },
+    uHorizon: { value: new THREE.Vector4(0, 0.1, 0, 0) },
+    uSea: { value: new THREE.Color('#9fb6bd') },
+    uTime: { value: 0 },
+  }
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: shaders.wall.vertex,
+    fragmentShader: shaders.wall.fragment,
+    uniforms: u as unknown as Record<string, THREE.IUniform>,
+  })
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(90, 56), mat)
+  mesh.position.z = WALL_Z
+  mesh.renderOrder = -10
+  return {
+    mesh,
+    u,
+    setArts(mounts) {
+      // Shadows are cast onto the wall plane: project each work's centre
+      // along the light (the cast offset already encodes its direction).
+      mounts.slice(0, 4).forEach((m, i) => u.uArts.value[i].set(m.center.x, m.center.y, m.w / 2, m.h / 2))
+      u.uArtCount.value = Math.min(4, mounts.length)
+    },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dimensional typography: set in canvas with the site's own type, placed in
+// space as a plane. The accessible text always lives in the HTML.
+
+export interface TypeOptions {
+  text: string
+  font?: string
+  weight?: number | string
+  style?: string
+  color: string
+  /** Outline instead of fill (line width in em). */
+  stroke?: number
+  /** Letter spacing in em. */
+  tracking?: number
+  /** World height of one em. */
+  height: number
+  /** Texture pixels per em. */
+  px?: number
+  opacity?: number
+}
+
+export function createType(o: TypeOptions) {
+  const px = Math.round(o.px ?? 256)
+  const font = `${o.style ?? 'normal'} ${o.weight ?? 400} ${px}px ${o.font ?? FONT_DISPLAY}`
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')!
+  ctx.font = font
+  const tracking = (o.tracking ?? 0) * px
+  ;(ctx as unknown as { letterSpacing: string }).letterSpacing = `${tracking}px`
+  const m = ctx.measureText(o.text)
+  const pad = Math.ceil(px * 0.12)
+  const w = Math.ceil(m.width + pad * 2 + Math.abs(tracking))
+  const h = Math.ceil(px * 1.25 + pad * 2)
+  canvas.width = w
+  canvas.height = h
+  ctx.font = font
+  ;(ctx as unknown as { letterSpacing: string }).letterSpacing = `${tracking}px`
+  ctx.textBaseline = 'alphabetic'
+  const baseline = pad + px * 0.98
+  if (o.stroke) {
+    ctx.lineWidth = o.stroke * px
+    ctx.strokeStyle = o.color
+    ctx.strokeText(o.text, pad, baseline)
+  } else {
+    ctx.fillStyle = o.color
+    ctx.fillText(o.text, pad, baseline)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity: o.opacity ?? 1,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const scale = o.height / px
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * scale, h * scale), mat)
+  // Anchor at the left of the baseline, like set type.
+  mesh.geometry.translate((w * scale) / 2 - pad * scale, -(h * scale) / 2 + baseline * scale, 0)
+  return { mesh, width: m.width * scale, em: o.height }
+}
+
+/** Pixels per em that keep set type crisp for a given share of the viewport height. */
+export function typePx(share: number) {
+  return Math.min(1024, Math.ceil(window.innerHeight * Math.min(2, window.devicePixelRatio || 1) * share * 1.15))
+}
+
+/** Pointer for the camera, damped (shared across scenes). */
+export const look = { x: 0, y: 0 }
+export function updateLook(dt: number, reduced: boolean) {
+  look.x = damp(look.x, reduced ? 0 : stage.pointer.x, 2.2, dt)
+  look.y = damp(look.y, reduced ? 0 : stage.pointer.y, 2.2, dt)
+}

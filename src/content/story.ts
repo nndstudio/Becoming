@@ -8,6 +8,8 @@
  * Labels are descriptive, not confirmed artwork titles (see docs/PHASE-01.md).
  */
 
+import chapterII from './chapter-02.json'
+
 export const ART_BASE = import.meta.env.BASE_URL + 'artwork/'
 
 /** Normalised crop rectangle [u0, v0, u1, v1] in image space (top-left origin). */
@@ -67,145 +69,177 @@ export const ARTWORKS = {
 
 export type ArtworkId = keyof typeof ARTWORKS
 
-/**
- * An environment is one "world" of the experience: an artwork (or the void),
- * a palette, a camera shot and a pigment behaviour.
- */
-export interface Environment {
-  id: string
-  art: ArtworkId
-  /** 0 = artwork absent (the void), 1 = present. Settled values must be 0 or 1:
-   *  anything between erodes the artwork's edges, which is reserved for motion. */
-  presence: number
-  /** Background gradient: [top, bottom]. */
-  sky: readonly [string, string]
-  /** Text colour used by the DOM layer while this environment is active. */
+/** The palette of one chapter's space. */
+export interface Palette {
+  /** Clear colour of the scene (what is seen beyond the wall). */
+  bg: string
+  wallTop: string
+  wallBottom: string
+  /** Text colour of the DOM layer in this chapter. */
   ink: string
-  /** Accent used for highlights, progress and particle tint. */
   accent: string
-  /** Shader personality. */
-  flow: number // pigment agitation while the world is changing (never at rest)
-  dust: number // particle density multiplier 0..1
-  /** Side the artwork sits on in wide layouts: -1 left, 0 centre, 1 right. */
-  side: -1 | 0 | 1
-  /** Camera shot: orbit yaw/pitch (radians), dolly distance multiplier, roll. */
-  shot: { yaw: number; pitch: number; dolly: number; roll: number }
 }
 
-export const ENVIRONMENTS: readonly Environment[] = [
+/**
+ * A chapter is one independent scene in the director's sequence. Order here
+ * is the order of the film. Each id maps to a scene in src/gl/scenes/ and a
+ * section in App.tsx.
+ */
+export interface Chapter {
+  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'believe' | 'becoming'
+  /** Short name for the chapter navigation. */
+  nav: string
+  palette: Palette
+  /** How this chapter is touched (shown as a quiet cue; empty = none). */
+  interaction: string
+  /** Movements within the chapter, stepped through by the director (default 1). */
+  beats?: number
+}
+
+export const CHAPTERS: readonly Chapter[] = [
   {
-    id: 'opening',
-    art: 'color',
-    presence: 1,
-    sky: ['#f3eee2', '#e6dece'],
-    ink: '#161613',
-    accent: '#e7137d',
-    flow: 0.9,
-    dust: 0.55,
-    side: 1,
-    shot: { yaw: -0.1, pitch: 0.03, dolly: 1, roll: 0 },
+    id: 'film',
+    nav: 'Opening film',
+    palette: { bg: '#0a0a09', wallTop: '#0a0a09', wallBottom: '#0a0a09', ink: '#eee9dc', accent: '#e7137d' },
+    interaction: '',
+  },
+  {
+    id: 'awakening',
+    nav: 'Awakening',
+    palette: { bg: '#e6dece', wallTop: '#f3eee2', wallBottom: '#e3dac8', ink: '#161613', accent: '#e7137d' },
+    interaction: 'Move to look around',
   },
   {
     id: 'prologue',
-    art: 'color',
-    presence: 0,
-    sky: ['#1d1e1a', '#0d0d0b'],
-    ink: '#eee9dc',
-    accent: '#f31183',
-    flow: 1.4,
-    dust: 1,
-    side: 0,
-    shot: { yaw: 0, pitch: -0.02, dolly: 0.9, roll: 0 },
+    nav: 'Prologue',
+    palette: { bg: '#0d0d0b', wallTop: '#1d1e1a', wallBottom: '#0d0d0b', ink: '#eee9dc', accent: '#f31183' },
+    interaction: 'Move to steer through the words',
+  },
+  {
+    id: 'beginning',
+    nav: 'The Beginning',
+    palette: { bg: '#cbb795', wallTop: '#f1e5cc', wallBottom: '#cdb48d', ink: '#2b2016', accent: '#b0532a' },
+    interaction: 'Scroll for the next movement',
+    beats: 5,
   },
   {
     id: 'create',
-    art: 'color',
-    presence: 1,
-    sky: ['#1a2768', '#0c1238'],
-    ink: '#ffffff',
-    accent: '#f31183',
-    flow: 1.1,
-    dust: 0.7,
-    side: -1,
-    shot: { yaw: 0.11, pitch: 0.02, dolly: 1, roll: 0 },
+    nav: 'I create',
+    palette: { bg: '#0c1238', wallTop: '#1a2768', wallBottom: '#0c1238', ink: '#ffffff', accent: '#f31183' },
+    interaction: 'Drag to walk around the work',
   },
   {
     id: 'listen',
-    art: 'ink',
-    presence: 1,
-    sky: ['#e9e3d6', '#d4cab7'],
-    ink: '#191a17',
-    accent: '#3b3a35',
-    flow: 0.55,
-    dust: 0.35,
-    side: 1,
-    shot: { yaw: -0.12, pitch: -0.025, dolly: 1, roll: 0 },
+    nav: 'I listen',
+    palette: { bg: '#d4cab7', wallTop: '#ece6da', wallBottom: '#d4cab7', ink: '#191a17', accent: '#3b3a35' },
+    interaction: 'Touch the string',
   },
   {
     id: 'explore',
-    art: 'ornament',
-    presence: 1,
-    sky: ['#e5ecb2', '#c7d38a'],
-    ink: '#1d2412',
-    accent: '#b3261e',
-    flow: 0.7,
-    dust: 0.45,
-    side: -1,
-    shot: { yaw: 0.12, pitch: 0.03, dolly: 1, roll: 0 },
+    nav: 'I explore',
+    palette: { bg: '#c7d38a', wallTop: '#e5ecb2', wallBottom: '#c2cf84', ink: '#1d2412', accent: '#b3261e' },
+    interaction: 'Move the light across the wall',
   },
   {
     id: 'believe',
-    art: 'king',
-    presence: 1,
-    sky: ['#24160e', '#0c0705'],
-    ink: '#f4db9e',
-    accent: '#f2a93b',
-    flow: 0.45,
-    dust: 0.8,
-    side: 1,
-    shot: { yaw: -0.1, pitch: -0.03, dolly: 1, roll: 0 },
+    nav: 'I believe',
+    palette: { bg: '#0c0705', wallTop: '#2a1a10', wallBottom: '#0c0705', ink: '#f4db9e', accent: '#f2a93b' },
+    interaction: 'Stay a while',
   },
   {
     id: 'becoming',
-    art: 'color',
-    presence: 1,
-    sky: ['#f3eee2', '#e2d8c4'],
-    ink: '#161613',
-    accent: '#e7137d',
-    flow: 1.25,
-    dust: 0.9,
-    side: 1,
-    shot: { yaw: -0.08, pitch: 0.05, dolly: 1.08, roll: 0 },
+    nav: 'Still becoming',
+    palette: { bg: '#e2d8c4', wallTop: '#f3eee2', wallBottom: '#e0d6c1', ink: '#161613', accent: '#e7137d' },
+    interaction: 'Choose a work to return to it',
   },
 ]
 
-export const ENV_INDEX = Object.fromEntries(ENVIRONMENTS.map((e, i) => [e.id, i])) as Record<string, number>
+export type ChapterId = Chapter['id']
+export const CHAPTER_INDEX = Object.fromEntries(CHAPTERS.map((c, i) => [c.id, i])) as Record<ChapterId, number>
+
+/**
+ * The opening film. The architecture is complete; the footage is not.
+ * Add the artist's own Arizona landscape clips here (place files in
+ * public/film/). Never substitute stock or generated footage.
+ *
+ * - sources: ordered by preference; `media` selects per viewport
+ *   (e.g. '(max-width: 700px)' for a portrait cut).
+ * - poster: first frame as an image, shown before playback and for reduced motion.
+ * - Until sources exist the film chapter is a typographic title sequence and
+ *   says so on screen.
+ */
+export const FILM = {
+  sources: [] as { src: string; type: string; media?: string }[],
+  poster: null as string | null,
+  credit: '',
+  /** Length of the title sequence when there is no footage (seconds). */
+  titleSequence: 9,
+}
+
+/**
+ * Soundtrack for the audiovisual engine. Must be an original recording or
+ * appropriately licensed, and served from this origin (the analyser cannot
+ * read cross-origin audio). `cues` maps a chapter to a start time (seconds).
+ * Empty until a cleared track is supplied; the Spotify embed below is
+ * independent and cannot be analysed.
+ */
+export const SOUNDTRACK = {
+  src: null as string | null,
+  title: '',
+  credit: '',
+  cues: {} as Partial<Record<ChapterId, number>>,
+}
+
+/**
+ * Chapter II — The Beginning. Author's handoff (docs/chapter-02/), carried
+ * verbatim: five movements, each with an on-screen line and its passage of
+ * the complete first-person text. Canonical source: chapter-02.json.
+ * No media was supplied: the chapter is text-first by design, and must never
+ * present atmospheric references as real childhood footage.
+ */
+export interface Movement {
+  id: string
+  label: string
+  title: string
+  line: string
+  paragraphs: string[]
+}
+export const CHAPTER_II = chapterII as {
+  id: string
+  roman: string
+  title: string
+  subtitle: string
+  author: string
+  soundtrack: { artist: string; track: string; mode: string }
+  paragraphs: string[]
+  movements: Movement[]
+}
 
 /** The four works of Phase 01, in story order — copy verbatim. */
 export const WORKS = [
   {
-    env: 'create',
+    chapter: 'create' as ChapterId,
     art: 'color' as ArtworkId,
     label: 'Color / movement',
     words: 'I create.',
     copy: 'Art gives me another language. Color, movement and sound are ways of expressing things I cannot always put into words.',
   },
   {
-    env: 'listen',
+    chapter: 'listen' as ChapterId,
     art: 'ink' as ArtworkId,
     label: 'Ink / stillness',
     words: 'I listen.',
     copy: 'There is beauty in the space between things. The silence between guitar notes. The quiet of a line on paper.',
   },
   {
-    env: 'explore',
+    chapter: 'explore' as ChapterId,
     art: 'ornament' as ArtworkId,
     label: 'Form / identity',
     words: 'I explore.',
     copy: 'I am an artist, a musician and a designer. I want to keep discovering what those disciplines can become together.',
   },
   {
-    env: 'believe',
+    chapter: 'believe' as ChapterId,
     art: 'king' as ArtworkId,
     label: 'Faith / devotion',
     words: 'I believe.',
@@ -214,9 +248,9 @@ export const WORKS = [
 ] as const
 
 export const SPOTIFY = {
-  title: 'Kazukii Spotify playlist',
+  title: 'Kazukii on Spotify',
   src: 'https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO33Sjvj',
-  note: 'Playback is independent of the visual sequence.',
+  note: 'Kazukii’s music, streamed by Spotify. It plays independently: streaming audio cannot be analysed, so it does not drive the exhibition.',
 }
 
 export const STUDIO_URL = 'https://nnart.co'

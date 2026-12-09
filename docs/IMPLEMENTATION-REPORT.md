@@ -3,7 +3,79 @@
 Branch: `phase-02-living-pigments` (from `main` @ `2bf75b4`, Phase 01 The Awakening), built on top of the earlier branch commit `29c68d2`.
 Audience: ChatGPT (review), Niels Nielsen (creative sign-off).
 
-## 0. Rendering and art-direction correction (current state; awaiting approval)
+## A. Creative architecture reset + Chapter II (current state; awaiting review)
+
+BECOMING is no longer a scrolling page. It is a directed sequence of nine
+chapters on one persistent WebGL canvas, and every chapter is also complete,
+accessible HTML. The artwork, the approved copy, the fidelity pipeline from §0,
+the Spotify embed and the docs were kept. The scroll layout, the prelude and
+the pigment/dust shaders were removed (`LivingPigments.tsx`, `prelude.ts`,
+`useChoreography`, `usePrelude`, `activeEnv`, `pigment.*`, `dust.*`).
+
+### What is implemented and working (with browser evidence)
+
+| # | Brief item | State | Evidence |
+|---|---|---|---|
+| 1 | Persistent Three.js environment, independent scenes | Working. One Canvas; nine `THREE.Scene`s with their own cameras, mounted via `createPortal`. Only live scenes render. | `docs/qa/sheet-1920x1080.jpg`, `sheet-1440x900@2x.jpg` |
+| 2 | Cinematic director | Working. `director.ts`: chapter + movement state, 2.6 s GSAP move (0.55 s reduced), queue, auto-advance, camera arrive/depart per scene. Wheel (momentum absorbed), touch, keys, reel, hash. | `evidence/report.json` (navigation, boundaries) |
+| 3 | Opening-film architecture for real Arizona footage | **Architecture only.** Video pipeline (shared `<video>` → VideoTexture, cover-fit, push-in, titles timed to the film's duration, auto-advance at the end) is proven with a generated test signal labelled "TEST SIGNAL – NOT FOOTAGE" (DEV-only `?film=`). In production `FILM.sources` is empty, so the film is a typographic title sequence with an on-screen slate saying the footage is not yet supplied. | `evidence/film-and-reduced.jpg` |
+| 4 | Multi-layer artwork environments | Working. Wall shader per chapter (palette, window light, horizon/water, shaft, spotlight with engraved pattern, cast shadows), dimensional type planes, colour-separation plates, strings — all behind or around the work, never on it. | sheets |
+| 5 | Organic transition shader | Working. Ink-stain front in the incoming palette with a slight pull of the outgoing frame; both scenes render to HalfFloat targets only during the move; settled chapters render straight to screen. | `evidence/transition.jpg` |
+| 6 | Spatial typography | Working. HTML text (SplitText masks, wipes, driven by the director, not scroll) plus canvas-text planes in depth (BE / COMING, prologue fragments, Chapter II numerals). | sheets |
+| 7 | Distinct composition + interaction per chapter | Working: Awakening *move to look around* (parallax between type layers); Prologue *steer through the words*; II *movements, strings*; I create *drag to walk around*; I listen *touch the string*; I explore *move the light*; I believe *stay a while* (stillness brightens the shaft); Still becoming *choose a work*. | `evidence/interaction.jpg` |
+| 8 | Cinematic chapter navigation | Working. Bottom reel with ticks/labels/prev/next, keys (arrows, PgUp/Dn, Space, Home/End, digits), deep links `#chapter`, `#beginning-N`, `aria-live` announcements. | report.json |
+| 9 | Audiovisual engine | **Engine working; no cleared music connected.** WebAudio analyser (rms/low/mid/high/onset) drives strings and the believe shaft; Karplus–Strong plucks; per-chapter soundtrack cues. Proven with a local file (`?audio=local`) and a generated test WAV. Kazukii on Spotify plays in the embed, independently — Spotify audio cannot be analysed or synchronised. | report.json (audio levels) |
+| 10 | Performance profiles, reduced motion, accessibility | Working. Quality tiers with PerformanceMonitor stepping (`?quality=` pins); reduced motion = demand rendering, 0.55 s dissolves, no film autoplay, starts at the Awakening; inert off-screen chapters; complete editorial edition (`?gl=off`). | `evidence/film-and-reduced.jpg`, `evidence/editorial-full-page.jpg`, `evidence/phone-390x844.jpg` |
+
+### Chapter II — The Beginning
+
+- Canonical text: `src/content/chapter-02.json` (verbatim from the author's
+  handoff; also `docs/chapter-02/`). Five movements: Roots, Discovery, Freedom,
+  The First Stage, Reflection — 29 paragraphs, all present in the DOM.
+- Each movement is a director *beat*: the camera, window light, water,
+  stage light and strings change within one room; only the movement's own
+  lines travel. ArrowDown/wheel steps through movements before leaving the
+  chapter; going back enters at movement 5. URLs `#beginning-1…5`.
+- Each movement shows its cinematic statement (`line`); the complete text is
+  one click away in "Read this passage" (no animation). The editorial edition
+  shows every paragraph inline.
+- Text-first: no photographs or footage were supplied and none were made.
+  The six strings (standard tuning) can be played in movements 2 and 5.
+- Soundtrack: "Kazukii — Take Your Time" shown as a reference only.
+- Archive corrected, not overwritten: `docs/chapters.js` and `docs/beats.json`
+  index 1 now say *six* (not thirteen) and are marked superseded;
+  `docs/ARCHIVE-NOTES.md` records why. Arrays stay aligned.
+
+### Fidelity (re-measured, `docs/qa/compare.json`)
+
+All works at or below native resolution: max magnification 0.960 at 1440×900@2
+(the clamp), 0.42–0.74 at 1920×1080@1. Flat-area error against the source is
+0.40–0.52/255 wherever flat areas exist. Edge error is the difference between
+mipmapped downsampling and the Lanczos reference; the warm bias on *I believe*
+(+7.9 in §0, +10 now at a slightly smaller scale) is the same effect.
+
+### Validation performed
+
+- `npm run build` scope: `tsc -b` clean; `oxlint` 0 warnings / 0 errors.
+- Headless Chromium + SwiftShader (software WebGL; no real GPU, so no
+  frame-rate claims): settled captures at 1920×1080@1, 1440×900@2,
+  390×844; behaviour script `docs/qa/evidence.cjs` (15 stages); no page errors.
+- Not done: real-GPU performance, Safari/iOS, screen-reader pass with a
+  human, Codespaces run (this was a cloud container).
+
+### Limitations and what is needed from the artist
+
+1. **Arizona footage** (original files) for the opening film. Until then the
+   film is honestly a title sequence.
+2. **Music**: Kazukii masters/stems *and* sync rights to drive the engine; or
+   other cleared audio. The Spotify embed stays independent.
+3. **High-resolution originals** (≥ 2400 px on the long side) — today's files
+   cap the works at ~0.4–0.7 of the screen height.
+4. Optional authorised media for Chapter II (photos, recordings); the chapter
+   works without them.
+5. Not deployed publicly; not merged to `main`.
+
+## 0. Rendering and art-direction correction (approved basis; superseded in layout by §A)
 
 ChatGPT's audit of the exported bundle found that the first Phase 02 build
 treated the artwork as raw material for effects. This revision reverses that.
