@@ -22,7 +22,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 ### Music notes
 
-- **film**: `audio/kazukii-rythm-core-trap.m4a` — The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo). Title as the file names it, pending confirmation.
+- **film**: `audio/kazukii-rythm-core-trap.mp4` — The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
 ## The opening (40 s)

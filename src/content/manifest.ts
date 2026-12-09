@@ -306,13 +306,13 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   film: {
     id: 'film',
     music: {
-      src: 'audio/kazukii-rythm-core-trap.m4a',
+      src: 'audio/kazukii-rythm-core-trap.mp4',
       status: 'ready',
       artist: KAZUKII,
       title: 'Rythm core trap',
       from: 0,
       loop: false,
-      note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo). Title as the file names it, pending confirmation.',
+      note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.',
     },
     works: OPENING.works,
     video: OPENING.footage,

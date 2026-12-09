@@ -33,7 +33,7 @@ sync, fades out on leaving); I believe at both sizes; no console errors. Fidelit
 Jesus is King now changes by design while live; compare it with motion off.
 
 Limitations: no footage, no ambience, eight scenes without music yet; real-GPU
-performance not measured here; the bundled track is 5.4 MB (AAC 252 kbps, copied
+performance not measured here; the bundled track is 5.4 MB (AAC 252 kbps in an audio-only .mp4, copied
 unchanged — a smaller web encode is possible if the artist wants it).
 
 ## B. The collection and the Arizona paintings (from nnart.co)
