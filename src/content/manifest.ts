@@ -1,0 +1,397 @@
+/**
+ * BECOMING — the cinematic asset manifest.
+ *
+ * One record of every scene the director can show: what it is made of, how
+ * it moves, what it sounds like, and — for each asset — whether it exists.
+ * Scenes read their choreography from here; docs/ASSET-MANIFEST.md is written
+ * from it (docs/qa/manifest.cjs), so the record and the running site cannot
+ * drift apart.
+ *
+ * Status, strictly:
+ *   ready      the file exists in this repository and is shown
+ *   proposed   built here from the artist's own material, shown, awaiting the artist's review
+ *   missing    the slot exists and is wired; no file has been supplied — nothing stands in for it
+ *   reference  named by the artist as a reference only (no rights, never bundled)
+ *   withheld   exists, deliberately not shown until the artist approves it
+ *
+ * No AI-generated, stock or invented footage, imagery or sound is listed as
+ * ready, because none exists here. A `missing` video slot means exactly that:
+ * the environment is built from light, type and the artist's works until
+ * footage is supplied.
+ */
+import chapterII from './chapter-02.json'
+import { ARTWORKS, ARIZONA_IDS, CHAPTERS, COLLECTION_IDS, type ArtworkId, type ChapterId } from './story'
+import { PALETTES } from './palettes'
+
+export type Status = 'ready' | 'proposed' | 'missing' | 'reference' | 'withheld'
+
+export interface MediaSlot {
+  src: string | null
+  /** A portrait cut for phones, if different. */
+  mobile?: string | null
+  poster?: string | null
+  status: Status
+  note: string
+}
+
+export interface Treatment {
+  /** What happens around the work. The work itself is never altered. */
+  description: string
+  status: Status
+}
+
+// ---------------------------------------------------------------------------
+// The opening: one continuous sequence, five movements (seconds from start).
+
+export interface OpeningMovement {
+  id: string
+  name: string
+  from: number
+  to: number
+  /** What the frame shows (and what it is made of). */
+  picture: string
+  /** Typography cue: the HTML card shown in this movement, if any. */
+  card: string | null
+}
+
+export const OPENING = {
+  length: 40,
+  movements: [
+    { id: 'silence', name: 'Silence', from: 0, to: 4, picture: 'Darkness. A first warmth gathers low in the frame.', card: null },
+    {
+      id: 'landscape',
+      name: 'The Arizona landscape',
+      from: 4,
+      to: 17,
+      picture: "The artist's three Arizona desert paintings, one after another, each in a dawn light read from its own colours. Paintings, never presented as footage.",
+      card: 'Niels Nielsen',
+    },
+    {
+      id: 'pigment',
+      name: 'Landscape into pigment',
+      from: 17,
+      to: 25,
+      picture: 'The last desert painting gives way as pigment: the paint of one work flows into the paint of the next.',
+      card: 'An interactive autobiography',
+    },
+    {
+      id: 'emergence',
+      name: 'The work emerges',
+      from: 25,
+      to: 34,
+      picture: 'The colour portrait, settled and untouched, alive in the light of its own magenta and yellow.',
+      card: null,
+    },
+    { id: 'title', name: 'BECOMING', from: 34, to: 40, picture: 'The title, then the exhibition opens on the same work.', card: 'BECOMING' },
+  ] satisfies OpeningMovement[],
+  /** The footage slot: the artist's own Arizona landscape film. */
+  footage: {
+    src: null,
+    mobile: null,
+    poster: null,
+    status: 'missing',
+    note: "The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement; the paintings remain for the pigment passage.",
+  } satisfies MediaSlot,
+  works: ['az01', 'az02', 'az03', 'color'] as ArtworkId[],
+}
+
+/** Which opening movement a time (seconds) falls in. */
+export function openingMovement(seconds: number) {
+  const m = OPENING.movements
+  for (let i = 0; i < m.length; i++) if (seconds < m[i].to) return i
+  return m.length - 1
+}
+
+// ---------------------------------------------------------------------------
+// Chapter II: six environments. The text is the author's (chapter-02.json),
+// shown complete, one passage at a time. Each passage is a director beat.
+
+export interface Environment {
+  id: string
+  /** The environment's name, as the artist gave it in the production directive. */
+  name: string
+  /** Heading: the approved package title, or a verbatim phrase of the text. */
+  title: string
+  titleSource: 'package' | 'excerpt'
+  /** Opening line for the environment's first card (package line), if any. */
+  line: string | null
+  /** Paragraph indices of chapter-02.json, grouped into passages (one beat each). */
+  passages: number[][]
+  /** Visual world: built from light, the room and the strings (no imagery invented). */
+  world: string
+  /** Typographic register of the passage text. */
+  type: 'chapel' | 'bedroom' | 'hymn' | 'shore' | 'stage' | 'echo'
+  video: MediaSlot
+  ambience: MediaSlot
+  /** Package art direction, for whoever supplies footage. */
+  direction: string
+}
+
+const P = chapterII.movements
+const noFootage = (what: string): MediaSlot => ({ src: null, mobile: null, poster: null, status: 'missing', note: `${what} Never substitute stock, generated or reconstructed childhood footage.` })
+const noSound = (what: string): MediaSlot => ({ src: null, status: 'missing', note: `${what} Plays only when an original or cleared recording is supplied.` })
+
+export const ENVIRONMENTS: Environment[] = [
+  {
+    id: 'pastors-son',
+    name: 'The pastor’s son',
+    title: P[0].title,
+    titleSource: 'package',
+    line: P[0].line,
+    passages: [[0], [1], [2]],
+    world: 'A quiet church interior suggested by light alone: three tall arched windows laid across a warm wall, the morning moving slowly through them.',
+    type: 'chapel',
+    video: noFootage('Church interior: the artist’s own footage or photographs, if they exist.'),
+    ambience: noSound('Room tone of an empty church.'),
+    direction: P[0].artDirection,
+  },
+  {
+    id: 'six-years-old',
+    name: 'Six years old',
+    title: P[1].title,
+    titleSource: 'package',
+    line: P[1].line,
+    passages: [[3], [4], [5], [6, 7]],
+    world: 'A bedroom window. Its light crosses the wall as the afternoon passes; six strings appear across the room and can be played.',
+    type: 'bedroom',
+    video: noFootage('Guitar, strings and wood in a child’s room: authentic or licensed media only.'),
+    ambience: noSound('An afternoon room, a guitar being played.'),
+    direction: P[1].artDirection,
+  },
+  {
+    id: 'music-and-faith',
+    name: 'Music and faith',
+    title: 'Where two important parts of my life came together',
+    titleSource: 'excerpt',
+    line: null,
+    passages: [[8], [9]],
+    world: 'The church light returns, and the strings hang in it: the two worlds in one room. The strings sound when touched.',
+    type: 'hymn',
+    video: noFootage('Worship music at his father’s church.'),
+    ambience: noSound('A congregation room, guitar.'),
+    direction: 'Church light and guitar together; no reconstructed services or congregations.',
+  },
+  {
+    id: 'by-the-ocean',
+    name: 'Somewhere by the ocean',
+    title: P[2].title,
+    titleSource: 'package',
+    line: P[2].line,
+    passages: [[10], [11], [12, 13]],
+    world: 'The room opens to the water: a soft horizon below, and window light sliding past along the wall like the view from a moving bus.',
+    type: 'shore',
+    video: noFootage('Coastal bus-window view, open ocean, surf.'),
+    ambience: noSound('Surf, wind, a bus.'),
+    direction: P[2].artDirection,
+  },
+  {
+    id: 'first-stage',
+    name: 'The first stage',
+    title: P[3].title,
+    titleSource: 'package',
+    line: P[3].line,
+    passages: [[14], [15, 16], [17, 18], [19]],
+    world: 'The room goes dark. A single stage light from above; the strings lit beneath it.',
+    type: 'stage',
+    video: noFootage('Stage light and guitar performance — never a fabricated historical concert.'),
+    ambience: noSound('A hall before a concert.'),
+    direction: P[3].artDirection,
+  },
+  {
+    id: 'boy-within',
+    name: 'The boy within',
+    title: P[4].title,
+    titleSource: 'package',
+    line: P[4].line,
+    passages: [[20], [21, 22], [23], [24, 25], [26, 27, 28]],
+    world: 'The bedroom window again, in the low sun of late day, and the strings, still. At the last words the light settles towards the next chapter.',
+    type: 'echo',
+    video: noFootage('Intimate guitar detail and stillness.'),
+    ambience: noSound('Quiet room tone.'),
+    direction: P[4].artDirection,
+  },
+]
+
+/** One beat of Chapter II: an environment's opening card, or a passage of text. */
+export interface Step {
+  env: number
+  /** -1 for the environment's opening card (title and line). */
+  passage: number
+  paragraphs: number[]
+}
+
+export const CHAPTER_II_STEPS: Step[] = ENVIRONMENTS.flatMap((e, env) => [
+  ...(e.line ? [{ env, passage: -1, paragraphs: [] as number[] }] : []),
+  ...e.passages.map((paragraphs, passage) => ({ env, passage, paragraphs })),
+])
+
+/** The first beat of each environment. */
+export const ENVIRONMENT_STARTS = ENVIRONMENTS.map((_, env) => CHAPTER_II_STEPS.findIndex((s) => s.env === env))
+
+/** Reading time for a step at a calm pace (~170 words a minute), in seconds. */
+export function readingTime(step: Step) {
+  if (step.passage < 0) return 7
+  const words = step.paragraphs.reduce((n, i) => n + chapterII.paragraphs[i].split(/\s+/).length, 0)
+  return Math.max(6, 3 + words / 2.8)
+}
+
+// Every paragraph appears exactly once, in order: the complete text.
+if (import.meta.env.DEV) {
+  const all = CHAPTER_II_STEPS.flatMap((s) => s.paragraphs)
+  if (CHAPTER_II_STEPS.length !== (CHAPTERS.find((c) => c.id === 'beginning')?.beats ?? 0)) console.error('CHAPTERS.beginning.beats must equal CHAPTER_II_STEPS.length', CHAPTER_II_STEPS.length)
+  if (all.length !== chapterII.paragraphs.length || all.some((p, i) => p !== i)) console.error('Chapter II steps do not cover the text in order', all)
+}
+
+// ---------------------------------------------------------------------------
+// Every work: where it hangs and how it lives. The work is never altered.
+
+const STORY_TREATMENT: Partial<Record<ArtworkId, Treatment>> = {
+  color: {
+    description: 'Opening: emerges from the pigment of the last desert painting and stands in a light of its own magenta and yellow. Awakening: hung alone; the room turns with the visitor’s gaze. I create: walk around it.',
+    status: 'proposed',
+  },
+  ink: { description: 'I listen: a single string across the room, sounding when touched; the room answers the sound.', status: 'proposed' },
+  ornament: { description: 'I explore: a raking light the visitor moves reveals a pattern engraved in the wall.', status: 'proposed' },
+  king: {
+    description: 'I believe — alive, at the artist’s request: the figure in the oval breathes and leans towards the visitor, the halo’s rays turn behind the head, the sunburst at the foot turns the other way, a glint crosses the lettering, the stars catch the light; a shaft of light from above gathers while the visitor stays. Only the poster’s own pixels; still in reduced motion.',
+    status: 'proposed',
+  },
+  lion: { description: 'I believe: a cut-out hung without a mount beside Jesus is King, in the same shaft of light (placed at the artist’s request).', status: 'proposed' },
+}
+
+export function treatmentOf(id: ArtworkId): Treatment {
+  const story = STORY_TREATMENT[id]
+  if (story) return story
+  const p = PALETTES[id]
+  if ((ARIZONA_IDS as string[]).includes(id))
+    return { description: `Opening: hung in the dark as dawn comes up in its own ${p.colors[0]} / ${p.colors[1]}; the last of the three flows into the colour portrait as pigment.`, status: 'proposed' }
+  return {
+    description: `Collection wall: chosen, its light pool takes the work’s own colours (${p.colors[0]}, ${p.colors[1]}) from the side its light comes from, breathing slowly; in the viewer, the room takes the same colours.`,
+    status: 'proposed',
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Scenes: one per chapter, in the director's order.
+
+/** A scene's music: a Kazukii track, played only when supplied and cleared by the artist. */
+export interface MusicSlot extends MediaSlot {
+  artist: string
+  title: string
+  /** Where in the track the scene starts (seconds). */
+  from: number
+  /** Keep the track running past the scene's end (the next scene's music crossfades in). */
+  loop: boolean
+}
+
+const KAZUKII = 'Kazukii'
+const noMusic = (scene: string): MusicSlot => ({ src: null, status: 'missing', artist: KAZUKII, title: '', from: 0, loop: true, note: `A Kazukii track for ${scene}: to be chosen and supplied by the artist.` })
+
+export interface SceneRecord {
+  id: ChapterId
+  music: MusicSlot
+  works: ArtworkId[]
+  video: MediaSlot
+  ambience: MediaSlot
+  camera: string
+  typography: string
+  transition: { duration: number; reduced: number; kind: string }
+  /** Chapters whose assets are warmed when this one is on screen. */
+  preload: ChapterId[]
+}
+
+const T = { duration: 2.6, reduced: 0.55, kind: 'Ink: the next scene spreads from where the visitor acted, with a camera move.' }
+
+export const SCENES: Record<ChapterId, SceneRecord> = {
+  film: {
+    id: 'film',
+    music: {
+      src: 'audio/kazukii-rythm-core-trap.m4a',
+      status: 'ready',
+      artist: KAZUKII,
+      title: 'Rythm core trap',
+      from: 0,
+      loop: false,
+      note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo). Title as the file names it, pending confirmation.',
+    },
+    works: OPENING.works,
+    video: OPENING.footage,
+    ambience: noSound('Desert wind at dawn.'),
+    camera: 'A slow push towards each work across the forty seconds; still in reduced motion.',
+    typography: 'Three title cards in the open dark; the BECOMING title last.',
+    transition: T,
+    preload: ['awakening'],
+  },
+  awakening: {
+    id: 'awakening',
+    music: noMusic('the Awakening'),
+    works: ['color'],
+    video: noFootage('None planned.'),
+    ambience: noSound('None planned.'),
+    camera: 'Rest, with parallax that follows the visitor.',
+    typography: 'A masked display title; a single line of intro.',
+    transition: T,
+    preload: ['prologue', 'beginning'],
+  },
+  prologue: {
+    id: 'prologue',
+    music: noMusic('the Prologue'),
+    works: [],
+    video: noFootage('None planned.'),
+    ambience: noSound('None planned.'),
+    camera: 'Steered by the visitor through dimensional words.',
+    typography: 'Words set in space.',
+    transition: T,
+    preload: ['beginning'],
+  },
+  beginning: {
+    id: 'beginning',
+    music: noMusic('Chapter II (or one per environment)'),
+    works: [],
+    video: noFootage('Per environment — see ENVIRONMENTS.'),
+    ambience: noSound('Per environment — see ENVIRONMENTS.'),
+    camera: 'Per environment: a camera move inside one room, never a cut.',
+    typography: 'Per environment: chapel, bedroom, hymn, shore, stage, echo.',
+    transition: T,
+    preload: ['create'],
+  },
+  create: { id: 'create', music: noMusic('I create'), works: ['color'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: noMusic('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  explore: { id: 'explore', music: noMusic('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  believe: { id: 'believe', music: noMusic('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  becoming: {
+    id: 'becoming',
+    music: noMusic('Still becoming'),
+    works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
+    video: noFootage('None planned.'),
+    ambience: noSound('None planned.'),
+    camera: 'The story works, then a sideways walk along four bays of the collection.',
+    typography: 'A closing line; quiet captions in the viewer.',
+    transition: T,
+    preload: [],
+  },
+}
+
+/** The soundtrack slot (the engine plays only this, when supplied and cleared). */
+export const MUSIC = {
+  reference: { artist: chapterII.soundtrack.artist, track: chapterII.soundtrack.track, status: 'reference' as Status, note: 'Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.' },
+}
+
+/** The track each chapter plays (null: none supplied yet). Read by the audio engine. */
+export const sceneMusic = (index: number) => {
+  const music = SCENES[CHAPTERS[index]?.id]?.music
+  return music?.src && music.status === 'ready' ? music : null
+}
+
+export const WITHHELD = [{ file: 'inri.webp', note: 'Phase 01 decision; also nnart slot.06. Shown only when the artist approves it by name.', status: 'withheld' as Status }]
+
+/** Images a scene needs, for warming the cache ahead of a transition. */
+export function imagesOf(id: ChapterId) {
+  return SCENES[id].works.map((w) => ARTWORKS[w].file)
+}
+
+export const CHAPTER_IDS = CHAPTERS.map((c) => c.id)
+
+if (import.meta.env.DEV) {
+  ;(window as unknown as { __manifest: unknown }).__manifest = { OPENING, ENVIRONMENTS, CHAPTER_II_STEPS, SCENES, MUSIC, WITHHELD, treatments: Object.fromEntries(Object.keys(ARTWORKS).map((id) => [id, treatmentOf(id as ArtworkId)])) }
+}

@@ -7,6 +7,10 @@
  *                                         └─▶ levels (read every frame by scenes)
  *
  * Sources:
+ * - Scene music (content/manifest.ts SCENES[].music): a Kazukii track per
+ *   scene, supplied and cleared by the artist. Moving to another scene
+ *   crossfades to its track (or to silence, if it has none yet). The
+ *   opening's track follows the opening's clock, so pausing holds it.
  * - SOUNDTRACK (content/story.ts): an original or licensed track served from
  *   this origin, with per-chapter cue points the director follows.
  * - A recording the artist chooses on their own machine (?audio=local), for
@@ -17,7 +21,13 @@
  * Nothing makes a sound until the visitor turns Sound on (a user gesture, as
  * browsers require). The Spotify embed is separate and is never analysed.
  */
-import { CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
+import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
+import { sceneMusic, type MusicSlot } from '../content/manifest'
+import { director } from '../director/director'
+import { film } from '../film/film'
+
+const BASE = ART_BASE.replace(/artwork\/$/, '')
+const FADE = 1.4 // seconds, scene to scene
 
 export interface Levels {
   /** Overall loudness, 0..1 (smoothed RMS). */
@@ -42,6 +52,11 @@ class AudioEngine {
   private trackUrl: string | null = null
   private cues: Partial<Record<ChapterId, number>> = {}
   private listeners = new Set<Listener>()
+  /** Scene music: one element per track, each with its own fader. */
+  private scenes = new Map<string, { el: HTMLAudioElement; gain: GainNode; music: MusicSlot }>()
+  private sceneSrc: string | null = null
+  private sceneIndex = -1
+  private held = false
 
   enabled = false
   /** Name of what is playing, for the UI. */
@@ -78,6 +93,8 @@ class AudioEngine {
     this.bus!.gain.setTargetAtTime(1, this.ctx.currentTime, 0.1)
     this.enabled = true
     if (this.track) void this.track.play().catch(() => {})
+    this.sceneSrc = null
+    this.followScene(director.to)
     this.notify()
   }
 
@@ -85,8 +102,74 @@ class AudioEngine {
     if (!this.ctx || !this.bus) return
     this.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
     this.track?.pause()
+    this.scenes.forEach((s) => s.el.pause())
+    this.sceneSrc = null
     this.enabled = false
     this.notify()
+  }
+
+  /**
+   * The music of a scene: crossfade to its track, or fade to silence. Called
+   * on every director change; idempotent.
+   */
+  followScene(index: number) {
+    this.sceneIndex = index
+    const music = sceneMusic(index)
+    const src = music ? BASE + music.src : null
+    if (!this.ctx || !this.bus || !this.enabled || src === this.sceneSrc) return
+    const now = this.ctx.currentTime
+    for (const [key, s] of this.scenes) {
+      if (key === src) continue
+      s.gain.gain.cancelScheduledValues(now)
+      s.gain.gain.setTargetAtTime(0, now, FADE / 4)
+      window.setTimeout(() => this.sceneSrc !== key && s.el.pause(), FADE * 1000 + 200)
+    }
+    this.sceneSrc = src
+    if (!music || !src) {
+      this.source = null
+      this.notify()
+      return
+    }
+    let s = this.scenes.get(src)
+    if (!s) {
+      const el = new Audio()
+      el.src = src
+      el.loop = music.loop
+      el.preload = 'auto'
+      const gain = this.ctx.createGain()
+      gain.gain.value = 0
+      this.ctx.createMediaElementSource(el).connect(gain)
+      gain.connect(this.bus)
+      s = { el, gain, music }
+      this.scenes.set(src, s)
+    }
+    // The opening's track runs on the opening's clock; others start at their cue.
+    const at = CHAPTERS[index]?.id === 'film' ? film.seconds() : music.from
+    if (Math.abs(s.el.currentTime - at) > 0.3) s.el.currentTime = at
+    s.gain.gain.cancelScheduledValues(now)
+    s.gain.gain.setTargetAtTime(1, now, FADE / 4)
+    if (!director.paused) void s.el.play().catch(() => {})
+    this.source = `${music.artist} — ${music.title}`
+    this.notify()
+  }
+
+  /** The playback control: hold or resume the scene's music with the picture. */
+  hold(paused: boolean) {
+    if (paused === this.held) return
+    this.held = paused
+    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (!s || !this.enabled) return
+    if (paused) s.el.pause()
+    else {
+      if (CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
+      void s.el.play().catch(() => {})
+    }
+  }
+
+  /** The opening restarted: its music starts again with it. */
+  restartScene() {
+    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (s && CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
   }
 
   /** Attach a track (same-origin URL or object URL). Cues map chapters to seconds. */

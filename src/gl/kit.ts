@@ -145,6 +145,8 @@ export interface Mount {
   w: number
   h: number
   center: THREE.Vector3
+  /** The art material's uniforms (a living work drives its own here). */
+  uniforms: Record<string, THREE.IUniform>
   update(camera: THREE.Camera, center: THREE.Vector3, w: number, h: number): void
   /** Swap in a texture loaded after the mount was made. */
   setTexture(texture: THREE.Texture): void
@@ -155,12 +157,17 @@ export interface Mount {
 const debugRects: Record<string, unknown> = {}
 if (import.meta.env.DEV) (window as unknown as { __rects: unknown }).__rects = debugRects
 
-export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: string): Mount {
+/**
+ * `life`: an artist-approved living treatment (a fragment shader with extra
+ * uniforms) drawn in place of the plain single-sample art shader.
+ */
+export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: string, life?: { fragment: string; uniforms: Record<string, THREE.IUniform> }): Mount {
   const a = ARTWORKS[art]
   const artMat = new THREE.ShaderMaterial({
     vertexShader: shaders.art.vertex,
-    fragmentShader: shaders.art.fragment,
-    uniforms: { uMap: { value: texture }, uCrop: { value: new THREE.Vector4(...a.crop) } },
+    fragmentShader: life?.fragment ?? shaders.art.fragment,
+    uniforms: { uMap: { value: texture }, uCrop: { value: new THREE.Vector4(...a.crop) }, uCutout: { value: 'cutout' in a && a.cutout ? 1 : 0 }, ...life?.uniforms },
+    transparent: 'cutout' in a && !!a.cutout,
   })
   const edgeMat = new THREE.ShaderMaterial({
     vertexShader: shaders.edge.vertex,
@@ -172,6 +179,8 @@ export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: str
   edge.position.z = -PANEL_DEPTH / 2 - 0.002
   const group = new THREE.Group()
   group.add(edge, plane)
+  // A cut-out hangs without a mount: no panel edge behind it.
+  edge.visible = !('cutout' in a && a.cutout)
 
   let el: HTMLElement | null = null
   const last = [0, 0, 0, 0]
@@ -183,6 +192,7 @@ export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: str
     w: 1,
     h: 1,
     center: new THREE.Vector3(),
+    uniforms: artMat.uniforms,
     update(camera, center, w, h) {
       mount.w = w
       mount.h = h
@@ -248,11 +258,16 @@ export interface Wall {
     uShadowOffset: { value: THREE.Vector2 }
     uShadow: { value: number }
     uPool: { value: THREE.Vector4 }
+    uPoolColor: { value: THREE.Color }
     uSpot: { value: THREE.Vector4 }
     uPattern: { value: number }
     uShaft: { value: THREE.Vector4 }
     uWindow: { value: THREE.Vector4 }
     uWindowGain: { value: number }
+    uWindowColor: { value: THREE.Color }
+    uSlide: { value: THREE.Vector2 }
+    uArch: { value: THREE.Vector4 }
+    uArchGain: { value: number }
     uHorizon: { value: THREE.Vector4 }
     uSea: { value: THREE.Color }
     uTime: { value: number }
@@ -275,11 +290,16 @@ export function createWall(palette: Palette, opts: { span?: number; light?: numb
     uShadowOffset: { value: SHADOW_OFFSET.clone() },
     uShadow: { value: 1 },
     uPool: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uPoolColor: { value: new THREE.Color(1, 1, 1) },
     uSpot: { value: new THREE.Vector4(0, 0, 1, 0) },
     uPattern: { value: 0 },
     uShaft: { value: new THREE.Vector4(0, 1, 10, 0) },
     uWindow: { value: new THREE.Vector4(0, 0, 1, 1) },
     uWindowGain: { value: 0 },
+    uWindowColor: { value: new THREE.Color(1, 1, 1) },
+    uSlide: { value: new THREE.Vector2(0, 0) },
+    uArch: { value: new THREE.Vector4(0, 0, 0.2, 1) },
+    uArchGain: { value: 0 },
     uHorizon: { value: new THREE.Vector4(0, 0.1, 0, 0) },
     uSea: { value: new THREE.Color('#9fb6bd') },
     uTime: { value: 0 },

@@ -3,6 +3,39 @@
 Branch: `phase-02-living-pigments` (from `main` @ `2bf75b4`, Phase 01 The Awakening), built on top of the earlier branch commit `29c68d2`.
 Audience: ChatGPT (review), Niels Nielsen (creative sign-off).
 
+## C. The Living Memoir — Master Cinematic Production Directive (2026-12-09)
+
+Built against the artist's directive "BECOMING — The Living Memoir". What
+exists now, and what does not:
+
+| Directive item | State |
+| --- | --- |
+| Centralised asset manifest | `src/content/manifest.ts`; `docs/ASSET-MANIFEST.md` generated from it. Every scene's music, video, ambience, works, camera, type, transitions and preload, each with a status (ready / proposed / missing / reference / withheld). |
+| Opening, 35–45 s, five movements | 40 s on a pausable clock: Silence → the three Arizona paintings in a dawn light read from their own colours → the last painting flows into the colour portrait as pigment (between works only) → the portrait, settled, in a light of its own colours → BECOMING, then the Awakening on the same work in the same place. Skip stays. Reduced motion: no camera travel, a plain dissolve instead of pigment flow. **Footage: still missing** — the paintings are shown as paintings and the slate says so. |
+| Chapter II, six environments | The pastor's son (three lancet windows of light), Six years old (a bedroom window crossing the wall as the afternoon passes; six playable strings), Music and faith (church light and strings together), Somewhere by the ocean (open water, window panes sliding past like a bus), The first stage (dark; one light from above), The boy within (the bedroom window in a lower sun). Built from light, the room and strings; **no footage exists and none is invented**. |
+| Complete story, no Read More | All 29 paragraphs, verbatim, in 26 passages (director beats, `#beginning-1…26`), each with its environment's typography. Paced reading while playing (≈170 wpm); Pause holds it; arrows, wheel, keys and the environment buttons always work. The `<details>` panel is gone. The editorial edition shows the whole text. |
+| Living-art treatment per work | Story works: their chapter treatments. Arizona paintings: dawn light in their own colours. Collection (37): a light pool in each work's own two colours, from the side its light comes from, breathing; the viewer takes the same colours (`content/palettes.ts`, read from the pixels). **Jesus is King: alive** at the artist's request (below). All marked *proposed* pending the artist's review. |
+| Music per scene (Kazukii) | Every scene has a music slot; the engine crossfades between them and Pause holds them. **Ready: the opening** — the artist's "Rythm core trap" (Launchpad export, 2:52; ownership confirmed by the artist). The other eight scenes: **missing** until the artist supplies tracks. Sound still starts only when the visitor turns it on (browsers require a gesture). |
+| I believe | The lion with the Star of David (artist's file, cut-out, lossless WebP) hangs beside Jesus is King in the same shaft of light. Jesus is King is alive: the figure breathes and leans towards the visitor, the halo's rays turn, the sunburst turns the other way, a glint crosses the lettering, the stars catch the light — only the poster's own pixels, no blur (`shaders.king`). Still in reduced motion. Evidence: `docs/qa/evidence/king-alive.mp4`. |
+| Playback controls | Pause/Play in the masthead and in Chapter II: holds the opening's pictures, cards, music and auto-advance, and the paced reading. |
+| Preloading | When a scene settles, the images of the scenes it leads to are warmed (`SCENES[].preload`). |
+| Video textures | The opening's footage path (VideoTexture) is unchanged and tested with a development clip; Chapter II video slots exist in the manifest but have no compositing path until footage is supplied. |
+| Environmental sound | Slots in the manifest, all **missing**; nothing is synthesised in their place. |
+
+Validation (headless Chromium, SwiftShader, dev server): opening at 1440×900 and
+390×844 (movements, cards, magnification ≤ 0.96 for the paintings, 0.54 for the
+portrait; pause holds the clock exactly; auto-advance to the Awakening); Chapter II
+at both sizes, all 26 beats (one passage visible at a time, hashes, environment
+typography, 34 text blocks = 29 paragraphs + 5 lines, no `<details>`, paced
+advance); music (plays in time with the opening clock, holds on Pause, resumes in
+sync, fades out on leaving); I believe at both sizes; no console errors. Fidelity
+(settle + compare, before the living poster): flat-area error 0.38–0.52/255.
+Jesus is King now changes by design while live; compare it with motion off.
+
+Limitations: no footage, no ambience, eight scenes without music yet; real-GPU
+performance not measured here; the bundled track is 5.4 MB (AAC 252 kbps, copied
+unchanged — a smaller web encode is possible if the artist wants it).
+
 ## B. The collection and the Arizona paintings (from nnart.co)
 
 At the artist's request, works from the studio site nnart.co were added.

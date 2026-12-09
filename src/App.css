@@ -335,6 +335,50 @@
   color: #eee9dcb0;
 }
 
+/* The opening's movements (data-phase): captions follow the work on screen. */
+.is-gl .film-card-landscape {
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+  font-size: clamp(12px, 1.05vw, 16px);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+.is-gl .film-card-pigment {
+  font-style: italic;
+}
+.is-gl .film-card-title {
+  font-family: var(--font-grotesk);
+  font-weight: 800;
+  font-size: clamp(48px, 6.4vw, 128px);
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+.is-gl .film-work {
+  inset: 0;
+}
+.is-gl .film-work .label,
+.is-gl .film-arizona .label,
+.is-gl .film-slate {
+  transition: opacity 0.8s ease;
+}
+.is-gl .film-work .label {
+  position: absolute;
+  color: #eee9dcb0;
+  opacity: 0;
+}
+.is-gl [data-phase='emergence'] .film-work .label,
+.is-gl [data-phase='title'] .film-work .label {
+  opacity: 1;
+}
+.is-gl [data-phase='silence'] .film-arizona .label,
+.is-gl [data-phase='pigment'] .film-arizona .label,
+.is-gl [data-phase='emergence'] .film-arizona .label,
+.is-gl [data-phase='title'] .film-arizona .label,
+.is-gl [data-phase='emergence'] .film-slate,
+.is-gl [data-phase='title'] .film-slate {
+  opacity: 0;
+}
+
 /* ---------- 01 Awakening ------------------------------------------------- */
 
 .is-gl .ch-awakening .eyeline {
@@ -372,8 +416,25 @@
   bottom: 12vh;
 }
 
-/* ---------- II The Beginning (five movements) ---------------------------- */
+/* ---------- II The Beginning: six environments ----------------------------
+   The complete text, one passage at a time. Each environment has its own
+   typographic register (data-env on the section). */
 
+.is-gl .ch2-head,
+.is-gl .env,
+.is-gl .env > *,
+.is-gl .ch-beginning [data-movement] {
+  visibility: hidden;
+  /* Hold what is leaving while its lines travel out. */
+  transition: visibility 0s linear 0.7s;
+}
+.is-gl .chapter.is-on .ch2-head.is-current,
+.is-gl .chapter.is-on .env.is-current,
+.is-gl .chapter.is-on .env.is-current > .env-head.is-current,
+.is-gl .chapter.is-on .env.is-current > .passage.is-current {
+  visibility: visible;
+  transition: none;
+}
 .is-gl .ch2-head {
   left: 6.2vw;
   top: 13vh;
@@ -390,83 +451,99 @@
   font-size: clamp(15px, 1.1vw, 19px);
   opacity: 0.78;
 }
-.is-gl .movement {
+.is-gl .env {
+  position: absolute;
+  inset: 0;
+}
+.is-gl .env > * {
+  position: absolute;
+  margin: 0;
+}
+.is-gl .env-head {
   left: 6.2vw;
-  top: 36vh;
-  width: min(40ch, 38vw);
-  visibility: hidden;
-  /* Hold the leaving movement while its lines travel out. */
-  transition: visibility 0s linear 0.7s;
+  top: 13vh;
+  width: min(30ch, 40vw);
 }
-.is-gl .chapter.is-on .movement.is-current {
-  visibility: visible;
-  transition: none;
-}
-.movement-title {
-  font-size: clamp(22px, 1.9vw, 34px);
+.env-title {
+  margin: 10px 0 0;
+  font-size: clamp(22px, 2vw, 36px);
   letter-spacing: -0.025em;
   line-height: 1.05;
-  margin: 8px 0 14px;
 }
-.movement-line {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(20px, 1.75vw, 31px);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
+.is-gl .passage {
+  left: 6.2vw;
+  top: 33vh;
+  width: min(44ch, 40vw);
 }
-.movement-read summary {
-  cursor: pointer;
-  list-style: none;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 700;
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  pointer-events: auto;
-}
-.movement-read summary::-webkit-details-marker {
-  display: none;
-}
-.movement-read summary::before {
-  content: '+';
-  font-weight: 400;
-  font-size: 15px;
-}
-.movement-read[open] summary::before {
-  content: '−';
-}
-.is-gl .movement-read .movement-text {
-  margin-top: 14px;
-  max-height: 31vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  pointer-events: auto;
+.passage p,
+.env-line p {
+  margin: 0 0 0.9em;
+  font-size: clamp(16px, 1.22vw, 21px);
+  line-height: 1.55;
   user-select: text;
   -webkit-user-select: text;
-  /* A sheet of the room's own paper tone, so the strings never run through
-     the words. */
-  margin-left: -1.2vw;
-  padding: 16px 1.6vw 4px 1.2vw;
-  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  box-shadow: 0 24px 60px -40px #2b201655;
 }
-.is-gl .ch-beginning:has(.movement-read[open]) .ch2-strum {
-  opacity: 0;
-  pointer-events: none;
+.env-line p,
+.passage p.is-statement {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 2.7vw, 50px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
-.movement-text p {
-  margin: 0 0 1em;
-  font-size: clamp(14.5px, 1.02vw, 17px);
+.is-gl .env-line {
+  top: 36vh;
+  width: min(22ch, 42vw);
+}
+
+/* The pastor's son: a chapel's measure — serif, unhurried. */
+.env-chapel .passage p {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.45vw, 25px);
+  line-height: 1.5;
+}
+/* Six years old: a child's room — close, small, low on the wall. */
+.is-gl .env-bedroom .passage {
+  top: 40vh;
+  width: min(38ch, 34vw);
+}
+/* Music and faith: the hymn — serif italic. */
+.env-hymn .passage p {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(19px, 1.6vw, 28px);
+  line-height: 1.42;
+}
+/* By the ocean: a wide horizon line. */
+.is-gl .env-shore .passage {
+  top: 27vh;
+  width: min(58ch, 50vw);
+}
+.env-shore .passage p {
+  letter-spacing: 0.01em;
+  line-height: 1.7;
+}
+/* The first stage: light from above, the words in it. */
+.is-gl[data-env='stage'],
+.is-gl [data-env='stage'] {
+  --ink: #f1e5cc !important;
+  color: #f1e5cc;
+}
+.env-stage .passage p.is-statement {
+  font-family: var(--font-grotesk);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+/* The boy within: an echo — quieter, more air. */
+.env-echo .passage p {
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.35vw, 23px);
   line-height: 1.6;
-  max-width: 44ch;
 }
+
 .is-gl .movements-nav {
   right: 6vw;
-  top: 36vh;
+  top: 33vh;
   display: grid;
   gap: 4px;
   justify-items: end;
@@ -493,6 +570,19 @@
 .movements-nav button:hover,
 .movements-nav button:focus-visible {
   opacity: 1;
+}
+.passage-count {
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+.movements-nav .passage-play {
+  opacity: 1;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 99px;
+  padding: 7px 14px;
 }
 .is-gl .ch2-sound {
   right: 6vw;
@@ -571,17 +661,19 @@
   top: calc(var(--art-t, 20vh) + 4vh + 30px);
   width: min(26vw, 9ch);
 }
+/* The lion hangs to the right of the work, so all the words stand on its left. */
 .is-gl .ch-believe .copy h2 + p,
 .is-gl .ch-believe .copy .cue {
   position: absolute;
-  left: calc(var(--art-r, 60vw) + 4.5vw);
-  width: min(24vw, 32ch);
+  right: calc(100vw - var(--art-l, 40vw) + 4.5vw);
+  width: min(22vw, 30ch);
+  text-align: right;
 }
 .is-gl .ch-believe .copy h2 + p {
-  top: calc(var(--art-b, 80vh) - 22vh);
+  top: calc(var(--art-b, 80vh) - 24vh);
 }
 .is-gl .ch-believe .copy .cue {
-  top: calc(var(--art-b, 80vh) - 22vh + 120px);
+  top: calc(var(--art-b, 80vh) - 24vh + 120px);
 }
 
 /* ---------- 07 Still becoming ------------------------------------------- */
@@ -702,7 +794,12 @@
   margin: 0;
   border: 0;
   padding: 0;
-  background: #e2d8c4f2;
+  /* The room takes the work's own two colours (content/palettes.ts), softly. */
+  background:
+    radial-gradient(ellipse 60% 55% at 38% 42%, color-mix(in srgb, var(--work-a, #e2d8c4) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 64% 60%, color-mix(in srgb, var(--work-b, #e2d8c4) 22%, transparent), transparent 72%),
+    #e2d8c4f2;
+  transition: background 0.6s ease;
   color: #161613;
   display: grid;
   place-items: center;
@@ -926,20 +1023,28 @@
   .is-gl .label {
     display: none;
   }
-  .is-gl .ch2-head {
+  .is-gl .ch2-head,
+  .is-gl .env-head {
     left: 6vw;
+    right: 16vw;
+    width: auto;
     top: 11vh;
   }
-  .is-gl .movement {
+  .is-gl .passage,
+  .is-gl .env-line,
+  .is-gl .env .passage {
     left: 6vw;
     right: 6vw;
     width: auto;
     top: auto;
     bottom: 19vh;
   }
-  .is-gl .movement-read .movement-text {
-    max-height: 30vh;
-    margin-left: 0;
+  .passage p {
+    font-size: 15.5px;
+  }
+  .env-line p,
+  .passage p.is-statement {
+    font-size: 27px;
   }
   .is-gl .movements-nav {
     top: 11vh;
@@ -950,6 +1055,13 @@
   .movements-nav button span {
     font-size: 11px;
     margin: 0;
+  }
+  .movements-nav button .env-name {
+    display: none;
+  }
+  .movements-nav .passage-play {
+    font-size: 11px;
+    padding: 6px 10px;
   }
   .is-gl .ch2-sound {
     display: none;
@@ -1155,14 +1267,23 @@
   letter-spacing: -0.04em;
   margin: 10px 0;
 }
-.is-editorial .movement {
+.is-editorial .env {
   max-width: 62ch;
   padding-top: 5vh;
   border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
 }
-.is-editorial .movement-text p {
+.is-editorial .env-title {
+  font-size: clamp(26px, 3vw, 40px);
+}
+.is-editorial .env-line {
+  margin: 1.4em 0;
+}
+.is-editorial .passage p {
   font-size: 18px;
   max-width: 60ch;
+}
+.is-editorial .passage p.is-statement {
+  font-size: clamp(24px, 2.4vw, 34px);
 }
 .is-editorial .ch2-sound {
   font-size: 12px;

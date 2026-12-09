@@ -16,6 +16,7 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CHAPTERS, COLLECTION_BAYS, WORKS } from '../../content/story'
+import { PALETTES } from '../../content/palettes'
 import { director, phaseOf } from '../../director/director'
 import { createMount, createWall, cropAspect, damp, fitArt, look, placeCamera, pointInView, visibleHeight, type Mount, type Shot } from '../kit'
 import { COLLECTION_HOVER, stage } from '../store'
@@ -76,7 +77,7 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
   const shot: Shot = useMemo(() => ({ ...base, pos: base.pos.clone(), target: base.target.clone() }), [])
   const p = useMemo(() => new THREE.Vector3(), [])
   const pan = useMemo(() => ({ x: 0, init: false }), [])
-  const pool = useMemo(() => ({ x: 0, y: 0, gain: 0 }), [])
+  const pool = useMemo(() => ({ x: 0, y: 0, gain: 0, tint: new THREE.Color(), mix: new THREE.Color(), white: new THREE.Color(1, 1, 1) }), [])
 
   useFrame((state, dt) => {
     // Start fetching the collection a chapter or two ahead of arrival.
@@ -143,14 +144,23 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       set.wall.setArts(set.collection.slice(start, start + COLLECTION_BAYS[ph.beat - 1].length).filter((m) => m.group.visible))
     }
 
-    // Light pools beneath the work the visitor points at.
+    // The chosen work's own light: a pool in its two colours (read from its
+    // pixels, content/palettes.ts), from the side its light comes from,
+    // turning slowly between them. The work itself is untouched.
     const h = stage.hover
     const target = h >= COLLECTION_HOVER ? set.collection[h - COLLECTION_HOVER] : h >= 0 ? set.mounts[h] : null
     if (target) {
-      pool.x = damp(pool.x, target.center.x, 6, dt)
-      pool.y = damp(pool.y, target.center.y - target.h * 0.2, 6, dt)
+      const pal = PALETTES[target.art]
+      const lx = THREE.MathUtils.clamp(pal.light[0] * 8, -1, 1)
+      const ly = THREE.MathUtils.clamp(pal.light[1] * 8, -1, 1)
+      pool.x = damp(pool.x, target.center.x + lx * target.w * 0.35, 6, dt)
+      pool.y = damp(pool.y, target.center.y + target.h * (-0.2 + ly * 0.3), 6, dt)
+      const turn = reduced ? 0.3 : 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * ((2 * Math.PI) / 7))
+      pool.tint.set(pal.colors[0]).lerp(pool.mix.set(pal.colors[1]), turn)
+      pool.tint.multiplyScalar(1 / Math.max(0.05, pool.tint.r, pool.tint.g, pool.tint.b)).lerp(pool.white, 0.35)
+      set.wall.u.uPoolColor.value.lerp(pool.tint, Math.min(1, dt * 4))
     }
-    pool.gain = damp(pool.gain, target ? 0.22 : 0, 4, dt)
+    pool.gain = damp(pool.gain, target ? 0.34 : 0, 4, dt)
     set.wall.u.uPool.value.set(pool.x, pool.y, vh * (h >= COLLECTION_HOVER ? 0.2 : 0.32), pool.gain)
   })
 

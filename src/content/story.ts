@@ -28,6 +28,8 @@ export interface Artwork {
    * what the DOM <img> shows (fallback + assistive technology).
    */
   crop: Crop
+  /** A cut-out on a transparent ground: hung without a mount, drawn with its own edge. */
+  cutout?: boolean
 }
 
 const CORE_ARTWORKS = {
@@ -63,6 +65,15 @@ const CORE_ARTWORKS = {
     height: 1535,
     alt: 'Poster-style portrait of Jesus with a crown of thorns beneath the words Jesus is King',
     crop: [0, 0, 1, 1],
+  },
+  lion: {
+    id: 'lion',
+    file: 'lion.webp',
+    width: 896,
+    height: 1374,
+    alt: 'A roaring lion in purple, gold and black, a Star of David hanging from a chain at its chest, cut out on a transparent ground',
+    crop: [0, 0, 1, 1],
+    cutout: true,
   },
   // inri.webp is retained in /public/artwork but intentionally NOT displayed,
   // matching the Phase 01 decision. Add it here only with author approval.
@@ -127,8 +138,8 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'beginning',
     nav: 'The Beginning',
     palette: { bg: '#cbb795', wallTop: '#f1e5cc', wallBottom: '#cdb48d', ink: '#2b2016', accent: '#b0532a' },
-    interaction: 'Scroll for the next movement',
-    beats: 5,
+    interaction: 'Scroll for the next passage',
+    beats: 26, // six environments, the complete text in passages (content/manifest.ts CHAPTER_II_STEPS)
   },
   {
     id: 'create',
@@ -181,8 +192,8 @@ export const FILM = {
   sources: [] as { src: string; type: string; media?: string }[],
   poster: null as string | null,
   credit: '',
-  /** Length of the title sequence when there is no footage (seconds). */
-  titleSequence: 12,
+  /** Length of the opening sequence (seconds): five movements, content/manifest.ts OPENING. */
+  titleSequence: 40,
 }
 
 /**

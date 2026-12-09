@@ -34,14 +34,23 @@ export function useChapterText(root: RefObject<HTMLElement | null>, active: bool
         const wipes = Array.from(root.querySelectorAll('[data-wipe]')).filter((n) => !inside(n))
         return { lines, wipes }
       }
-      // Chapter-level text, and each movement's text, as separate groups.
-      const chapterParts = sections.map((s) => collect(s, true))
-      const movementParts = sections.map((s) => Array.from(s.querySelectorAll('[data-movement]')).map((m) => collect(m, false)))
-      const parts = (i: number, beat: number): Parts => {
-        const c = chapterParts[i] ?? { lines: [], wipes: [] }
-        const m = movementParts[i]?.[beat]
-        return m ? { lines: [...c.lines, ...m.lines], wipes: [...c.wipes, ...m.wipes] } : c
+      // Chapter-level text, and each movement's text, as separate groups. A
+      // [data-movement] element may belong to several beats ("4 5 6"): it
+      // stays in place while the director moves between them.
+      interface Group extends Parts {
+        beats: Set<number>
       }
+      const chapterParts = sections.map((s) => collect(s, true))
+      const movementParts: Group[][] = sections.map((s) =>
+        Array.from(s.querySelectorAll<HTMLElement>('[data-movement]')).map((m) => ({
+          ...collect(m, false),
+          beats: new Set((m.dataset.movement ?? '').split(/\s+/).filter(Boolean).map(Number)),
+        })),
+      )
+      const merge = (groups: Parts[]): Parts => ({ lines: groups.flatMap((g) => g.lines), wipes: groups.flatMap((g) => g.wipes) })
+      const of = (i: number, beat: number, not?: number) =>
+        (movementParts[i] ?? []).filter((g) => g.beats.has(beat) && (not === undefined || !g.beats.has(not)))
+      const parts = (i: number, beat: number): Parts => merge([chapterParts[i] ?? { lines: [], wipes: [] }, ...of(i, beat)])
       const set = (g: Parts, y: number, clip: string) => {
         if (g.lines.length) gsap.set(g.lines, { yPercent: y })
         if (g.wipes.length) gsap.set(g.wipes, { clipPath: clip })
@@ -75,13 +84,14 @@ export function useChapterText(root: RefObject<HTMLElement | null>, active: bool
         else hideAll(to)
         show(to, director.busy ? (director.reduced ? TRANSITION.reduced : TRANSITION.duration) * 0.52 : 0.1)
       })
-      // A new movement inside the chapter: only the movement's own lines travel.
+      // A new movement inside the chapter: only the text that changes travels.
       const offBeat = on('beat', (beat) => {
         const i = director.to
-        const old = movementParts[i]?.[director.fromBeat]
-        if (old) conceal(old)
-        const m = movementParts[i]?.[beat]
-        if (m) reveal(m, motion ? 0.55 : 0)
+        const from = director.fromBeat
+        const old = of(i, from, beat)
+        if (old.length) conceal(merge(old))
+        const fresh = of(i, beat, from)
+        if (fresh.length) reveal(merge(fresh), motion ? 0.55 : 0)
       })
       return () => {
         offChange()

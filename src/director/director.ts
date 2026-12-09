@@ -43,6 +43,8 @@ export const director = {
   /** Seconds (performance clock) at which the current chapter settled. */
   arrivedAt: 0,
   reduced: false,
+  /** The playback control: holds the opening and the paced reading (never navigation). */
+  paused: false,
   /** Increments on every state change — a cheap snapshot for React. */
   version: 0,
 }
@@ -146,7 +148,18 @@ function settle() {
       if (director.to === CHAPTERS.length - 1) return
       next()
     })
+    if (director.paused) auto.pause()
   }
+}
+
+/** Hold or resume what plays by itself: the opening, auto-advance, paced reading. */
+export function setPaused(paused: boolean) {
+  if (director.paused === paused) return
+  director.paused = paused
+  if (paused) auto?.pause()
+  else auto?.resume()
+  director.version++
+  watchers.forEach((fn) => fn())
 }
 
 /** Move to another movement of the current chapter: a camera move inside one scene. */
@@ -180,6 +193,7 @@ export function setAutoAdvance(index: number, seconds: number) {
   if (director.to === index && !director.busy) {
     auto?.kill()
     auto = seconds > 0 ? gsap.delayedCall(seconds, () => next()) : null
+    if (director.paused) auto?.pause()
   }
 }
 
@@ -221,5 +235,5 @@ function release() {
 }
 
 if (import.meta.env.DEV) {
-  ;(window as unknown as { __director: unknown }).__director = { director, go, next, prev, setBeat, pose, release, gsap }
+  ;(window as unknown as { __director: unknown }).__director = { director, go, next, prev, setBeat, setPaused, pose, release, gsap }
 }

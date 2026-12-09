@@ -33,6 +33,10 @@ Principles:
    no erosion, no particles in front of it, no tone mapping. It is never
    magnified beyond its native pixels. Pigment motion (flow, billow, tonal
    dissolve, erosion) exists only *between* works or while one retreats.
+   **The one exception is the artist's own:** a work the artist asks to bring
+   to life gets a living shader that uses only its own pixels (`shaders.king`,
+   "Jesus is King", 2026-12-09): no added imagery, no blur, still in reduced
+   motion. Add one only at the artist's request, named work by work.
 3. **Static first.** Every chapter must hold as a still composition before any
    animation is judged. Add no effect before composition and fidelity are
    resolved.
@@ -48,7 +52,11 @@ Principles:
    paid work from sixteen). Never invent dates, bands, venues or places.
    Drafts in `docs/` (`beats.json`, `chapters.js`) are an archive pending
    author review — never render them (see `docs/ARCHIVE-NOTES.md`).
-6. **No invented media.** The opening film plays only the artist's own
+6. **No invented media; real music.** Every scene has a music slot
+   (`content/manifest.ts` SCENES[].music): a Kazukii track the artist supplies
+   and clears, crossfaded by the audio engine as the director moves. Only
+   `ready` tracks play; the rest are `missing`, and nothing stands in.
+   The opening film plays only the artist's own
    Arizona footage (`FILM.sources`, empty until supplied); until then it is a
    title sequence that says so, with the artist's Arizona desert paintings
    hung as paintings (`ARIZONA`). Never present paintings or atmospheric
@@ -65,7 +73,14 @@ src/
                            chapter (accessible HTML), the reel, the curtain
   content/story.ts         CHAPTERS (order, palette, interaction, beats), ARTWORKS,
                            WORKS, FILM, SOUNDTRACK, SPOTIFY, CHAPTER_II
-  content/chapter-02.json  Chapter II canonical text (five movements, 29 paragraphs)
+  content/chapter-02.json  Chapter II canonical text (29 paragraphs; package movements)
+  content/manifest.ts      The cinematic asset manifest: OPENING (five movements),
+                           ENVIRONMENTS + CHAPTER_II_STEPS (six environments, the
+                           text in passages), SCENES (music, video, ambience,
+                           camera, type, transitions, preload), treatments, status
+                           of every asset. docs/ASSET-MANIFEST.md is generated from it
+  content/palettes.ts      Each work's own two colours and light side (generated,
+                           docs/qa/palettes.py)
   content/collection.ts    The artist's works from nnart.co: COLLECTION (37, the
                            collection wall) and ARIZONA (3 desert paintings, the
                            opening). Web copies; titles pending (docs/qa/nnart-import.md)
@@ -73,8 +88,10 @@ src/
                            GSAP tween, queue, auto-advance, phaseOf(), events
   director/input.ts        Wheel (momentum absorbed), touch, keys, hash routing
   audio/engine.ts          WebAudio bus + analyser (levels), Karplus–Strong pluck,
-                           cleared soundtrack with chapter cues, ?audio=local
-  film/film.ts             Shared <video> for the opening film (footage pending)
+                           scene music (crossfades per scene, held by Pause,
+                           the opening's track on the film clock), ?audio=local
+  film/film.ts             The opening's pausable clock (40 s) and shared <video>
+                           (footage pending)
   hooks/useChapterText.ts  Director-driven SplitText line masks and wipes
   hooks/useFilmTitles.ts   Title cards timed across the film
   gl/
@@ -137,9 +154,16 @@ the real projected work.
   `lookAt` (PerspectiveCamera), or it faces away and is backface-culled.
 - Works that are not needed at first paint (the collection) load with
   `useDeferredTextures`, never `useTexture` (which suspends the whole stage).
-- DEV handles: `window.__director` (go, next, prev, setBeat, pose, release),
-  `__scenes`, `__rects`, `__audio`. Use `pose()` to hold a transition for
-  QA; never pause GSAP's global timeline.
+- DEV handles: `window.__director` (go, next, prev, setBeat, setPaused, pose,
+  release), `__scenes`, `__rects`, `__audio`, `__film`, `__manifest`.
+- Chapter II text is never shown behind a "Read more": each passage is a
+  director beat (`CHAPTER_II_STEPS`), paced by `readingTime` while playing.
+  A `[data-movement]` element may list several beats ("4 5 6").
+- Environment typography is keyed to the article (`.env-<type>`), never to a
+  changing attribute: SplitText measures lines once.
+- After changing the manifest, regenerate `docs/ASSET-MANIFEST.md` with
+  `node docs/qa/manifest.cjs` (dev server running).
+- Use `pose()` to hold a transition for QA; never pause GSAP's global timeline.
 
 ## Production standards
 
@@ -148,7 +172,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–5>`, `#becoming-<1–5>` (2–5 are the collection bays). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#becoming-<1–5>` (2–5 are the collection bays). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base
@@ -157,9 +181,12 @@ the real projected work.
   state, no camera travel, frozen flow field, demand-rendered frames).
 - No new runtime dependencies without discussion; everything here uses the
   locked versions in `package-lock.json`.
-- Licensing: Spotify embed is independent and not synchronised; no audio files
-  are bundled. Kazukii — "Take Your Time" is a reference only until sync
-  rights and a master are supplied. Do not add third-party imagery or fonts without a licence record.
+- Licensing: the only bundled audio is the artist's own Kazukii track for
+  the opening (`public/audio/`, ownership confirmed 2026-12-09; see
+  docs/ASSET-MANIFEST.md). Add a scene's music only when the artist supplies it
+  and confirms the rights. Kazukii — "Take Your Time" is a reference only until
+  sync rights and a master are supplied. The Spotify embed is independent and
+  not synchronised. Do not add third-party imagery or fonts without a licence record.
 - Git: feature work on phase branches (e.g. `phase-02-living-pigments`);
   never merge to `main` without the artist's sign-off.
 - Environment: the artist's managed Mac must not have Node installed by us;

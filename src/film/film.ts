@@ -10,9 +10,11 @@ import { FILM } from '../content/story'
 
 let video: HTMLVideoElement | null = null
 let checked = false
-// Clock of the title sequence when there is no footage.
+// The opening's clock (seconds), pausable. The footage, when there is any,
+// plays inside it (the landscape movement); the sequence is always this long.
 let sequenceStart = 0
 let sequenceLength = FILM.titleSequence
+let heldAt = 0 // performance.now() when paused, else 0
 
 function devSource() {
   if (!import.meta.env.DEV) return null
@@ -59,25 +61,38 @@ export const film = {
   pause() {
     video?.pause()
   },
-  /** The title sequence (no footage) starts now and lasts `seconds`. */
+  /** The opening starts now and lasts `seconds`. */
   startSequence(seconds: number) {
     sequenceStart = performance.now()
     sequenceLength = seconds
+    heldAt = 0
   },
-  /** Playback position 0..1: the footage, or the title sequence without it. */
-  progress() {
-    if (video && video.duration) return Math.min(1, video.currentTime / video.duration)
+  /** Hold or resume the opening (the playback control). */
+  hold(paused: boolean) {
+    if (paused && !heldAt) {
+      heldAt = performance.now()
+      video?.pause()
+    } else if (!paused && heldAt) {
+      sequenceStart += performance.now() - heldAt
+      heldAt = 0
+      if (video && video.currentTime < video.duration) void video.play().catch(() => {})
+    }
+  },
+  /** Seconds into the opening. */
+  seconds() {
     if (!sequenceStart) return 0
-    return Math.min(1, (performance.now() - sequenceStart) / 1000 / sequenceLength)
+    return Math.min(sequenceLength, ((heldAt || performance.now()) - sequenceStart) / 1000)
   },
-  /** Resolves with the footage length in seconds (or the title sequence length). */
+  /** Playback position 0..1. */
+  progress() {
+    return film.seconds() / sequenceLength
+  },
+  /** The opening's length in seconds (the footage plays inside it). */
   duration(): Promise<number> {
-    const el = film.element()
-    if (!el) return Promise.resolve(FILM.titleSequence)
-    if (el.duration) return Promise.resolve(el.duration)
-    return new Promise((resolve) => {
-      el.addEventListener('loadedmetadata', () => resolve(el.duration || FILM.titleSequence), { once: true })
-      el.addEventListener('error', () => resolve(FILM.titleSequence), { once: true })
-    })
+    return Promise.resolve(FILM.titleSequence)
   },
+}
+
+if (import.meta.env.DEV) {
+  ;(window as unknown as { __film: unknown }).__film = film
 }

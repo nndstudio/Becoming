@@ -1,8 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_BAYS, COLLECTION_IDS, FILM, SOUNDTRACK, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_BAYS, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { COLLECTION_HOVER, stage, QUALITY, type QualityTier } from './gl/store'
-import { director, getVersion, go, next, prev, setBeat, subscribe } from './director/director'
+import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
+import { PALETTES } from './content/palettes'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { film } from './film/film'
@@ -33,6 +35,29 @@ function useDirector() {
   useSyncExternalStore(subscribe, getVersion)
   return director
 }
+
+/** Which movement of the opening is on screen (polled from the film clock). */
+function useOpeningMovement(active: boolean) {
+  const [m, setM] = useState(0)
+  useEffect(() => {
+    if (!active) return
+    const id = window.setInterval(() => setM(openingMovement(film.seconds())), 200)
+    return () => window.clearInterval(id)
+  }, [active])
+  return m
+}
+
+/** The author's line breaks, kept. */
+const Lines = ({ text }: { text: string }) => (
+  <>
+    {text.split('\n').map((l, j) => (
+      <Fragment key={j}>
+        {j > 0 && <br />}
+        {l}
+      </Fragment>
+    ))}
+  </>
+)
 
 function useAudioState() {
   useSyncExternalStore(audio.subscribe, () => `${audio.enabled}|${audio.source ?? ''}`)
@@ -94,10 +119,10 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         <h3>In the exhibition</h3>
         <p>
           {a.source
-            ? `Playing ${a.source}. The film follows its cues.`
-            : SOUNDTRACK.src
-              ? 'The soundtrack starts when sound is on.'
-              : 'The string in “I listen” sounds when you touch it. The synchronised soundtrack is waiting for Kazukii’s masters.'}
+            ? `Playing ${a.source}. Each scene has its own music; it changes as the film moves on.`
+            : a.enabled
+              ? 'This scene’s Kazukii track has not been supplied yet. The strings sound when you touch them.'
+              : 'Turn sound on for Kazukii’s music: each scene has its own track (the opening’s is here; the others are still to come).'}
         </p>
         <button className="sound-toggle" aria-pressed={a.enabled} onClick={() => (a.enabled ? a.disable() : void a.enable())}>
           Sound {a.enabled ? 'on' : 'off'}
@@ -163,6 +188,7 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (k: numbe
     <dialog
       ref={ref}
       className="viewer"
+      style={{ '--work-a': PALETTES[id].colors[0], '--work-b': PALETTES[id].colors[1] } as CSSProperties}
       data-own-keys=""
       aria-label={`Work ${index + 1} of ${n}`}
       onCancel={(e) => (e.preventDefault(), onClose())}
@@ -216,6 +242,10 @@ function App() {
   const [viewing, setViewing] = useState<number | null>(null)
   /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
   const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0
+  /** Chapter II: which passage (beat) and which environment is in view. */
+  const step = d.to === CHAPTER_INDEX.beginning ? d.beat : 0
+  const env = CHAPTER_II_STEPS[step].env
+  const opening = useOpeningMovement(gl && d.to === 0)
   useLayoutEffect(() => setHost(root.current), [])
 
   director.reduced = !motion
@@ -278,7 +308,35 @@ function App() {
   }, [gl])
 
   // The soundtrack follows the director's cues.
-  useEffect(() => subscribe(() => audio.followChapter(director.to)), [])
+  // Each scene's music follows the director, and the playback control holds it.
+  useEffect(
+    () =>
+      subscribe(() => {
+        audio.followChapter(director.to)
+        audio.followScene(director.to)
+        audio.hold(director.paused)
+      }),
+    [],
+  )
+
+  // Chapter II reads itself at a calm pace while playing: each passage stays
+  // for its reading time, then the next one comes. The playback control
+  // holds it; every gesture still works.
+  useEffect(() => {
+    if (!gl || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
+    if (d.beat >= CHAPTER_II_STEPS.length - 1) return
+    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.beginning && setBeat(director.beat + 1), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
+
+  // Preload: when a scene settles, warm the images of the scenes it leads to.
+  useEffect(
+    () =>
+      on('arrive', (i) => {
+        for (const id of SCENES[CHAPTERS[i].id].preload) for (const file of imagesOf(id)) new Image().src = ART_BASE + file
+      }),
+    [],
+  )
 
   // Never hold the audience behind the curtain: if the stage is slow, open anyway.
   useEffect(() => {
@@ -323,7 +381,13 @@ function App() {
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready ? 'is-ready' : ''].join(' ')
 
   return (
-    <main ref={root} className={className} data-quality={QUALITY[tier].name} style={gl ? palette(current) : undefined}>
+    <main
+      ref={root}
+      className={className}
+      data-quality={QUALITY[tier].name}
+      data-env={gl && d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].type : undefined}
+      style={gl ? palette(current) : undefined}
+    >
       <div className="curtain" aria-hidden="true">
         <span>NN / BECOMING</span>
       </div>
@@ -351,6 +415,11 @@ function App() {
           <button onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen}>
             Sound {sound.enabled ? 'on' : 'off'}
           </button>
+          {gl && (
+            <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused} title="Hold or resume what plays by itself: the opening and the paced reading">
+              {d.paused ? 'Play' : 'Pause'}
+            </button>
+          )}
           <button onClick={() => setMotion((m) => !m)} aria-pressed={!motion}>
             Motion {motion ? 'on' : 'off'}
           </button>
@@ -371,20 +440,24 @@ function App() {
         </p>
       )}
 
-      {/* 00 — Opening film */}
+      {/* 00 — The opening: five movements (content/manifest.ts OPENING) */}
       {(
-        <section {...sectionProps(0)} aria-label="Opening film">
+        <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
           <div className="film-bars gl-only" aria-hidden="true" />
           <div className={`film-cards${film.hasFootage() ? '' : ' is-beside'}`}>
-            <p className="film-card">NN / BECOMING</p>
-            <p className="film-card">An interactive autobiography</p>
-            <p className="film-card">Niels Nielsen</p>
+            {OPENING.movements
+              .filter((m) => m.card)
+              .map((m) => (
+                <p key={m.id} className={`film-card film-card-${m.id}`} data-from={m.from} data-to={m.to}>
+                  {m.card}
+                </p>
+              ))}
           </div>
           {!film.hasFootage() ? (
             <>
               <p className="film-slate">
-                Opening film · the artist’s Arizona footage is not yet supplied. Shown instead: three of the artist’s Arizona desert
-                paintings
+                Opening · the artist’s Arizona footage is not yet supplied. Shown instead: three of the artist’s Arizona desert
+                paintings, then the colour portrait
               </p>
               <ul className="film-arizona">
                 {ARIZONA_IDS.map((id, i) => (
@@ -403,6 +476,12 @@ function App() {
           ) : (
             film.label() && <p className="film-slate">{film.label()}</p>
           )}
+          <p className="film-work gl-only" data-rect="film-color" aria-hidden="true">
+            <span className="label">
+              <span>Niels Nielsen</span>
+              <span>Color / movement</span>
+            </span>
+          </p>
           {gl && (
             <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
               Skip film <span aria-hidden="true">→</span>
@@ -450,9 +529,10 @@ function App() {
         {cue(CHAPTER_INDEX.prologue)}
       </section>
 
-      {/* Chapter II — The Beginning: five movements, the author's complete text */}
-      <section {...sectionProps(CHAPTER_INDEX.beginning)} aria-labelledby="ch2-title">
-        <header className="ch2-head">
+      {/* Chapter II — The Beginning: six environments, the author's complete
+          text one passage at a time (content/manifest.ts ENVIRONMENTS) */}
+      <section {...sectionProps(CHAPTER_INDEX.beginning)} aria-labelledby="ch2-title" data-env={gl ? ENVIRONMENTS[env].type : undefined}>
+        <header className={`ch2-head${!gl || step === 0 ? ' is-current' : ''}`} data-movement="0">
           <p className="eyeline" data-wipe="">
             Chapter {CHAPTER_II.roman}
           </p>
@@ -463,62 +543,67 @@ function App() {
             {CHAPTER_II.subtitle}
           </p>
         </header>
-        {CHAPTER_II.movements.map((m, k) => {
-          const current = !gl || (d.to === CHAPTER_INDEX.beginning ? d.beat : 0) === k
+        {ENVIRONMENTS.map((e, k) => {
+          const beats = CHAPTER_II_STEPS.flatMap((st, b) => (st.env === k ? [b] : []))
+          const here = !gl || env === k
           return (
-            <article
-              key={m.id}
-              id={m.id}
-              data-movement={k}
-              className={`movement${current ? ' is-current' : ''}`}
-              inert={gl && !current ? true : undefined}
-              aria-labelledby={`${m.id}-title`}
-            >
-              <p className="eyeline movement-label" data-wipe="">
-                {pad(k + 1)} / {m.label}
-              </p>
-              <h3 id={`${m.id}-title`} className="movement-title" data-wipe="">
-                {m.title}
-              </h3>
-              <blockquote className="movement-line" data-split="">
-                {m.line}
-              </blockquote>
-              {gl ? (
-                <details className="movement-read" data-own-keys="">
-                  <summary data-wipe="">Read this passage</summary>
-                  <div className="movement-text">
-                    {m.paragraphs.map((p, j) => (
-                      <p key={j}>{p}</p>
-                    ))}
+            <article key={e.id} id={e.id} className={`env env-${e.type}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`${e.id}-title`}>
+              <header className={`env-head${here && (!gl || step > 0) ? ' is-current' : ''}`} data-movement={beats.filter((b) => b > 0).join(' ')}>
+                <p className="eyeline env-label" data-wipe="">
+                  {pad(k + 1)}
+                  {e.name !== e.title && ` / ${e.name}`}
+                </p>
+                <h3 id={`${e.id}-title`} className="env-title" data-wipe="">
+                  {e.title}
+                </h3>
+              </header>
+              {beats.map((b) => {
+                const st = CHAPTER_II_STEPS[b]
+                const now = !gl || step === b
+                const cls = `passage${now ? ' is-current' : ''}`
+                return st.passage < 0 ? (
+                  <blockquote key={b} className={`${cls} env-line`} data-movement={b} inert={gl && !now ? true : undefined}>
+                    <p data-split="">{e.line}</p>
+                  </blockquote>
+                ) : (
+                  <div key={b} className={cls} data-movement={b} inert={gl && !now ? true : undefined}>
+                    {st.paragraphs.map((i) => {
+                      const text = CHAPTER_II.paragraphs[i]
+                      return (
+                        <p key={i} data-split="" className={text.split(/\s+/).length <= 12 ? 'is-statement' : undefined}>
+                          <Lines text={text} />
+                        </p>
+                      )
+                    })}
                   </div>
-                </details>
-              ) : (
-                <div className="movement-text">
-                  {m.paragraphs.map((p, j) => (
-                    <p key={j}>{p}</p>
-                  ))}
-                </div>
-              )}
+                )
+              })}
             </article>
           )
         })}
         {gl && (
-          <nav className="movements-nav" aria-label="Movements of The Beginning">
-            {CHAPTER_II.movements.map((m, k) => (
-              <button
-                key={m.id}
-                aria-current={d.to === CHAPTER_INDEX.beginning && d.beat === k ? 'step' : undefined}
-                onClick={() => setBeat(k)}
-              >
-                <span aria-hidden="true">{pad(k + 1)}</span> {m.label}
+          <nav className="movements-nav" aria-label="The Beginning: environments and playback">
+            {ENVIRONMENTS.map((e, k) => (
+              <button key={e.id} aria-current={env === k ? 'step' : undefined} onClick={() => setBeat(ENVIRONMENT_STARTS[k])}>
+                <span aria-hidden="true">{pad(k + 1)}</span> <span className="env-name">{e.name}</span>
               </button>
             ))}
+            <span className="passage-count" aria-live="polite">
+              <span className="sr-only">Passage </span>
+              {step + 1}
+              <span aria-hidden="true"> / </span>
+              <span className="sr-only"> of </span>
+              {CHAPTER_II_STEPS.length}
+            </span>
+            <button className="passage-play" onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
+              {d.paused ? 'Play' : 'Pause'}
+            </button>
           </nav>
         )}
         <p className="ch2-sound" data-wipe="">
           Soundtrack reference · {CHAPTER_II.soundtrack.artist} — {CHAPTER_II.soundtrack.track}
         </p>
-        {gl && d.to === CHAPTER_INDEX.beginning && (d.beat === 1 || d.beat === 4) && (
+        {gl && d.to === CHAPTER_INDEX.beginning && [1, 2, 4, 5].includes(env) && (
           <button className="pluck ch2-strum gl-only" data-wipe="" onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}>
             Strum the strings
           </button>
@@ -538,6 +623,17 @@ function App() {
               <span>Niels Nielsen</span>
               <span>{w.label}</span>
             </p>
+            {w.chapter === 'believe' && (
+              <>
+                <figure className="art art-lion editorial-only">
+                  <img src={ART_BASE + ARTWORKS.lion.file} alt={`Artwork by Niels Nielsen. ${ARTWORKS.lion.alt}`} loading="lazy" />
+                </figure>
+                <p className="label label-lion" aria-hidden="true" data-wipe="" data-rect="believe-lion">
+                  <span>Niels Nielsen</span>
+                  <span>Lion / cut-out</span>
+                </p>
+              </>
+            )}
             <div className="copy">
               <p className="eyeline" data-wipe="">
                 {pad(i)} / {w.label}
