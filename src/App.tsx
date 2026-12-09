@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './App.css'
+import LivingPigments from './scenes/LivingPigments'
 
 gsap.registerPlugin(ScrollTrigger)
 const base = import.meta.env.BASE_URL + 'artwork/'
@@ -33,14 +34,14 @@ function App(){
   <header className="masthead"><a href="#opening">NN / BECOMING</a><div><button onClick={()=>setMotion(m=>!m)} aria-pressed={!motion}>Motion {motion?'on':'off'}</button><button onClick={()=>setMusic(m=>!m)} aria-expanded={music}>Soundtrack {music?'−':'+'}</button></div></header>
   {music&&<aside className="music"><button onClick={()=>setMusic(false)}>Close ×</button><iframe title="Kazukii Spotify playlist" src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO33Sjvj" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"/><p>Playback is independent of the visual sequence.</p></aside>}
   <section id="opening" className="opening">
-   <div className="opening-art"><img src={base+'color.jpg'} alt="Vibrant magenta, cyan and yellow portrait with flowing hair" fetchPriority="high"/></div>
+   <div className="opening-art"><img src={base+'color.jpg'} alt="Vibrant magenta, cyan and yellow portrait with flowing hair" fetchPriority="high"/><LivingPigments src={base+'color.jpg'} motion={motion}/></div>
    <div className="opening-copy"><p className="eyeline">An interactive autobiography / Niels Nielsen</p><h1 className="opening-title"><span>BE</span><span>COMING<span className="dot">.</span></span></h1><p className="intro">A life told through art, sound and faith.</p></div>
    <div className="opening-foot"><a href="#first">Enter the story <span aria-hidden="true">↓</span></a><span>01 / THE AWAKENING</span></div>
   </section>
   <section className="interlude" id="first"><p className="eyeline">Prologue / before the beginning</p><h2>Not everything<br/>can be said<br/><em>in words.</em></h2><p>There are parts of my life that are hard to put into words. Music and art have always helped me find a way to express them.</p></section>
   {works.map((w,i)=><section className={'art-scene scene-'+i} key={w.file} id={'work-'+i}><figure><img className="art-image" src={base+w.file} alt={w.label+' — artwork by Niels Nielsen'} loading="lazy"/></figure><div className="scene-copy"><p className="eyeline">0{i+2} / {w.label}</p><h2 className="scene-title">{w.words}</h2><p>{w.copy}</p></div></section>)}
   <section className="outro"><p className="eyeline">The story continues</p><h2>Still becoming.</h2><p>The first movement of an unfinished life.</p><a href="#opening">Return to the beginning ↑</a><a href="https://nnart.co" target="_blank" rel="noreferrer">Visit the art studio ↗</a></section>
-  <footer>© Niels Nielsen / BECOMING 2.0 · Phase 01 / editorial draft</footer>
+  <footer>© Niels Nielsen / BECOMING 2.0 · Phase 02 / Living Pigments</footer>
  </main>
 }
 export default App
