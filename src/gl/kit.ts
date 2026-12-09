@@ -146,6 +146,8 @@ export interface Mount {
   h: number
   center: THREE.Vector3
   update(camera: THREE.Camera, center: THREE.Vector3, w: number, h: number): void
+  /** Swap in a texture loaded after the mount was made. */
+  setTexture(texture: THREE.Texture): void
   /** Publish the projected rectangle as CSS variables on `[data-rect=key]`. */
   publish(camera: THREE.Camera, width: number, height: number, dpr: number): void
 }
@@ -190,6 +192,9 @@ export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: str
       plane.scale.set(w, h, 1)
       edge.scale.set(w, h, PANEL_DEPTH)
       group.updateMatrixWorld()
+    },
+    setTexture(texture) {
+      artMat.uniforms.uMap.value = texture
     },
     publish(camera, width, height, dpr) {
       let l = Infinity,
@@ -256,13 +261,16 @@ export interface Wall {
   setArts(mounts: Mount[]): void
 }
 
+/** Works whose cast shadows the wall draws (matches uArts[] in wall.frag). */
+const MAX_SHADOWS = 12
+
 export function createWall(palette: Palette, opts: { span?: number; light?: number } = {}): Wall {
   const u: Wall['u'] = {
     uTop: { value: new THREE.Color(palette.wallTop) },
     uBottom: { value: new THREE.Color(palette.wallBottom) },
     uSpan: { value: opts.span ?? 4 },
     uLight: { value: opts.light ?? 1 },
-    uArts: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uArts: { value: Array.from({ length: MAX_SHADOWS }, () => new THREE.Vector4()) },
     uArtCount: { value: 0 },
     uShadowOffset: { value: SHADOW_OFFSET.clone() },
     uShadow: { value: 1 },
@@ -290,8 +298,8 @@ export function createWall(palette: Palette, opts: { span?: number; light?: numb
     setArts(mounts) {
       // Shadows are cast onto the wall plane: project each work's centre
       // along the light (the cast offset already encodes its direction).
-      mounts.slice(0, 4).forEach((m, i) => u.uArts.value[i].set(m.center.x, m.center.y, m.w / 2, m.h / 2))
-      u.uArtCount.value = Math.min(4, mounts.length)
+      mounts.slice(0, MAX_SHADOWS).forEach((m, i) => u.uArts.value[i].set(m.center.x, m.center.y, m.w / 2, m.h / 2))
+      u.uArtCount.value = Math.min(MAX_SHADOWS, mounts.length)
     },
   }
 }

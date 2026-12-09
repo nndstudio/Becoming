@@ -3,6 +3,9 @@
  * stage. Deliberately NOT React state: these values change every frame.
  * The DOM writes, useFrame reads. Where the film *is* lives in the director.
  */
+/** stage.hover ids of collection works start here (the story works are 0–3). */
+export const COLLECTION_HOVER = 100
+
 export const stage = {
   /** Pointer in normalised device coordinates (-1..1), y up. */
   pointer: { x: 0, y: 0, active: false, down: false },

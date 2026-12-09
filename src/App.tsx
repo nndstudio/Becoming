@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, FILM, SOUNDTRACK, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
+import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_BAYS, COLLECTION_IDS, FILM, SOUNDTRACK, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
-import { stage, QUALITY, type QualityTier } from './gl/store'
+import { COLLECTION_HOVER, stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, prev, setBeat, subscribe } from './director/director'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
@@ -133,6 +133,73 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
+const BAY_STARTS = COLLECTION_BAYS.map((_, b) => COLLECTION_BAYS.slice(0, b).reduce((a, x) => a + x.length, 0))
+/** Index of the bay that holds collection work k. */
+const bayOf = (k: number) => BAY_STARTS.findLastIndex((start) => k >= start)
+
+/**
+ * One collection work, whole, in an accessible dialog. Shown at most at its
+ * native pixels (never enlarged): the web copies from the studio site are
+ * small, and are shown small rather than soft. Arrows step through the
+ * collection; Escape closes and returns focus.
+ */
+function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (k: number) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const id = COLLECTION_IDS[index]
+  const a = ARTWORKS[id]
+  const dpr = window.devicePixelRatio || 1
+  const n = COLLECTION_IDS.length
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const back = document.activeElement as HTMLElement | null
+    el.showModal()
+    return () => {
+      el.close()
+      back?.focus()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      className="viewer"
+      data-own-keys=""
+      aria-label={`Work ${index + 1} of ${n}`}
+      onCancel={(e) => (e.preventDefault(), onClose())}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') onIndex((index + 1) % n)
+        if (e.key === 'ArrowLeft') onIndex((index + n - 1) % n)
+      }}
+    >
+      <figure>
+        <img
+          src={ART_BASE + a.file}
+          alt={a.alt}
+          style={{ '--nw': `${a.width / dpr}px`, '--nh': `${a.height / dpr}px` } as CSSProperties}
+        />
+        <figcaption>
+          <span>Niels Nielsen · work {index + 1} of {n}</span>
+          <a href={STUDIO_URL} target="_blank" rel="noreferrer">
+            More at the studio ↗
+          </a>
+        </figcaption>
+      </figure>
+      <div className="viewer-controls">
+        <button onClick={() => onIndex((index + n - 1) % n)} aria-label="Previous work">
+          ←
+        </button>
+        <button onClick={() => onIndex((index + 1) % n)} aria-label="Next work">
+          →
+        </button>
+        <button onClick={onClose} className="viewer-close">
+          Close
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
 function App() {
   const root = useRef<HTMLElement>(null)
   const [caps] = useState(detectCapabilities)
@@ -146,6 +213,9 @@ function App() {
   const d = useDirector()
   const sound = useAudioState()
   const gl = mode === 'gl'
+  const [viewing, setViewing] = useState<number | null>(null)
+  /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
+  const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0
   useLayoutEffect(() => setHost(root.current), [])
 
   director.reduced = !motion
@@ -302,16 +372,34 @@ function App() {
       )}
 
       {/* 00 — Opening film */}
-      {(gl || film.hasFootage()) && (
+      {(
         <section {...sectionProps(0)} aria-label="Opening film">
           <div className="film-bars gl-only" aria-hidden="true" />
-          <div className="film-cards">
+          <div className={`film-cards${film.hasFootage() ? '' : ' is-beside'}`}>
             <p className="film-card">NN / BECOMING</p>
             <p className="film-card">An interactive autobiography</p>
             <p className="film-card">Niels Nielsen</p>
           </div>
           {!film.hasFootage() ? (
-            <p className="film-slate">Opening film · the artist’s Arizona footage is not yet supplied — title sequence only</p>
+            <>
+              <p className="film-slate">
+                Opening film · the artist’s Arizona footage is not yet supplied. Shown instead: three of the artist’s Arizona desert
+                paintings
+              </p>
+              <ul className="film-arizona">
+                {ARIZONA_IDS.map((id, i) => (
+                  <li key={id} data-rect={i === 0 ? 'film-az' : undefined}>
+                    <img className="editorial-only" src={ART_BASE + ARTWORKS[id].file} alt={ARTWORKS[id].alt} loading="lazy" />
+                    {i === 0 && (
+                      <span className="label gl-only" aria-hidden="true">
+                        <span>Niels Nielsen</span>
+                        <span>Arizona · painting</span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             film.label() && <p className="film-slate">{film.label()}</p>
           )}
@@ -467,9 +555,9 @@ function App() {
         )
       })}
 
-      {/* Still becoming */}
+      {/* Still becoming: the four works of the story, then the collection in four bays */}
       <section {...sectionProps(CHAPTER_INDEX.becoming)}>
-        <div className="copy">
+        <div className={`copy becoming-intro${bay === 0 ? ' is-current' : ''}`} data-movement={0} inert={gl && bay !== 0 ? true : undefined}>
           <p className="eyeline" data-wipe="">
             The story continues
           </p>
@@ -484,7 +572,7 @@ function App() {
             </a>
           </div>
         </div>
-        <ul className="works">
+        <ul className={`works${bay === 0 ? ' is-current' : ''}`} inert={gl && bay !== 0 ? true : undefined}>
           {WORKS.map((w, k) => (
             <li key={w.chapter} data-rect={`becoming-${k}`}>
               <a
@@ -508,7 +596,65 @@ function App() {
             </li>
           ))}
         </ul>
+
+        {gl ? (
+          COLLECTION_BAYS.map((_, b) => (
+            <div
+              key={b}
+              className={`bay${bay === b + 1 ? ' is-current' : ''}`}
+              data-movement={b + 1}
+              inert={bay !== b + 1 ? true : undefined}
+            >
+              <p className="eyeline" data-wipe="">
+                The collection · {b + 1} of {COLLECTION_BAYS.length}
+              </p>
+              <p className="bay-hint" data-wipe="">
+                Works from the studio. Choose one to see it whole.
+              </p>
+            </div>
+          ))
+        ) : (
+          <div className="bay">
+            <h3 className="bay-title">The collection</h3>
+            <p className="bay-hint">
+              {COLLECTION_IDS.length} works from the studio, <a href={STUDIO_URL}>nnart.co</a>.
+            </p>
+          </div>
+        )}
+        <ul className="collection" aria-label="The collection">
+          {COLLECTION_IDS.map((id, k) => {
+            const b = bayOf(k)
+            const a = ARTWORKS[id]
+            return (
+              <li key={id} data-rect={`col-${k}`} className={bay === b + 1 ? 'is-current' : undefined} inert={gl && bay !== b + 1 ? true : undefined}>
+                {gl ? (
+                  <button
+                    aria-label={`Work ${k + 1} of ${COLLECTION_IDS.length}: ${a.alt}. Open it whole.`}
+                    onPointerEnter={() => (stage.hover = COLLECTION_HOVER + k)}
+                    onPointerLeave={() => (stage.hover = -1)}
+                    onFocus={() => (stage.hover = COLLECTION_HOVER + k)}
+                    onBlur={() => (stage.hover = -1)}
+                    onClick={() => setViewing(k)}
+                  />
+                ) : (
+                  <img src={ART_BASE + a.file} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {gl && (
+          <nav className="movements-nav bays-nav" aria-label="Still becoming and the collection">
+            {['Still becoming', ...COLLECTION_BAYS.map((_, b) => `Collection ${b + 1}`)].map((label, k) => (
+              <button key={label} aria-current={bay === k ? 'step' : undefined} onClick={() => setBeat(k)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
       </section>
+
+      {gl && viewing !== null && <Viewer index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
 
       <footer>
         <span>© Niels Nielsen / BECOMING 2.0</span>

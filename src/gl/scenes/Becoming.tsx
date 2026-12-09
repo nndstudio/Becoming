@@ -1,21 +1,55 @@
 /**
- * 07 — Still becoming. The camera has stepped back: the whole exhibition hangs
- * on one long wall. Pointing at (or focusing) a work lights the wall beneath
- * it; choosing it travels back to its chapter, the transition starting from
- * the work itself.
- * Interaction: choose a work to return to it (HTML buttons over each work).
+ * Still becoming. The camera has stepped back: the exhibition's four works
+ * hang on one long wall (movement 1). Choosing one travels back to its
+ * chapter, the transition starting from the work itself.
+ *
+ * Movements 2–5 walk along the same wall to the collection: the artist's
+ * works from the studio, hung salon-style in four bays. The camera moves
+ * sideways, never closer; every work is capped at its native pixels, so the
+ * small web copies hang small rather than soft. Choosing one opens it whole
+ * in an HTML viewer.
+ *
+ * Collection textures load in the background (they never hold up the stage)
+ * as the visitor approaches this chapter.
  */
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CHAPTERS, WORKS } from '../../content/story'
-import { phaseOf } from '../../director/director'
-import { createMount, createWall, cropAspect, damp, fitArt, look, placeCamera, pointInView, visibleHeight } from '../kit'
-import { stage } from '../store'
+import { CHAPTERS, COLLECTION_BAYS, WORKS } from '../../content/story'
+import { director, phaseOf } from '../../director/director'
+import { createMount, createWall, cropAspect, damp, fitArt, look, placeCamera, pointInView, visibleHeight, type Mount, type Shot } from '../kit'
+import { COLLECTION_HOVER, stage } from '../store'
 import type { SceneProps } from '../Stage'
-import { frameOf, makeShot, restDepth, useArtTexture } from './common'
+import { frameOf, makeShot, restDepth, useArtTexture, useDeferredTextures } from './common'
 
-const shot = makeShot({ pos: [0, 0.3, 7.6], target: [0, 0.05, 0], arrive: [0, 0.6, 3.4], depart: [0, 0.4, 2.4], parallax: 0.3 })
+const base = makeShot({ pos: [0, 0.3, 7.6], target: [0, 0.05, 0], arrive: [0, 0.6, 3.4], depart: [0, 0.4, 2.4], parallax: 0.3 })
+const BAY_IDS = COLLECTION_BAYS.flat()
+
+/** Hang `mounts` in justified rows inside a box, centred at (fx, fy) of the view. */
+function hangRows(mounts: Mount[], rows: number, shot: Shot, aspect: number, D: number, pxH: number, box: { w: number; h: number; fy: number }, offsetX: number, p: THREE.Vector3, camera: THREE.Camera) {
+  const vh = visibleHeight(D)
+  const vw = vh * aspect
+  const per = Math.ceil(mounts.length / rows)
+  const gap = vw * 0.022
+  const rowH = (box.h - gap * (rows - 1)) / rows
+  for (let r = 0; r < rows; r++) {
+    const row = mounts.slice(r * per, (r + 1) * per)
+    if (!row.length) continue
+    const total = row.reduce((a, m) => a + cropAspect(m.art), 0)
+    const h0 = Math.min(rowH, (box.w - gap * (row.length - 1)) / total)
+    const sizes = row.map((m) => fitArt(m.art, D, cropAspect(m.art) * h0, h0, pxH))
+    const width = sizes.reduce((a, s) => a + s.w, 0) + gap * (row.length - 1)
+    const fy = box.fy + box.h / 2 / vh - (r + 0.5) * (rowH + gap) / vh + gap / 2 / vh
+    let x = -width / 2
+    row.forEach((m, i) => {
+      const s = sizes[i]
+      pointInView(shot, aspect, (x + s.w / 2) / vw, fy, D, p)
+      p.x += offsetX
+      m.update(camera, p, s.w, s.h)
+      x += s.w + gap
+    })
+  }
+}
 
 export function Becoming({ index, camera, reduced }: SceneProps) {
   const P = CHAPTERS[index].palette
@@ -24,60 +58,100 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
   const set = useMemo(() => {
     const wall = createWall(P, { span: 4 })
     const mounts = WORKS.map((w, i) => createMount(w.art, textures[i], `becoming-${i}`))
+    const blank = new THREE.Texture()
+    const collection = BAY_IDS.map((id, k) => createMount(id, blank, `col-${k}`))
+    collection.forEach((m) => (m.group.visible = false))
     const group = new THREE.Group()
-    group.add(wall.mesh, ...mounts.map((m) => m.group))
-    return { wall, mounts, group }
+    group.add(wall.mesh, ...mounts.map((m) => m.group), ...collection.map((m) => m.group))
+    return { wall, mounts, collection, group }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [P, ...textures])
 
+  const deferred = useDeferredTextures(BAY_IDS, (i, t) => {
+    set.collection[i].setTexture(t)
+    set.collection[i].group.visible = true
+    stage.awakeUntil = performance.now() + 1500
+  })
+
+  const shot: Shot = useMemo(() => ({ ...base, pos: base.pos.clone(), target: base.target.clone() }), [])
   const p = useMemo(() => new THREE.Vector3(), [])
+  const pan = useMemo(() => ({ x: 0, init: false }), [])
   const pool = useMemo(() => ({ x: 0, y: 0, gain: 0 }), [])
 
   useFrame((state, dt) => {
+    // Start fetching the collection a chapter or two ahead of arrival.
+    if (director.to >= index - 2) deferred.load()
     const ph = phaseOf(index)
-    if (!ph.live) return
+    if (!ph.live) {
+      pan.init = false
+      return
+    }
     const f = frameOf(state)
-    const D = restDepth(shot)
+    const D = restDepth(base)
     const vh = visibleHeight(D)
     const vw = vh * f.aspect
+    const bay = vw * 1.12 // one bay per screen width, a little wall between
+
+    // The camera walks the wall: sideways only, never closer.
+    const goal = ph.beat * bay
+    if (!pan.init || ph.enter < 1 || reduced) pan.x = goal
+    else pan.x = damp(pan.x, goal, 1.6, dt)
+    pan.init = true
+    shot.pos.copy(base.pos).setX(base.pos.x + pan.x)
+    shot.target.copy(base.target).setX(base.target.x + pan.x)
     placeCamera(camera, shot, ph.enter, ph.exit, look, reduced)
 
+    // Movement 1: the four works of the story.
     if (f.portrait) {
-      // Two by two.
       const cellW = vw * 0.4
       const cellH = vh * 0.2
       set.mounts.forEach((m, i) => {
         const s = fitArt(m.art, D, cellW, cellH, f.pxH)
-        pointInView(shot, f.aspect, i % 2 ? 0.22 : -0.22, i < 2 ? 0.02 : -0.24, D, p)
+        pointInView(base, f.aspect, i % 2 ? 0.22 : -0.22, i < 2 ? 0.02 : -0.24, D, p)
         m.update(camera, p, s.w, s.h)
       })
     } else {
-      // One row, equal heights, generous gaps, hung on a common centre line.
       const gap = vw * 0.035
-      const aspects = set.mounts.map((m) => cropAspect(m.art))
-      const total = aspects.reduce((a, b) => a + b, 0)
+      const total = set.mounts.reduce((a, m) => a + cropAspect(m.art), 0)
       const h0 = Math.min(vh * 0.3, (vw * 0.84 - gap * 3) / total)
       const sizes = set.mounts.map((m) => fitArt(m.art, D, vw, h0, f.pxH))
-      const row = sizes.reduce((a, s) => a + s.w, 0) + gap * 3
-      let x = -row / 2
+      let x = -(sizes.reduce((a, s) => a + s.w, 0) + gap * 3) / 2
       set.mounts.forEach((m, i) => {
         const s = sizes[i]
-        pointInView(shot, f.aspect, (x + s.w / 2) / vw, -0.1, D, p)
+        pointInView(base, f.aspect, (x + s.w / 2) / vw, -0.1, D, p)
         m.update(camera, p, s.w, s.h)
         x += s.w + gap
       })
     }
-    set.mounts.forEach((m) => m.publish(camera, f.width, f.height, f.dpr))
-    set.wall.setArts(set.mounts)
 
+    // Movements 2–5: the collection, one bay each.
+    let k = 0
+    COLLECTION_BAYS.forEach((ids, b) => {
+      const mounts = set.collection.slice(k, k + ids.length)
+      k += ids.length
+      const box = f.portrait ? { w: vw * 0.88, h: vh * 0.56, fy: -0.02 } : { w: vw * 0.86, h: vh * 0.58, fy: -0.055 }
+      hangRows(mounts, f.portrait ? 3 : 2, base, f.aspect, D, f.pxH, box, (b + 1) * bay, p, camera)
+    })
+
+    set.mounts.forEach((m) => m.publish(camera, f.width, f.height, f.dpr))
+    set.collection.forEach((m) => m.publish(camera, f.width, f.height, f.dpr))
+
+    // Shadows for the works on the bay in view.
+    if (ph.beat === 0) set.wall.setArts(set.mounts)
+    else {
+      const start = COLLECTION_BAYS.slice(0, ph.beat - 1).reduce((a, b) => a + b.length, 0)
+      set.wall.setArts(set.collection.slice(start, start + COLLECTION_BAYS[ph.beat - 1].length).filter((m) => m.group.visible))
+    }
+
+    // Light pools beneath the work the visitor points at.
     const h = stage.hover
-    const target = h >= 0 ? set.mounts[h] : null
+    const target = h >= COLLECTION_HOVER ? set.collection[h - COLLECTION_HOVER] : h >= 0 ? set.mounts[h] : null
     if (target) {
       pool.x = damp(pool.x, target.center.x, 6, dt)
       pool.y = damp(pool.y, target.center.y - target.h * 0.2, 6, dt)
     }
     pool.gain = damp(pool.gain, target ? 0.22 : 0, 4, dt)
-    set.wall.u.uPool.value.set(pool.x, pool.y, vh * 0.32, pool.gain)
+    set.wall.u.uPool.value.set(pool.x, pool.y, vh * (h >= COLLECTION_HOVER ? 0.2 : 0.32), pool.gain)
   })
 
   return <primitive object={set.group} />

@@ -37,8 +37,11 @@ Principles:
    animation is judged. Add no effect before composition and fidelity are
    resolved.
 4. **Original art only.** No stock imagery, no generated imagery, no invented
-   artworks or biographical claims. `inri.webp` is deliberately not displayed
-   (Phase 01 decision) — add it only with the artist's approval.
+   artworks or biographical claims. `inri.webp` (and its site copy, nnart
+   `slot.06`) is deliberately not displayed (Phase 01 decision) — add it only
+   with the artist's approval. Works come from the artist's files or the
+   artist's own site, nnart.co; never the site builder's generated mock-ups
+   (`images.remixer.ai/ai/…`). Never invent titles: alt text describes.
 5. **The story is the artist's.** Copy in `src/content/story.ts` is approved
    Phase 01 text, carried verbatim. Chapter II's canonical text is
    `src/content/chapter-02.json` (author handoff, verbatim; guitar at six,
@@ -47,8 +50,9 @@ Principles:
    author review — never render them (see `docs/ARCHIVE-NOTES.md`).
 6. **No invented media.** The opening film plays only the artist's own
    Arizona footage (`FILM.sources`, empty until supplied); until then it is a
-   title sequence that says so. Never present atmospheric material as real
-   footage or childhood imagery. The soundtrack engine plays only cleared
+   title sequence that says so, with the artist's Arizona desert paintings
+   hung as paintings (`ARIZONA`). Never present paintings or atmospheric
+   material as real footage or childhood imagery. The soundtrack engine plays only cleared
    audio (`SOUNDTRACK.src`); the Spotify embed is independent and unsynced.
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
    navigation and a complete non-WebGL edition are features, not fallbacks.
@@ -62,6 +66,9 @@ src/
   content/story.ts         CHAPTERS (order, palette, interaction, beats), ARTWORKS,
                            WORKS, FILM, SOUNDTRACK, SPOTIFY, CHAPTER_II
   content/chapter-02.json  Chapter II canonical text (five movements, 29 paragraphs)
+  content/collection.ts    The artist's works from nnart.co: COLLECTION (37, the
+                           collection wall) and ARIZONA (3 desert paintings, the
+                           opening). Web copies; titles pending (docs/qa/nnart-import.md)
   director/director.ts     Non-React store: which chapter/movement, transition t,
                            GSAP tween, queue, auto-advance, phaseOf(), events
   director/input.ts        Wheel (momentum absorbed), touch, keys, hash routing
@@ -128,6 +135,8 @@ the real projected work.
   with changing content. Movement visibility is a class change only.
 - A plane oriented with `useRestQuaternion` must come from a camera-like
   `lookAt` (PerspectiveCamera), or it faces away and is backface-culled.
+- Works that are not needed at first paint (the collection) load with
+  `useDeferredTextures`, never `useTexture` (which suspends the whole stage).
 - DEV handles: `window.__director` (go, next, prev, setBeat, pose, release),
   `__scenes`, `__rects`, `__audio`. Use `pose()` to hold a transition for
   QA; never pause GSAP's global timeline.
@@ -139,7 +148,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–5>`. In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–5>`, `#becoming-<1–5>` (2–5 are the collection bays). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

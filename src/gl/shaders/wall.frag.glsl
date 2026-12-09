@@ -7,7 +7,7 @@ uniform vec3 uTop;
 uniform vec3 uBottom;
 uniform float uSpan;        // world height over which the gradient runs
 uniform float uLight;       // ambient exhibition light 0..1
-uniform vec4 uArts[4];      // hung works: centre xy, half size xy (world)
+uniform vec4 uArts[12];      // hung works: centre xy, half size xy (world)
 uniform int uArtCount;
 uniform vec2 uShadowOffset;
 uniform float uShadow;
@@ -94,7 +94,7 @@ void main() {
 
   // Hung works cast soft shadows (offset down-right) and contact shadows.
   float shade = 0.0;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 12; i++) {
     if (i >= uArtCount) break;
     vec2 c = uArts[i].xy;
     vec2 h = uArts[i].zw;

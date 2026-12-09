@@ -3,6 +3,37 @@
 Branch: `phase-02-living-pigments` (from `main` @ `2bf75b4`, Phase 01 The Awakening), built on top of the earlier branch commit `29c68d2`.
 Audience: ChatGPT (review), Niels Nielsen (creative sign-off).
 
+## B. The collection and the Arizona paintings (from nnart.co)
+
+At the artist's request, works from the studio site nnart.co were added.
+
+- **Still becoming** now has five movements. Movement 1 is the exhibition's
+  four story works, as before. Movements 2–5 walk the camera sideways along
+  the same wall to **the collection**: 37 works hung salon-style in four
+  bays (10, 9, 9, 9). Every work is a button (`Work n of 37: <description>`)
+  that opens an accessible dialog with the work whole, at native size or
+  smaller. Arrows step through, Escape closes and returns focus. Deep links
+  `#becoming-2…5`. The editorial edition shows all 37 in a grid.
+- **Opening film without footage:** the three Arizona desert paintings hang
+  one per title card across a 12 s title sequence. Between paintings the
+  frame passes briefly through dark; a settled painting is untouched. The
+  slate says the footage is not yet supplied and that these are paintings.
+- **Sources:** the site's own web copies, kept byte for byte; most are 640 px
+  on the long side, so they hang small (max magnification 0.61 on the
+  collection wall; 0.95 for the Arizona paintings at 1440×900). The site's
+  generated room mock-ups and backgrounds were not imported. `slot.06` is
+  identical to `inri.webp` and stays out pending approval by name. Titles
+  are not in the site's code, so none are shown; alt text describes.
+- **Performance:** the collection (6 MB) loads in the background when the
+  visitor is within two chapters of Still becoming; it never delays first
+  paint. Wall shadows now cover up to 12 works.
+- **Evidence:** `docs/qa/evidence/collection-and-arizona.jpg`,
+  `collection-phone.jpg`; `docs/qa/collection.cjs`. Fidelity of the story
+  works is unchanged (`compare.json`).
+- **Needed from the artist:** titles (and years, media) for the 37 works and
+  3 paintings; original files to replace the web copies; a decision on the
+  INRI work.
+
 ## A. Creative architecture reset + Chapter II (current state; awaiting review)
 
 BECOMING is no longer a scrolling page. It is a directed sequence of nine

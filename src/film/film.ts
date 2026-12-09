@@ -10,6 +10,9 @@ import { FILM } from '../content/story'
 
 let video: HTMLVideoElement | null = null
 let checked = false
+// Clock of the title sequence when there is no footage.
+let sequenceStart = 0
+let sequenceLength = FILM.titleSequence
 
 function devSource() {
   if (!import.meta.env.DEV) return null
@@ -56,10 +59,16 @@ export const film = {
   pause() {
     video?.pause()
   },
-  /** Playback position 0..1 (0 without footage). */
+  /** The title sequence (no footage) starts now and lasts `seconds`. */
+  startSequence(seconds: number) {
+    sequenceStart = performance.now()
+    sequenceLength = seconds
+  },
+  /** Playback position 0..1: the footage, or the title sequence without it. */
   progress() {
-    if (!video || !video.duration) return 0
-    return Math.min(1, video.currentTime / video.duration)
+    if (video && video.duration) return Math.min(1, video.currentTime / video.duration)
+    if (!sequenceStart) return 0
+    return Math.min(1, (performance.now() - sequenceStart) / 1000 / sequenceLength)
   },
   /** Resolves with the footage length in seconds (or the title sequence length). */
   duration(): Promise<number> {

@@ -314,6 +314,27 @@
   text-transform: uppercase;
 }
 
+/* Without footage: the cards sit left of the Arizona painting, like a caption. */
+.is-gl .film-cards.is-beside {
+  inset: 0 auto 0 0;
+  width: 44vw;
+  justify-items: start;
+  padding-left: 7vw;
+}
+.is-gl .film-arizona,
+.is-editorial .film-arizona {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.is-gl .film-arizona {
+  inset: 0;
+}
+.is-gl .film-arizona .label {
+  position: absolute;
+  color: #eee9dcb0;
+}
+
 /* ---------- 01 Awakening ------------------------------------------------- */
 
 .is-gl .ch-awakening .eyeline {
@@ -615,6 +636,129 @@
   margin-right: 6px;
 }
 
+/* The collection: four bays along the same wall (movements 2–5). */
+.is-gl .ch-becoming [data-movement] {
+  visibility: hidden;
+  transition: visibility 0s linear 0.7s;
+}
+.is-gl .ch-becoming.is-on [data-movement].is-current {
+  visibility: visible;
+  transition: none;
+}
+.is-gl .works:not(.is-current),
+.is-gl .collection li:not(.is-current) {
+  visibility: hidden;
+}
+.is-gl .bay {
+  left: 6.2vw;
+  top: 11vh;
+  display: grid;
+  gap: 8px;
+}
+.bay-hint {
+  margin: 0;
+  font-size: clamp(14px, 1vw, 17px);
+}
+.is-gl .collection {
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.is-gl .collection li {
+  position: absolute;
+  left: var(--art-l);
+  top: var(--art-t);
+  width: calc(var(--art-r) - var(--art-l));
+  height: calc(var(--art-b) - var(--art-t));
+}
+.is-gl .collection button {
+  position: absolute;
+  inset: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+}
+.is-gl .collection button:focus-visible,
+.is-gl .works a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.is-gl .ch-becoming .bays-nav {
+  top: 11.5vh;
+  display: flex;
+  gap: 22px;
+}
+
+/* One work, whole (never enlarged beyond its native pixels). */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: #e2d8c4f2;
+  color: #161613;
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+.viewer::backdrop {
+  background: #0008;
+}
+.viewer figure {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(var(--nw), 86vw);
+  max-height: min(var(--nh), 74vh);
+  box-shadow: 0 30px 60px -30px #0009;
+}
+.viewer figcaption {
+  display: flex;
+  gap: 22px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.viewer figcaption a {
+  border-bottom: 1px solid currentColor;
+}
+.viewer-controls {
+  position: fixed;
+  right: 3.4vw;
+  bottom: 22px;
+  display: flex;
+  gap: 10px;
+}
+.viewer-controls button {
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  padding: 0 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.viewer-controls .viewer-close {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
 /* ---------- The reel (chapter navigation) -------------------------------- */
 
 .reel {
@@ -813,6 +957,28 @@
   .is-gl .ch2-strum {
     bottom: 14.5vh;
   }
+  .is-gl .film-cards.is-beside {
+    inset: auto 0 27vh 0;
+    width: auto;
+    padding: 0 6vw;
+  }
+  .is-gl .bay {
+    left: 6vw;
+    right: 6vw;
+    top: 10vh;
+  }
+  .is-gl .ch-becoming .bays-nav {
+    top: auto;
+    right: auto;
+    left: 6vw;
+    bottom: 15.5vh;
+    gap: 14px;
+  }
+  .viewer figcaption {
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
   /* The eyeline would cross the work on a phone; the h1 carries the title. */
   .is-gl .ch-awakening .eyeline {
     display: none;
@@ -1001,6 +1167,32 @@
 .is-editorial .ch2-sound {
   font-size: 12px;
   opacity: 0.7;
+}
+.is-editorial .collection {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 28px;
+  align-items: start;
+}
+.is-editorial .collection img,
+.is-editorial .film-arizona img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 20px 40px -24px #0008;
+}
+.is-editorial .film-arizona {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 24px;
+  max-width: 1100px;
+}
+.is-editorial .bay-title {
+  font-size: clamp(36px, 5vw, 80px);
+  letter-spacing: -0.04em;
+  margin: 6vh 0 6px;
 }
 .is-editorial .film-cards p {
   margin: 0;

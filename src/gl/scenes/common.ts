@@ -49,3 +49,24 @@ export function frameOf(state: { size: { width: number; height: number }; viewpo
 }
 
 export const restDepth = (shot: Shot) => shot.pos.distanceTo(shot.target)
+
+/**
+ * Textures that load in the background, without suspending the stage: for
+ * works that are not needed at first paint. `load()` starts the requests
+ * (once); `onLoad` receives each texture, configured, as it arrives.
+ */
+export function useDeferredTextures(ids: readonly ArtworkId[], onLoad: (i: number, t: THREE.Texture) => void) {
+  const gl = useThree((s) => s.gl)
+  return useMemo(() => {
+    let started = false
+    const loader = new THREE.TextureLoader()
+    return {
+      load() {
+        if (started) return
+        started = true
+        ids.forEach((id, i) => loader.load(ART_BASE + ARTWORKS[id].file, (t) => onLoad(i, configureTexture(t, gl))))
+      },
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, ids])
+}

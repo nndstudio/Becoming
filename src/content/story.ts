@@ -9,6 +9,7 @@
  */
 
 import chapterII from './chapter-02.json'
+import { ARIZONA, COLLECTION } from './collection'
 
 export const ART_BASE = import.meta.env.BASE_URL + 'artwork/'
 
@@ -29,7 +30,7 @@ export interface Artwork {
   crop: Crop
 }
 
-export const ARTWORKS = {
+const CORE_ARTWORKS = {
   color: {
     id: 'color',
     file: 'color.jpg',
@@ -66,6 +67,13 @@ export const ARTWORKS = {
   // inri.webp is retained in /public/artwork but intentionally NOT displayed,
   // matching the Phase 01 decision. Add it here only with author approval.
 } as const satisfies Record<string, Artwork>
+
+/** Every work the stage can hang: the four story works, the collection, the Arizona paintings. */
+export const ARTWORKS = { ...CORE_ARTWORKS, ...COLLECTION, ...ARIZONA }
+export const COLLECTION_IDS = Object.keys(COLLECTION) as (keyof typeof COLLECTION)[]
+export const ARIZONA_IDS = Object.keys(ARIZONA) as (keyof typeof ARIZONA)[]
+/** The collection wall in "Still becoming" hangs in four bays: one movement each. */
+export const COLLECTION_BAYS: readonly (keyof typeof COLLECTION)[][] = [COLLECTION_IDS.slice(0, 10), COLLECTION_IDS.slice(10, 19), COLLECTION_IDS.slice(19, 28), COLLECTION_IDS.slice(28)]
 
 export type ArtworkId = keyof typeof ARTWORKS
 
@@ -151,6 +159,7 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'Still becoming',
     palette: { bg: '#e2d8c4', wallTop: '#f3eee2', wallBottom: '#e0d6c1', ink: '#161613', accent: '#e7137d' },
     interaction: 'Choose a work to return to it',
+    beats: 5, // the four story works, then four bays of the collection
   },
 ]
 
@@ -173,7 +182,7 @@ export const FILM = {
   poster: null as string | null,
   credit: '',
   /** Length of the title sequence when there is no footage (seconds). */
-  titleSequence: 9,
+  titleSequence: 12,
 }
 
 /**

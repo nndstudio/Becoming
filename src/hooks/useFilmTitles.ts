@@ -21,6 +21,7 @@ export function useFilmTitles(root: RefObject<HTMLElement | null>, active: boole
       const cards = Array.from(el.querySelectorAll<HTMLElement>('.film-card'))
       setAutoAdvance(0, motion ? seconds : 0)
       film.play()
+      film.startSequence(seconds)
       tl?.kill()
       tl = gsap.timeline()
       const slot = seconds / cards.length
