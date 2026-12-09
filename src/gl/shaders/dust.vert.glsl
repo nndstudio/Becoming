@@ -32,13 +32,9 @@ void main() {
   float r = aSeed.w;
   float tw = sin(3.14159265 * clamp(uMix, 0.0, 1.0));
 
-  // Half the motes hug the artwork, half fill the room.
-  float hug = step(0.5, r);
-  vec3 home = vec3(
-    mix(aSeed.x * uVolume.x, uPlaneCenter.x + aSeed.x * uPlaneSize.x * 0.62, hug),
-    mix(aSeed.y * uVolume.y, uPlaneCenter.y + aSeed.y * uPlaneSize.y * 0.62, hug),
-    mix(aSeed.z * 2.2 - 0.6, aSeed.z * 0.7 + 0.05, hug)
-  );
+  // Motes live only in the air BETWEEN the wall and the artwork (z < 0): the
+  // artwork is opaque and writes depth, so no mote can ever cross its surface.
+  vec3 home = vec3(aSeed.x * uVolume.x, aSeed.y * uVolume.y, -0.3 - aSeed.z * 1.15);
 
   // Prelude: the motes line a long corridor the camera flies down, then
   // collapse into the room as the story begins.
@@ -48,7 +44,8 @@ void main() {
   vec3 pos = home;
   vec2 f = flowField(pos.xy * 0.45 + r * 4.0, t * 0.035 + r);
   pos.xy += f * (0.12 + tw * 0.45 + (1.0 - uIntro) * 0.6);
-  pos.z += snoise(vec3(pos.xy * 0.6, t * 0.05 + r * 9.0)) * (0.25 + tw * 0.8);
+  pos.z += snoise(vec3(pos.xy * 0.6, t * 0.05 + r * 9.0)) * (0.08 + tw * 0.2) * uTunnel;
+  pos.z = mix(min(pos.z, -0.22), pos.z, uTunnel);
   pos.y += uVelocity * (0.4 + r) * -0.35;
 
   // Part around the pointer.
@@ -68,6 +65,6 @@ void main() {
   float twinkle = 0.55 + 0.45 * sin(t * (0.6 + r * 1.7) + r * 40.0);
   float density = step(r * 0.999, uDust + tw * 0.4);
   vAlpha = density * twinkle * (0.35 + 0.65 * uIntro + tw * 0.5);
-  float size = mix(1.2, 4.8, pow(fract(r * 13.7), 3.0)) * (1.0 + tw * 0.8);
+  float size = mix(1.0, 3.0, pow(fract(r * 13.7), 3.0)) * (1.0 + tw * 0.8);
   gl_PointSize = size * uPixelRatio * (5.5 / max(-mv.z, 0.5));
 }

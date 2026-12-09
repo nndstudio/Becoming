@@ -22,11 +22,21 @@ export const stage = {
 
 export type QualityTier = 0 | 1 | 2 // low, medium, high
 
+/**
+ * Rendering tiers. `dprCap` is applied to the device's native pixel ratio
+ * (never above 2); the PerformanceMonitor steps down a tier when frames drop.
+ * There is no procedural grain at any tier: the artwork is presented as is.
+ */
 export const QUALITY = [
-  { name: 'low', dpr: [0.75, 1], segments: 96, particles: 1800, grain: 0.6 },
-  { name: 'medium', dpr: [1, 1.5], segments: 160, particles: 5000, grain: 0.8 },
-  { name: 'high', dpr: [1, 2], segments: 256, particles: 11000, grain: 1 },
+  { name: 'low', dprCap: 1, segments: 64, particles: 1200 },
+  { name: 'medium', dprCap: 1.5, segments: 96, particles: 3000 },
+  { name: 'high', dprCap: 2, segments: 128, particles: 6000 },
 ] as const
+
+/** Native device pixel ratio, capped by the tier (and absolutely at 2). */
+export function tierDpr(tier: QualityTier) {
+  return Math.min(window.devicePixelRatio || 1, QUALITY[tier].dprCap, 2)
+}
 
 // Dev-only inspection handle for QA scripts (stripped from production builds).
 if (import.meta.env.DEV) {

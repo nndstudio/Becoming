@@ -74,7 +74,8 @@ export type ArtworkId = keyof typeof ARTWORKS
 export interface Environment {
   id: string
   art: ArtworkId
-  /** 0 = artwork hidden (void / pigment-dust only), 1 = fully present. */
+  /** 0 = artwork absent (the void), 1 = present. Settled values must be 0 or 1:
+   *  anything between erodes the artwork's edges, which is reserved for motion. */
   presence: number
   /** Background gradient: [top, bottom]. */
   sky: readonly [string, string]
@@ -83,8 +84,7 @@ export interface Environment {
   /** Accent used for highlights, progress and particle tint. */
   accent: string
   /** Shader personality. */
-  flow: number // fluid warping of pigment
-  relief: number // luminance → depth displacement
+  flow: number // pigment agitation while the world is changing (never at rest)
   dust: number // particle density multiplier 0..1
   /** Side the artwork sits on in wide layouts: -1 left, 0 centre, 1 right. */
   side: -1 | 0 | 1
@@ -101,10 +101,9 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#161613',
     accent: '#e7137d',
     flow: 0.9,
-    relief: 0.55,
     dust: 0.55,
     side: 1,
-    shot: { yaw: -0.16, pitch: 0.04, dolly: 1, roll: 0.012 },
+    shot: { yaw: -0.1, pitch: 0.03, dolly: 1, roll: 0 },
   },
   {
     id: 'prologue',
@@ -114,10 +113,9 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#eee9dc',
     accent: '#f31183',
     flow: 1.4,
-    relief: 0.2,
     dust: 1,
     side: 0,
-    shot: { yaw: 0, pitch: -0.02, dolly: 0.82, roll: 0 },
+    shot: { yaw: 0, pitch: -0.02, dolly: 0.9, roll: 0 },
   },
   {
     id: 'create',
@@ -127,10 +125,9 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#ffffff',
     accent: '#f31183',
     flow: 1.1,
-    relief: 0.75,
     dust: 0.7,
     side: -1,
-    shot: { yaw: 0.2, pitch: 0.03, dolly: 0.96, roll: -0.01 },
+    shot: { yaw: 0.11, pitch: 0.02, dolly: 1, roll: 0 },
   },
   {
     id: 'listen',
@@ -140,10 +137,9 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#191a17',
     accent: '#3b3a35',
     flow: 0.55,
-    relief: 0.9,
     dust: 0.35,
     side: 1,
-    shot: { yaw: -0.22, pitch: -0.04, dolly: 1.02, roll: 0.008 },
+    shot: { yaw: -0.12, pitch: -0.025, dolly: 1, roll: 0 },
   },
   {
     id: 'explore',
@@ -153,10 +149,9 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#1d2412',
     accent: '#b3261e',
     flow: 0.7,
-    relief: 0.6,
     dust: 0.45,
     side: -1,
-    shot: { yaw: 0.24, pitch: 0.05, dolly: 0.98, roll: -0.012 },
+    shot: { yaw: 0.12, pitch: 0.03, dolly: 1, roll: 0 },
   },
   {
     id: 'believe',
@@ -166,23 +161,21 @@ export const ENVIRONMENTS: readonly Environment[] = [
     ink: '#f4db9e',
     accent: '#f2a93b',
     flow: 0.45,
-    relief: 0.5,
     dust: 0.8,
     side: 1,
-    shot: { yaw: -0.18, pitch: -0.06, dolly: 0.94, roll: 0.006 },
+    shot: { yaw: -0.1, pitch: -0.03, dolly: 1, roll: 0 },
   },
   {
     id: 'becoming',
     art: 'color',
-    presence: 0.85,
+    presence: 1,
     sky: ['#f3eee2', '#e2d8c4'],
     ink: '#161613',
     accent: '#e7137d',
     flow: 1.25,
-    relief: 0.35,
     dust: 0.9,
     side: 1,
-    shot: { yaw: -0.12, pitch: 0.08, dolly: 1.12, roll: 0 },
+    shot: { yaw: -0.08, pitch: 0.05, dolly: 1.08, roll: 0 },
   },
 ]
 

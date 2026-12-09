@@ -2,7 +2,7 @@ import { Component, Suspense, useState, type ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import { LivingPigments } from './LivingPigments'
-import { QUALITY, stage, type QualityTier } from './store'
+import { stage, tierDpr, type QualityTier } from './store'
 
 /** Catches shader compile errors, texture failures and renderer crashes. */
 class StageBoundary extends Component<{ onError: (reason: string) => void; children: ReactNode }, { failed: boolean }> {
@@ -35,7 +35,8 @@ interface StageProps {
  */
 export default function Stage({ tier: initialTier, reduced, eventSource, onReady, onFailure, onTierChange }: StageProps) {
   const [tier, setTier] = useState<QualityTier>(initialTier)
-  const q = QUALITY[tier]
+  // An explicit ?quality= pins the tier (QA, comparisons): no adaptive stepping.
+  const [pinned] = useState(() => new URLSearchParams(window.location.search).has('quality'))
 
   const changeTier = (next: QualityTier) => {
     setTier(next)
@@ -47,13 +48,13 @@ export default function Stage({ tier: initialTier, reduced, eventSource, onReady
       <Canvas
         className="stage-canvas"
         flat
-        dpr={q.dpr as unknown as [number, number]}
+        dpr={tierDpr(tier)}
         frameloop={reduced ? 'demand' : 'always'}
         eventSource={eventSource}
         eventPrefix="client"
         camera={{ fov: 32, near: 0.1, far: 60, position: [0, 0, 6] }}
         gl={{
-          antialias: tier > 0,
+          antialias: true, // crisp panel edges; the scene is cheap enough at every tier
           alpha: false,
           stencil: false,
           powerPreference: 'high-performance',
@@ -74,10 +75,10 @@ export default function Stage({ tier: initialTier, reduced, eventSource, onReady
         }}
       >
         <PerformanceMonitor
-          flipflops={4}
-          onDecline={() => tier > 0 && changeTier((tier - 1) as QualityTier)}
-          onIncline={() => tier < initialTier && changeTier((tier + 1) as QualityTier)}
-          onFallback={() => changeTier(0)}
+          flipflops={pinned ? 0 : 4}
+          onDecline={() => !pinned && tier > 0 && changeTier((tier - 1) as QualityTier)}
+          onIncline={() => !pinned && tier < initialTier && changeTier((tier + 1) as QualityTier)}
+          onFallback={() => !pinned && changeTier(0)}
         />
         <Suspense fallback={null}>
           <LivingPigments tier={tier} reduced={reduced} onReady={onReady} />

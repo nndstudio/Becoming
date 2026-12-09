@@ -624,13 +624,17 @@ footer {
 .is-gl .outro {
   align-items: flex-start;
 }
-.is-gl .outro::before {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 70%;
-  background: linear-gradient(to top, var(--sky-1) 30%, transparent);
-  pointer-events: none;
+.is-gl .outro {
+  justify-content: center;
+  min-height: 160svh;
+}
+@media (min-width: 701px) and (min-aspect-ratio: 1/1) {
+  .is-gl .outro > * {
+    max-width: 44vw;
+  }
+  .is-gl .outro h2 {
+    font-size: clamp(54px, 6.6vw, 120px);
+  }
 }
 
 /* ==========================================================================
@@ -825,4 +829,53 @@ footer {
 }
 html.is-intro .is-gl .opening-copy::before {
   opacity: 0;
+}
+
+/* ==========================================================================
+   Exhibition composition (rendering correction)
+   ========================================================================== */
+
+/* Wall label: sits in the artwork's column, below the hung work. */
+.scene-caption {
+  display: none;
+}
+.is-gl .scene-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: absolute;
+  bottom: 9vh;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.is-gl .scene-caption span:first-child {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.is-gl .scene-caption {
+  left: var(--art-left, 60vw);
+  top: calc(var(--art-bottom, 80vh) + 22px);
+  bottom: auto;
+}
+/* The opening title keeps to its own half of the wall. */
+@media (min-width: 701px) and (min-aspect-ratio: 1/1) {
+  .is-gl .opening-copy {
+    width: 52%;
+  }
+  .is-gl .opening-title {
+    font-size: clamp(72px, 10.5vw, 196px);
+  }
+  .is-gl .scene-numeral {
+    opacity: 0.6;
+  }
+}
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  .is-gl .scene-caption {
+    display: none;
+  }
 }

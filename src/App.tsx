@@ -222,7 +222,6 @@ function App() {
           <a href="#first">
             Enter the story <span aria-hidden="true">↓</span>
           </a>
-          {mode === 'gl' && motion && <span className="hint">Move across the painting to stir the pigment</span>}
           <span>01 / THE AWAKENING</span>
         </div>
       </section>
@@ -260,6 +259,10 @@ function App() {
               <figure className="art-figure">
                 <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
               </figure>
+              <p className="scene-caption" aria-hidden="true">
+                <span>Niels Nielsen</span>
+                <span>{w.label}</span>
+              </p>
               <div className="scene-copy">
                 <p className="eyeline">
                   0{i + 2} / {w.label}

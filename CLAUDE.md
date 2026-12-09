@@ -7,11 +7,14 @@ changing the codebase.
 
 ## Creative vision
 
-**The artwork is the world, not a picture on a page.** Every environment is
-built from Niels's original pieces: their colour becomes the atmosphere, their
-luminance becomes physical relief, their pigment drifts as dust, and one work
-dissolves into the next along its own tonal structure. Typography is the voice
-over that world — editorial, masked, deliberate — never a card or a container.
+**A contemporary digital fine-art exhibition, not a WebGL demo.** Each of
+Niels's original works hangs pristine in a real-time room: a lit wall in the
+work's palette, a cast shadow, a mount edge and pigment dust drifting *behind*
+it. Dimensionality comes from placement, camera perspective, independent
+environmental layers, controlled light and typography. It never comes from
+altering the artwork. Atmosphere may move. The art does not, except during the
+brief transition between works. Typography is the voice in that room:
+editorial, masked, deliberate, never a card or a container.
 
 Benchmarks for *quality*, never for copying: Immersive Garden (painterly,
 dynamically rendered memory), Lusion (real-time craft and adaptive rendering),
@@ -22,16 +25,21 @@ Principles:
 
 1. **One continuous shot.** The prelude, the chapters and the outro are one
    camera in one room. No page cuts, no section "slides".
-2. **Effects must be motivated.** Pigment billows when the story changes, ink
-   bleeds in darkest-first, the void erodes a painting from its edges. If an
-   effect does not say something about the artwork or the moment, remove it.
-3. **Original art only.** No stock imagery, no generated imagery, no invented
+2. **The artwork is sacred.** A settled work is one texture sample of the
+   original: no grain, no RGB split, no lighting or specular, no UV distortion,
+   no erosion, no particles in front of it, no tone mapping. It is never
+   magnified beyond its native pixels. Pigment motion (flow, billow, tonal
+   dissolve, erosion) exists only *between* works or while one retreats.
+3. **Static first.** Every chapter must hold as a still composition before any
+   animation is judged. Add no effect before composition and fidelity are
+   resolved.
+4. **Original art only.** No stock imagery, no generated imagery, no invented
    artworks or biographical claims. `inri.webp` is deliberately not displayed
    (Phase 01 decision) — add it only with the artist's approval.
-4. **The story is the artist's.** Copy in `src/content/story.ts` is approved
+5. **The story is the artist's.** Copy in `src/content/story.ts` is approved
    Phase 01 text, carried verbatim. Drafts in `docs/` (`beats.json`,
    `chapters.js`) are an archive pending author review — never render them.
-5. **Accessible by default.** Reduced motion, a skip control, keyboard
+6. **Accessible by default.** Reduced motion, a skip control, keyboard
    navigation and a complete non-WebGL edition are features, not fallbacks.
 
 ## Architecture
@@ -49,10 +57,10 @@ src/
     store.ts               Mutable frame state shared by GSAP and R3F (no React)
     prelude.ts             Prelude timing + camera path, shared by GL and DOM
     Stage.tsx              <Canvas>, error boundary, context-loss, PerformanceMonitor
-    LivingPigments.tsx     The scene: atmosphere, echo, pigment surface,
-                           prelude panels, pigment dust, camera rig
+    LivingPigments.tsx     The scene: gallery wall, dust, mounted artwork,
+                           prelude panels, camera rig, fidelity clamp
     shaders/               GLSL (imported ?raw): noise, pigment.vert/frag,
-                           dust.vert/frag, atmosphere.frag, echo
+                           dust.vert/frag, wall.frag (+ inline mount edge)
   hooks/
     useChoreography.ts     ScrollTrigger → stage.world; masked section reveals
     usePrelude.ts          11 s GSAP master timeline, skip control
@@ -60,6 +68,7 @@ src/
   scenes/LivingPigments.tsx Superseded first shader experiment (29c68d2), unused
 public/artwork/            Original artwork (never modify or recompress in place)
 docs/                      Archive + phase docs + IMPLEMENTATION-REPORT.md
+  qa/                      settle.cjs (captures), compare.py (source vs render)
 ```
 
 ### Data flow
@@ -75,22 +84,24 @@ pointer ────────────────▶ stage.pointer
 
 `stage.world` is the single source of truth for which world we are in. The
 scene damps it, picks environments A/B and the eased blend between them, and
-every layer (atmosphere, echo, surface, dust, camera) derives from that.
+every layer (wall, dust, mount, camera) derives from that. The scene also
+publishes the artwork's projected rectangle as `--art-left/top/right/bottom`
+CSS variables, so DOM wall labels hang exactly beneath the work.
 
 ### Rendering layers (back to front)
 
-1. **Atmosphere** — full-screen shader: environment palette as a living
-   gradient, swept diagonally by a noisy tide during transitions, pigment blooms.
-2. **Echo** — huge mip-blurred copy of the current artwork far behind it;
-   parallaxes against the sharp surface to give real depth.
-3. **Pigment surface** — subdivided plane. Vertex: luminance relief, breathing
-   noise, transition billow, intro scatter, scroll-inertia bend, pointer
-   press + ripple. Fragment: flow-field advection, pointer swirl, velocity
-   chromatic split, tonal dissolve between artworks with accent edge glow,
-   derivative lighting, wet-paper edge erosion (presence), grain.
-4. **Prelude panels** — three independent pigment surfaces along the corridor.
-5. **Pigment dust** — points coloured by sampling the artwork behind them;
-   line the prelude corridor, then collapse into the room.
+1. **Gallery wall** (`wall.frag.glsl`): the palette tide between environments, a light pool above the work, falloff, and an analytic cast and contact shadow of the mount.
+2. **Pigment dust**: points coloured from the artwork. They sit between the wall and the work (never in front of it) and line the corridor only during the prelude.
+3. **Mount edge**: a thin dark panel behind the work.
+4. **Artwork**: a flat quad, fronto-parallel to the camera (its quaternion copies the camera's), so the projection is a pure similarity. Flow, billow and erosion run only while `motion > 0`.
+5. **Prelude panels**: the three works passing the lens in the intro, also capped at native resolution.
+
+### Fidelity rules
+
+- On-screen height ≤ native pixel height × `MAX_MAGNIFICATION` (1.0) in device pixels (`layoutFor`). Never raise it to fill the screen: ask for larger originals instead.
+- DPR = `min(devicePixelRatio, tier cap, 2)`. The caps are low 1, medium 1.5 and high 2. `?quality=` pins the tier.
+- Textures: sRGB, trilinear mipmaps, maximum anisotropy, `flat` canvas, `#include <colorspace_fragment>`.
+- After any change to the shaders or the layout, re-run `docs/qa/settle.cjs` at 1920×1080 @1 and 1440×900 @2, then `docs/qa/compare.py`. Settled flat-area error must stay under 1/255, and the magnification must stay at or below 1.0.
 
 ### Critical implementation rules
 
@@ -111,7 +122,7 @@ every layer (atmosphere, echo, surface, dust, camera) derives from that.
 ## Production standards
 
 - `npm run build` (tsc -b + vite) and `npm run lint` (oxlint) must pass.
-- Visual QA at 1440×900, 1100×690, 390×844 and 320 wide; reduced motion; `?gl=off`.
+- Visual QA at 1920×1080, 1440×900 @2x, 1100×690, 390×844 and 320 wide; reduced motion; `?gl=off`.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`. In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.

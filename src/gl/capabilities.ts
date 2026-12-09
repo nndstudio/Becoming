@@ -40,8 +40,10 @@ function initialTier(): QualityTier {
   const memory = nav.deviceMemory ?? 4
   const coarse = window.matchMedia('(pointer: coarse)').matches
   const pixels = window.screen.width * window.screen.height * Math.min(window.devicePixelRatio || 1, 2) ** 2
-  if (cores <= 4 || memory <= 2) return 0
-  if (coarse || pixels > 6_000_000 || memory <= 4) return 1
+  // Desktop starts at native DPR (capped at 2); the PerformanceMonitor steps
+  // down if frames drop. Only clearly constrained devices start lower.
+  if (cores <= 2 || memory <= 2) return 0
+  if (coarse && (cores <= 4 || pixels > 9_000_000)) return 1
   return 2
 }
 

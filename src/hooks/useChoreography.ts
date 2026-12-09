@@ -134,7 +134,7 @@ export function useSectionChoreography(root: RefObject<HTMLElement | null>, mode
                 filter: 'blur(0px)',
                 stagger: 0.5,
                 ease: 'none',
-                scrollTrigger: { trigger: statement, start: 'top 80%', end: 'bottom 35%', scrub: 0.6 },
+                scrollTrigger: { trigger: statement, start: 'top 85%', end: 'bottom 70%', scrub: 0.6 },
               },
             ),
         })
