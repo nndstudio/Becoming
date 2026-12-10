@@ -16,7 +16,7 @@ export interface MotionSlot {
   /** public/motion/<file>.mp4, or null while not produced. */
   src: string | null
   status: 'ready' | 'missing'
-  /** The service and date it was made with, for the manifest and the label. */
+  /** When it was made, for the credits and the label (the service is not named on the site: the artist, 2026-12-10). */
   made?: string
   /** 'side': colour (premultiplied) on the left half, its alpha as grey on the right — a cut-out work's clip. */
   alpha?: 'side'
@@ -41,30 +41,30 @@ MOTION.color = ready('Meta AI, 2026-12-10', 'color')
 // now the work's still (story.ts), so still and motion line up exactly.
 MOTION.ink = ready('Meta AI, 2026-12-10', 'ink')
 // ornament: the artist's ChatGPT animation, a 1080p MP4 (ornament_organic_v2), used as is.
-MOTION.ornament = ready('ChatGPT, 2026-12-10', 'ornament')
+MOTION.ornament = ready('2026-12-10', 'ornament')
 // nirvana: the artist's ChatGPT animation (paper_birds), 1080x1620, used as is.
-MOTION.nirvana = ready('ChatGPT, 2026-12-10', 'nirvana')
+MOTION.nirvana = ready('2026-12-10', 'nirvana')
 // king: the artist's ChatGPT animation (jesus_is_king) came ~5% zoomed in; it is
 // scaled 94.8% and set into the work's own still at (0, 22) with feathered edges,
 // so the poster's full frame and border stay exactly as painted.
-MOTION.king = ready('ChatGPT, 2026-12-10', 'king')
+MOTION.king = ready('2026-12-10', 'king')
 // lion: the artist's ChatGPT animation (lion_animation) on white, lifted off it
 // frame by frame (white key, enclosed light kept, premultiplied), scaled 93% and
 // set at (-72, -24) on the cut-out's own 896x1374 canvas with feathered edges.
 // Colour left, alpha right: the cut-out floats over the scene as the still does.
-MOTION.lion = ready('ChatGPT, 2026-12-10', 'lion', 'side')
+MOTION.lion = ready('2026-12-10', 'lion', 'side')
 // az02: the artist's ChatGPT animation (desert_evening_v3) matched the painting
 // (r 0.988) but morphed the butte spires (ghost pillars); the buttes and the sky
 // just around them are held on the painting itself through a feathered mask,
 // so only the clouds, the haze and the brush move.
-MOTION.az02 = ready('ChatGPT, 2026-12-10', 'az02')
+MOTION.az02 = ready('2026-12-10', 'az02')
 // n01: the artist's ChatGPT animation (skull_flame) redrew the panel's border
 // further in; the clip is cropped to the skull (1004x1506 at 35,59) and the
 // painting's own border is kept around it through a feathered frame mask.
-MOTION.n01 = ready('ChatGPT, 2026-12-10', 'n01')
+MOTION.n01 = ready('2026-12-10', 'n01')
 // n02: the artist's ChatGPT animation (praying_hands_rotating_v2), r 0.979 to
 // the painting, same 2:3 frame, used as is.
-MOTION.n02 = ready('ChatGPT, 2026-12-10', 'n02')
+MOTION.n02 = ready('2026-12-10', 'n02')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]

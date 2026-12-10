@@ -222,7 +222,9 @@ the best interactive sites of 2026. Since then:
   no www, types, compression, caching. The claude.ai artifact build (no
   VITE_SITE_URL) is unchanged.
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
-  "for now"); generated-motion labels stay.
+  "for now"); generated-motion labels stay. ChatGPT is not named anywhere on
+  the site either ("remove any chatgpt on the credits"): its clips show the
+  date only (`content/motion.ts`).
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
