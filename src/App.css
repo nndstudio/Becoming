@@ -817,18 +817,28 @@
   border: 0;
   padding: 0;
   /* The room takes the work's own two colours (content/palettes.ts), softly. */
-  background:
-    radial-gradient(ellipse 60% 55% at 38% 42%, color-mix(in srgb, var(--work-a, #161513) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 64% 60%, color-mix(in srgb, var(--work-b, #161513) 18%, transparent), transparent 72%),
-    #080807f5;
-  transition: background 0.6s ease;
+  background: none;
   color: #efe9dc;
   display: grid;
   place-items: center;
   user-select: none;
 }
 .viewer::backdrop {
-  background: #0008;
+  background: none;
+}
+/* The room behind the work: it takes the work's own two colours (content/palettes.ts), softly. */
+.viewer-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 55% at 38% 42%, color-mix(in srgb, var(--work-a, #161513) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 64% 60%, color-mix(in srgb, var(--work-b, #161513) 18%, transparent), transparent 72%),
+    #080807f5;
+  transition: background 0.6s ease;
+}
+.viewer figure {
+  position: relative;
 }
 .viewer figure {
   margin: 0;
@@ -839,6 +849,8 @@
 .viewer-art {
   position: relative;
   line-height: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 .viewer-live,
 .viewer-live canvas {
@@ -858,10 +870,10 @@
 }
 .viewer img {
   display: block;
-  width: auto;
+  /* Sized before the file arrives, so the work can fly in at once. */
+  width: min(var(--nw), 86vw, calc(min(var(--nh), 74vh) * var(--ar)));
   height: auto;
-  max-width: min(var(--nw), 86vw);
-  max-height: min(var(--nh), 74vh);
+  aspect-ratio: var(--ar);
   box-shadow: 0 30px 60px -30px #0009;
 }
 .viewer figcaption {

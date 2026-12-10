@@ -182,22 +182,50 @@ const VIEW_SCALE = 2
 
 /** The story's works, in story order, for the viewer opened from a chapter. */
 const STORY_VIEW: ArtworkId[] = WORKS.flatMap((w) => (w.chapter === 'create' ? [w.art, 'nirvana' as ArtworkId] : w.chapter === 'believe' ? [w.art, 'lion' as ArtworkId] : [w.art]))
-type Viewing = { ids: readonly ArtworkId[]; k: number }
+type Viewing = { ids: readonly ArtworkId[]; k: number; from?: DOMRect }
+const EASE = 'cubic-bezier(0.7, 0, 0.18, 1)'
 
-function Viewer({ ids, index, onIndex, onClose, live }: { ids: readonly ArtworkId[]; index: number; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
+function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly ArtworkId[]; index: number; from?: DOMRect; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const art = useRef<HTMLDivElement>(null)
+  const first = useRef(index)
+  const closing = useRef(false)
   const id = ids[index]
   const a = ARTWORKS[id]
   const n = ids.length
-  useEffect(() => {
+  /** The work flies between its place in the scene and the viewer (FLIP). */
+  const fly = (out: boolean): Promise<unknown> => {
+    const el = art.current
+    const d = ref.current
+    if (!el || !d || prefersReducedMotion()) return Promise.resolve()
+    const r = el.getBoundingClientRect()
+    const fade = d.querySelectorAll('.viewer-veil, figcaption, .viewer-controls')
+    const back = !out || index === first.current
+    const at = from && back && r.width > 0
+      ? `translate(${from.left + from.width / 2 - (r.left + r.width / 2)}px, ${from.top + from.height / 2 - (r.top + r.height / 2)}px) scale(${from.width / r.width}, ${from.height / r.height})`
+      : 'scale(0.94)'
+    const frames = [{ transform: at, opacity: from && back ? 1 : 0 }, { transform: 'none', opacity: 1 }]
+    const o = { duration: out ? 560 : 820, easing: EASE, fill: 'both' as const, direction: out ? ('reverse' as const) : ('normal' as const) }
+    fade.forEach((f, i) => f.animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: out ? 420 : 640, delay: out ? 0 : i ? 380 : 0 }))
+    return el.animate(frames, o).finished
+  }
+  const close = () => {
+    if (closing.current) return
+    closing.current = true
+    void fly(true).then(onClose, onClose)
+  }
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const back = document.activeElement as HTMLElement | null
     el.showModal()
+    // Only on open: later works cross-fade in place.
+    void fly(false)
     return () => {
       el.close()
       back?.focus()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
     <dialog
@@ -206,19 +234,20 @@ function Viewer({ ids, index, onIndex, onClose, live }: { ids: readonly ArtworkI
       style={{ '--work-a': PALETTES[id].colors[0], '--work-b': PALETTES[id].colors[1] } as CSSProperties}
       data-own-keys=""
       aria-label={`Work ${index + 1} of ${n}`}
-      onCancel={(e) => (e.preventDefault(), onClose())}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onCancel={(e) => (e.preventDefault(), close())}
+      onClick={(e) => (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('viewer-veil')) && close()}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') onIndex((index + 1) % n)
         if (e.key === 'ArrowLeft') onIndex((index + n - 1) % n)
       }}
     >
+      <div className="viewer-veil" />
       <figure>
-        <div className="viewer-art">
+        <div className="viewer-art" ref={art}>
           <img
             src={ART_BASE + a.file}
             alt={a.alt}
-            style={{ '--nw': `${a.width * VIEW_SCALE}px`, '--nh': `${a.height * VIEW_SCALE}px` } as CSSProperties}
+            style={{ '--nw': `${a.width * VIEW_SCALE}px`, '--nh': `${a.height * VIEW_SCALE}px`, '--ar': `${a.width / a.height}` } as CSSProperties}
           />
           {/* The work, alive at full size (gl/LiveArt.tsx); the still stays beneath. */}
           {live && (
@@ -242,7 +271,7 @@ function Viewer({ ids, index, onIndex, onClose, live }: { ids: readonly ArtworkI
         <button onClick={() => onIndex((index + 1) % n)} aria-label="Next work">
           →
         </button>
-        <button onClick={onClose} className="viewer-close">
+        <button onClick={close} className="viewer-close">
           Close
         </button>
       </div>
@@ -708,7 +737,7 @@ function App() {
                   // A drag that walks around the work is not a click.
                   const p = press.current
                   if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 6) return
-                  setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art) })
+                  setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art), from: e.currentTarget.getBoundingClientRect() })
                 }}
               />
             )}
@@ -834,7 +863,7 @@ function App() {
                     onPointerLeave={() => (stage.hover = -1)}
                     onFocus={() => (stage.hover = COLLECTION_HOVER + k)}
                     onBlur={() => (stage.hover = -1)}
-                    onClick={() => setViewing({ ids: COLLECTION_IDS, k })}
+                    onClick={(e) => setViewing({ ids: COLLECTION_IDS, k, from: e.currentTarget.getBoundingClientRect() })}
                   />
                 ) : (
                   <img src={ART_BASE + a.file} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
@@ -854,7 +883,7 @@ function App() {
         )}
       </section>
 
-      {gl && viewing !== null && <Viewer ids={viewing.ids} index={viewing.k} onIndex={(k) => setViewing({ ...viewing, k })} onClose={() => setViewing(null)} live={motion} />}
+      {gl && viewing !== null && <Viewer ids={viewing.ids} index={viewing.k} from={viewing.from} onIndex={(k) => setViewing({ ...viewing, k })} onClose={() => setViewing(null)} live={motion} />}
 
       <footer>
         <span>© Niels Nielsen / BECOMING 2.0</span>
