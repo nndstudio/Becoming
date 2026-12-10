@@ -36,7 +36,7 @@ const SECOND: Partial<Record<string, { art: ArtworkId; title: string; eyeline: s
 }
 
 /** The worlds where the guitar's strings can be played. */
-const STRUNG = ['six-years-old', 'first-stage', 'boy-within']
+const STRUNG = ['pastors-son', 'six-years-old', 'music-and-faith', 'first-stage', 'boy-within']
 
 const pad = (n: number) => String(n).padStart(2, '0')
 

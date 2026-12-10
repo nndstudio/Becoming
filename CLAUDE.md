@@ -135,10 +135,17 @@ the best interactive sites of 2026. Since then:
   or arrow keys, with inertia, settling on the next work in the direction of
   travel. Movement 1: the closing words beside a work. `gl/scenes/Becoming.tsx`
   (the wall of bays) is kept, unstaged.
-- **The guitars, in close-up** (`gl/sets/Guitars.ts`): the artist's first
-  guitar was a Martin acoustic; later a classic Fender Stratocaster in deep-red
-  curly maple (the artist, 2026-12-10). Shown as Martin-style and Strat-style
-  instruments built in code, without logos; their own strings are played.
+- **Chapter II is Resonance** (`gl/sets/Resonance.ts`; the artist, 2026-12-10:
+  "a beautiful scene rather than just having an acoustic and electric guitar
+  … energetic and calming at the same time … like a movie, not just a
+  website"): no props, a guitar told in light. Six strings from a bridge of
+  light across a sound hole and its rosette (`LAYOUT`, `HOLE`), played by the
+  visitor (scenes/Beginning.tsx), over an endless field of strings in depth,
+  each vibrating with its band of the music, light travelling along them,
+  dust drifting. Every world but the ocean (real footage) is Resonance, lit
+  its own way (`MOODS`). The earlier rooms (Chapel, Bedroom, Guitars:
+  Martin-style acoustic and deep-red Strat, Concert, Shore) are kept,
+  unstaged, and on branch `backup-chapter-ii-sets-2026-12-10`.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with

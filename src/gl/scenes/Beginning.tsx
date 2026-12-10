@@ -26,8 +26,7 @@ import { shaders } from '../shaders'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, useRestQuaternion } from './common'
-import { chapel } from '../sets/Chapel'
-import { guitars } from '../sets/Guitars'
+import { LAYOUT, resonance } from '../sets/Resonance'
 import { footage } from '../sets/Footage'
 import { veil } from '../sets/kit'
 import type { WorldSet } from '../sets/types'
@@ -35,13 +34,13 @@ import type { WorldSet } from '../sets/types'
 const base = makeShot({ pos: [0.3, 0.1, 6], arrive: [-1.2, 0.4, 2.6], depart: [1.4, -0.2, 2.4], parallax: 0.3 })
 
 /** Which set stages each environment. */
-// Redesign 2026-12-10: the bedroom and the first stage are now close-ups of
-// the artist's guitars (sets/Guitars.ts): the Martin-style acoustic, and the
-// deep-red curly-maple Strat. The earlier Bedroom and Concert sets are kept,
-// unstaged.
-const STAGED = [0, 2, 0, 1, 2, 2] as const
-/** How visible the six strings drawn over the frame are (now none: the guitars' own strings are played). */
-const STRINGS = [0, 0, 0, 0, 0, 0]
+// Redesign 2026-12-10 (the artist: "a beautiful scene rather than just an
+// acoustic and electric guitar"): every world but the ocean is Resonance
+// (sets/Resonance.ts), lit its own way. The earlier rooms (Chapel, Guitars,
+// Bedroom, Concert) are kept, unstaged, and on branch backup-chapter-ii-sets-2026-12-10.
+const STAGED = [0, 0, 0, 1, 0, 0] as const
+/** How visible the six strings drawn over the frame are: over the sound hole in every world but the ocean. */
+const STRINGS = [1, 1, 1, 0, 1, 1]
 
 // Open strings, low E to high E (Hz). The first six strings.
 const TUNING = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
@@ -55,7 +54,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
   const set = useMemo(() => {
     // The ocean is real footage since 2026-12-10 (gl/sets/Footage.ts); the designed shore (sets/Shore.ts) is kept, unstaged.
     const ocean = ENVIRONMENTS.find((e) => e.type === 'shore')!
-    const worlds: WorldSet[] = [chapel(), footage(ocean.video, { fog: '#0d1822' }), guitars()]
+    const worlds: WorldSet[] = [resonance(), footage(ocean.video, { fog: '#0d1822' })]
     const group = new THREE.Group()
     worlds.forEach((w) => {
       w.group.visible = false
@@ -167,22 +166,19 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
     const D = base.pos.distanceTo(base.target)
     live.pos.copy(camera.position)
     live.target.copy(camera.position).add(camera.getWorldDirection(fwd))
-    // Six strings across the right of the room, clear of the words (on a
-    // phone: across the room above them). Crossing one plucks it.
+    // Six strings across the sound hole (sets/Resonance HOLE), clear of the
+    // words (on a phone: above them). Crossing one plucks it.
     const sd = D - 0.4
     const svh = visibleHeight(sd)
-    const span = f.portrait ? 0.72 : 0.5 // share of the frame's width (clear of the navigation)
-    const cx = f.portrait ? -0.1 : 0.25
+    const { span, cx, top, gap } = f.portrait ? LAYOUT.tall : LAYOUT.wide
     const length = svh * f.aspect * span
-    const top = f.portrait ? 0.14 : -0.16
-    const gap = f.portrait ? 0.026 : 0.032
     const x = stage.pointer.x
     const y = stage.pointer.y
     set.strings.forEach((s, i) => {
       pointInView(live, f.aspect, cx, top - i * gap, sd, s.mesh.position)
       s.mesh.quaternion.copy(camera.quaternion)
       s.mesh.scale.set(length, 1, 1)
-      s.u.uThickness.value = ((1.0 + i * 0.22) * svh) / f.height
+      s.u.uThickness.value = ((2.0 + i * 0.4) * svh) / f.height
       s.u.uOpacity.value = look0.strings
       s.u.uSince.value += dt
       s.u.uTime.value = state.clock.elapsedTime
