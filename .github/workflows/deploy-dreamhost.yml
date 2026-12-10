@@ -66,6 +66,17 @@ jobs:
           DH_PATH: ${{ secrets.DH_PATH }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Trim stray spaces or line breaks pasted into the secrets, and hand
+          # the password to lftp through its environment, so characters such
+          # as " \ $ , or @ in it cannot break the command.
+          trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          DH_HOST=$(trim "$DH_HOST"); DH_USER=$(trim "$DH_USER"); DH_PATH=$(trim "$DH_PATH")
+          export LFTP_PASSWORD="$DH_PASSWORD"
+          # The mirror deletes what the site does not have: never aim it at
+          # the home folder itself.
+          case "${DH_PATH%/}" in
+            ""|/|/home|"/home/$DH_USER") echo "::error::DH_PATH must be the site's folder, e.g. /home/$DH_USER/becomingnn.com"; exit 1;;
+          esac
           # Mirror dist/ to the web directory: changed files only; files the
           # site no longer has are removed, except DreamHost's own
           # (.well-known holds the HTTPS certificate's checks).
@@ -73,7 +84,7 @@ jobs:
             set sftp:auto-confirm yes
             set net:max-retries 3
             set net:timeout 30
-            open -u \"$DH_USER\",\"$DH_PASSWORD\" sftp://$DH_HOST
+            open --env-password -u \"$DH_USER\" sftp://$DH_HOST
             mirror --reverse --delete --only-newer --parallel=4 --verbose=1 \
               --exclude-glob .well-known/ --exclude-glob .dh-diag \
               dist/ \"$DH_PATH/\"
