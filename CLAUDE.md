@@ -67,8 +67,12 @@ Principles:
    (the artist, 2026-12-10: "consistent across all scenes and never stop"):
    the engine plays the artist's tracks (manifest TRACKS) as one programme,
    each song handing over to the next in a 7-second crossfade, round again.
-   A scene's music slot (`content/manifest.ts` SCENES[].music) only chooses
-   the song the programme starts with when a visitor arrives there. Only
+   Every section has its own song (the artist, 2026-12-10: "when you go to
+   that section it's not playing the music i selected"): arriving in a
+   chapter (`content/manifest.ts` SCENES[].music) or a Chapter II world with
+   its own track (`ENV_MUSIC`; a world without one carries on the song
+   before it), the playing song crossfades to it; within the section the
+   programme carries on from it (`audio.followScene`). Only
    `ready` tracks play; the rest are `missing`, and nothing stands in.
    The opening film plays only the artist's own
    Arizona footage (`FILM.sources`, empty until supplied); until then it is a

@@ -603,8 +603,7 @@ export const MUSIC = {
   reference: { artist: chapterII.soundtrack.artist, track: chapterII.soundtrack.track, status: 'reference' as Status, note: 'Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.' },
 }
 
-/** The track each chapter plays (null: none supplied yet). Read by the audio engine. */
-/** Chapter II environments with their own track (by ENVIRONMENTS id); the rest play the chapter's. */
+/** Chapter II environments with their own track (by ENVIRONMENTS id); the rest carry on the one before. */
 const ENV_MUSIC: Partial<Record<string, MusicSlot>> = {
   'pastors-son': I_TRIED,
   'music-and-faith': I_TRIED,
@@ -612,10 +611,17 @@ const ENV_MUSIC: Partial<Record<string, MusicSlot>> = {
   'first-stage': RESTLESS,
 }
 
+/** The song a section asks for (null: none supplied yet); the engine hands over to it on arrival. */
 export const sceneMusic = (index: number, beat = 0) => {
   const id = CHAPTERS[index]?.id
-  const env = id === 'beginning' ? ENVIRONMENTS[CHAPTER_II_STEPS[beat]?.env ?? 0] : null
-  const music = (env && ENV_MUSIC[env.id]) || SCENES[id]?.music
+  // A Chapter II world without its own track carries on the song of the world before it.
+  let music = SCENES[id]?.music
+  if (id === 'beginning') {
+    for (let e = CHAPTER_II_STEPS[beat]?.env ?? 0; e >= 0; e--) {
+      const own = ENV_MUSIC[ENVIRONMENTS[e].id]
+      if (own) { music = own; break }
+    }
+  }
   return music?.src && music.status === 'ready' ? music : null
 }
 

@@ -112,6 +112,8 @@ class AudioEngine {
   private shade = 1
   /** A chapter's own programme (Chapter V: the mellow songs), or null for all of TRACKS. */
   private within: number[] | null = null
+  /** The song the current section asks for (its src), to notice arriving in a new one. */
+  private wanted: string | undefined = undefined
 
   /** The artist's voice reads its lines (only once he has recorded them). Remembered. */
   voiceOn = (() => {
@@ -257,20 +259,45 @@ class AudioEngine {
 
   /**
    * The programme, called on every director change; idempotent. The music
-   * carries on whatever the scene: only the first call chooses where it
-   * starts (the scene's own song), and a held or refused start is retried.
+   * never stops, but every section has its own song (the artist,
+   * 2026-12-10: "when you go to that section it's not playing the music i
+   * selected"): arriving in a chapter, or a Chapter II world with its own
+   * track, the playing song hands over to that one in the crossfade; within
+   * the section the programme carries on from it. A held or refused start
+   * is retried.
    */
   followScene(index: number) {
     this.sceneIndex = index
     if (this.djOn || !this.ctx || !this.bus || !this.enabled) return
+    const want = sceneMusic(index, director.beat)
+    const k = want ? TRACKS.findIndex((t) => t.src === want.src) : -1
+    const arrived = (want?.src ?? undefined) !== this.wanted
+    this.wanted = want?.src ?? undefined
     const cur = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (cur) {
+      if (arrived && k >= 0 && cur.music.src !== want!.src) return this.handTo(k)
       if (cur.el.paused && !director.paused) this.start(cur.el)
       return
     }
-    const first = sceneMusic(index, director.beat)
-    const k = this.prog >= 0 ? this.prog : Math.max(0, TRACKS.findIndex((t) => t.src === first?.src))
-    this.play(k, this.prog >= 0 ? 'resume' : 'start')
+    if (this.prog >= 0 && (!arrived || k < 0)) this.play(this.prog, 'resume')
+    else this.play(Math.max(0, k), 'start')
+  }
+
+  /** The song playing fades out while song k fades in from its start point, both sounding through the crossfade. */
+  private handTo(k: number) {
+    if (!this.ctx) return
+    const out = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    this.handing = true
+    if (out) {
+      const now = this.ctx.currentTime
+      out.gain.gain.cancelScheduledValues(now)
+      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
+      out.gain.gain.linearRampToValueAtTime(0, now + XF)
+      const el = out.el
+      window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
+    }
+    this.play(k, 'start', XF)
+    window.setTimeout(() => (this.handing = false), XF * 1000 + 500)
   }
 
   /** One element and fader per track, made once. */
@@ -351,19 +378,7 @@ class AudioEngine {
     const w = songs ? songs.map((m) => TRACKS.findIndex((t) => t.src === m.src)).filter((k) => k >= 0) : null
     this.within = w?.length ? w : null
     if (!this.within || this.djOn || !this.ctx || this.prog < 0 || this.within.includes(this.prog) || this.handing) return
-    this.prog = this.within[this.within.length - 1] // so that next() hands over to the first of them
-    const out = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
-    this.handing = true
-    if (out) {
-      const now = this.ctx.currentTime
-      out.gain.gain.cancelScheduledValues(now)
-      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
-      out.gain.gain.linearRampToValueAtTime(0, now + XF)
-      const el = out.el
-      window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
-    }
-    this.play(this.within[0], 'start', XF)
-    window.setTimeout(() => (this.handing = false), XF * 1000 + 500)
+    this.handTo(this.within[0])
   }
 
   /** Shade the music (Chapter V): 1 is its full level; `seconds` is how slowly it moves. */
