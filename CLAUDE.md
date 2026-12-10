@@ -224,7 +224,8 @@ the best interactive sites of 2026. Since then:
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
   "for now"); generated-motion labels stay. ChatGPT is not named anywhere on
   the site either ("remove any chatgpt on the credits"): its clips show the
-  date only (`content/motion.ts`).
+  date only (`content/motion.ts`). Meta AI likewise (the artist, 2026-12-10:
+  "yes remove credits on Meta AI"): no AI service is named on the site.
 - **Chapter V — The Breaking** (the artist's handoff and treatment,
   2026-12-10): his chemotherapy and recovery, darker by his choice. Text
   verbatim in `content/chapter-05.json` (every line, in order; scripture in
