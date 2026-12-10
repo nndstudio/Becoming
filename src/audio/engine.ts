@@ -78,6 +78,25 @@ class AudioEngine {
   private ambOut: GainNode | null = null
   /** The room the strings and chimes sound in (a generated impulse response). */
   private room: ConvolverNode | null = null
+  /** All music (the programme, the DJ's decks) passes through `music`, at `volume`. */
+  private music: GainNode | null = null
+  /** Feeds the analyser the music the volume took away, so the visuals answer the song alike at any volume. */
+  private meter: GainNode | null = null
+
+  /**
+   * The music's volume, 0..1 (the artist, 2026-12-10: the tracks "a bit
+   * loud … maybe 40%"). The strings, chimes and air keep their own level.
+   * Remembered in the browser.
+   */
+  volume = (() => {
+    try {
+      const v = Number(localStorage.getItem('becoming.volume'))
+      return localStorage.getItem('becoming.volume') !== null && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4
+    } catch {
+      return 0.4
+    }
+  })()
+
   /** The work's melody now sounding (faded when another begins). */
   private line: GainNode | null = null
 
@@ -125,8 +144,19 @@ class AudioEngine {
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 2048
       analyser.smoothingTimeConstant = 0.6
+      // The bus goes to the speakers; the analyser listens beside it (pulled by a silent output).
+      bus.connect(ctx.destination)
       bus.connect(analyser)
-      analyser.connect(ctx.destination)
+      const pull = ctx.createGain()
+      pull.gain.value = 0
+      analyser.connect(pull).connect(ctx.destination)
+      this.music = ctx.createGain()
+      this.music.gain.value = this.volume
+      this.music.connect(bus)
+      this.meter = ctx.createGain()
+      this.meter.gain.value = meterGain(this.volume)
+      this.music.connect(this.meter)
+      this.meter.connect(analyser)
       this.ctx = ctx
       this.bus = bus
       this.analyser = analyser
@@ -228,7 +258,7 @@ class AudioEngine {
       const gain = this.ctx.createGain()
       gain.gain.value = 0
       this.ctx.createMediaElementSource(el).connect(gain)
-      gain.connect(this.bus)
+      gain.connect(this.music ?? this.bus)
       s = { el, gain, music }
       this.scenes.set(src, s)
       // Near its end a song hands over to the next; 'ended' is the safety net.
@@ -289,7 +319,22 @@ class AudioEngine {
 
   /** The bus the DJ's decks play into (after enable()). */
   mixer(): { ctx: AudioContext; bus: GainNode } | null {
-    return this.ctx && this.bus ? { ctx: this.ctx, bus: this.bus } : null
+    return this.ctx && this.music ? { ctx: this.ctx, bus: this.music } : null
+  }
+
+  /** Set the music's volume (0..1): the visitor's slider. */
+  setVolume(v: number) {
+    this.volume = Math.max(0, Math.min(1, v))
+    try {
+      localStorage.setItem('becoming.volume', String(this.volume))
+    } catch {
+      /* private mode */
+    }
+    if (this.ctx && this.music && this.meter) {
+      this.music.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05)
+      this.meter.gain.setTargetAtTime(meterGain(this.volume), this.ctx.currentTime, 0.05)
+    }
+    this.notify()
   }
 
   /** The DJ takes the floor (scene music fades out) or gives it back. */
@@ -332,7 +377,7 @@ class AudioEngine {
     el.src = url
     el.loop = true
     el.preload = 'auto'
-    this.ctx.createMediaElementSource(el).connect(this.bus)
+    this.ctx.createMediaElementSource(el).connect(this.music ?? this.bus)
     this.track = el
     this.trackUrl = url
     this.cues = cues
@@ -680,6 +725,15 @@ class AudioEngine {
     L.high = follow(L.high, band(2000, 9000), 25, 5)
     L.onset = Math.max(L.onset * Math.exp(-dt * 9), Math.min(1, flux * 14))
   }
+}
+
+/**
+ * The meter taps the music after its volume and adds back what the volume
+ * took away, so the analyser hears it at full level: v + v·(1/v − 1) = 1.
+ * Below 5% the visuals are let go quiet with it.
+ */
+function meterGain(v: number) {
+  return v >= 0.05 ? 1 / v - 1 : 0
 }
 
 /** A small warm room: 2.2 s of decaying stereo noise, darker as it fades. */

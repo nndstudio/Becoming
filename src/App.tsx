@@ -147,6 +147,29 @@ function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (
 }
 
 /**
+ * The music's volume (audio/engine.ts setVolume): the songs only; the
+ * strings, the works' melodies and the air keep their own level.
+ */
+function MusicVolume({ className = '' }: { className?: string }) {
+  const v = useSyncExternalStore(audio.subscribe, () => audio.volume)
+  return (
+    <label className={`music-volume ${className}`} style={{ '--v': v } as CSSProperties}>
+      <span className="music-volume-word">Music</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={Math.round(v * 100)}
+        onChange={(e) => audio.setVolume(Number(e.currentTarget.value) / 100)}
+        aria-label="Music volume"
+        aria-valuetext={`${Math.round(v * 100)}%`}
+      />
+    </label>
+  )
+}
+
+/**
  * Headphone mode (audio/engine.ts place()): the strings and the works'
  * melodies sound around the listener, in a room.
  */
@@ -298,6 +321,7 @@ function Menu({
             About the music
           </button>
           <Headphones />
+          <MusicVolume />
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
               {d.paused ? 'Resume the story' : 'Pause the story'}
@@ -340,6 +364,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         <button className="sound-toggle" aria-pressed={a.enabled} onClick={() => (a.enabled ? a.disable() : void a.enable())}>
           Sound {a.enabled ? 'on' : 'off'}
         </button>
+        <MusicVolume className="is-panel" />
         {local && (
           <label className="sound-file">
             Rehearse with a recording on this computer (it stays on this computer)
@@ -704,6 +729,7 @@ function App() {
             </span>
             <span className="sound-word">{sound.enabled && !sound.blocked ? 'Sound' : sound.blocked ? 'Tap for sound' : 'Sound off'}</span>
           </button>
+          {sound.enabled && !sound.blocked && <MusicVolume className="is-masthead" />}
           <button className="menu-open" onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-haspopup="dialog">
             <span className="menu-word">Menu</span>
             <span className="burger" aria-hidden="true">

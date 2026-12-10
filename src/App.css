@@ -2781,3 +2781,49 @@
   opacity: 0.6;
   letter-spacing: 0.02em;
 }
+
+/* ---------- The music's volume: a hairline you can drag ------------------- */
+.music-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  cursor: pointer;
+}
+.music-volume-word { opacity: 0.8; }
+.music-volume input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 96px;
+  height: 18px;
+  margin: 0;
+  background: linear-gradient(currentColor, currentColor) 0 50% / calc(var(--v, 0.4) * 100%) 1px no-repeat,
+    linear-gradient(rgb(243 234 216 / 0.25), rgb(243 234 216 / 0.25)) 0 50% / 100% 1px no-repeat;
+  color: inherit;
+  cursor: pointer;
+}
+.music-volume input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 0;
+}
+.music-volume input::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 0;
+}
+.music-volume input:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.music-volume.is-panel { margin-top: 16px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.music-volume.is-masthead { margin-right: 6px; }
+.music-volume.is-masthead .music-volume-word { display: none; }
+.music-volume.is-masthead input { width: 64px; opacity: 0.75; transition: opacity 0.3s, width 0.3s; }
+.music-volume.is-masthead:hover input,
+.music-volume.is-masthead input:focus-visible { opacity: 1; width: 88px; }
+@media (max-width: 720px) {
+  .music-volume.is-masthead { display: none; }
+}

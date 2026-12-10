@@ -173,6 +173,15 @@ the best interactive sites of 2026. Since then:
   otherwise a gentle stereo pan. Recordings of the artist's guitar replies
   and his voice are briefed in `docs/RECORDING-BRIEF.md`. Nothing plays
   until the files exist.
+- **The visitor's hour** (`content/localtime.ts`): Resonance's light is
+  tinted by the visitor's local time (dawn rose, day clear, late gold,
+  night blue), mixed into each world's own mood; `?hour=0..23` for QA.
+- **Music volume** (the artist, 2026-12-10: "a bit loud … maybe 40%"): all
+  music (programme and DJ) passes through one `music` gain at
+  `audio.volume`, default 0.4, remembered; a slider by Sound in the top bar
+  (desktop), in the Menu and the sound panel. The strings, chimes and air
+  keep their level, and a meter tap keeps the analyser hearing the music at
+  full level, so the visuals answer alike at any volume.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with

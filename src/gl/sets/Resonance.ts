@@ -25,6 +25,7 @@
 import * as THREE from 'three'
 import { audio } from '../../audio/engine'
 import type { SetContext, WorldSet } from './types'
+import { hourLight } from '../../content/localtime'
 
 /**
  * The six strings over the frame (drawn by scenes/Beginning): centre and span
@@ -202,6 +203,7 @@ export function resonance(): WorldSet {
   const group = new THREE.Group()
   const col = (c: string) => new THREE.Color(c)
   const m0 = MOODS[0]
+  const tint = new THREE.Color()
 
   // The sky, the light and the sound hole: held to the screen behind everything.
   const bu = {
@@ -314,19 +316,21 @@ export function resonance(): WorldSet {
     mood(env) {
       shown = env
       const m = MOODS[env] ?? m0
-      bu.uTop.value.set(m.top)
-      bu.uBottom.value.set(m.bottom)
-      bu.uShaft.value.set(m.shaft)
+      // Each world's own light, tinted by the hour where the visitor is.
+      const h = hourLight()
+      bu.uTop.value.set(m.top).lerp(tint.set(h.sky), h.mix)
+      bu.uBottom.value.set(m.bottom).lerp(tint.set(h.sky).multiplyScalar(0.3), h.mix * 0.6)
+      bu.uShaft.value.set(m.shaft).lerp(tint.set(h.shaft), h.mix)
       bu.uRing.value.set(m.ring)
-      bu.uAngle.value = m.angle
-      bu.uWidth.value = m.width
+      bu.uAngle.value = m.angle + h.lean
+      bu.uWidth.value = m.width * h.width
       bu.uGlass.value = m.glass
       bu.uHue.value = m.hue
-      bu.uEnergy.value = m.energy
+      bu.uEnergy.value = m.energy * h.energy
       fu.uDensity.value = m.density
-      fu.uStrA.value.set(m.strA)
+      fu.uStrA.value.set(m.strA).lerp(tint.set(h.shaft), h.mix * 0.45)
       fu.uStrB.value.set(m.strB)
-      du.uDust.value.set(m.dust)
+      du.uDust.value.set(m.dust).lerp(tint.set(h.shaft), h.mix * 0.5)
       fogColor.set(m.bottom)
     },
     update(c: SetContext) {
