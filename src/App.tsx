@@ -16,6 +16,7 @@ import { useFilmTitles } from './hooks/useFilmTitles'
 import { Intro } from './Intro'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
+import { Credits } from './Credits'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -74,7 +75,7 @@ function useOpeningMovement(active: boolean) {
  * a way to open it whole, and a hint that leaves once the visitor glides.
  * No numbers, no lists.
  */
-function GalleryUi({ current, onOpen }: { current: boolean; onOpen: (k: number, from: DOMRect) => void }) {
+function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (k: number, from: DOMRect) => void; onCredits: () => void }) {
   const g = useSyncExternalStore(subscribeGlide, () => `${glide.index}|${glide.used}`)
   const [k, used] = [Number(g.split('|')[0]), g.endsWith('true')]
   const a = ARTWORKS[COLLECTION_IDS[k]]
@@ -106,6 +107,11 @@ function GalleryUi({ current, onOpen }: { current: boolean; onOpen: (k: number, 
           <button className="gallery-open" onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}>
             View the whole work <span aria-hidden="true">↗</span>
           </button>
+          {k === COLLECTION_IDS.length - 1 && (
+            <button className="gallery-open gallery-credits" onClick={onCredits}>
+              The credits <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
       </div>
       <p className={`gallery-hint${used ? ' is-gone' : ''}`} aria-hidden="true">
@@ -180,6 +186,7 @@ function Menu({
   canEdition,
   openDj,
   openMusic,
+  openCredits,
 }: {
   onClose: () => void
   gl: boolean
@@ -189,6 +196,7 @@ function Menu({
   canEdition: boolean
   openDj: () => void
   openMusic: () => void
+  openCredits: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const d = useDirector()
@@ -265,6 +273,7 @@ function Menu({
               {gl ? 'Editorial edition' : 'Exhibition'}
             </button>
           )}
+          <button onClick={() => (onClose(), openCredits())}>Credits</button>
           <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
       </div>
@@ -441,6 +450,7 @@ function App() {
   const [soundOpen, setSoundOpen] = useState(false)
   const [djOpen, setDjOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [creditsOpen, setCreditsOpen] = useState(false)
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
   const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
@@ -679,8 +689,10 @@ function App() {
           canEdition={caps.webgl}
           openDj={() => (setSoundOpen(false), setDjOpen(true))}
           openMusic={() => (setDjOpen(false), setSoundOpen(true))}
+          openCredits={() => setCreditsOpen(true)}
         />
       )}
+      {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
 
       {gl && <ChapterReel still={!motion} />}
       {gl && (
@@ -905,7 +917,7 @@ function App() {
           </div>
         </div>
         {gl ? (
-          <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} />
+          <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} onCredits={() => setCreditsOpen(true)} />
         ) : (
           <>
             <div className="bay">

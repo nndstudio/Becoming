@@ -153,6 +153,16 @@ the best interactive sites of 2026. Since then:
   the song's pulse is clear. Key, tempo and beat come from an offline
   analysis (`docs/qa/music-map.py` → `content/music-map.json`; re-run it when
   a track is added). With no song playing, standard tuning.
+- **The film's string, the keepsake and the credits** (the treatment):
+  the progress line at the foot is a living string (`ReelString.tsx`:
+  breathes with the music, plays when swept). The notes a visitor plays are
+  kept in the browser only (`audio/phrase.ts`); after four in Chapter II,
+  Play it back / Keep it (`Keepsake.tsx`: a 4:5 image of the colour portrait,
+  whole and untouched at no more than its own size, the phrase, the song,
+  the credit and `SHARE_URL`). The closing credits (`Credits.tsx`, from the
+  Menu and after the gallery's last work) are built from the manifests:
+  works, music (never Kazukii), generated motion with who made it, what is
+  designed in code, stock with licences, typefaces.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with

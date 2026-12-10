@@ -1,0 +1,93 @@
+/**
+ * The closing credits (the treatment, docs/research/reports/): the film ends
+ * by saying where every frame came from. The artist's own works and words;
+ * the music, credited to Niels Nielsen with any co-artists (never Kazukii:
+ * that line lives only in the DJ player); what is designed in code; the
+ * stock photographs and footage with their licences; any motion generated
+ * from the artist's own files, by whom it was made; the typefaces. Built
+ * from the manifests, so it cannot drift from what the site actually shows.
+ *
+ * A modal dialog over the string: the roll moves slowly upward, holds while
+ * hovered or focused, and is a plain scrolling list with reduced motion.
+ */
+import { useEffect, useRef } from 'react'
+import { ARTWORKS, type ArtworkId } from './content/story'
+import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
+import { MOTION } from './content/motion'
+
+const generated = (Object.entries(MOTION) as [ArtworkId, { status: string; made?: string }][]).filter(([, m]) => m?.status === 'ready')
+const footage = ENVIRONMENTS.filter((e) => e.video.status === 'ready' && e.video.credit)
+
+export function Credits({ onClose, motion }: { onClose: () => void; motion: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    const back = document.activeElement as HTMLElement | null
+    d.showModal()
+    return () => back?.focus()
+  }, [])
+
+  return (
+    <dialog ref={ref} className={`credits${motion ? ' is-rolling' : ''}`} aria-label="Credits" onClose={onClose} onCancel={onClose}>
+      <button className="credits-close" onClick={onClose}>
+        Close
+      </button>
+      <div className="credits-window">
+        <div className="credits-roll">
+          <p className="credits-title">BECOMING</p>
+          <p className="credits-sub">An interactive autobiography by Niels Nielsen</p>
+
+          <h3>Story and artwork</h3>
+          <p>Niels Nielsen</p>
+          <p className="credits-note">
+            Every work shown is the artist’s own, from his files and nnart.co. Each comes alive from its own pixels; the originals are never altered.
+          </p>
+
+          <h3>Music</h3>
+          {TRACKS.map((t) => (
+            <p key={t.title}>
+              <em>{t.title}</em> · {t.artist}
+            </p>
+          ))}
+          <p className="credits-note">One programme that never stops. The strings you play are tuned to the song playing.</p>
+
+          {generated.length > 0 && (
+            <>
+              <h3>Generated motion, from the artist’s own files</h3>
+              {generated.map(([id, m]) => (
+                <p key={id}>
+                  {ARTWORKS[id]?.alt ?? id}
+                  {m.made ? <span className="credits-note"> · {m.made}</span> : null}
+                </p>
+              ))}
+            </>
+          )}
+
+          <h3>Designed in code</h3>
+          <p>Chapter II’s world: six strings of light, the field of strings, the dust</p>
+          <p>The opening’s film print: letterbox, grain and slate</p>
+          <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
+          <p className="credits-note">Staged and designed; never footage of the artist’s life.</p>
+
+          <h3>Photographs and footage</h3>
+          {Object.values(OPENING_PHOTOS).map((p) => (
+            <p key={p.src}>
+              Sedona, Arizona · {p.credit} · {p.licence}
+            </p>
+          ))}
+          {footage.map((e) => (
+            <p key={e.id}>{e.video.credit}</p>
+          ))}
+          <p className="credits-note">Atmospheric stock, chosen by the artist; never presented as his own places or footage.</p>
+
+          <h3>Typefaces</h3>
+          <p>Archivo Black · Anton · Bodoni Moda · Space Grotesk</p>
+          <p className="credits-note">SIL Open Font License 1.1</p>
+
+          <p className="credits-end">Still becoming.</p>
+        </div>
+      </div>
+    </dialog>
+  )
+}
