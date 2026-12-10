@@ -28,7 +28,7 @@ import * as THREE from 'three'
 import type { ArtworkId } from '../content/story'
 import { LIFE } from '../content/life'
 import { PALETTES } from '../content/palettes'
-import { ACTS, sequenceOf } from '../content/sequences'
+import { sequenceOf, seqAt } from '../content/sequences'
 import type { Mount } from './kit'
 
 const MOTES = 28
@@ -179,7 +179,6 @@ export function createLiving(art: ArtworkId, k: number): Living {
   const seq = sequenceOf(art)
   const seqRad = (seq.angle * Math.PI) / 180
   const seqSeed = r()
-  const PAINT_IN = 4.5
 
   const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3)
 
@@ -266,16 +265,9 @@ export function createLiving(art: ArtworkId, k: number): Living {
         // DEV: QA can hold every work on one act (window.__seq = { act, y }).
         const qa = import.meta.env.DEV ? (window as unknown as { __seq?: { act: number; y: number } }).__seq : undefined
         if (qa) u.set(qa.act, qa.y, 1, seqSeed)
-        else if (local < PAINT_IN) {
-          u.set(1 + ACTS.indexOf('paint'), 0.46 + 0.54 * Math.max(0, local / PAINT_IN), 1, seqSeed)
-        } else {
-          const span = seq.act + seq.rest
-          const tt = local - PAINT_IN
-          const n = Math.floor(tt / span)
-          const within = tt - n * span
-          const act = seq.acts[n % seq.acts.length]
-          const y = within < seq.rest ? 0 : (within - seq.rest) / seq.act
-          u.set(y > 0 ? 1 + ACTS.indexOf(act) : 0, y, 1, (seqSeed + n * 0.37) % 1)
+        else {
+          const [k, y, seed] = seqAt(seq, local, seqSeed)
+          u.set(k, y, 1, seed)
         }
       }
     },

@@ -5,6 +5,7 @@ import { COLLECTION_HOVER, stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
 import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
+import { motionLine } from './content/sequences'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { DjPlayer } from './DjPlayer'
@@ -21,6 +22,7 @@ const Mark = () => <span className="nn-mark" aria-hidden="true" style={{ ['--mar
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
 const Stage = lazy(() => import('./gl/Stage'))
+const LiveArt = lazy(() => import('./gl/LiveArt'))
 
 type Mode = 'gl' | 'editorial'
 
@@ -174,11 +176,13 @@ const bayOf = (k: number) => BAY_STARTS.findLastIndex((start) => k >= start)
  * small, and are shown small rather than soft. Arrows step through the
  * collection; Escape closes and returns focus.
  */
-function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (k: number) => void; onClose: () => void }) {
+/** The enlarged work may show at up to twice its natural size (the artist asked for it large). */
+const VIEW_SCALE = 2
+
+function Viewer({ index, onIndex, onClose, live }: { index: number; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = COLLECTION_IDS[index]
   const a = ARTWORKS[id]
-  const dpr = window.devicePixelRatio || 1
   const n = COLLECTION_IDS.length
   useEffect(() => {
     const el = ref.current
@@ -205,13 +209,22 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (k: numbe
       }}
     >
       <figure>
-        <img
-          src={ART_BASE + a.file}
-          alt={a.alt}
-          style={{ '--nw': `${a.width / dpr}px`, '--nh': `${a.height / dpr}px` } as CSSProperties}
-        />
+        <div className="viewer-art">
+          <img
+            src={ART_BASE + a.file}
+            alt={a.alt}
+            style={{ '--nw': `${a.width * VIEW_SCALE}px`, '--nh': `${a.height * VIEW_SCALE}px` } as CSSProperties}
+          />
+          {/* The work, alive at full size (gl/LiveArt.tsx); the still stays beneath. */}
+          {live && (
+            <Suspense fallback={null}>
+              <LiveArt key={id} art={id} />
+            </Suspense>
+          )}
+        </div>
         <figcaption>
           <span>Niels Nielsen · work {index + 1} of {n}</span>
+          {live && <span className="viewer-motion">{motionLine(id)}</span>}
           <a href={STUDIO_URL} target="_blank" rel="noreferrer">
             More at the studio ↗
           </a>
@@ -822,7 +835,7 @@ function App() {
         )}
       </section>
 
-      {gl && viewing !== null && <Viewer index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
+      {gl && viewing !== null && <Viewer index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} live={motion} />}
 
       <footer>
         <span>© Niels Nielsen / BECOMING 2.0</span>

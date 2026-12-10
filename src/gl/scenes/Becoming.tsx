@@ -115,6 +115,11 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       return
     }
     const f = frameOf(state)
+    // The gallery hangs each work up to its natural size in CSS pixels (as a
+    // browser shows an image), not its device pixels: on a Retina or phone
+    // screen the device rule kept works at a half or a third of the layout
+    // (the artist's request, 2026-12-10: "enlarge the artwork").
+    const css = f.pxH / f.dpr
     const D = restDepth(base)
     const vh = visibleHeight(D)
     const vw = vh * f.aspect
@@ -134,7 +139,7 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       const cellW = vw * 0.43
       const cellH = vh * 0.26
       set.mounts.forEach((m, i) => {
-        const s = fitArt(m.art, D, cellW, cellH, f.pxH)
+        const s = fitArt(m.art, D, cellW, cellH, css)
         pointInView(base, f.aspect, i % 2 ? 0.235 : -0.235, i < 2 ? 0.07 : -0.24, D, p)
         m.update(camera, p, s.w, s.h)
       })
@@ -142,7 +147,7 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       const gap = vw * 0.035
       const total = set.mounts.reduce((a, m) => a + cropAspect(m.art), 0)
       const h0 = Math.min(vh * 0.44, (vw * 0.88 - gap * 3) / total)
-      const sizes = set.mounts.map((m) => fitArt(m.art, D, vw, h0, f.pxH))
+      const sizes = set.mounts.map((m) => fitArt(m.art, D, vw, h0, css))
       let x = -(sizes.reduce((a, s) => a + s.w, 0) + gap * 3) / 2
       set.mounts.forEach((m, i) => {
         const s = sizes[i]
@@ -159,7 +164,7 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       k += ids.length
       // Large: one row of three or four on a wide screen, two rows on a phone.
       const box = f.portrait ? { w: vw * 0.92, h: vh * 0.6, fy: -0.02 } : { w: vw * 0.9, h: vh * 0.64, fy: -0.04 }
-      hangRows(mounts, f.portrait ? 2 : 1, base, f.aspect, D, f.pxH, box, (b + 1) * bay, p, camera)
+      hangRows(mounts, f.portrait ? 2 : 1, base, f.aspect, D, css, box, (b + 1) * bay, p, camera)
     })
 
     // Life: each work's own choreography over its rest pose.

@@ -188,3 +188,28 @@ export function sequenceOf(art: ArtworkId): Sequence {
     note: own ? `Its own motion: ${WORDS[own[0]]}, returning between the others (${acts.join(', ')}).` : (sig?.note ?? acts.map((a) => WORDS[a]).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.'),
   }
 }
+
+/** Seconds the painting-in takes as a work arrives. */
+export const PAINT_IN = 4.5
+
+/**
+ * Where a work's sequence is, `local` seconds after it arrived: the act
+ * (uSeq.x, 0 = between acts) and its progress (uSeq.y), and the seed.
+ */
+export function seqAt(seq: Sequence, local: number, seed: number): [number, number, number] {
+  if (local < PAINT_IN) return [1 + ACTS.indexOf('paint'), 0.46 + 0.54 * Math.max(0, local / PAINT_IN), seed]
+  const span = seq.act + seq.rest
+  const tt = local - PAINT_IN
+  const n = Math.floor(tt / span)
+  const within = tt - n * span
+  const act = seq.acts[n % seq.acts.length]
+  const y = within < seq.rest ? 0 : (within - seq.rest) / seq.act
+  return [y > 0 ? 1 + ACTS.indexOf(act) : 0, y, (seed + n * 0.37) % 1]
+}
+
+/** One line on what a work does, for the viewer's caption. */
+export function motionLine(art: ArtworkId): string {
+  const own = OWN[art]
+  const w = own ? WORDS[own[0]] : WORDS[sequenceOf(art).acts[0]]
+  return w.replace(/^it /, 'It ').replace(/^its /, 'Its ').replace(/^an /, 'An ').replace(/^a /, 'A ').replace(/^light /, 'Light ').replace(/^rings /, 'Rings ').replace(/^heat /, 'Heat ') + '.'
+}

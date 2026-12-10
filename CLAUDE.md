@@ -201,7 +201,7 @@ the real projected work.
 ### Fidelity rules
 
 - Works hang fronto-parallel (quaternion copies the camera's): the projection is a similarity.
-- On-screen height ≤ native pixels × `MAX_MAGNIFICATION` (1.0) × the parallax margin of 0.96 (`fitArt`). Camera arrive and depart poses never come closer than rest.
+- On-screen height ≤ native pixels × `MAX_MAGNIFICATION` (1.0) × the parallax margin of 0.96 (`fitArt`). **Exception (the artist's request, 2026-12-10, "enlarge the artwork"):** the gallery (`Becoming.tsx`) measures native size in CSS pixels, as a browser shows an image, so works hang at their natural size on Retina and phone screens; the viewer shows a work at up to twice its natural size and alive (`gl/LiveArt.tsx`). Camera arrive and depart poses never come closer than rest.
 - The art shader is one texture sample. sRGB, trilinear mipmaps, maximum anisotropy, a `flat` canvas, `#include <colorspace_fragment>`. A settled chapter is drawn straight to the screen, never resampled through a render target.
 - DPR = `min(devicePixelRatio, tier cap)` (low 1, medium 1.5, high 2).
 - Fidelity is measured with life off (`settle.cjs` loads `?life=off`).

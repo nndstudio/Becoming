@@ -212,7 +212,7 @@ function motionTexture(art: ArtworkId): THREE.VideoTexture | null {
   return t
 }
 const RAD = Math.PI / 180
-function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
+export function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
   const recipe = LIFE[art]
   if (!recipe || recipe.effects.length === 0) return null
   const a = ARTWORKS[art]
