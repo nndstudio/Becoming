@@ -7,10 +7,12 @@
  *                                         └─▶ levels (read every frame by scenes)
  *
  * Sources:
- * - Scene music (content/manifest.ts SCENES[].music): a track by Niels Nielsen per
- *   scene, supplied and cleared by the artist. Moving to another scene
- *   crossfades to its track (or to silence, if it has none yet). The
- *   opening's track follows the opening's clock, so pausing holds it.
+ * - The programme (the artist, 2026-12-10: "the music consistent across all
+ *   scenes and never stop"): the artist's tracks (manifest TRACKS) play one
+ *   after another, each handing over to the next in a long crossfade, and
+ *   round again. Moving between scenes never changes or restarts the music;
+ *   the scene a visitor arrives in only chooses the song it starts with.
+ *   Pause holds it; the DJ player takes over from it and gives it back.
  * - SOUNDTRACK (content/story.ts): an original or licensed track served from
  *   this origin, with per-chapter cue points the director follows.
  * - A recording the artist chooses on their own machine (?audio=local), for
@@ -25,13 +27,15 @@
  * browsers require). The Spotify embed is separate and is never analysed.
  */
 import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
-import { CHAPTER_II_STEPS, sceneMusic, type MusicSlot } from '../content/manifest'
+import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
 import { Ambience, type AmbienceKind } from './ambience'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
 const BASE = ART_BASE.replace(/artwork\/$/, '')
-const FADE = 1.4 // seconds, scene to scene
+const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
+/** Seconds over which one song hands over to the next. */
+const XF = 7
 
 export interface Levels {
   /** Overall loudness, 0..1 (smoothed RMS). */
@@ -60,6 +64,9 @@ class AudioEngine {
   private scenes = new Map<string, { el: HTMLAudioElement; gain: GainNode; music: MusicSlot }>()
   private sceneSrc: string | null = null
   private sceneIndex = -1
+  /** Which of TRACKS is playing in the programme. */
+  private prog = -1
+  private handing = false
   private held = false
   /** The DJ (audio/dj.ts) has the floor: scene music steps aside. */
   private djOn = false
@@ -169,39 +176,31 @@ class AudioEngine {
   }
 
   /**
-   * The music of a scene: crossfade to its track, or fade to silence. Called
-   * on every director change; idempotent.
+   * The programme, called on every director change; idempotent. The music
+   * carries on whatever the scene: only the first call chooses where it
+   * starts (the scene's own song), and a held or refused start is retried.
    */
   followScene(index: number) {
     this.sceneIndex = index
-    if (this.djOn) return
-    const music = sceneMusic(index, director.beat)
-    const src = music ? BASE + music.src : null
-    if (!this.ctx || !this.bus || !this.enabled) return
-    if (src === this.sceneSrc) {
-      // The same track carries on across scenes; only the opening re-syncs to its clock.
-      const s = src ? this.scenes.get(src) : null
-      if (s && CHAPTERS[index]?.id === 'film' && Math.abs(s.el.currentTime - film.seconds()) > 0.3) s.el.currentTime = film.seconds()
+    if (this.djOn || !this.ctx || !this.bus || !this.enabled) return
+    const cur = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (cur) {
+      if (cur.el.paused && !director.paused) this.start(cur.el)
       return
     }
-    const now = this.ctx.currentTime
-    for (const [key, s] of this.scenes) {
-      if (key === src) continue
-      s.gain.gain.cancelScheduledValues(now)
-      s.gain.gain.setTargetAtTime(0, now, FADE / 4)
-      window.setTimeout(() => this.sceneSrc !== key && s.el.pause(), FADE * 1000 + 200)
-    }
-    this.sceneSrc = src
-    if (!music || !src) {
-      this.source = null
-      this.notify()
-      return
-    }
+    const first = sceneMusic(index, director.beat)
+    const k = this.prog >= 0 ? this.prog : Math.max(0, TRACKS.findIndex((t) => t.src === first?.src))
+    this.play(k, this.prog >= 0 ? 'resume' : 'start')
+  }
+
+  /** One element and fader per track, made once. */
+  private slot(music: MusicSlot) {
+    const src = BASE + music.src
     let s = this.scenes.get(src)
-    if (!s) {
+    if (!s && this.ctx && this.bus) {
       const el = new Audio()
       el.src = src
-      el.loop = music.loop
+      el.loop = false
       el.preload = 'auto'
       const gain = this.ctx.createGain()
       gain.gain.value = 0
@@ -209,15 +208,49 @@ class AudioEngine {
       gain.connect(this.bus)
       s = { el, gain, music }
       this.scenes.set(src, s)
+      // Near its end a song hands over to the next; 'ended' is the safety net.
+      el.addEventListener('timeupdate', () => {
+        if (this.sceneSrc === src && !this.handing && el.duration && el.currentTime > el.duration - XF) this.next()
+      })
+      el.addEventListener('ended', () => this.sceneSrc === src && this.next())
     }
-    // The opening's track runs on the opening's clock; others start at their cue.
-    const at = CHAPTERS[index]?.id === 'film' ? film.seconds() : music.from
-    if (Math.abs(s.el.currentTime - at) > 0.3) s.el.currentTime = at
+    return s
+  }
+
+  /** Start (or resume) song k of the programme, fading in over `fade` seconds. */
+  private play(k: number, how: 'start' | 'resume' | 'next', fade = FADE) {
+    if (!this.ctx || !TRACKS.length) return
+    const music = TRACKS[k % TRACKS.length]
+    const s = this.slot(music)
+    if (!s) return
+    this.prog = k % TRACKS.length
+    this.sceneSrc = BASE + music.src
+    const now = this.ctx.currentTime
+    if (how === 'next') s.el.currentTime = 0
+    else if (how === 'start') s.el.currentTime = CHAPTERS[this.sceneIndex]?.id === 'film' ? 0 : music.from
     s.gain.gain.cancelScheduledValues(now)
-    s.gain.gain.setTargetAtTime(music.gain, now, FADE / 4)
+    s.gain.gain.setValueAtTime(s.gain.gain.value, now)
+    s.gain.gain.linearRampToValueAtTime(music.gain, now + fade)
     if (!director.paused) this.start(s.el)
     this.source = `${music.artist} — ${music.title}`
     this.notify()
+  }
+
+  /** The song playing hands over to the next, both sounding through the crossfade. */
+  private next() {
+    if (!this.ctx || this.djOn) return
+    const out = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    this.handing = true
+    if (out) {
+      const now = this.ctx.currentTime
+      out.gain.gain.cancelScheduledValues(now)
+      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
+      out.gain.gain.linearRampToValueAtTime(0, now + XF)
+      const el = out.el
+      window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
+    }
+    this.play(this.prog + 1, 'next', XF)
+    window.setTimeout(() => (this.handing = false), XF * 1000 + 500)
   }
 
   /** The playback control: hold or resume the scene's music with the picture. */
@@ -228,10 +261,7 @@ class AudioEngine {
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (!s || !this.enabled) return
     if (paused) s.el.pause()
-    else {
-      if (CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
-      this.start(s.el)
-    }
+    else this.start(s.el)
   }
 
   /** The bus the DJ's decks play into (after enable()). */
@@ -265,11 +295,8 @@ class AudioEngine {
     return this.freq ?? EMPTY
   }
 
-  /** The opening restarted: its music starts again with it. */
-  restartScene() {
-    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
-    if (s && CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
-  }
+  /** The opening restarted: the music does not (it never stops between scenes). */
+  restartScene() {}
 
   /** Attach a track (same-origin URL or object URL). Cues map chapters to seconds. */
   setTrack(url: string, name: string, cues: Partial<Record<ChapterId, number>> = {}) {

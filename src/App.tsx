@@ -283,7 +283,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         <h3>In the exhibition</h3>
         <p>
           {a.source
-            ? `Playing ${a.source}, the artist’s own music. Each scene has its track, crossfading as the film moves on.`
+            ? `Playing ${a.source}, the artist’s own music. It plays on through every scene, one song into the next.`
             : a.enabled
               ? 'This scene’s track by Niels Nielsen has not been supplied yet. The strings sound when you touch them.'
               : 'Turn sound on for the music of Niels Nielsen: each scene has its own track.'}

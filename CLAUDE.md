@@ -63,9 +63,12 @@ Principles:
    paid work from sixteen). Never invent dates, bands, venues or places.
    Drafts in `docs/` (`beats.json`, `chapters.js`) are an archive pending
    author review — never render them (see `docs/ARCHIVE-NOTES.md`).
-6. **No invented media; real music.** Every scene has a music slot
-   (`content/manifest.ts` SCENES[].music): a Kazukii track the artist supplies
-   and clears, crossfaded by the audio engine as the director moves. Only
+6. **No invented media; real music.** The music never stops between scenes
+   (the artist, 2026-12-10: "consistent across all scenes and never stop"):
+   the engine plays the artist's tracks (manifest TRACKS) as one programme,
+   each song handing over to the next in a 7-second crossfade, round again.
+   A scene's music slot (`content/manifest.ts` SCENES[].music) only chooses
+   the song the programme starts with when a visitor arrives there. Only
    `ready` tracks play; the rest are `missing`, and nothing stands in.
    The opening film plays only the artist's own
    Arizona footage (`FILM.sources`, empty until supplied); until then it is a
