@@ -242,7 +242,7 @@ function Menu({
               {gl ? 'Editorial edition' : 'Exhibition'}
             </button>
           )}
-          <p className="menu-credit">Music by Niels Nielsen · Soundtrack reference: {CHAPTER_II.soundtrack.artist} — {CHAPTER_II.soundtrack.track}</p>
+          <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
       </div>
     </dialog>

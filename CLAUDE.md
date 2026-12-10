@@ -135,7 +135,10 @@ CloudNone"); "Kazukii" (the artist's release name) appears only in the DJ
 player, in each track's `dj` line. **The Kazukii library** (I Tried, haunted,
 restless, Drifting; supplied 2026-12-10, rights confirmed by the artist,
 collaborations and Monstercat releases included) replaces the scene
-soundtracks; more tracks are coming and go the same way (manifest `KAZUKII`). The Spotify player shows Spotify's own artist
+soundtracks; more tracks are coming and go the same way (manifest `KAZUKII`).
+For now only these four play, in the scenes and the DJ player (the artist,
+2026-12-10: "only use these songs for now"); the earlier tracks are kept as
+`RETIRED_TRACKS`, unplayed. The Spotify player shows Spotify's own artist
 name, which the site cannot change.
 
 ## Architecture

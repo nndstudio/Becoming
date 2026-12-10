@@ -442,7 +442,10 @@ const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', arti
  * Every track the artist has supplied, in the DJ's running order (audio/dj.ts):
  * from the most mellow to the most driving, by measurement.
  */
-export const TRACKS: readonly MusicSlot[] = [I_TRIED, HAUNTED, RESTLESS, DRIFTING, MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
+/** What plays, in the scenes and the DJ player: only the Kazukii library (the artist, 2026-12-10: "only use these songs for now"). */
+export const TRACKS: readonly MusicSlot[] = [I_TRIED, HAUNTED, RESTLESS, DRIFTING]
+/** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
+export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
 export interface SceneRecord {
   id: ChapterId
