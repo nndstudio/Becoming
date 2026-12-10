@@ -812,8 +812,8 @@ function App() {
         </ul>
         {gl && (
           <nav className="movements-nav bays-nav" aria-label="Still becoming and the collection">
-            {['Still becoming', ...COLLECTION_BAYS.map((_, b) => `Collection ${b + 1}`)].map((label, k) => (
-              <button key={label} aria-current={bay === k ? 'step' : undefined} onClick={() => setBeat(k)}>
+            {['Still becoming', ...COLLECTION_BAYS.map((_, b) => String(b + 1))].map((label, k) => (
+              <button key={label} className={k ? 'bay-n' : undefined} aria-label={k ? `Collection ${k}` : undefined} aria-current={bay === k ? 'step' : undefined} onClick={() => setBeat(k)}>
                 {label}
               </button>
             ))}

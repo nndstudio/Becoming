@@ -21,6 +21,17 @@
  *   echo     a memory of the work swells out of its heart and fades
  *   mosaic   it breaks into tiles of itself that turn and drift apart,
  *            then lock back together
+ *   ripple   rings travel out from its heart, as through water
+ *   wind     a gust streams through it along its own direction
+ *   vortex   it turns round its heart, strongest at the centre
+ *   slats    it parts into strips that slide past each other
+ *   rise     heat lifts it like flame, most at the top
+ *   heartbeat it swells from its heart, twice, and again
+ *   glitter  its highlights catch the light, point by point
+ *
+ * Every work has its own SIGNATURE: a move chosen from what is in it (flame
+ * rises, the sea ripples, the lion's heart beats, gold glitters), which comes
+ * back between its other acts, so each work is known by its own motion.
  *
  * The parts a recipe keeps still (faces, eyes, sacred symbols) are never
  * displaced: they are painted first, and every other act moves round them.
@@ -29,8 +40,9 @@
 import type { ArtworkId } from './story'
 import { LIFE, type Effect } from './life'
 
-export type Act = 'paint' | 'ignite' | 'tide' | 'depth' | 'echo' | 'mosaic'
-export const ACTS: Act[] = ['paint', 'ignite', 'tide', 'depth', 'echo', 'mosaic']
+export type Act = 'paint' | 'ignite' | 'tide' | 'depth' | 'echo' | 'mosaic' | 'ripple' | 'wind' | 'vortex' | 'slats' | 'rise' | 'heartbeat' | 'glitter'
+/** In shader order: uSeq.x = index + 1. */
+export const ACTS: Act[] = ['paint', 'ignite', 'tide', 'depth', 'echo', 'mosaic', 'ripple', 'wind', 'vortex', 'slats', 'rise', 'heartbeat', 'glitter']
 
 export interface Sequence {
   /** The acts, in order (the loop begins again after the last). */
@@ -47,6 +59,55 @@ export interface Sequence {
 }
 
 type XY = readonly [number, number]
+
+/**
+ * Each work's own motion: [signature, accent], from what is in it (its note in
+ * content/life.ts). No two works share the pair.
+ */
+const OWN: Partial<Record<ArtworkId, readonly [Act, Act]>> = {
+  n01: ['rise', 'glitter'], // the flame above the skull
+  n02: ['ignite', 'glitter'], // the sunburst, the gold frame
+  n03: ['heartbeat', 'wind'], // the lion roars, its mane
+  n04: ['tide', 'ripple'], // the watercolour, the water below
+  n05: ['echo', 'vortex'], // the flowers of the frame open
+  n06: ['wind', 'slats'], // the lilies sway through the collage
+  n07: ['ignite', 'depth'], // the halo's gold in the dark
+  n08: ['wind', 'ignite'], // the dove's wings, the red light
+  n09: ['rise', 'vortex'], // the red flame
+  n10: ['ripple', 'tide'], // the ship on the sea
+  n11: ['ripple', 'depth'], // the whale, the drawn water
+  n12: ['glitter', 'heartbeat'], // the golden mane
+  n13: ['wind', 'echo'], // her hair, the roses
+  n14: ['echo', 'ignite'], // the blue glow round her head
+  n15: ['tide', 'mosaic'], // her blue hair, the red flowers
+  n16: ['heartbeat', 'slats'], // the demon mask glows
+  n17: ['vortex', 'echo'], // the rose opens
+  n18: ['vortex', 'glitter'], // the flowers round the eye
+  n19: ['mosaic', 'wind'], // the purple mane
+  n20: ['slats', 'glitter'], // the wings over the 25th
+  n21: ['ignite', 'rise'], // the light round the risen Christ
+  n22: ['glitter', 'rise'], // sparks of gold round the cross
+  n23: ['slats', 'mosaic'], // six women in their panels
+  n24: ['mosaic', 'ignite'], // the panels of the narrow gate
+  n25: ['heartbeat', 'echo'], // the heart among the flowers
+  n26: ['ripple', 'wind'], // the great wave
+  n27: ['wind', 'depth'], // the lines of her hair
+  n28: ['heartbeat', 'ignite'], // the heart in the open hands
+  n29: ['vortex', 'slats'], // the red pattern
+  n30: ['glitter', 'depth'], // her gold jewellery
+  n31: ['glitter', 'tide'], // her jewels, her dark hair
+  n32: ['vortex', 'tide'], // the swirling patterns
+  n33: ['heartbeat', 'rise'], // the wolf snarls
+  n34: ['echo', 'wind'], // the dove's wings, the crown
+  n35: ['rise', 'depth'], // the red sun burns
+  n36: ['depth', 'heartbeat'], // the sepia lion
+  n37: ['vortex', 'ripple'], // the tentacles, the wave
+  color: ['wind', 'tide'],
+  ink: ['tide', 'echo'],
+  ornament: ['mosaic', 'glitter'],
+  nirvana: ['ignite', 'vortex'],
+  lion: ['heartbeat', 'depth'],
+}
 
 /** Signature sequences, written for the story works. */
 const SIGNATURE: Partial<Record<ArtworkId, Partial<Sequence>>> = {
@@ -73,6 +134,13 @@ function seeded(s: string) {
 
 const WORDS: Record<Act, string> = {
   paint: 'it is painted into being from its own colours',
+  ripple: 'rings travel out from its heart, as through water',
+  wind: 'a gust streams through it',
+  vortex: 'it turns round its heart',
+  slats: 'it parts into strips that slide past each other',
+  rise: 'heat lifts it like flame',
+  heartbeat: 'it swells from its heart like a heartbeat',
+  glitter: 'its highlights glitter',
   ignite: 'light streams out from its heart through its highlights',
   tide: 'its pigment is carried off on a current and flows back',
   depth: 'it opens in depth, the subject coming forward',
@@ -107,13 +175,16 @@ export function sequenceOf(art: ArtworkId): Sequence {
   pick.splice(Math.floor(r() * 4), 0, 'paint')
 
   const sig = SIGNATURE[art]
-  const acts = sig?.acts ?? pick
+  // Its own motion leads and keeps returning: signature, accent, signature, another.
+  const own = OWN[art]
+  const other = pick.find((x) => !own?.includes(x) && x !== 'paint') ?? 'paint'
+  const acts = own ? [own[0], own[1], own[0], other, own[0], 'paint' as Act] : (sig?.acts ?? pick)
   return {
     acts,
     focus: sig?.focus ?? focus,
     angle: sig?.angle ?? angle,
-    act: sig?.act ?? 6 + r() * 2.5,
-    rest: sig?.rest ?? 2.5 + r() * 2,
-    note: sig?.note ?? acts.map((a) => WORDS[a]).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.',
+    act: sig?.act ?? 5.5 + r() * 2,
+    rest: sig?.rest ?? 1.2 + r() * 1.3,
+    note: own ? `Its own motion: ${WORDS[own[0]]}, returning between the others (${acts.join(', ')}).` : (sig?.note ?? acts.map((a) => WORDS[a]).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.'),
   }
 }

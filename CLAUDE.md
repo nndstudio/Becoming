@@ -241,7 +241,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#becoming-<1–5>` (2–5 are the collection bays), `#gallery` (the first bay; also the masthead's Gallery button). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#becoming-<1–11>` (2–11 are the collection bays, three or four large works each), `#gallery` (the first bay; also the masthead's Gallery button). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

@@ -91,8 +91,24 @@ const CORE_ARTWORKS = {
 export const ARTWORKS = { ...CORE_ARTWORKS, ...COLLECTION, ...ARIZONA }
 export const COLLECTION_IDS = Object.keys(COLLECTION) as (keyof typeof COLLECTION)[]
 export const ARIZONA_IDS = Object.keys(ARIZONA) as (keyof typeof ARIZONA)[]
-/** The collection wall in "Still becoming" hangs in four bays: one movement each. */
-export const COLLECTION_BAYS: readonly (keyof typeof COLLECTION)[][] = [COLLECTION_IDS.slice(0, 10), COLLECTION_IDS.slice(10, 19), COLLECTION_IDS.slice(19, 28), COLLECTION_IDS.slice(28)]
+/**
+ * The collection wall in "Still becoming" hangs in bays of a few works each,
+ * one movement per bay, so every work hangs large (the artist's request,
+ * 2026-12-10: "enlarge the artwork"): fours, then threes.
+ */
+export const COLLECTION_BAYS: readonly (keyof typeof COLLECTION)[][] = (() => {
+  const n = COLLECTION_IDS.length
+  const fours = n - 3 * Math.ceil(n / 4) >= 0 ? (n - 3 * Math.ceil(n / 4)) : 0
+  const sizes: number[] = []
+  let left = n
+  for (let i = 0; left > 0; i++) {
+    const s = i < fours ? 4 : Math.min(3, left)
+    sizes.push(s)
+    left -= s
+  }
+  let k = 0
+  return sizes.map((s) => COLLECTION_IDS.slice(k, (k += s)))
+})()
 
 export type ArtworkId = keyof typeof ARTWORKS
 
@@ -178,7 +194,7 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'Still becoming',
     palette: { bg: '#080807', wallTop: '#161513', wallBottom: '#050504', ink: '#efe9dc', accent: '#e7137d' }, // black, at the artist's request (2026-12-10)
     interaction: 'Choose a work to return to it',
-    beats: 5, // the four story works, then four bays of the collection
+    beats: 1 + COLLECTION_BAYS.length, // the four story works, then the bays of the collection
   },
 ]
 

@@ -551,9 +551,14 @@ body {
     left: 5vw;
     right: 5vw;
     bottom: 14vh;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .is-gl .ch-becoming .bays-nav button {
+    flex: none;
   }
 }
 @media (max-aspect-ratio: 85/100) {
@@ -567,4 +572,10 @@ body {
     row-gap: 8px;
     column-gap: 6px;
   }
+}
+/* The bays are numbered (ten of them since the works hang large). */
+.is-gl .ch-becoming .bays-nav .bay-n {
+  min-width: 2.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }

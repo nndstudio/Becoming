@@ -33,7 +33,7 @@ uniform vec4 uB[8];
 uniform vec4 uC[8];
 uniform vec4 uKeep[3];      // xy centre, zw radii (0 = unused)
 // The motion gallery (content/sequences.ts): one act at a time.
-uniform vec4 uSeq;          // x act (0 none, 1 paint, 2 ignite, 3 tide, 4 depth, 5 echo, 6 mosaic), y progress 0..1, z strength, w seed
+uniform vec4 uSeq;          // x act (0 none, then content/sequences.ts ACTS in order from 1), y progress 0..1, z strength, w seed
 uniform vec4 uSeqF;         // xy the work's heart, zw the direction of its paint
 varying vec2 vUv;
 
@@ -114,6 +114,45 @@ vec2 seqWarp(vec2 p, vec2 src, float hold, float t, out float seam) {
     src = src + ((ruv - uv) / n) / asp - push / asp;
     float edge = max(abs(ruv.x), abs(ruv.y));
     seam = smoothstep(0.43, 0.5, edge) * m;
+  } else if (k == 7) {
+    // Ripple: rings travel out from its heart, as through water.
+    float r = length((p - f) * asp);
+    float ring = exp(-pow((r - y * 1.25) / 0.16, 2.0));
+    vec2 rd = (p - f) * asp / max(r, 1e-3);
+    src -= rd / asp * sin(r * 70.0 - y * 45.0) * 0.011 * ring * e * hold;
+    seam = -ring * e * (0.5 + 0.5 * sin(r * 70.0 - y * 45.0));
+  } else if (k == 8) {
+    // Wind: a gust streams through it along its own direction.
+    float n = snoise(vec3(dot(p * asp, perp) * 14.0, dot(p * asp, dir) * 1.4 - t * 1.3, uSeq.w * 5.0));
+    float far = smoothstep(0.05, 0.55, length((p - f) * asp));
+    src -= dir * (0.55 + 0.45 * n) * 0.055 * e * hold * far;
+  } else if (k == 9) {
+    // Vortex: it turns round its heart, strongest at the centre.
+    float r = length((p - f) * asp);
+    src = rotateAbout(src, f, 2.4 * e * hold * pow(1.0 - smoothstep(0.0, 0.75, r), 2.0));
+  } else if (k == 10) {
+    // Slats: it parts into strips that slide past each other.
+    float n = 7.0 + floor(uSeq.w * 7.0);
+    bool across = abs(dir.x) > abs(dir.y);
+    float sc = (across ? p.y : p.x) * n;
+    float id = floor(sc);
+    float sgn = mod(id, 2.0) * 2.0 - 1.0;
+    float off = sgn * (0.5 + hash2(vec2(id, uSeq.w)).x) * 0.05 * e * hold;
+    src += across ? vec2(off, 0.0) : vec2(0.0, off);
+    seam = smoothstep(0.44, 0.5, abs(fract(sc) - 0.5)) * e * hold;
+  } else if (k == 11) {
+    // Rise: heat lifts it like flame, most at the top.
+    vec2 q = p * asp * vec2(5.0, 3.0) + vec2(0.0, t * 0.9);
+    float n = snoise(vec3(q, t * 0.6 + uSeq.w * 4.0));
+    float up = 0.35 + (1.0 - p.y);
+    src.y += (0.018 + 0.018 * n) * e * hold * up;
+    src.x += n * 0.012 * e * hold * up;
+  } else if (k == 12) {
+    // Heartbeat: it swells from its heart, twice, and again.
+    float b = exp(-pow((fract(y * 3.0) - 0.2) / 0.07, 2.0)) + 0.6 * exp(-pow((fract(y * 3.0) - 0.4) / 0.07, 2.0));
+    float w = 1.0 - smoothstep(0.1, 0.8, length((p - f) * asp));
+    src = f + (src - f) * (1.0 - 0.06 * b * w * e * hold);
+    seam = -b * w * e;
   }
   return src;
 }
@@ -249,8 +288,20 @@ void main() {
         float w = (1.0 - yy) * smoothstep(0.0, 0.15, yy) * e * 0.5;
         c.rgb = 1.0 - (1.0 - c.rgb) * (1.0 - ec * w);
       }
-    } else if (seqK == 6) {
+    } else if (seqK == 6 || seqK == 10) {
       c.rgb *= 1.0 - seam * 0.55;
+    } else if (seqK == 7 || seqK == 12) {
+      // The ring's crest, the beat's flush: light from the pixel's own colour.
+      c.rgb += c.rgb * -seam * (seqK == 7 ? 0.5 : 0.35);
+    } else if (seqK == 11) {
+      float hot = smoothstep(0.45, 0.85, seqLuma(c.rgb)) * e;
+      c.rgb += c.rgb * vec3(0.55, 0.3, 0.08) * hot * (1.2 - p.y);
+    } else if (seqK == 13) {
+      // Glitter: its highlights catch the light, point by point.
+      vec2 cell = floor(p * asp * 140.0);
+      vec2 h = hash2(cell + uSeq.w * 17.0);
+      float tw = pow(max(0.0, sin(t * (2.0 + h.y * 3.0) + h.x * 40.0)), 24.0);
+      c.rgb += c.rgb * tw * smoothstep(0.5, 0.85, seqLuma(c.rgb)) * 2.2 * e;
     }
     c.rgb = min(c.rgb, vec3(1.0));
   }

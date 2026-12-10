@@ -32,7 +32,7 @@ function hangRows(mounts: Mount[], rows: number, shot: Shot, aspect: number, D: 
   const vh = visibleHeight(D)
   const vw = vh * aspect
   const per = Math.ceil(mounts.length / rows)
-  const gap = vw * 0.022
+  const gap = vw * (rows > 1 ? 0.05 : 0.03) // room for each work to float without touching its neighbour
   const rowH = (box.h - gap * (rows - 1)) / rows
   for (let r = 0; r < rows; r++) {
     const row = mounts.slice(r * per, (r + 1) * per)
@@ -131,17 +131,17 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
 
     // Movement 1: the four works of the story.
     if (f.portrait) {
-      const cellW = vw * 0.4
-      const cellH = vh * 0.2
+      const cellW = vw * 0.43
+      const cellH = vh * 0.26
       set.mounts.forEach((m, i) => {
         const s = fitArt(m.art, D, cellW, cellH, f.pxH)
-        pointInView(base, f.aspect, i % 2 ? 0.22 : -0.22, i < 2 ? 0.02 : -0.24, D, p)
+        pointInView(base, f.aspect, i % 2 ? 0.235 : -0.235, i < 2 ? 0.07 : -0.24, D, p)
         m.update(camera, p, s.w, s.h)
       })
     } else {
       const gap = vw * 0.035
       const total = set.mounts.reduce((a, m) => a + cropAspect(m.art), 0)
-      const h0 = Math.min(vh * 0.3, (vw * 0.84 - gap * 3) / total)
+      const h0 = Math.min(vh * 0.44, (vw * 0.88 - gap * 3) / total)
       const sizes = set.mounts.map((m) => fitArt(m.art, D, vw, h0, f.pxH))
       let x = -(sizes.reduce((a, s) => a + s.w, 0) + gap * 3) / 2
       set.mounts.forEach((m, i) => {
@@ -152,13 +152,14 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       })
     }
 
-    // Movements 2–5: the collection, one bay each.
+    // Movements 2 on: the collection, one bay each.
     let k = 0
     COLLECTION_BAYS.forEach((ids, b) => {
       const mounts = set.collection.slice(k, k + ids.length)
       k += ids.length
-      const box = f.portrait ? { w: vw * 0.88, h: vh * 0.56, fy: -0.02 } : { w: vw * 0.86, h: vh * 0.58, fy: -0.055 }
-      hangRows(mounts, f.portrait ? 3 : 2, base, f.aspect, D, f.pxH, box, (b + 1) * bay, p, camera)
+      // Large: one row of three or four on a wide screen, two rows on a phone.
+      const box = f.portrait ? { w: vw * 0.92, h: vh * 0.6, fy: -0.02 } : { w: vw * 0.9, h: vh * 0.64, fy: -0.04 }
+      hangRows(mounts, f.portrait ? 2 : 1, base, f.aspect, D, f.pxH, box, (b + 1) * bay, p, camera)
     })
 
     // Life: each work's own choreography over its rest pose.

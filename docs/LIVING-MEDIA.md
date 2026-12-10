@@ -72,3 +72,13 @@ and ends on the exact work, and kept regions (faces, eyes, symbols) are never
 displaced. Reduced motion and `?life=off` show the still work. These are
 real-time sequences, not video files: a supplied clip (`content/motion.ts`)
 still replaces a work's real-time life.
+
+### Signature moves and larger works (2026-12-10, later)
+
+The artist asked for larger works and "each artwork should have its own unique
+animation". The collection now hangs three or four works per bay (ten bays,
+one row on a wide screen, two on a phone), so each work hangs far larger.
+Seven more acts joined the six: ripple, wind, vortex, slats, rise, heartbeat
+and glitter. Every work has its own pair (`OWN` in `content/sequences.ts`):
+a signature chosen from what is in it, which returns between its other acts,
+and an accent. No two works share the pair.

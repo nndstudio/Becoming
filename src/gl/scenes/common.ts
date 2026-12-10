@@ -64,7 +64,7 @@ export function useDeferredTextures(ids: readonly ArtworkId[], onLoad: (i: numbe
   return useMemo(() => {
     const held = new Map<number, THREE.Texture | null>()
     const cap = () => {
-      const px = Math.ceil(window.innerHeight * Math.min(2, window.devicePixelRatio || 1) * 0.62)
+      const px = Math.ceil(window.innerHeight * Math.min(2, window.devicePixelRatio || 1) * 0.8)
       return Math.min(gl.capabilities.maxTextureSize, Math.max(640, Math.min(2048, px)))
     }
     const load = (i: number) => {
