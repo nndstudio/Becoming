@@ -6,6 +6,7 @@ import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe
 import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
+import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { DjPlayer } from './DjPlayer'
@@ -224,7 +225,7 @@ function Viewer({ index, onIndex, onClose, live }: { index: number; onIndex: (k:
         </div>
         <figcaption>
           <span>Niels Nielsen · work {index + 1} of {n}</span>
-          {live && <span className="viewer-motion">{motionLine(id)}</span>}
+          {live && <span className="viewer-motion">{motionOf(id) ? `Generated motion from the artist’s own file (${motionOf(id)!.made ?? 'image-to-video'}).` : motionLine(id)}</span>}
           <a href={STUDIO_URL} target="_blank" rel="noreferrer">
             More at the studio ↗
           </a>
