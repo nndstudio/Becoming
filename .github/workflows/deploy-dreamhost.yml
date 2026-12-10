@@ -77,6 +77,13 @@ jobs:
           case "${DH_PATH%/}" in
             ""|/|/home|"/home/$DH_USER") echo "::error::DH_PATH must be the site's folder, e.g. /home/$DH_USER/becomingnn.com"; exit 1;;
           esac
+          # A short sign-in check that says why a login fails, never the password.
+          sudo apt-get install -y -qq sshpass >/dev/null
+          echo "user: ${#DH_USER} characters; password: ${#LFTP_PASSWORD} characters; host is an IP: $([[ $DH_HOST =~ ^[0-9.]+$ ]] && echo yes || echo no)"
+          SSHPASS="$LFTP_PASSWORD" sshpass -e sftp -v -o StrictHostKeyChecking=accept-new \
+            -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 \
+            -b /dev/null "$DH_USER@$DH_HOST" 2>&1 \
+            | grep -E 'Remote protocol|Authentications that can continue|Authenticated to|Permission denied|Connection closed|subsystem|This service' || true
           # Mirror dist/ to the web directory: changed files only; files the
           # site no longer has are removed, except DreamHost's own
           # (.well-known holds the HTTPS certificate's checks).
