@@ -13,6 +13,7 @@ import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
+import { Intro } from './Intro'
 import './App.css'
 import './typography.css'
 import markUrl from './assets/brand/nn-mark.webp'
@@ -394,6 +395,8 @@ function App() {
   const [soundOpen, setSoundOpen] = useState(false)
   const [djOpen, setDjOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
+  const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -529,7 +532,7 @@ function App() {
   }, [])
 
   useChapterText(root, gl, motion)
-  useFilmTitles(root, gl, motion, ready)
+  useFilmTitles(root, gl, ready && entered)
 
   const toggleEdition = () => {
     if (!caps.webgl) return
@@ -638,63 +641,37 @@ function App() {
         </p>
       )}
 
-      {/* 00 — The opening: five movements (content/manifest.ts OPENING) */}
-      {(
-        <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
-          <div className="film-bars gl-only" aria-hidden="true" />
-          <div className={`film-cards${film.hasFootage() ? '' : ' is-beside'}`}>
-            {OPENING.movements
-              .filter((m) => m.card)
-              .map((m) => (
-                <p key={m.id} className={`film-card film-card-${m.id}`} data-from={m.from} data-to={m.to}>
-                  {m.id === 'landscape' && <Mark />}
-                  <span>{m.card}</span>
-                </p>
+      {/* 00 — The opening (Intro.tsx; content/manifest.ts OPENING) */}
+      <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
+        {gl && <Intro active={d.to === 0} motion={motion} entered={entered} onEnter={() => setEntered(true)} />}
+        <h1 className="sr-only">Niels Nielsen — BECOMING. An interactive autobiography.</h1>
+        {gl && (
+          <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
+            Skip film <span aria-hidden="true">→</span>
+          </button>
+        )}
+        {!gl && (
+          <div className="film-cards">
+            <p className="film-card">Niels Nielsen</p>
+            <p className="film-card">An interactive autobiography</p>
+            <p className="film-card">BECOMING</p>
+            <ul className="film-arizona">
+              {ARIZONA_IDS.map((id) => (
+                <li key={id}>
+                  <img src={ART_BASE + ARTWORKS[id].file} alt={ARTWORKS[id].alt} loading="lazy" />
+                </li>
               ))}
+            </ul>
           </div>
-          {!film.hasFootage() ? (
-            <>
-              <p className="film-slate">
-                Opening · the artist’s Arizona footage is not yet supplied. Shown instead: a designed desert, built in code, that
-                turns into three of the artist’s Arizona paintings, then the colour portrait
-              </p>
-              <ul className="film-arizona">
-                {ARIZONA_IDS.map((id, i) => (
-                  <li key={id} data-rect={i === 0 ? 'film-az' : undefined}>
-                    <img className="editorial-only" src={ART_BASE + ARTWORKS[id].file} alt={ARTWORKS[id].alt} loading="lazy" />
-                    {i === 0 && (
-                      <span className="label gl-only" aria-hidden="true">
-                        <span>Niels Nielsen</span>
-                        <span>Arizona · painting</span>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            film.label() && <p className="film-slate">{film.label()}</p>
-          )}
-          <p className="film-work gl-only" data-rect="film-color" aria-hidden="true">
-            <span className="label">
-              <span>Niels Nielsen</span>
-              <span>Color / movement</span>
-            </span>
-          </p>
-          {gl && (
-            <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
-              Skip film <span aria-hidden="true">→</span>
-            </button>
-          )}
-          {!gl && FILM.sources.length > 0 && (
-            <video controls playsInline poster={FILM.poster ?? undefined} preload="metadata">
-              {FILM.sources.map((s) => (
-                <source key={s.src} src={s.src} type={s.type} media={s.media} />
-              ))}
-            </video>
-          )}
-        </section>
-      )}
+        )}
+        {!gl && FILM.sources.length > 0 && (
+          <video controls playsInline poster={FILM.poster ?? undefined} preload="metadata">
+            {FILM.sources.map((s) => (
+              <source key={s.src} src={s.src} type={s.type} media={s.media} />
+            ))}
+          </video>
+        )}
+      </section>
 
       {/* Awakening */}
       <section {...sectionProps(CHAPTER_INDEX.awakening)} data-rect="awakening">

@@ -57,45 +57,72 @@ export interface OpeningMovement {
   card: string | null
 }
 
+/**
+ * The opening's atmospheric photographs of Sedona (the artist's decision,
+ * 2026-12-10: "grab high resolution photo of sedona for now", "an aged
+ * treatment, and very sharp pantones", "a polaroid or movie production
+ * treatment"). Free-licence stock from Wikimedia Commons, each with its
+ * licence and an on-screen credit; never presented as the artist's footage.
+ * Graded for the film print (docs/qa/grade-sedona.py): sharpened, split-toned,
+ * faded blacks, halation, vignette, light grain. Replaced by the artist's own
+ * Sedona clips when supplied (OPENING.footage).
+ */
+export const OPENING_PHOTOS = {
+  butte: {
+    src: 'film/sedona-butte.webp',
+    credit: 'Bernard Spragg. NZ (public domain)',
+    licence: 'Public domain (dedicated by the photographer)',
+    source: 'https://commons.wikimedia.org/wiki/File:Red_Rocks_of_Sedona.AZ._(51521938363).jpg',
+    note: 'Wikimedia Commons 1920 px rendition of a 3591 x 2159 original; graded.',
+  },
+  cliff: {
+    src: 'film/sedona-cliff.webp',
+    credit: 'Librarybell (CC0)',
+    licence: 'CC0 1.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Cliff_of_red_rocks_at_Sedona.jpg',
+    note: 'Wikimedia Commons 1920 px rendition of a 3024 x 4032 original, 1200 px wide; graded; shown as a Polaroid.',
+  },
+} as const
+
 export const OPENING = {
-  length: 44,
+  length: 22,
   movements: [
-    { id: 'silence', name: 'Silence', from: 0, to: 4, picture: 'Darkness: the desert before first light.', card: null },
+    { id: 'gate', name: 'The string', from: 0, to: 0.35, picture: 'Black, one string of light. Touching it plucks it and starts the sound and the film.', card: null },
     {
-      id: 'landscape',
-      name: 'The living Arizona landscape',
-      from: 4,
-      to: 14.6,
-      picture: 'Dawn over the desert, a designed 3D set built in code: red-rock buttes in strata, saguaros and brush, a hawk turning, dust in the first sun; the camera glides low towards the rock as the sun comes up. Staged, never presented as footage.',
+      id: 'sedona',
+      name: 'Sedona, cold open',
+      from: 0.35,
+      to: 5.6,
+      picture: "One white flash, then Sedona's red rock in an atmospheric photograph (stock, credited, not the artist's footage), as a film print: letterbox, grain, gate weave, light leak, a slate and running timecode; a Polaroid of a cliff drops in. NIELS NIELSEN lands on the first hit.",
       card: 'Niels Nielsen',
     },
     {
-      id: 'pigment',
-      name: 'Landscape into pigment',
-      from: 14.6,
-      to: 30.5,
-      picture: "The living desert pours as pigment into the artist's three Arizona paintings, one after another; the last gives way to the colour portrait as paint.",
-      card: 'An interactive autobiography',
+      id: 'montage',
+      name: 'Artist. Musician. Designer.',
+      from: 5.6,
+      to: 12.9,
+      picture: "The artist's works full-bleed, cut on synthesised hits (never more than three cuts a second), under the three words, with a riser into black.",
+      card: 'Artist. Musician. Designer.',
     },
     {
-      id: 'emergence',
-      name: 'The work emerges',
-      from: 30.5,
-      to: 38,
-      picture: 'The colour portrait, settled and alive in the light of its own magenta and yellow.',
-      card: null,
+      id: 'arizona',
+      name: 'Arizona',
+      from: 12.9,
+      to: 16.1,
+      picture: "Two of the artist's Arizona paintings, alive, under the line An interactive autobiography.",
+      card: 'An interactive autobiography',
     },
-    { id: 'title', name: 'BECOMING', from: 38, to: 44, picture: 'The title, then the exhibition opens on the same work.', card: 'BECOMING' },
+    { id: 'title', name: 'BECOMING', from: 16.1, to: 22, picture: 'A breath of black, then the living colour portrait; BECOMING slams in letter by letter, then the line; the Awakening follows on the same work.', card: 'BECOMING' },
   ] satisfies OpeningMovement[],
-  /** The footage slot: the artist's own Arizona landscape film. */
+  /** The footage slot: the artist's own Sedona / Arizona film. */
   footage: {
     src: null,
     mobile: null,
     poster: null,
     status: 'missing',
-    note: "The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement in place of the designed desert; the paintings remain for the pigment passage.",
+    note: "The artist's own Sedona footage (the artist is gathering clips, 2026-12-10). When supplied it replaces the stock photographs in the cold open.",
   } satisfies MediaSlot,
-  works: ['az01', 'az02', 'az03', 'color'] as ArtworkId[],
+  works: ['color', 'az02', 'az03', 'king', 'ink', 'nirvana', 'ornament', 'lion'] as ArtworkId[],
 }
 
 /** Which opening movement a time (seconds) falls in. */
@@ -420,9 +447,9 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     music: { ...MIXDOWN_FINAL, note: 'The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). ' + MIXDOWN_FINAL.note },
     works: OPENING.works,
     video: OPENING.footage,
-    ambience: synth('Desert wind and birds at dawn.'),
-    camera: 'A slow push towards each work across the forty seconds; still in reduced motion.',
-    typography: 'Three title cards in the open dark; the BECOMING title last.',
+    ambience: synth('Desert wind under the cold open, then the gallery hush.'),
+    camera: 'Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion.',
+    typography: 'Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter.',
     transition: T,
     preload: ['awakening'],
   },

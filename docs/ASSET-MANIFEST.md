@@ -10,7 +10,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
-| film | **ready** — Niels Nielsen, “mixdown – final” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
+| film | **ready** — Niels Nielsen, “mixdown – final” | missing | proposed | 8 works | Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion. | Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter. |
 | awakening | **ready** — Niels Nielsen, “DJ Set” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
 | prologue | **ready** — Niels Nielsen, “DJ Set” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
 | beginning | **ready** — Niels Nielsen, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
@@ -33,17 +33,17 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 - **becoming**: `audio/kazukii-future-visions.mp4` — The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - Reference: Niels Nielsen — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
-## The opening (44 s)
+## The opening (22 s)
 
 | Movement | Seconds | Picture | Card |
 | --- | --- | --- | --- |
-| Silence | 0–4 | Darkness: the desert before first light. | — |
-| The living Arizona landscape | 4–14.6 | Dawn over the desert, a designed 3D set built in code: red-rock buttes in strata, saguaros and brush, a hawk turning, dust in the first sun; the camera glides low towards the rock as the sun comes up. Staged, never presented as footage. | Niels Nielsen |
-| Landscape into pigment | 14.6–30.5 | The living desert pours as pigment into the artist's three Arizona paintings, one after another; the last gives way to the colour portrait as paint. | An interactive autobiography |
-| The work emerges | 30.5–38 | The colour portrait, settled and alive in the light of its own magenta and yellow. | — |
-| BECOMING | 38–44 | The title, then the exhibition opens on the same work. | BECOMING |
+| The string | 0–0.35 | Black, one string of light. Touching it plucks it and starts the sound and the film. | — |
+| Sedona, cold open | 0.35–5.6 | One white flash, then Sedona's red rock in an atmospheric photograph (stock, credited, not the artist's footage), as a film print: letterbox, grain, gate weave, light leak, a slate and running timecode; a Polaroid of a cliff drops in. NIELS NIELSEN lands on the first hit. | Niels Nielsen |
+| Artist. Musician. Designer. | 5.6–12.9 | The artist's works full-bleed, cut on synthesised hits (never more than three cuts a second), under the three words, with a riser into black. | Artist. Musician. Designer. |
+| Arizona | 12.9–16.1 | Two of the artist's Arizona paintings, alive, under the line An interactive autobiography. | An interactive autobiography |
+| BECOMING | 16.1–22 | A breath of black, then the living colour portrait; BECOMING slams in letter by letter, then the line; the Awakening follows on the same work. | BECOMING |
 
-Footage slot: **missing** — The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement in place of the designed desert; the paintings remain for the pigment passage.
+Footage slot: **missing** — The artist's own Sedona footage (the artist is gathering clips, 2026-12-10). When supplied it replaces the stock photographs in the cold open.
 
 ## Chapter II — six environments
 
@@ -52,7 +52,7 @@ Footage slot: **missing** — The artist's own Arizona landscape footage. When s
 | 1 | The pastor’s son | A world shaped by faith (package) | card, 0, 1, 2 | A designed chapel built in code: a nave of pews, a plain wooden cross and candles at the altar, morning light through stained-glass lancets, dust turning in the beams. | chapel | missing — Church interior: the artist’s own footage or photographs, if they exist. Never substitute stock, generated or reconstructed childhood footage. | proposed |
 | 2 | Six years old | The first six strings (package) | card, 3, 4, 5, 6+7 | A designed bedroom built in code: a window with moving curtains and leaves outside, the afternoon sun crossing the floor, a guitar leaning on the bed; six strings appear and can be played. | bedroom | missing — Guitar, strings and wood in a child’s room: authentic or licensed media only. Never substitute stock, generated or reconstructed childhood footage. | proposed |
 | 3 | Music and faith | Where two important parts of my life came together (excerpt) | 8, 9 | The designed chapel again, with a guitar on a stand, a microphone and a music stand at the altar in a spotlight; the strings hang in the church light and sound when touched. | hymn | missing — Worship music at his father’s church. Never substitute stock, generated or reconstructed childhood footage. | proposed |
-| 4 | Somewhere by the ocean | Days without an ending (package) | card, 10, 11, 12+13 | A designed shore built in code: sunset over moving water, a bus on the coast road above the beach, surfboards in the sand and a surfer crossing the swell. | shore | missing — Coastal bus-window view, open ocean, surf. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 4 | Somewhere by the ocean | Days without an ending (package) | card, 10, 11, 12+13 | Real footage of a beach (the artist’s decision, 2026-12-10): waves breaking under sun glitter, licensed stock, labelled as atmospheric footage, never as the artist’s own beach. The designed shore (gl/sets/Shore.ts) is kept but no longer staged. | shore | ready — Stock footage chosen with the artist’s approval (2026-12-10, “free licensed stock”). Source: https://commons.wikimedia.org/wiki/File:Plage_d%27Isola_Rossa_-_2017_-_vagues.webm — Benoît Prieur, own work, 13 Jul 2017, CC0 1.0 (public domain dedication). Cut to an 18.5 s seamless loop (1.5 s crossfade), 1280×720 H.264, no audio. Never present it as the artist’s own beach or childhood footage. | proposed |
 | 5 | The first stage | When passion became purpose (package) | card, 14, 15+16, 17+18, 19 | A designed first stage built in code: amps, drums, a microphone in a white spot, coloured truss lights sweeping with the sound through haze over a crowd in silhouette. | stage | missing — Stage light and guitar performance — never a fabricated historical concert. Never substitute stock, generated or reconstructed childhood footage. | proposed |
 | 6 | The boy within | The boy within (package) | card, 20, 21+22, 23, 24+25, 26+27+28 | The designed bedroom again at dusk: low light, the strings still, the colours of the colour portrait rising from the guitar towards the window. | echo | missing — Intimate guitar detail and stillness. Never substitute stock, generated or reconstructed childhood footage. | proposed |
 

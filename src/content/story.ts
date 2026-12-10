@@ -219,8 +219,8 @@ export const FILM = {
   sources: [] as { src: string; type: string; media?: string }[],
   poster: null as string | null,
   credit: '',
-  /** Length of the opening sequence (seconds): five movements, content/manifest.ts OPENING. */
-  titleSequence: 44,
+  /** Length of the opening (seconds), after the gate: five movements, content/manifest.ts OPENING. */
+  titleSequence: 22,
 }
 
 /**

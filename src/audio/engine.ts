@@ -312,6 +312,82 @@ class AudioEngine {
   }
 
   /**
+   * The opening's sound design, synthesised here (no samples): a sub-bass
+   * impact for each word that lands, a short tick for each cut, a riser into
+   * the snap. Routed through the bus, so the works answer it too.
+   */
+  impact(strength = 1) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled) return
+    const t = ctx.currentTime
+    const osc = ctx.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(130, t)
+    osc.frequency.exponentialRampToValueAtTime(36, t + 0.55)
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.9 * strength, t + 0.008)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+    osc.connect(g).connect(this.bus)
+    osc.start(t)
+    osc.stop(t + 1.2)
+    // The transient: a burst of noise, low-passed.
+    const n = Math.floor(ctx.sampleRate * 0.12)
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3)
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 1800
+    const ng = ctx.createGain()
+    ng.gain.value = 0.35 * strength
+    src.connect(lp).connect(ng).connect(this.bus)
+    src.start(t)
+  }
+  tick(strength = 0.5) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled) return
+    const t = ctx.currentTime
+    const n = Math.floor(ctx.sampleRate * 0.04)
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4)
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const hp = ctx.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 3200
+    const g = ctx.createGain()
+    g.gain.value = 0.22 * strength
+    src.connect(hp).connect(g).connect(this.bus)
+    src.start(t)
+  }
+  riser(seconds = 2) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled) return
+    const t = ctx.currentTime
+    const n = Math.floor(ctx.sampleRate * seconds)
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 6
+    bp.frequency.setValueAtTime(300, t)
+    bp.frequency.exponentialRampToValueAtTime(6000, t + seconds)
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.28, t + seconds * 0.95)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
+    src.connect(bp).connect(g).connect(this.bus)
+    src.start(t)
+  }
+
+  /**
    * A plucked string (Karplus–Strong). `position` 0..1 along the string shapes
    * the tone (near the bridge is brighter), `velocity` 0..1 the strength.
    */
@@ -350,7 +426,7 @@ class AudioEngine {
   /** The air of the world on screen. */
   ambienceKind(): AmbienceKind {
     const id = CHAPTERS[director.to]?.id
-    if (id === 'film') return film.seconds() < 15.5 ? 'desert' : 'gallery'
+    if (id === 'film') return film.seconds() < 5.6 ? 'desert' : 'gallery'
     if (id === 'beginning') return (['chapel', 'bedroom', 'chapel', 'shore', 'stage', 'dusk'] as const)[CHAPTER_II_STEPS[director.beat]?.env ?? 0]
     return 'gallery'
   }

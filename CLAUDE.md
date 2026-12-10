@@ -81,7 +81,21 @@ Principles:
    Prieur, CC0, Wikimedia Commons; `public/film/`, `gl/sets/Footage.ts`),
    with its licence in the manifest and an on-screen credit saying it is
    atmospheric footage, not the artist's beach. Any further stock needs the
-   artist's approval and the same record and credit. Environmental sound (`audio/ambience.ts`) is
+   artist's approval and the same record and credit.
+   **The opening (the artist's direction, 2026-12-10: "more visceral"):**
+   `src/Intro.tsx`, DOM only, on the film clock (22 s after a gate: one
+   string of light that the visitor touches, which starts the sound). A cold
+   open on atmospheric photographs of Sedona (stock, approved by the artist:
+   public domain and CC0 from Wikimedia Commons, `OPENING_PHOTOS` in the
+   manifest, credited on screen, never presented as the artist's footage),
+   graded as an aged print (`docs/qa/grade-sedona.py`) and shown as a film
+   print (letterbox, grain, gate weave, slate) with a Polaroid; then the
+   artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
+   riser`) under ARTIST. MUSICIAN. DESIGNER., two Arizona paintings, and
+   BECOMING over the living colour portrait. At most three cuts a second and
+   one white flash (photosensitivity). The artist's own Sedona clips will
+   replace the photographs. `gl/scenes/Film.tsx` and `sets/Desert.ts` are
+   kept, unstaged. Environmental sound (`audio/ambience.ts`) is
    synthesised in the browser, follows the scene, and is separate from music. The soundtrack engine plays only cleared
    audio (`SOUNDTRACK.src`); the Spotify embed is independent and unsynced.
 7. **Accessible by default.** Reduced motion, a skip control, keyboard

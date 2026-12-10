@@ -9,7 +9,6 @@ import { audio } from '../audio/engine'
 import { FOV, updateLife, updateLook } from './kit'
 import { shaders } from './shaders'
 import { QUALITY, stage, tierDpr, type QualityTier } from './store'
-import { Film } from './scenes/Film'
 import { Awakening } from './scenes/Awakening'
 import { Prologue } from './scenes/Prologue'
 import { Beginning } from './scenes/Beginning'
@@ -25,7 +24,9 @@ export interface SceneProps {
 
 /** One independent scene per chapter, in director order. */
 const SCENES: Record<string, ComponentType<SceneProps>> = {
-  film: Film,
+  // The opening is drawn in the DOM (Intro.tsx); its GL scene is the empty dark
+  // the Awakening's ink spreads from. gl/scenes/Film.tsx (the designed desert) is kept, unstaged.
+  film: () => null,
   awakening: Awakening,
   prologue: Prologue,
   beginning: Beginning,
