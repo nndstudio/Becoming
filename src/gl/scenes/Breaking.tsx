@@ -232,7 +232,7 @@ void main(){
     set.shadeU.uPortrait.value = f.portrait ? 1 : 0
     // A bright work (Jesus is King) takes a deeper, wider shade so the words read over it.
     const bright = (FOCUS[st.shown!]?.[3] ?? 1) > 1.4
-    set.shadeU.uReach.value = damp(set.shadeU.uReach.value, bright ? 0.82 : 0.6, 2, dt)
+    set.shadeU.uReach.value = damp(set.shadeU.uReach.value, bright ? (f.portrait ? 0.98 : 0.82) : 0.6, 2, dt)
     set.shadeU.uAmount.value = damp(set.shadeU.uAmount.value, full && step.kind !== 'title' ? (FOCUS[st.shown!]?.[3] ?? 1) : 0, 1.2, dt)
     set.shade.visible = set.shadeU.uAmount.value > 0.002
     if (import.meta.env.DEV) (window as unknown as { __breaking: typeof set }).__breaking = set
