@@ -10,7 +10,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
-| film | **ready** — Kazukii, “Rythm core trap” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
+| film | **ready** — Kazukii, “mixdown – final” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
 | awakening | **ready** — Kazukii, “Rythm core trap” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
 | prologue | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
 | beginning | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
@@ -22,15 +22,15 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 ### Music notes
 
-- **film**: `audio/kazukii-rythm-core-trap.mp4` — The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.
-- **awakening**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Awakening: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
-- **prologue**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Prologue: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
-- **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **film**: `audio/kazukii-mixdown-final.mp4` — The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.
+- **awakening**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Awakening: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
+- **prologue**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Prologue: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
+- **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): Rythm core trap plays until the artist supplies this scene's own Kazukii track.
 - **create**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **listen**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **explore**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
 - **believe**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
-- **becoming**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Still becoming: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **becoming**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Still becoming: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
 ## The opening (44 s)

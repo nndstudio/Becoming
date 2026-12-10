@@ -355,10 +355,10 @@ const MIXDOWN_FINAL: MusicSlot = {
 }
 /**
  * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
- * track is supplied, the opening's track carries on through the scene, one
- * continuous loop. Swap in the scene's real track when it arrives.
+ * track is supplied, Rythm core trap plays through the scene (the opening has
+ * its own mellow track since 2026-12-10). Swap in the real track when it arrives.
  */
-const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.` })
+const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: Rythm core trap plays until the artist supplies this scene's own Kazukii track.` })
 
 export interface SceneRecord {
   id: ChapterId
@@ -378,7 +378,8 @@ const T = { duration: 2.6, reduced: 0.55, kind: 'Ink: the next scene spreads fro
 export const SCENES: Record<ChapterId, SceneRecord> = {
   film: {
     id: 'film',
-    music: RYTHM_CORE_TRAP,
+    // The artist's direction (2026-12-10): the mellow track opens the intro.
+    music: { ...MIXDOWN_FINAL, note: 'The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). ' + MIXDOWN_FINAL.note },
     works: OPENING.works,
     video: OPENING.footage,
     ambience: synth('Desert wind and birds at dawn.'),
