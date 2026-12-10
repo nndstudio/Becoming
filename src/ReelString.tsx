@@ -48,7 +48,7 @@ export function ReelString({ progress, still }: { progress: number; still: boole
         const speed = Math.min(1, Math.abs(y - lastY) / 12)
         plucks.push({ x: u, t: performance.now(), a: 0.4 + 0.6 * speed })
         if (plucks.length > 6) plucks.shift()
-        audio.playString(Math.min(5, Math.floor(u * 6)), 0.35 + 0.4 * speed, 0.3)
+        audio.playString(Math.min(5, Math.floor(u * 6)), 0.35 + 0.4 * speed, 0.3, u * 2 - 1)
       }
       lastY = y
     }

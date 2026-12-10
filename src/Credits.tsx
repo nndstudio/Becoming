@@ -68,6 +68,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p>Chapter II’s world: six strings of light, the field of strings, the dust</p>
           <p>The opening’s film print: letterbox, grain and slate</p>
           <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
+          <p>The works’ melodies, read from where the light sits in each work, played in the song’s key</p>
           <p className="credits-note">Staged and designed; never footage of the artist’s life.</p>
 
           <h3>Photographs and footage</h3>

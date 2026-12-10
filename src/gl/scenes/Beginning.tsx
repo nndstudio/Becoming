@@ -193,7 +193,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
         s.u.uPos.value = pos
         s.u.uSince.value = 0
         s.u.uAmp.value = svh * (0.006 + 0.012 * velocity)
-        audio.playString(i, velocity, pos)
+        audio.playString(i, velocity, pos, x)
         stage.awakeUntil = performance.now() + 6000
       }
     })
@@ -204,7 +204,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
           s.u.uPos.value = 0.3
           s.u.uSince.value = 0
           s.u.uAmp.value = svh * 0.012
-          audio.playString(i, 0.6, 0.3)
+          audio.playString(i, 0.6, 0.3, (i - 2.5) * 0.15)
         }, i * 45)
       })
       stage.pluck = null
@@ -225,7 +225,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
           const speed = Math.hypot(x - mem.px, y - mem.py) / Math.max(dt, 1 / 120)
           const velocity = THREE.MathUtils.clamp(speed / 6, 0.15, 1)
           play.pluck(i, t, velocity)
-          audio.playString(i, velocity, THREE.MathUtils.clamp(t * 0.5, 0.05, 0.5))
+          audio.playString(i, velocity, THREE.MathUtils.clamp(t * 0.5, 0.05, 0.5), x)
           stage.awakeUntil = performance.now() + 6000
         }
       }
@@ -233,7 +233,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
         for (let i = 0; i < play.count; i++) {
           window.setTimeout(() => {
             play.pluck(i, 0.3, 0.6)
-            audio.playString(i, 0.6, 0.3)
+            audio.playString(i, 0.6, 0.3, (i - 2.5) * 0.15)
           }, i * 45)
         }
         stage.pluck = null

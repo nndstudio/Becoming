@@ -1698,6 +1698,18 @@
   letter-spacing: -0.03em;
 }
 .gallery-credits { margin-left: 28px; }
+.gallery-hear { margin-left: 28px; display: inline-flex; align-items: center; gap: 10px; }
+/* The work singing: a hairline that breathes while its melody plays. */
+.gallery-hear-wave {
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+  transform-origin: left center;
+}
+.gallery-hear.is-singing .gallery-hear-wave { animation: hear-wave 0.42s ease-in-out infinite alternate; opacity: 1; }
+@keyframes hear-wave { from { transform: scaleX(0.3); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .gallery-hear.is-singing .gallery-hear-wave { animation: none; } }
 
 /* ---------- The menu: the whole story as an index ------------------------- */
 .menu {

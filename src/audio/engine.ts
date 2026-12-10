@@ -76,6 +76,22 @@ class AudioEngine {
   private djOn = false
   private amb: Ambience | null = null
   private ambOut: GainNode | null = null
+  /** The room the strings and chimes sound in (a generated impulse response). */
+  private room: ConvolverNode | null = null
+  /** The work's melody now sounding (faded when another begins). */
+  private line: GainNode | null = null
+
+  /**
+   * Headphone mode: the strings and the works' melodies are placed around the
+   * listener (HRTF) in a room; off, a gentle stereo spread. Remembered.
+   */
+  headphones = (() => {
+    try {
+      return localStorage.getItem('becoming.headphones') === '1'
+    } catch {
+      return false
+    }
+  })()
 
   enabled = false
   /** Name of what is playing, for the UI. */
@@ -120,6 +136,9 @@ class AudioEngine {
       this.ambOut = ctx.createGain()
       this.ambOut.connect(ctx.destination)
       this.amb = new Ambience(ctx, this.ambOut)
+      this.room = ctx.createConvolver()
+      this.room.buffer = roomImpulse(ctx)
+      this.room.connect(bus)
       if (SOUNDTRACK.src) this.setTrack(SOUNDTRACK.src, SOUNDTRACK.title || 'Soundtrack', SOUNDTRACK.cues)
     }
     // iOS: let the music play through the ring/silent switch, like a video would.
@@ -454,7 +473,7 @@ class AudioEngine {
    * pulse is clear and the next sixteenth is a breath away, placed on it.
    * Never delayed by more than 70 ms, so the hand always feels answered.
    */
-  playString(i: number, velocity = 0.7, position = 0.5) {
+  playString(i: number, velocity = 0.7, position = 0.5, pan = 0) {
     const song = this.songNow()
     let wait = 0
     if (song && song.beatStrength >= 0.3 && this.ctx) {
@@ -464,7 +483,7 @@ class AudioEngine {
       if (next < 0.07) wait = next
     }
     const f = this.stringNote(i)
-    this.pluck(f, velocity, position, wait)
+    this.pluck(f, velocity, position, wait, pan)
     if (this.enabled) phrase.record(i, f, this.source)
   }
 
@@ -473,7 +492,103 @@ class AudioEngine {
     notes.forEach((n) => window.setTimeout(() => this.pluck(n.f, 0.6, 0.3), n.t * 1000))
   }
 
-  pluck(frequency: number, velocity = 0.7, position = 0.5, wait = 0) {
+  setHeadphones(on: boolean) {
+    this.headphones = on
+    try {
+      localStorage.setItem('becoming.headphones', on ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+    this.notify()
+  }
+
+  /**
+   * Where a voice sounds: `pan` -1 (left) .. 1 (right) across the screen,
+   * `height` -1 .. 1. Returns the node to play into. With headphones, an
+   * HRTF panner in front of the listener and a deeper send to the room;
+   * without, a gentle stereo pan and a touch of room.
+   */
+  private place(pan: number, height = 0): AudioNode {
+    const ctx = this.ctx!
+    const input = ctx.createGain()
+    const send = ctx.createGain()
+    const p = Math.max(-1, Math.min(1, pan || 0))
+    if (this.headphones) {
+      const panner = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, positionX: p * 1.6, positionY: height * 0.8, positionZ: -1.1 })
+      input.connect(panner).connect(this.bus!)
+      send.gain.value = 0.32
+    } else {
+      input.connect(new StereoPannerNode(ctx, { pan: p * 0.55 })).connect(this.bus!)
+      send.gain.value = 0.1
+    }
+    if (this.room) input.connect(send).connect(this.room)
+    return input
+  }
+
+  /**
+   * A soft struck chime (a sine with a quiet bell partial and a brief bright
+   * attack): the voice of the works' melodies, under the song.
+   */
+  chime(frequency: number, velocity = 0.6, when = 0, out?: AudioNode) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled) return
+    const t = Math.max(ctx.currentTime, when || ctx.currentTime)
+    const dest = out ?? this.place(0)
+    const level = 0.05 + 0.13 * velocity
+    for (const [ratio, amp, decay] of [[1, 1, 1.8], [2.756, 0.12, 0.5], [5.4, 0.05, 0.12]] as const) {
+      const osc = ctx.createOscillator()
+      osc.frequency.value = frequency * ratio
+      const g = ctx.createGain()
+      g.gain.setValueAtTime(0, t)
+      g.gain.linearRampToValueAtTime(level * amp, t + 0.006)
+      g.gain.setTargetAtTime(0, t + 0.006, decay / 4)
+      osc.connect(g).connect(dest)
+      osc.start(t)
+      osc.stop(t + decay * 1.6)
+    }
+  }
+
+  /**
+   * A work sings (docs/qa/melodies.py): its notes are scale degrees read from
+   * where the light sits in it, left to right, played as eighth notes in the
+   * playing song's key and on its beat. With no song, in C major at 92 BPM.
+   * A new melody fades the one before.
+   */
+  sing(notes: readonly ([number, number] | null)[], pan = 0) {
+    const ctx = this.ctx
+    if (!ctx || !this.bus || !this.enabled || !notes.length) return 0
+    const now = ctx.currentTime
+    if (this.line) {
+      this.line.gain.setTargetAtTime(0, now, 0.12)
+      const old = this.line
+      window.setTimeout(() => old.disconnect(), 1200)
+    }
+    const song = this.songNow()
+    const bpm = song?.bpm ?? 92
+    const step = 60 / (bpm > 110 ? bpm : bpm * 2) // an eighth (a quarter in a fast song)
+    let start = now + 0.08
+    if (song && song.beatStrength >= 0.3) {
+      const beat = 60 / song.bpm
+      const into = (song.t - song.offset) / beat
+      start = now + Math.max(0.05, (Math.ceil(into) - into) * beat)
+    }
+    const minor = song?.mode === 'minor'
+    const scale = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]
+    // The tonic between A3 and G#4: clear above the song's bass, below its top.
+    const tonic = 220 * Math.pow(2, (((song?.root ?? 0) - 9 + 12) % 12) / 12)
+    const line = ctx.createGain()
+    line.connect(this.place(pan, 0.3))
+    this.line = line
+    notes.forEach((n, k) => {
+      if (!n) return
+      const [d, v] = n
+      const semis = scale[d % 7] + 12 * Math.floor(d / 7)
+      this.chime(tonic * Math.pow(2, semis / 12), v, start + k * step, line)
+    })
+    return start - now + notes.length * step
+  }
+
+  pluck(frequency: number, velocity = 0.7, position = 0.5, wait = 0, pan = 0) {
     const ctx = this.ctx
     if (!ctx || !this.bus || !this.enabled) return
     const sr = ctx.sampleRate
@@ -501,7 +616,7 @@ class AudioEngine {
     src.buffer = buffer
     const gain = ctx.createGain()
     gain.gain.value = 0.18 + 0.32 * velocity
-    src.connect(gain).connect(this.bus)
+    src.connect(gain).connect(this.place(pan))
     src.start(ctx.currentTime + wait)
   }
 
@@ -565,6 +680,24 @@ class AudioEngine {
     L.high = follow(L.high, band(2000, 9000), 25, 5)
     L.onset = Math.max(L.onset * Math.exp(-dt * 9), Math.min(1, flux * 14))
   }
+}
+
+/** A small warm room: 2.2 s of decaying stereo noise, darker as it fades. */
+function roomImpulse(ctx: AudioContext): AudioBuffer {
+  const sr = ctx.sampleRate
+  const n = Math.floor(sr * 2.2)
+  const buf = ctx.createBuffer(2, n, sr)
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c)
+    let lp = 0
+    for (let i = 0; i < n; i++) {
+      const t = i / sr
+      const k = 0.15 + 0.8 * Math.exp(-t * 2.5) // the tail loses its highs
+      lp += k * (Math.random() * 2 - 1 - lp)
+      d[i] = lp * Math.exp(-t * 3.1) * (i < sr * 0.012 ? i / (sr * 0.012) : 1)
+    }
+  }
+  return buf
 }
 
 const EMPTY = new Uint8Array(1024)

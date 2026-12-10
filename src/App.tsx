@@ -17,6 +17,7 @@ import { Intro } from './Intro'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
+import MELODIES from './content/melodies.json'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -78,6 +79,7 @@ function useOpeningMovement(active: boolean) {
 function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (k: number, from: DOMRect) => void; onCredits: () => void }) {
   const g = useSyncExternalStore(subscribeGlide, () => `${glide.index}|${glide.used}`)
   const [k, used] = [Number(g.split('|')[0]), g.endsWith('true')]
+  useSyncExternalStore(audio.subscribe, () => audio.enabled)
   const a = ARTWORKS[COLLECTION_IDS[k]]
   // The work hangs right on even pages, left on odd ones (gl/scenes/Gallery.tsx); the words take the other side.
   const side = k % 2 ? 'is-right' : 'is-left'
@@ -97,6 +99,23 @@ function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
   }, [current])
+  // Paintings that sing (docs/qa/melodies.py): once the glide settles on a
+  // work, its melody plays once, from the work's side, in the song's key.
+  const [singing, setSinging] = useState(false)
+  const hear = useCallback(() => {
+    const notes = (MELODIES as unknown as Record<string, ([number, number] | null)[]>)[COLLECTION_IDS[k]]
+    const seconds = notes ? audio.sing(notes, k % 2 ? -0.5 : 0.5) : 0
+    if (!seconds) return
+    setSinging(true)
+    window.setTimeout(() => setSinging(false), seconds * 1000)
+  }, [k])
+  useEffect(() => {
+    if (!current) return
+    const t = window.setTimeout(() => {
+      if (Math.abs(glide.x - glide.index) < 0.04 && !glide.dragging) hear()
+    }, 700)
+    return () => window.clearTimeout(t)
+  }, [current, hear])
   return (
     <div className={`gallery-ui ${side}${current ? ' is-current' : ''}`} inert={!current ? true : undefined}>
       <div ref={words} className="gallery-page">
@@ -107,6 +126,11 @@ function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (
           <button className="gallery-open" onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}>
             View the whole work <span aria-hidden="true">↗</span>
           </button>
+          {audio.enabled && (
+            <button className={`gallery-open gallery-hear${singing ? ' is-singing' : ''}`} onClick={hear} title="Its melody is read from where the light sits in the work, left to right, played in the song's key">
+              Hear the work <span className="gallery-hear-wave" aria-hidden="true" />
+            </button>
+          )}
           {k === COLLECTION_IDS.length - 1 && (
             <button className="gallery-open gallery-credits" onClick={onCredits}>
               The credits <span aria-hidden="true">→</span>
@@ -119,6 +143,19 @@ function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (
         Scroll, drag or swipe
       </p>
     </div>
+  )
+}
+
+/**
+ * Headphone mode (audio/engine.ts place()): the strings and the works'
+ * melodies sound around the listener, in a room.
+ */
+function Headphones() {
+  const on = useSyncExternalStore(audio.subscribe, () => audio.headphones)
+  return (
+    <button data-sound-control="" onClick={() => audio.setHeadphones(!on)} aria-pressed={on} title="With headphones, the strings and the works' melodies sound around you, in a room">
+      Headphones {on ? 'on' : 'off'}
+    </button>
   )
 }
 
@@ -260,6 +297,7 @@ function Menu({
           <button data-sound-control="" onClick={() => (onClose(), openMusic())}>
             About the music
           </button>
+          <Headphones />
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
               {d.paused ? 'Resume the story' : 'Pause the story'}

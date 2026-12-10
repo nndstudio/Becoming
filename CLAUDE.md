@@ -163,6 +163,16 @@ the best interactive sites of 2026. Since then:
   Menu and after the gallery's last work) are built from the manifests:
   works, music (never Kazukii), generated motion with who made it, what is
   designed in code, stock with licences, typefaces.
+- **Paintings that sing; headphone mode** (the artist approved, 2026-12-10):
+  each gallery work has a melody read from its own pixels, left to right
+  (`docs/qa/melodies.py` → `content/melodies.json`; the image is only read).
+  When the glide settles on a work, `audio.sing()` plays it once as soft
+  chimes in the playing song's key and on its beat, from the work's side;
+  "Hear the work" plays it again. Headphones (Menu, remembered) place the
+  strings and melodies around the listener (HRTF) in a generated room;
+  otherwise a gentle stereo pan. Recordings of the artist's guitar replies
+  and his voice are briefed in `docs/RECORDING-BRIEF.md`. Nothing plays
+  until the files exist.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
