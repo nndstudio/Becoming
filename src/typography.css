@@ -111,6 +111,27 @@ body {
 .is-gl .ch-awakening .eyeline {
   top: 15vh;
 }
+/* The portrait is the room (gl/scenes/Awakening): the words are light, on the
+   shade at the right of the frame, beside BE / COMING. drawn in front of it. */
+.is-gl .ch-awakening {
+  --ink: #f6efe2 !important;
+  color: #f6efe2;
+}
+.is-gl .ch-awakening .eyeline,
+.is-gl .ch-awakening .intro,
+.is-gl .ch-awakening .cue {
+  text-shadow: 0 1px 16px rgb(10 4 12 / 0.55);
+}
+@media (min-aspect-ratio: 85/100) {
+  .is-gl .ch-awakening .eyeline,
+  .is-gl .ch-awakening .intro,
+  .is-gl .ch-awakening .cue {
+    left: 54.5vw;
+  }
+  .is-gl .ch-awakening .intro {
+    width: min(34vw, 520px);
+  }
+}
 
 /* ---------- 02 Prologue --------------------------------------------------- */
 /* The four words stand in depth (Anton, then Bodoni italic). */

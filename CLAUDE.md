@@ -114,6 +114,12 @@ the best interactive sites of 2026. Since then:
   (`App.css`, "Story chapters"). This replaces, for these chapters only, the
   rules that text never covers a work and that a work is never magnified
   beyond its native pixels; "View the whole work" opens it uncropped.
+- **The Awakening is the colour portrait, full bleed** (`gl/scenes/Awakening.tsx`;
+  the artist, 2026-12-10: "take the artwork and make that the background"):
+  the work covers the frame, alive, held to the camera; BE / COMING. stand in
+  depth in front of it, light, on a shade on the side away from the face (the
+  right on wide screens, the top on tall). The same magnification exception
+  as the story chapters applies.
 - **Still becoming is the gallery** (`gl/scenes/Gallery.tsx`,
   `director/glide.ts`; the artist, 2026-12-10: "glide at ease without using
   numbers"; then, of full screen, "it ruins my artwork … a more editorial
