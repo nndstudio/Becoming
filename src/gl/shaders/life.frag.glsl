@@ -172,6 +172,9 @@ void main() {
   // A supplied clip replaces the real-time life: one sample of its frame.
   if (uHasMotion > 0.5) {
     vec4 m = texture2D(uMotion, vec2(p.x, 1.0 - p.y));
+    // three uploads video frames undecoded (no sRGB texture format for video),
+    // so decode here, as its own materials do; otherwise clips play washed out.
+    m.rgb = mix(m.rgb / 12.92, pow((m.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), m.rgb));
     float am = mix(1.0, m.a, uCutout);
     if (am < 0.004) discard;
     gl_FragColor = vec4(mix(at(p).rgb, m.rgb, clamp(uLive, 0.0, 1.0)), am);

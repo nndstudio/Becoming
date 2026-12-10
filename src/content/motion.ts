@@ -38,6 +38,8 @@ MOTION.color = ready('Meta AI, 2026-12-10', 'color')
 // ink: the artist's Meta AI animation of the flat drawing; its first frame is
 // now the work's still (story.ts), so still and motion line up exactly.
 MOTION.ink = ready('Meta AI, 2026-12-10', 'ink')
+// ornament: supplied by the artist as a 1080p MP4 (ornament_organic_v2), used as is.
+MOTION.ornament = ready('image-to-video, 2026-12-10', 'ornament')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
