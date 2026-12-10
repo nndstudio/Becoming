@@ -14,6 +14,7 @@ import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
 import { Intro } from './Intro'
+import { ReelString } from './ReelString'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -136,7 +137,7 @@ function useAudioState() {
  * as the story goes on, and the chapter's name. Nothing else; the menu holds
  * every chapter. (Redesign, 2026-12-10: the artist found the controls cluttered.)
  */
-function ChapterReel() {
+function ChapterReel({ still }: { still: boolean }) {
   const d = useDirector()
   const c = CHAPTERS[d.to]
   const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : 1
@@ -150,7 +151,7 @@ function ChapterReel() {
         </span>
       </p>
       <span className="reel-line" aria-hidden="true">
-        <span style={{ transform: `scaleX(${progress})` }} />
+        <ReelString progress={progress} still={still} />
       </span>
       <div className="reel-step">
         <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} disabled={d.to === 0} aria-label="Previous chapter">
@@ -680,7 +681,7 @@ function App() {
         />
       )}
 
-      {gl && <ChapterReel />}
+      {gl && <ChapterReel still={!motion} />}
       {gl && (
         <p className="sr-only" aria-live="polite">
           {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}
