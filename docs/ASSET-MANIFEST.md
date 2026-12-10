@@ -17,7 +17,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 | create | **ready** — Kazukii, “Deep Motion” | missing | proposed | color, nirvana | Orbit around the work by drag. | Editorial copy beside the work. |
 | listen | **ready** — Kazukii, “Deep Motion” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
 | explore | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
-| believe | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
+| believe | **ready** — Kazukii, “mixdown – final” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
 | becoming | **ready** — Kazukii, “Future Visions” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
@@ -29,7 +29,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 - **create**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **listen**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **explore**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
-- **believe**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
+- **believe**: `audio/kazukii-mixdown-final.mp4` — Faith sections: the artist asked for a more mellow track (2026-12-10); mixdown – final is the most mellow by measurement. The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.
 - **becoming**: `audio/kazukii-future-visions.mp4` — The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 

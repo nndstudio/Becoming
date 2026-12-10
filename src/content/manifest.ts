@@ -375,6 +375,8 @@ const FUTURE_VISIONS: MusicSlot = {
   gain: 0.861, // −1.3 dB: measured −15.7 LUFS, true peak +0.2 dBTP → about −17 LUFS, −1.1 dBTP
   note: 'The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.',
 }
+/** The faith sections take the most mellow track (the artist's request, 2026-12-10). */
+const FAITH: MusicSlot = { ...MIXDOWN_FINAL, note: 'Faith sections: the artist asked for a more mellow track (2026-12-10); mixdown – final is the most mellow by measurement. ' + MIXDOWN_FINAL.note }
 /**
  * Every track the artist has supplied, in the DJ's running order (audio/dj.ts):
  * from the most mellow to the most driving, by measurement.
@@ -451,7 +453,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   create: { id: 'create', music: DEEP_MOTION, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
   listen: { id: 'listen', music: DEEP_MOTION, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
   explore: { id: 'explore', music: MIDDLE_EASTERN_MIX, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: MIDDLE_EASTERN_MIX, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  believe: { id: 'believe', music: FAITH, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
     music: FUTURE_VISIONS,
@@ -473,6 +475,8 @@ export const MUSIC = {
 /** The track each chapter plays (null: none supplied yet). Read by the audio engine. */
 /** Chapter II environments with their own track (by ENVIRONMENTS id); the rest play the chapter's. */
 const ENV_MUSIC: Partial<Record<string, MusicSlot>> = {
+  'pastors-son': FAITH,
+  'music-and-faith': FAITH,
   'by-the-ocean': MIXDOWN_FINAL,
   'first-stage': DYSTOPIAN_SOUNDTRACK,
 }
