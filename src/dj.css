@@ -1,4 +1,4 @@
-/* The Kazukii DJ (DjPlayer.tsx). */
+/* The NN DJ player (DjPlayer.tsx). */
 .dj {
   position: fixed;
   z-index: 41;
@@ -32,6 +32,7 @@
   cursor: pointer;
 }
 .dj button[aria-pressed='true'] { background: #eee9dc; color: #0d0c0b; }
+.dj-credit { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.04em; color: #eee9dcaa; }
 .dj-viz { display: block; width: 100%; height: 72px; margin: 12px 0 10px; }
 .dj-now strong { display: block; font-family: var(--f-story); font-style: italic; font-weight: 700; font-size: 24px; line-height: 1.1; }
 .dj-now span { color: #eee9dcaa; font-size: 12px; }

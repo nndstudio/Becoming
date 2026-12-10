@@ -1,5 +1,5 @@
 /**
- * The Kazukii DJ (the artist's request, 2026-12-10: "a dj player for all of
+ * The NN DJ player, all music created by Niels Nielsen (the artist's request, 2026-12-10: "a dj player for all of
  * my music"). Two decks on the exhibition's own audio bus, so the living
  * works, the strings and the shaft still answer the music:
  *

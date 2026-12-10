@@ -106,7 +106,7 @@ src/
   audio/ambience.ts        Synthesised environmental sound per scene (desert wind
                            and birds, chapel room tone, bedroom afternoon, shore
                            waves, stage crowd, dusk crickets), crossfaded
-  audio/dj.ts / DjPlayer.tsx The Kazukii DJ (masthead "DJ"): every track the artist
+  audio/dj.ts / DjPlayer.tsx The NN DJ player (masthead "NN DJ"; "All music created by Niels Nielsen"): every track the artist
                            supplied (manifest TRACKS) on two decks, equal-power
                            crossfader, auto-mix, shuffle; plays into the same bus,
                            so the works answer it; scene music steps aside (duck)

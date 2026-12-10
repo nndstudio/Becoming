@@ -1,5 +1,5 @@
 /**
- * The Kazukii DJ panel (audio/dj.ts): every track the artist has supplied, on
+ * The NN DJ player (audio/dj.ts): every track the artist has supplied, on
  * two decks with a crossfader, auto-mix and shuffle, and a spectrum drawn
  * from the exhibition's own analyser.
  */
@@ -80,17 +80,18 @@ export function DjPlayer({ onClose }: { onClose: () => void }) {
   const s = useDj()
   const cur = s.current
   return (
-    <aside className="dj" aria-label="Kazukii DJ">
+    <aside className="dj" aria-label="NN DJ player">
       <div className="dj-head">
         <p className="eyeline">
-          Kazukii <span>DJ</span>
+          NN <span>DJ</span> player
         </p>
         <button onClick={onClose}>Close ×</button>
       </div>
+      <p className="dj-credit">All music created by Niels Nielsen.</p>
       <Spectrum />
       <div className="dj-now" aria-live="polite">
-        <strong>{cur.track ? cur.track.title : 'All of Kazukii’s music'}</strong>
-        <span>{cur.track ? `Kazukii · ${clock(cur.time)} / ${clock(cur.duration)}` : `${s.tracks.length} tracks by the artist. Press play to start the set.`}</span>
+        <strong>{cur.track ? cur.track.title : 'All of Niels Nielsen’s music'}</strong>
+        <span>{cur.track ? `Niels Nielsen · ${clock(cur.time)} / ${clock(cur.duration)}` : `${s.tracks.length} tracks, all created by Niels Nielsen. Press play to start the set.`}</span>
       </div>
       <input
         className="dj-seek"
@@ -165,7 +166,7 @@ export function DjPlayer({ onClose }: { onClose: () => void }) {
           )
         })}
       </ol>
-      <p className="dj-note">The artist’s own music, mixed live in your browser. While the set plays, the exhibition listens to it: the works and the strings move with the music. End the set to hear each scene’s own track again.</p>
+      <p className="dj-note">Niels Nielsen’s own music, mixed live in your browser. While the set plays, the exhibition listens to it: the works and the strings move with the music. End the set to hear each scene’s own track again.</p>
     </aside>
   )
 }

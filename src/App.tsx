@@ -462,9 +462,10 @@ function App() {
               setDjOpen((o) => !o)
             }}
             aria-expanded={djOpen}
-            title="Kazukii DJ: all of the artist’s music on two decks"
+            title="NN DJ player: all music created by Niels Nielsen"
+            aria-label="NN DJ player"
           >
-            DJ
+            NN DJ
           </button>
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused} title="Hold or resume what plays by itself: the opening and the paced reading">

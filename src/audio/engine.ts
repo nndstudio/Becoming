@@ -251,7 +251,7 @@ class AudioEngine {
         window.setTimeout(() => this.djOn && s.el.pause(), FADE * 1000 + 200)
       }
       this.sceneSrc = null
-      this.source = 'Kazukii DJ'
+      this.source = 'NN DJ player'
       this.notify()
     } else {
       this.sceneSrc = null
