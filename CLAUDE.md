@@ -243,7 +243,8 @@ the real projected work.
   locked versions in `package-lock.json`.
 - Licensing: the only bundled audio is the artist's own Kazukii tracks
   (`public/audio/`: Rythm core trap, Deep Motion, Middle Eastern mix,
-  Dystopian Soundtrack, mixdown – final; supplied by the artist 2026-12-09/10;
+  Dystopian Soundtrack, mixdown – final, DJ Set, Future Visions; supplied by
+  the artist 2026-12-09/10;
   see docs/ASSET-MANIFEST.md). Chapter II worlds may carry their own track
   (`ENV_MUSIC` in content/manifest.ts). Streams
   are copied unchanged; loudness is matched by each slot's `gain` (about
