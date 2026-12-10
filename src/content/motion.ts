@@ -53,6 +53,11 @@ MOTION.king = ready('ChatGPT, 2026-12-10', 'king')
 // set at (-72, -24) on the cut-out's own 896x1374 canvas with feathered edges.
 // Colour left, alpha right: the cut-out floats over the scene as the still does.
 MOTION.lion = ready('ChatGPT, 2026-12-10', 'lion', 'side')
+// az02: the artist's ChatGPT animation (desert_evening_v3) matched the painting
+// (r 0.988) but morphed the butte spires (ghost pillars); the buttes and the sky
+// just around them are held on the painting itself through a feathered mask,
+// so only the clouds, the haze and the brush move.
+MOTION.az02 = ready('ChatGPT, 2026-12-10', 'az02')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
