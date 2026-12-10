@@ -58,6 +58,10 @@ MOTION.lion = ready('ChatGPT, 2026-12-10', 'lion', 'side')
 // just around them are held on the painting itself through a feathered mask,
 // so only the clouds, the haze and the brush move.
 MOTION.az02 = ready('ChatGPT, 2026-12-10', 'az02')
+// n01: the artist's ChatGPT animation (skull_flame) redrew the panel's border
+// further in; the clip is cropped to the skull (1004x1506 at 35,59) and the
+// painting's own border is kept around it through a feathered frame mask.
+MOTION.n01 = ready('ChatGPT, 2026-12-10', 'n01')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
