@@ -1441,3 +1441,8 @@
   outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
+.viewer a:focus-visible,
+.viewer button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}

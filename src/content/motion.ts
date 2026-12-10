@@ -40,6 +40,8 @@ MOTION.color = ready('Meta AI, 2026-12-10', 'color')
 MOTION.ink = ready('Meta AI, 2026-12-10', 'ink')
 // ornament: the artist's ChatGPT animation, a 1080p MP4 (ornament_organic_v2), used as is.
 MOTION.ornament = ready('ChatGPT, 2026-12-10', 'ornament')
+// nirvana: the artist's ChatGPT animation (paper_birds), 1080x1620, used as is.
+MOTION.nirvana = ready('ChatGPT, 2026-12-10', 'nirvana')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
