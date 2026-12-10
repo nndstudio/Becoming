@@ -292,6 +292,8 @@ export interface MusicSlot extends MediaSlot {
   from: number
   /** Keep the track running past the scene's end (the next scene's music crossfades in). */
   loop: boolean
+  /** Playback gain, so every track sits at the same loudness (about −17 LUFS). */
+  gain: number
 }
 
 const KAZUKII = 'Kazukii'
@@ -303,7 +305,19 @@ const RYTHM_CORE_TRAP: MusicSlot = {
   title: 'Rythm core trap',
   from: 0,
   loop: true,
+  gain: 0.708, // −3 dB: measured −14.0 LUFS, true peak +0.7 dBTP → about −17 LUFS, −2.3 dBTP
   note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.',
+}
+/** The artist's own track, supplied 2026-12-10 ("use all 3"); for the engraved ornament and the faith room. */
+const MIDDLE_EASTERN_MIX: MusicSlot = {
+  src: 'audio/kazukii-middle-eastern-mix.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'Middle Eastern mix (take 1)',
+  from: 0,
+  loop: true,
+  gain: 1.122, // +1 dB: measured −18.0 LUFS, true peak −1.4 dBTP → about −17 LUFS, −0.4 dBTP
+  note: 'The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.',
 }
 /**
  * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
@@ -374,8 +388,8 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   create: { id: 'create', music: carryOn('I create'), works: ['color'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
   listen: { id: 'listen', music: carryOn('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
-  explore: { id: 'explore', music: carryOn('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: carryOn('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  explore: { id: 'explore', music: MIDDLE_EASTERN_MIX, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  believe: { id: 'believe', music: MIDDLE_EASTERN_MIX, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
     music: carryOn('Still becoming'),

@@ -16,8 +16,8 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 | beginning | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
 | create | **ready** — Kazukii, “Rythm core trap” | missing | proposed | color | Orbit around the work by drag. | Editorial copy beside the work. |
 | listen | **ready** — Kazukii, “Rythm core trap” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
-| explore | **ready** — Kazukii, “Rythm core trap” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
-| believe | **ready** — Kazukii, “Rythm core trap” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
+| explore | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
+| believe | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
 | becoming | **ready** — Kazukii, “Rythm core trap” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
@@ -28,8 +28,8 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 - **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
 - **create**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I create: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
 - **listen**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I listen: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
-- **explore**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I explore: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
-- **believe**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I believe: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **explore**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
+- **believe**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
 - **becoming**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Still becoming: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 

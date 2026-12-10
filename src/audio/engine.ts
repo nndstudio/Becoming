@@ -165,7 +165,7 @@ class AudioEngine {
     const at = CHAPTERS[index]?.id === 'film' ? film.seconds() : music.from
     if (Math.abs(s.el.currentTime - at) > 0.3) s.el.currentTime = at
     s.gain.gain.cancelScheduledValues(now)
-    s.gain.gain.setTargetAtTime(1, now, FADE / 4)
+    s.gain.gain.setTargetAtTime(music.gain, now, FADE / 4)
     if (!director.paused) void s.el.play().catch(() => {})
     this.source = `${music.artist} — ${music.title}`
     this.notify()
