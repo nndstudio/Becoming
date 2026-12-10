@@ -18,9 +18,10 @@ import * as THREE from 'three'
 import { CHAPTERS, COLLECTION_BAYS, WORKS } from '../../content/story'
 import { PALETTES } from '../../content/palettes'
 import { director, phaseOf } from '../../director/director'
-import { createMount, createWall, cropAspect, damp, fitArt, look, placeCamera, pointInView, visibleHeight, type Mount, type Shot } from '../kit'
+import { createMount, createWall, cropAspect, damp, fitArt, LIFE_U, look, placeCamera, pointInView, visibleHeight, type Mount, type Shot } from '../kit'
 import { COLLECTION_HOVER, stage } from '../store'
 import type { SceneProps } from '../Stage'
+import { createLiving } from '../living'
 import { frameOf, makeShot, restDepth, useArtTexture, useDeferredTextures } from './common'
 
 const base = makeShot({ pos: [0, 0.3, 7.6], target: [0, 0.05, 0], arrive: [0, 0.6, 3.4], depart: [0, 0.4, 2.4], parallax: 0.3 })
@@ -64,7 +65,10 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
     collection.forEach((m) => (m.group.visible = false))
     const group = new THREE.Group()
     group.add(wall.mesh, ...mounts.map((m) => m.group), ...collection.map((m) => m.group))
-    return { wall, mounts, collection, group }
+    // Every work is its own living world (gl/living.ts).
+    const living = WORKS.map((w, i) => createLiving(w.art, 100 + i))
+    const livingCol = BAY_IDS.map((id, k) => createLiving(id, k))
+    return { wall, mounts, collection, living, livingCol, group }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [P, ...textures])
 
@@ -77,6 +81,8 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
   const shot: Shot = useMemo(() => ({ ...base, pos: base.pos.clone(), target: base.target.clone() }), [])
   const p = useMemo(() => new THREE.Vector3(), [])
   const pan = useMemo(() => ({ x: 0, init: false }), [])
+  // How far each bay's works are into their entrance (reversed as they leave).
+  const arrive = useMemo(() => COLLECTION_BAYS.map(() => 0).concat([0]), [])
   const pool = useMemo(() => ({ x: 0, y: 0, gain: 0, tint: new THREE.Color(), mix: new THREE.Color(), white: new THREE.Color(1, 1, 1) }), [])
 
   useFrame((state, dt) => {
@@ -133,6 +139,20 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
       const box = f.portrait ? { w: vw * 0.88, h: vh * 0.56, fy: -0.02 } : { w: vw * 0.86, h: vh * 0.58, fy: -0.055 }
       hangRows(mounts, f.portrait ? 3 : 2, base, f.aspect, D, f.pxH, box, (b + 1) * bay, p, camera)
     })
+
+    // Life: each work's own choreography over its rest pose.
+    const on = !reduced && LIFE_U.uLive.value > 0
+    const t = LIFE_U.uTime.value
+    arrive.forEach((a, b) => {
+      arrive[b] = ph.beat === b && ph.enter >= 0.6 ? a + dt : Math.max(0, Math.min(a, 2.4) - dt * 1.6)
+    })
+    set.mounts.forEach((m, i) => set.living[i].animate(m, t, arrive[0], look, vh, on))
+    k = 0
+    COLLECTION_BAYS.forEach((ids, b) => {
+      ids.forEach((_, j) => set.livingCol[k + j].animate(set.collection[k + j], t, arrive[b + 1], look, vh, on && set.collection[k + j].group.visible))
+      k += ids.length
+    })
+    if (on) stage.awakeUntil = Math.max(stage.awakeUntil, performance.now() + 100)
 
     set.mounts.forEach((m) => m.publish(camera, f.width, f.height, f.dpr))
     set.collection.forEach((m) => m.publish(camera, f.width, f.height, f.dpr))

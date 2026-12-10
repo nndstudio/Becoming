@@ -9,17 +9,20 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CHAPTERS } from '../../content/story'
 import { dwell, phaseOf } from '../../director/director'
-import { createType, createWall, FONT_DISPLAY, look, placeCamera, pointInView, smooth, typePx, visibleHeight } from '../kit'
+import { createType, createWall, FONT_CHAPTER, FONT_DISPLAY, look, placeCamera, pointInView, smooth, stagger, typePx, visibleHeight } from '../kit'
 import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, restDepth, useRestQuaternion } from './common'
 
 const shot = makeShot({ pos: [0, 0, 6], target: [0, 0, -1], arrive: [0, 0.6, 3], depart: [0.8, -0.4, 2.2], parallax: 0.9 })
 
+// The sentence in two voices: what cannot be said, in condensed capitals
+// that fill the dark; and the last words, in the story's italic, nearest
+// the visitor and quietest.
 const WORDS = [
-  { text: 'Not', italic: false, opacity: 1, wide: [-0.36, 0.2, -1.4], tall: [-0.4, 0.24, -1.4] },
-  { text: 'everything', italic: false, opacity: 0.94, wide: [-0.21, 0.06, -0.3], tall: [-0.36, 0.12, -0.3] },
-  { text: 'can be said', italic: false, opacity: 0.82, wide: [-0.04, -0.09, 1.0], tall: [-0.3, 0.0, 1.0] },
-  { text: 'in words.', italic: true, opacity: 0.58, wide: [0.13, -0.24, 2.8], tall: [-0.22, -0.12, 2.8] },
+  { text: 'NOT', italic: false, opacity: 1, em: 1.25, wide: [-0.44, 0.27, -1.4], tall: [-0.42, 0.3, -1.4] },
+  { text: 'EVERYTHING', italic: false, opacity: 0.96, em: 1.25, wide: [-0.3, 0.1, -0.3], tall: [-0.42, 0.16, -0.3] },
+  { text: 'CAN BE SAID', italic: false, opacity: 0.86, em: 1.25, wide: [-0.12, -0.08, 1.0], tall: [-0.42, 0.02, 1.0] },
+  { text: 'in words.', italic: true, opacity: 0.72, em: 1, wide: [0.16, -0.26, 2.8], tall: [-0.2, -0.12, 2.8] },
 ] as const
 
 export function Prologue({ index, camera, reduced }: SceneProps) {
@@ -37,10 +40,11 @@ export function Prologue({ index, camera, reduced }: SceneProps) {
     const words = WORDS.map((w) => {
       const t = createType({
         text: w.text,
-        font: FONT_DISPLAY,
+        font: w.italic ? FONT_DISPLAY : FONT_CHAPTER,
         style: w.italic ? 'italic' : 'normal',
+        weight: w.italic ? 700 : 400,
         color: P.ink,
-        tracking: -0.035,
+        tracking: w.italic ? -0.02 : -0.01,
         height: 1,
         px: typePx(0.2),
         opacity: w.opacity,
@@ -68,7 +72,15 @@ export function Prologue({ index, camera, reduced }: SceneProps) {
       const [fx, fy, dz] = f.portrait ? WORDS[i].tall : WORDS[i].wide
       const depth = D + dz
       pointInView(shot, f.aspect, fx, fy, depth, w.mesh.position)
-      w.mesh.scale.setScalar(em * visibleHeight(depth))
+      w.mesh.scale.setScalar(em * WORDS[i].em * visibleHeight(depth))
+      // Word by word out of the dark: each rises from its baseline as the
+      // camera arrives; the last, italic, words wait longest, then a slow
+      // light passes through them.
+      const inP = reduced ? 1 : 1 - Math.pow(1 - stagger(ph.enter, i, WORDS.length, 0.62), 3)
+      w.u.uReveal.value = inP + (reduced ? 0 : stagger(ph.exit, i, WORDS.length, 0.3))
+      const last = i === WORDS.length - 1
+      w.u.uSweep.value = last && !reduced ? -0.4 + ((dwell() * 0.18) % 1.8) : -1
+      w.u.uSweepGain.value = last ? 0.5 : 0
     })
   })
 

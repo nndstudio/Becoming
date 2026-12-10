@@ -78,6 +78,11 @@ export const film = {
       if (video && video.currentTime < video.duration) void video.play().catch(() => {})
     }
   },
+  /** Jump to `s` seconds into the opening (QA and the skip control). */
+  seek(s: number) {
+    const now = heldAt || performance.now()
+    sequenceStart = now - Math.max(0, Math.min(sequenceLength, s)) * 1000
+  },
   /** Seconds into the opening. */
   seconds() {
     if (!sequenceStart) return 0

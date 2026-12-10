@@ -28,12 +28,23 @@ export function useFilmTitles(root: RefObject<HTMLElement | null>, active: boole
       audio.restartScene()
       tl?.kill()
       tl = gsap.timeline({ paused: director.paused })
+      if (import.meta.env.DEV) (window as unknown as { __filmTitles?: gsap.core.Timeline }).__filmTitles = tl
       cards.forEach((card) => {
         const from = Number(card.dataset.from)
         const to = Number(card.dataset.to)
         const last = to >= seconds
-        tl!.fromTo(card, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: motion ? (last ? 1.6 : 1.1) : 0.01, ease: 'power3.inOut' }, from + 0.6)
-        if (!last) tl!.to(card, { clipPath: 'inset(0% 0% 0% 100%)', duration: motion ? 0.9 : 0.01, ease: 'power3.in' }, to - 1.2)
+        if (last) {
+          // The title emerges from light: it opens from its centre, white-hot
+          // and haloed, then cools and tightens into the identity.
+          tl!.fromTo(
+            card,
+            { clipPath: 'inset(-20% 50% -20% 50%)', color: '#fffaf0', textShadow: '0 0 48px rgba(255, 238, 205, 0.95)', letterSpacing: '0.04em' },
+            { clipPath: 'inset(-20% -2% -20% -2%)', duration: motion ? 1.4 : 0.01, ease: 'expo.out' },
+            from + 0.6,
+          )
+          tl!.to(card, { color: '#eee9dc', textShadow: '0 0 0px rgba(255, 238, 205, 0)', letterSpacing: '-0.035em', duration: motion ? 2.6 : 0.01, ease: 'power2.out' }, from + 0.8)
+        } else tl!.fromTo(card, { clipPath: 'inset(-25% 100% -25% -4%)' }, { clipPath: 'inset(-25% -8% -25% -4%)', duration: motion ? 1.1 : 0.01, ease: 'power3.inOut' }, from + 0.6)
+        if (!last) tl!.to(card, { clipPath: 'inset(-25% -8% -25% 100%)', duration: motion ? 0.9 : 0.01, ease: 'power3.in' }, to - 1.2)
       })
     }
 

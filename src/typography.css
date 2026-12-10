@@ -1,0 +1,514 @@
+/* ==========================================================================
+   BECOMING: global typography and kinetic art direction.
+   Four voices (src/fonts.css):
+     Archivo Black: identity and monumental statements
+     Anton: condensed chapter headings
+     Bodoni Moda: emotional storytelling (bold and italic)
+     Space Grotesk: narrative, navigation and interface
+   Loaded after App.css: this layer sets the type; App.css keeps the layout
+   unless a composition below replaces it. Nothing here sits over a work:
+   compositions are measured from the works' projected rects (--art-*).
+   ========================================================================== */
+
+body {
+  font-family: var(--f-ui);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+
+/* ---------- Interface: labels, cues, navigation --------------------------- */
+
+.eyeline,
+.cue,
+.is-gl .label,
+.is-gl .film-slate,
+.is-gl .film-skip,
+.pluck,
+.bay-hint,
+.passage-count,
+.works-label {
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  letter-spacing: var(--track-label);
+}
+.eyeline {
+  font-weight: 600;
+}
+.cue {
+  font-weight: 500;
+  opacity: 0.72;
+}
+.is-gl .label {
+  line-height: 1.35;
+}
+.is-gl .label span:first-child {
+  font-weight: 700;
+}
+.masthead {
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+}
+.movements-nav button,
+.reel-label,
+.reel-now {
+  font-family: var(--f-ui);
+  letter-spacing: 0.02em;
+}
+.movements-nav button {
+  font-size: var(--t-nav);
+}
+
+/* ---------- 00 Opening film: three cards, three voices -------------------- */
+
+/* "Niels Nielsen": the name, condensed and monumental, set tight on two lines. */
+.is-gl .film-card.film-card-landscape {
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  font-size: min(var(--t-chapter), 10.4vw, 24vh);
+  line-height: 0.92;
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  max-width: 6ch;
+}
+/* "An interactive autobiography": a sentence in the storyteller's italic. */
+.is-gl .film-card.film-card-pigment {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 600;
+  font-size: min(var(--t-statement), 5.6vw, 12vh);
+  line-height: var(--lh-statement);
+  letter-spacing: -0.02em;
+  max-width: 7.4em;
+}
+/* BECOMING: the identity. It burns in out of white light (useFilmTitles). */
+.is-gl .film-card.film-card-title {
+  font-family: var(--f-identity);
+  font-weight: 400;
+  font-size: min(var(--t-title), 7.6vw);
+  line-height: var(--lh-display);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.is-gl .film-cards.is-beside {
+  width: 50vw;
+  padding-left: 5.2vw;
+}
+
+/* ---------- 01 Awakening -------------------------------------------------- */
+/* BE / COMING. is drawn in the room (Archivo Black, gl/scenes/Awakening). */
+
+.is-gl .ch-awakening .intro {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(22px, calc(12px + 1.5vw), 40px);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  width: min(32vw, 520px);
+}
+.is-gl .ch-awakening .eyeline {
+  top: 15vh;
+}
+
+/* ---------- 02 Prologue --------------------------------------------------- */
+/* The four words stand in depth (Anton, then Bodoni italic). */
+
+/* The words hold the left of the room: the eyeline stands to the right. */
+.is-gl .ch-prologue .eyeline {
+  left: auto;
+  right: 6.2vw;
+}
+.is-gl .ch-prologue .prologue-copy {
+  font-family: var(--f-ui);
+  font-size: var(--t-narrative);
+  line-height: 1.45;
+  width: min(30ch, 34vw);
+  bottom: 18vh;
+}
+
+/* ---------- II The Beginning ---------------------------------------------- */
+
+.is-gl .ch2-head h2,
+.ch2-head h2 {
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  font-size: min(var(--t-chapter), 8.4vw, 16vh);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin: 10px 0 14px;
+}
+.ch2-subtitle {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, calc(10px + 1vw), 28px);
+  opacity: 0.85;
+}
+.is-gl .ch-beginning .ch2-head {
+  top: 11vh;
+}
+
+/* Each world's title: condensed, uppercase, as a chapter heading. */
+.env-title {
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  font-size: min(var(--t-line), 9vh);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+/* By default a world's title holds the top of the frame and its text stands
+   on the floor of it, growing upwards: they never meet, whatever the length. */
+.is-gl .env-head {
+  top: 11vh;
+  width: min(46vw, 780px);
+}
+.is-gl .passage,
+.is-gl .env-line {
+  top: auto;
+  bottom: calc(17vh + 36px);
+  width: min(40vw, 640px);
+}
+.passage p,
+.env-line p {
+  font-family: var(--f-ui);
+  font-size: min(var(--t-narrative), 3.2vh);
+  line-height: var(--lh-narrative);
+}
+@media (min-aspect-ratio: 85/100) {
+.passage p:not(.is-statement) {
+  max-width: min(40vw, 640px);
+}
+}
+.passage p:last-child,
+.env-line p:last-child {
+  margin-bottom: 0;
+}
+/* A short passage is a statement: Bodoni bold italic, large. */
+.env-line p,
+.passage p.is-statement {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 700;
+  font-size: min(var(--t-statement), 5.4vw, 9.4vh);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 10em;
+}
+.is-gl .passage:has(.is-statement),
+.is-gl .env-line {
+  width: min(52vw, 900px);
+}
+
+/* The pastor's son: a chapel's measure. Bodoni roman, unhurried, lit. */
+.env-chapel .passage p {
+  font-family: var(--f-story);
+  font-weight: 500;
+  font-size: min(calc(var(--t-narrative) * 1.08), 3.4vh);
+  line-height: 1.42;
+}
+/* Six years old: a child's room. Close and low on the wall. */
+.is-gl .env-bedroom .env-head {
+  top: auto;
+  bottom: 15vh;
+  left: auto;
+  right: 6.2vw;
+  width: min(40vw, 640px);
+  text-align: right;
+}
+.is-gl .env-bedroom .env-title {
+  font-size: min(var(--t-statement), 6.4vw, 11vh);
+  line-height: 0.86;
+}
+.is-gl .env-bedroom .passage {
+  top: 12vh;
+  bottom: auto;
+  width: min(36vw, 560px);
+}
+/* Music and faith: the hymn, in italic. */
+.env-hymn .passage p {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 500;
+  font-size: min(calc(var(--t-narrative) * 1.12), 3.5vh);
+  line-height: 1.38;
+}
+/* By the ocean: a horizon. The title runs wide and low, the text above it. */
+.is-gl .env-shore .env-head {
+  top: auto;
+  bottom: calc(17vh + 36px);
+  width: 88vw;
+}
+.is-gl .env-shore .env-title {
+  font-size: min(var(--t-chapter), 9.6vw, 17vh);
+  line-height: 0.84;
+  white-space: nowrap;
+}
+.is-gl .env-shore .passage {
+  top: 12vh;
+  bottom: auto;
+  width: min(50vw, 820px);
+}
+.env-shore .passage p {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+/* The first stage: statements in the identity face, as if on a marquee. */
+.env-stage .passage p.is-statement {
+  font-family: var(--f-identity);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: min(var(--t-line), 4.6vw, 8vh);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+/* The boy within: an echo, quieter, more air. */
+.env-echo .passage p {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 400;
+  font-size: min(calc(var(--t-narrative) * 1.05), 3.3vh);
+  line-height: 1.5;
+}
+
+/* ---------- 03–06 The works ------------------------------------------------ */
+
+.is-gl .copy h2 {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 700;
+  font-size: min(var(--t-statement), 9.4vw, 13vh);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  margin: 14px 0 26px;
+}
+.is-gl .copy h2 + p {
+  font-family: var(--f-ui);
+  font-size: min(var(--t-narrative), 3.1vh);
+  line-height: 1.42;
+  max-width: 30ch;
+}
+
+/* I create: right of the two works, the heading growing out of its baseline. */
+@media (min-aspect-ratio: 85/100) {
+.is-gl .ch-create .copy {
+  width: min(29vw, 520px);
+}
+}
+
+/* I listen: stillness. A light italic, high on the left, a long silence below. */
+.is-gl .ch-listen .copy h2 {
+  font-weight: 400;
+  font-size: min(var(--t-statement), 8vw, 13vh);
+}
+@media (min-aspect-ratio: 85/100) {
+.is-gl .ch-listen .copy {
+  top: 15vh;
+}
+}
+
+/* I explore: form and identity. The designer's grotesk, tight and heavy. */
+.is-gl .ch-explore .copy h2 {
+  font-family: var(--f-ui);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+}
+
+/* I believe: upright Bodoni, right-aligned against the work, slow to rise. */
+@media (min-aspect-ratio: 85/100) {
+.is-gl .ch-believe .copy h2 {
+  font-style: normal;
+  font-weight: 800;
+  width: calc(var(--art-l, 40vw) - 10vw);
+  font-size: min(var(--t-statement), 13vh, calc((var(--art-l, 40vw) - 10vw) / 4.4));
+}
+.is-gl .ch-believe .copy h2 + p {
+  top: calc(var(--art-b, 80vh) - 31vh);
+  width: min(24vw, 26ch);
+}
+.is-gl .ch-believe .copy .cue {
+  top: calc(var(--art-b, 80vh) - 3vh);
+}
+
+}
+/* Still becoming: the identity again, stamped, monumental. */
+.is-gl .ch-becoming .copy h2 {
+  font-family: var(--f-identity);
+  font-style: normal;
+  font-weight: 400;
+  font-size: min(var(--t-chapter), 6.6vw, 12vh);
+  line-height: var(--lh-display);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.is-gl .ch-becoming .copy {
+  max-width: 66vw;
+}
+
+/* ---------- Phones and narrow frames --------------------------------------- */
+
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .film-cards.is-beside {
+    width: 100vw;
+  }
+  .is-gl .film-card.film-card-landscape {
+    font-size: min(var(--t-chapter), 22vw);
+  }
+  .is-gl .film-card.film-card-pigment {
+    font-size: min(var(--t-statement), 12vw);
+  }
+  .is-gl .film-card.film-card-title {
+    font-size: 15vw;
+  }
+  .is-gl .ch-awakening .intro {
+    width: auto;
+    font-size: clamp(20px, 6vw, 30px);
+  }
+  .is-gl .ch-prologue .prologue-copy {
+    width: auto;
+  }
+  .is-gl .ch2-head h2,
+  .ch2-head h2 {
+    font-size: 15vw;
+  }
+  .is-gl .ch-beginning .env:first-of-type .passage {
+    top: auto;
+  }
+  .is-gl .env-head,
+  .is-gl .env-bedroom .env-head,
+  .is-gl .env-shore .env-head {
+    width: auto;
+  }
+  .is-gl .env-shore .env-title {
+    white-space: normal;
+  }
+  .is-gl .passage,
+  .is-gl .env-bedroom .passage,
+  .is-gl .env-shore .passage,
+  .is-gl .passage:has(.is-statement),
+  .is-gl .env-line {
+    width: auto;
+  }
+  .passage p,
+  .env-line p {
+    font-size: clamp(16px, 4.4vw, 19px);
+  }
+  .env-line p,
+  .passage p.is-statement {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+  .is-gl .copy h2 {
+    font-size: clamp(40px, 12vw, 64px);
+  }
+  .is-gl .copy h2 + p {
+    font-size: clamp(16px, 4.4vw, 19px);
+  }
+  .is-gl .ch-create .copy {
+    width: auto;
+  }
+  .is-gl .ch-becoming .copy h2 {
+    font-size: 14vw;
+    white-space: normal;
+  }
+  .is-gl .env-bedroom .env-head,
+  .is-gl .env-shore .env-head {
+    bottom: 24vh;
+  }
+  .is-gl .env-bedroom .passage,
+  .is-gl .env-shore .passage {
+    top: 10vh;
+  }
+  .is-gl .ch-becoming .copy {
+    max-width: none;
+  }
+}
+
+/* ---------- The editorial edition (no WebGL) ------------------------------- */
+
+.is-editorial .chapter h1,
+.is-editorial .awakening-title {
+  font-family: var(--f-identity);
+  font-weight: 400;
+  font-size: var(--t-title);
+  line-height: var(--lh-display);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.is-editorial .chapter h2 {
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  font-size: var(--t-chapter);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+}
+.is-editorial .env-title {
+  font-size: var(--t-line);
+}
+.is-editorial .passage p,
+.is-editorial .copy p,
+.is-editorial .prologue-copy {
+  font-size: var(--t-narrative);
+  line-height: var(--lh-narrative);
+}
+
+/* ---------- The artist's mark (Niels Art Studio) ---------------------------- */
+
+.nn-mark {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  aspect-ratio: 507 / 458;
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+.masthead > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.masthead > a .nn-mark {
+  width: 26px;
+}
+.curtain {
+  gap: 16px;
+}
+.curtain .nn-mark {
+  width: 56px;
+}
+/* The opening: the mark stands beside the name, as tall as its two lines. */
+.is-gl .film-card.film-card-landscape {
+  display: flex;
+  align-items: center;
+  gap: 0.16em;
+  max-width: none;
+}
+.is-gl .film-card-landscape > span:last-child {
+  max-width: 6ch;
+}
+.is-gl .film-card-landscape .nn-mark {
+  width: 1.95em;
+}
+.curtain {
+  place-content: center;
+  justify-items: center;
+}
+@media (max-width: 640px) {
+  /* Phones: the mark alone; the name stays for assistive technology. */
+  .masthead > a span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

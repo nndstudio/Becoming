@@ -16,7 +16,7 @@ import * as THREE from 'three'
 import { CHAPTERS } from '../../content/story'
 import { dwell, phaseOf } from '../../director/director'
 import { audio } from '../../audio/engine'
-import { createMount, createWall, damp, LIFE_U, fitArt, look, placeCamera, pointInView, smooth, visibleHeight } from '../kit'
+import { createGhost, createMount, createWall, damp, fitArt, LIFE_U, look, placeCamera, pointInView, smooth, visibleHeight } from '../kit'
 import { shaders } from '../shaders'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
@@ -36,9 +36,12 @@ export function Believe({ index, camera, reduced }: SceneProps) {
       uniforms: { uTime: { value: 0 }, uLive: { value: 0 }, uAudio: { value: 0 }, uLean: { value: new THREE.Vector2() } },
     })
     const lion = createMount('lion', lionTex, 'believe-lion')
+    // BELIEVE, standing upright at the edge of the shaft: it gathers light
+    // as the room grows still, and fades back when the visitor moves.
+    const ghost = createGhost('BELIEVE', P, 0.12, P.ink)
     const group = new THREE.Group()
-    group.add(wall.mesh, mount.group, lion.group)
-    return { wall, mount, lion, group }
+    group.add(wall.mesh, ghost.mesh, mount.group, lion.group)
+    return { wall, mount, lion, ghost, group }
   }, [tex, lionTex, P])
 
   const p = useMemo(() => new THREE.Vector3(), [])
@@ -85,6 +88,15 @@ export function Believe({ index, camera, reduced }: SceneProps) {
     // One shaft over both works.
     set.wall.u.uShaft.value.set((p.x + q.x) / 2, (q.x - p.x) / 2 + art.w * 0.95, p.y + art.h * 2.2, glow.v)
     set.wall.u.uPool.value.set(p.x, p.y + art.h * 0.55, art.h * 0.9, 0.1 * glow.v)
+
+    const gd = D + 1.2
+    const gvh = visibleHeight(gd)
+    const gem = Math.min(gvh * f.aspect * (f.portrait ? 0.16 : 0.13), (gvh * 0.96) / set.ghost.width)
+    // Vertical: the baseline runs up the left edge; the word ascends into place.
+    set.ghost.place(camera, shot, f.aspect, f.portrait ? 0.49 : 0.47, -0.48 - (reduced ? 0 : (1 - smooth(ph.enter)) * 0.25 + smooth(ph.exit) * 0.4), gd, gem, true)
+    set.ghost.u.uOpacity.value = reduced ? 0.8 : 0.35 + 0.65 * glow.v
+    set.ghost.u.uSweep.value = (dwell() * 0.07) % 1.6 - 0.3
+    set.ghost.u.uSweepGain.value = reduced ? 0 : 0.4 * glow.v
   })
 
   return <primitive object={set.group} />

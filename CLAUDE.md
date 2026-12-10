@@ -126,10 +126,34 @@ src/
     shaders/               life.frag (every living work; recipes in
                            content/life.ts, shared clock in kit LIFE_U), wall.frag (palette room, window, horizon, shaft, spot,
                            shadows), transition.frag (ink stain), string.vert
+    living.ts              The living collection: every work in "Still becoming"
+                           gets its own choreography (orbit, turn, lean, depth),
+                           entrance, aura and escaping pigment, plus surging
+                           pixel life (life.frag uGain/uPhase), all behind it
+  fonts.css / typography.css The type system (below) and its compositions
+  assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt
+  assets/brand/nn-mark.webp The artist's mark (Niels Art Studio), supplied
+                           2026-12-10; drawn as a CSS mask in currentColor
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
 docs/qa/                   settle.cjs + compare.py (fidelity), evidence.cjs
                            (behaviour), sheets and evidence/
 ```
+
+### Typography (the artist's direction, 2026-12-10)
+
+Four voices, tokens in `src/fonts.css`: **Archivo Black** (`--f-identity`:
+BECOMING, "Still becoming.", the first stage), **Anton** (`--f-chapter`:
+chapter headings, world titles, the monumental words drawn in the rooms),
+**Bodoni Moda** bold/italic (`--f-story`: statements, the chapel, the hymn,
+the echo, the works' headings) and **Space Grotesk** (`--f-ui`: narrative,
+navigation, labels). Sizes are clamp() tokens (`--t-title` 84–300,
+`--t-chapter` 64–220, `--t-statement` 36–120, `--t-narrative` 17–28,
+`--t-label` 11–14, `--t-nav` 12–16). Every chapter and every Chapter II world
+has its own composition and its own reveal (`useChapterText` PLACES: light,
+wave, strobe, converge, grow, tremor, scan, ascend, stamp, letters); the GL
+words (`createType`/`createGhost`) rise, sweep with light, tremble with the
+string and gather light in the shaft. Monumental words stand behind the works
+in depth, so a work always occludes them. Text never covers a work.
 
 ### Data flow
 
@@ -211,7 +235,8 @@ the real projected work.
   −17 LUFS, true peak under 0 dBTP). Add a scene's music only when the artist supplies it
   and confirms the rights. Kazukii — "Take Your Time" is a reference only until
   sync rights and a master are supplied. The Spotify embed is independent and
-  not synchronised. Do not add third-party imagery or fonts without a licence record.
+  not synchronised. Do not add third-party imagery or fonts without a licence record
+  (the four fonts are SIL OFL 1.1: `public/fonts/OFL-*.txt`).
 - Git: feature work on phase branches (e.g. `phase-02-living-pigments`);
   never merge to `main` without the artist's sign-off.
 - Environment: the artist's managed Mac must not have Node installed by us;

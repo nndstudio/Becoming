@@ -19,6 +19,8 @@ uniform vec4 uCrop;
 uniform float uCutout;
 uniform float uTime;
 uniform float uLive;
+uniform float uGain;        // the living collection: stronger, surging life (1 elsewhere)
+uniform float uPhase;       // its own clock
 uniform float uAudio;
 uniform vec2 uLean;
 uniform float uAR;          // image height / width
@@ -79,7 +81,8 @@ void main() {
     #include <colorspace_fragment>
     return;
   }
-  float t = uTime;
+  float t = uTime + uPhase;
+  float live = uLive * uGain;
   float hold = stillness(p);
   vec2 src = p;
   for (int i = 0; i < 8; i++) {
@@ -87,19 +90,19 @@ void main() {
     int k = int(uK[i] + 0.5);
     vec4 A = uA[i], B = uB[i], C = uC[i];
     if (k == 1) {
-      float w = region(A, p) * hold * uLive;
+      float w = region(A, p) * hold * live;
       float s = B.x * sin(t * B.y + C.x);
       src -= (p - A.xy) * s * w;
       src -= vec2(uLean.x, -uLean.y) * B.z * w;
     } else if (k == 2) {
-      float w = region(A, p) * hold * uLive;
+      float w = region(A, p) * hold * live;
       vec2 dir = vec2(cos(B.w), sin(B.w));
       vec2 q = p * vec2(1.0, uAR) * B.y - dir * t * B.z;
       float n = snoise(vec3(q, t * 0.07 + C.y));
       float m = snoise(vec3(q * 1.7 + 5.3, t * 0.09 + C.y));
       src -= (dir * n + vec2(-dir.y, dir.x) * m * C.x) * B.x * w;
     } else if (k == 3) {
-      float w = region(A, p) * hold * uLive;
+      float w = region(A, p) * hold * live;
       src.x += sin(p.y * uAR * B.y * 6.2831 + t * B.z) * B.x * w * (0.6 + 0.4 * snoise(vec3(p * 9.0, t * 0.3)));
     }
   }
@@ -139,7 +142,7 @@ void main() {
       lift += w * hueIn(q, B.x, B.y, B.z) * pow(wave, 3.0) * C.x * (1.0 + uAudio);
     }
   }
-  c.rgb = min(c.rgb + c.rgb * lift * uLive, vec3(1.0));
+  c.rgb = min(c.rgb + c.rgb * lift * uLive * min(uGain, 1.5), vec3(1.0));
   float a = mix(1.0, c.a, uCutout);
   if (a < 0.004) discard;
   gl_FragColor = vec4(c.rgb, a);

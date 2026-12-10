@@ -11,6 +11,11 @@ import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
 import './App.css'
+import './typography.css'
+import markUrl from './assets/brand/nn-mark.webp'
+
+/** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
+const Mark = () => <span className="nn-mark" aria-hidden="true" style={{ ['--mark' as string]: `url(${markUrl})` }} />
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
@@ -404,7 +409,8 @@ function App() {
       style={gl ? palette(current) : undefined}
     >
       <div className="curtain" aria-hidden="true">
-        <span>NN / BECOMING</span>
+        <Mark />
+        <span>Niels Nielsen / BECOMING</span>
       </div>
 
       {gl && host && (
@@ -424,7 +430,8 @@ function App() {
 
       <header className="masthead">
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
-          NN / BECOMING
+          <Mark />
+          <span>Niels Nielsen / BECOMING</span>
         </a>
         <div>
           <button data-sound-control="" onClick={() => (sound.enabled ? sound.disable() : void sound.enable())} aria-pressed={sound.enabled} title="Turn the music and the scene sounds on or off">
@@ -473,7 +480,8 @@ function App() {
               .filter((m) => m.card)
               .map((m) => (
                 <p key={m.id} className={`film-card film-card-${m.id}`} data-from={m.from} data-to={m.to}>
-                  {m.card}
+                  {m.id === 'landscape' && <Mark />}
+                  <span>{m.card}</span>
                 </p>
               ))}
           </div>

@@ -10,7 +10,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CHAPTERS } from '../../content/story'
 import { phaseOf } from '../../director/director'
-import { createMount, createWall, damp, fitArt, look, placeCamera, pointInView, visibleHeight, WALL_Z } from '../kit'
+import { createGhost, createMount, createWall, damp, fitArt, look, placeCamera, pointInView, smooth, visibleHeight, WALL_Z } from '../kit'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, restDepth, useArtTexture } from './common'
@@ -25,9 +25,12 @@ export function Explore({ index, camera, reduced }: SceneProps) {
     const wall = createWall(P, { span: 4, light: 1 })
     wall.u.uPattern.value = 1
     const mount = createMount('ornament', tex, 'explore')
+    // EXPLORE, across the top of the room: barely there until the raking
+    // light passes over it, which lifts the letters out of the dark.
+    const ghost = createGhost('EXPLORE', P, 0.16, P.ink)
     const group = new THREE.Group()
-    group.add(wall.mesh, mount.group)
-    return { wall, mount, group }
+    group.add(wall.mesh, ghost.mesh, mount.group)
+    return { wall, mount, ghost, group }
   }, [tex, P])
 
   const p = useMemo(() => new THREE.Vector3(), [])
@@ -73,6 +76,16 @@ export function Explore({ index, camera, reduced }: SceneProps) {
     light.gain = damp(light.gain, ph.enter >= 1 ? 1 : 0.4, 2, dt)
     set.wall.u.uSpot.value.set(light.x, light.y, Math.max(art.w, art.h) * 0.62, light.gain)
     set.wall.u.uLight.value = 1
+
+    const gd = D + 1.2
+    const gvh = visibleHeight(gd)
+    const gem = Math.min(gvh * (f.portrait ? 0.2 : 0.42), (gvh * f.aspect * (f.portrait ? 0.97 : 0.62)) / set.ghost.width)
+    set.ghost.place(camera, shot, f.aspect, -0.485, f.portrait ? 0.4 : 0.12, gd, gem)
+    const across = (light.x - set.ghost.mesh.position.x) / (set.ghost.width * gem)
+    set.ghost.u.uSweep.value = across
+    set.ghost.u.uSweepGain.value = 0.55 * light.gain
+    set.ghost.u.uOpacity.value = 0.8
+    set.ghost.u.uReveal.value = reduced ? 1 : smooth(ph.enter * 1.3 - 0.3) + smooth(ph.exit * 1.5)
     set.wall.u.uPool.value.set(p.x, p.y, Math.max(art.w, art.h) * 1.4, -0.08)
   })
 

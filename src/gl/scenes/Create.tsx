@@ -10,7 +10,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CHAPTERS } from '../../content/story'
 import { phaseOf } from '../../director/director'
-import { createMount, createWall, damp, fitArt, look, placeCamera, pointInView, visibleHeight } from '../kit'
+import { createGhost, createMount, createWall, damp, fitArt, look, placeCamera, pointInView, smooth, visibleHeight } from '../kit'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, restDepth, useArtTexture, useRestQuaternion } from './common'
@@ -36,9 +36,13 @@ export function Create({ index, camera, reduced }: SceneProps) {
       m.quaternion.copy(rest)
       return m
     })
+    // CREATE, set monumentally between the works and the wall: the orbit
+    // slides it against the works (it is deeper), and the drag pulls it further.
+    const ghost = createGhost('CREATE', P, 0.07)
+    ghost.u.uOpacity.value = 0.75
     const group = new THREE.Group()
-    group.add(wall.mesh, ...plates, mount.group, nirvana.group)
-    return { wall, mount, nirvana, plates, group }
+    group.add(wall.mesh, ghost.mesh, ...plates, mount.group, nirvana.group)
+    return { wall, mount, nirvana, plates, ghost, group }
   }, [tex, nirTex, P, rest])
 
   const p = useMemo(() => new THREE.Vector3(), [])
@@ -101,6 +105,14 @@ export function Create({ index, camera, reduced }: SceneProps) {
       m.position.copy(q)
       m.scale.set(art.w * s, art.h * s, 1)
     })
+    // The word: it rises out of the floor line on arrival, sinks on leaving,
+    // and leans against the orbit.
+    const gd = D + 1.15
+    const gvh = visibleHeight(gd)
+    const gem = Math.min(gvh * (f.portrait ? 0.3 : 0.5), (gvh * f.aspect * (f.portrait ? 0.96 : 0.74)) / set.ghost.width)
+    const gx = (f.portrait ? -0.48 : -0.46) - (reduced ? 0 : yaw * 0.12)
+    set.ghost.place(camera, shot, f.aspect, gx, f.portrait ? -0.47 : -0.5, gd, gem)
+    set.ghost.u.uReveal.value = reduced ? 1 : smooth(ph.enter * 1.25 - 0.25) + smooth(ph.exit * 1.6)
     set.wall.setArts([set.mount, set.nirvana])
     set.wall.u.uPool.value.set(p.x, p.y + art.h * 0.5, Math.max(art.w, art.h) * 1.7, 0.18)
   })

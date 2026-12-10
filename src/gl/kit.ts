@@ -23,8 +23,11 @@ const EDGE_COLOR = new THREE.Color('#1b1a18')
 export const MAX_MAGNIFICATION = 1
 const PARALLAX_MARGIN = 0.96
 
-export const FONT_DISPLAY = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
-export const FONT_GROTESK = "'Helvetica Neue', Helvetica, Arial, sans-serif"
+// The type system (fonts.css), for type drawn into the scenes.
+export const FONT_IDENTITY = "'Archivo Black', 'Arial Black', sans-serif"
+export const FONT_CHAPTER = "'Anton', Impact, sans-serif"
+export const FONT_DISPLAY = "'Bodoni Moda', Didot, Georgia, serif"
+export const FONT_GROTESK = "'Space Grotesk', 'Helvetica Neue', Arial, sans-serif"
 
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 export const smooth = (t: number) => {
@@ -468,18 +471,50 @@ export function createType(o: TypeOptions) {
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex,
+  // Kinetic type: the glyphs rise into the plane from below its edge (uReveal
+  // 0 → 1, a masked reveal in space), and a band of light can pass along them
+  // (uSweep, in the plane's width, with uGlow its colour).
+  const u = {
+    map: { value: tex },
+    uOpacity: { value: o.opacity ?? 1 },
+    uReveal: { value: 1 },
+    uSweep: { value: -1 },
+    uSweepGain: { value: 0 },
+    uGlow: { value: new THREE.Color('#fff4dc') },
+  }
+  const mat = new THREE.ShaderMaterial({
+    uniforms: u,
     transparent: true,
-    opacity: o.opacity ?? 1,
     depthWrite: false,
     toneMapped: false,
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform sampler2D map;
+      uniform float uOpacity, uReveal, uSweep, uSweepGain;
+      uniform vec3 uGlow;
+      varying vec2 vUv;
+      void main() {
+        vec2 uv = vUv;
+        uv.y += 1.0 - uReveal;
+        if (uv.y < 0.0 || uv.y > 1.0) discard;
+        vec4 c = texture2D(map, uv);
+        float band = exp(-pow((vUv.x - uSweep) * 5.0, 2.0)) * uSweepGain;
+        c.rgb = mix(c.rgb, uGlow, clamp(band, 0.0, 1.0));
+        gl_FragColor = vec4(c.rgb, c.a * uOpacity);
+        #include <colorspace_fragment>
+      }`,
   })
   const scale = o.height / px
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * scale, h * scale), mat)
   // Anchor at the left of the baseline, like set type.
   mesh.geometry.translate((w * scale) / 2 - pad * scale, -(h * scale) / 2 + baseline * scale, 0)
-  return { mesh, width: m.width * scale, em: o.height }
+  return { mesh, width: m.width * scale, em: o.height, u }
+}
+
+/** A staggered 0..1 for the i-th of n items within a 0..1 progress. */
+export function stagger(t: number, i: number, n: number, spread = 0.5) {
+  const start = n > 1 ? (i / (n - 1)) * spread : 0
+  return smooth((t - start) / (1 - spread))
 }
 
 /** Pixels per em that keep set type crisp for a given share of the viewport height. */
@@ -492,4 +527,27 @@ export const look = { x: 0, y: 0 }
 export function updateLook(dt: number, reduced: boolean) {
   look.x = damp(look.x, reduced ? 0 : stage.pointer.x, 2.2, dt)
   look.y = damp(look.y, reduced ? 0 : stage.pointer.y, 2.2, dt)
+}
+
+/**
+ * A monumental chapter word set on a plane between the work and the wall: a
+ * tonal watermark in the room's own colours. It sits behind the work in depth,
+ * so the work occludes it and is never covered. Each scene drives its motion.
+ */
+export function createGhost(text: string, P: Palette, k = 0.1, glow?: string) {
+  const c = new THREE.Color(P.wallTop).lerp(new THREE.Color(P.wallBottom), 0.45).lerp(new THREE.Color(P.ink), k)
+  const t = createType({ text, font: FONT_CHAPTER, weight: 400, color: `#${c.getHexString()}`, tracking: -0.005, height: 1, px: typePx(0.46) })
+  t.mesh.renderOrder = -1
+  if (glow) t.u.uGlow.value.set(glow)
+  const ghost = {
+    ...t,
+    /** Left baseline at view fraction (fx, fy) at depth; em in world units; vertical reads bottom to top. */
+    place(camera: THREE.Camera, shot: Shot, aspect: number, fx: number, fy: number, depth: number, em: number, vertical = false) {
+      pointInView(shot, aspect, fx, fy, depth, t.mesh.position)
+      t.mesh.quaternion.copy(camera.quaternion)
+      if (vertical) t.mesh.rotateZ(Math.PI / 2)
+      t.mesh.scale.setScalar(em)
+    },
+  }
+  return ghost
 }
