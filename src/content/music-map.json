@@ -69,6 +69,16 @@
     "beatStrength": 0.207,
     "seconds": 60.0
   },
+  "kazukii-future-visions.mp4": {
+    "key": "A",
+    "root": 9,
+    "mode": "minor",
+    "keyConfidence": 0.716,
+    "bpm": 176.1,
+    "offset": 0.136,
+    "beatStrength": 0.29,
+    "seconds": 116.38
+  },
   "kazukii-drifting.mp3": {
     "key": "A#",
     "root": 10,

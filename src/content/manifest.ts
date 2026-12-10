@@ -499,10 +499,14 @@ const INDIE_GROOVES: MusicSlot = {
 /** What plays, in the scenes and the DJ player: only the Kazukii library (the artist, 2026-12-10: "only use these songs for now"). */
 // From the mellow to the driving, neighbours in related keys so each
 // 7-second handover blends (the artist, 2026-12-10: "blend them"):
-// C → G → A♯m → Am → Dm → A → C → F → A♯m, and round to the entrance.
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, BUBBLY, DRIFTING]
+// C → G → A♯m → Am → Dm → A → C → Am → F → A♯m, and round to the entrance.
+// Future Visions returns for the gallery (the artist, 2026-12-10: "our future
+// beat mix would be amazing for the gallery section").
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, FUTURE_VISIONS, BUBBLY, DRIFTING]
+/** The gallery opens on Future Visions, then the bright, driving songs carry on. */
+export const GALLERY_MUSIC = [FUTURE_VISIONS, BUBBLY, DRIFTING]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
-export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
+export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
 export interface SceneRecord {
   id: ChapterId
@@ -583,7 +587,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   becoming: {
     id: 'becoming',
-    music: DRIFTING,
+    music: FUTURE_VISIONS,
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),

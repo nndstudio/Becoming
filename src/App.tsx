@@ -3,7 +3,7 @@ import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, C
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
-import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
@@ -686,6 +686,14 @@ function App() {
   useEffect(() => {
     breakingSound.follow(d.to === CHAPTER_INDEX.breaking ? BREAKING_STEPS[d.beat] : null, d.beat)
   }, [d.to, d.beat])
+
+  // The gallery opens on Future Visions (the artist, 2026-12-10), crossfading
+  // from whatever is playing; elsewhere the programme runs free again.
+  const inGallery = d.to === CHAPTER_INDEX.becoming
+  useEffect(() => {
+    if (inGallery) audio.keepTo(GALLERY_MUSIC)
+    else if (d.to !== CHAPTER_INDEX.breaking) audio.keepTo(null)
+  }, [inGallery, d.to])
 
   // Preload: when a scene settles, warm the images of the scenes it leads to.
   useEffect(

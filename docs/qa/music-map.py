@@ -36,6 +36,7 @@ TRACKS = {
     'oneheart-through-the-fields.mp3': 90,
     'cloudnone-bubbly.mp3': 130,
     'cloudnone-another-night.mp3': 128,
+    'kazukii-future-visions.mp4': None,  # the artist's own (2021): no catalogue tempo
     'kazukii-drifting.mp3': 132,
     'niels-indie-grooves.mp4': None,  # the artist's own recording (2026-12-10): no catalogue tempo
 }

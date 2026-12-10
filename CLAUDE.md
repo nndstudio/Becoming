@@ -292,7 +292,11 @@ story … add the rest on the other scenes and blend them"): Chapter V opens
 on Shattered Promise and keeps to the darkest, slowest four
 (`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
 bed alone; `TRACKS` runs mellow to driving with neighbours in related keys
-so each crossfade blends.
+so each crossfade blends. **The gallery opens on Future Visions** (his own,
+2021; the artist: "our future beat mix would be amazing for the gallery
+section"): back in `TRACKS`, the gallery's scene music, and on arrival the
+programme crossfades to it and keeps to `GALLERY_MUSIC` (Future Visions,
+Bubbly, Drifting) while the visitor is there.
 
 ## Architecture
 
