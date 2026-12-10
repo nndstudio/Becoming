@@ -579,3 +579,36 @@ body {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+/* Footage that is not the artist's own is always credited on screen. */
+.env-credit {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  opacity: 0.78;
+}
+.is-gl .env-credit {
+  position: fixed;
+  right: 3.4vw;
+  bottom: calc(17vh + 4px);
+  max-width: min(34em, 60vw);
+  text-align: right;
+  visibility: hidden;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  color: #f3ead8;
+}
+.is-gl .env.is-current .env-credit {
+  visibility: visible;
+}
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .env-credit {
+    left: 5vw;
+    right: 5vw;
+    top: 112px;
+    bottom: auto;
+    max-width: none;
+    text-align: left;
+    font-size: 10px;
+  }
+}

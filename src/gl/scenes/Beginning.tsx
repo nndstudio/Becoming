@@ -18,7 +18,7 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CHAPTER_II_STEPS } from '../../content/manifest'
+import { CHAPTER_II_STEPS, ENVIRONMENTS } from '../../content/manifest'
 import { phaseOf } from '../../director/director'
 import { audio } from '../../audio/engine'
 import { damp, look, placeCamera, pointInView, visibleHeight, type Shot } from '../kit'
@@ -28,7 +28,7 @@ import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, useRestQuaternion } from './common'
 import { chapel } from '../sets/Chapel'
 import { bedroom } from '../sets/Bedroom'
-import { shore } from '../sets/Shore'
+import { footage } from '../sets/Footage'
 import { concert } from '../sets/Concert'
 import { veil } from '../sets/kit'
 import type { WorldSet } from '../sets/types'
@@ -50,7 +50,9 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
   const look0 = useMemo(() => ({ strings: 0, env: -1, shown: -1, envSince: 0, dip: 0, cam: new THREE.Vector3(), tgt: new THREE.Vector3(), placed: false }), [])
 
   const set = useMemo(() => {
-    const worlds: WorldSet[] = [chapel(), bedroom(), shore(), concert()]
+    // The ocean is real footage since 2026-12-10 (gl/sets/Footage.ts); the designed shore (sets/Shore.ts) is kept, unstaged.
+    const ocean = ENVIRONMENTS.find((e) => e.type === 'shore')!
+    const worlds: WorldSet[] = [chapel(), bedroom(), footage(ocean.video, { fog: '#0d1822' }), concert()]
     const group = new THREE.Group()
     worlds.forEach((w) => {
       w.group.visible = false
@@ -100,7 +102,10 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
 
   useFrame((state, dt) => {
     const ph = phaseOf(index)
-    if (!ph.live) return
+    if (!ph.live) {
+      set.worlds.forEach((w) => w.pause?.())
+      return
+    }
     const f = frameOf(state)
     const st = CHAPTER_II_STEPS[ph.beat] ?? CHAPTER_II_STEPS[0]
     const env = st.env
@@ -114,7 +119,10 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
     if (look0.shown !== want) {
       look0.dip = reduced || look0.shown < 0 ? 1 : Math.min(1, look0.dip + dt / 0.55)
       if (look0.dip >= 1) {
-        set.worlds.forEach((w) => (w.group.visible = false))
+        set.worlds.forEach((w) => {
+          w.group.visible = false
+          w.pause?.()
+        })
         const w = set.worlds[STAGED[want]]
         w.group.visible = true
         w.mood(want)
@@ -145,6 +153,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
     shot.pos.copy(look0.cam)
     shot.target.copy(look0.tgt)
     placeCamera(camera, shot, ph.enter, ph.exit, look, reduced)
+    world.follow?.(camera as THREE.PerspectiveCamera, f.aspect)
 
     look0.strings = damp(look0.strings, STRINGS[env], 1.4, dt)
     // The strings hang in front of the set, held in the frame (they move

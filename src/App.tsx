@@ -617,6 +617,7 @@ function App() {
                   {e.title}
                 </h3>
               </header>
+              {e.video.credit && <p className="env-credit">{e.video.credit}</p>}
               {beats.map((b) => {
                 const st = CHAPTER_II_STEPS[b]
                 const now = !gl || step === b

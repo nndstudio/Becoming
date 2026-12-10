@@ -23,6 +23,10 @@ export interface WorldSet {
   /** Bring the set into the state an environment asks (moods share a set). */
   mood(env: number): void
   update(c: SetContext): void
+  /** Hold something to the camera after it is placed (footage that fills the frame). */
+  follow?(camera: THREE.PerspectiveCamera, aspect: number): void
+  /** The world is no longer shown (stop decoding video). */
+  pause?(): void
 }
 
 const TAN = Math.tan(THREE.MathUtils.degToRad(16))

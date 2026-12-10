@@ -33,6 +33,8 @@ export interface MediaSlot {
   poster?: string | null
   status: Status
   note: string
+  /** On-screen credit and licence, for footage that is not the artist's own. */
+  credit?: string
 }
 
 export interface Treatment {
@@ -180,9 +182,15 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[2].line,
     passages: [[10], [11], [12, 13]],
-    world: 'A designed shore built in code: sunset over moving water, a bus on the coast road above the beach, surfboards in the sand and a surfer crossing the swell.',
+    world: 'Real footage of a beach (the artist’s decision, 2026-12-10): waves breaking under sun glitter, licensed stock, labelled as atmospheric footage, never as the artist’s own beach. The designed shore (gl/sets/Shore.ts) is kept but no longer staged.',
     type: 'shore',
-    video: noFootage('Coastal bus-window view, open ocean, surf.'),
+    video: {
+      src: 'film/shore-isola-rossa.mp4',
+      poster: 'film/shore-isola-rossa.jpg',
+      status: 'ready',
+      credit: 'Atmospheric footage, not the artist’s beach: Isola Rossa, Corsica (2017), by Benoît Prieur, CC0, Wikimedia Commons.',
+      note: 'Stock footage chosen with the artist’s approval (2026-12-10, “free licensed stock”). Source: https://commons.wikimedia.org/wiki/File:Plage_d%27Isola_Rossa_-_2017_-_vagues.webm — Benoît Prieur, own work, 13 Jul 2017, CC0 1.0 (public domain dedication). Cut to an 18.5 s seamless loop (1.5 s crossfade), 1280×720 H.264, no audio. Never present it as the artist’s own beach or childhood footage.',
+    },
     ambience: synth('Surf and wind.'),
     direction: P[2].artDirection,
   },
