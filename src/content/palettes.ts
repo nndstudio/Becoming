@@ -9,6 +9,7 @@ export const PALETTES: Record<string, { colors: readonly [string, string]; light
   ornament: { colors: ['#f4f0a7', '#703d35'], light: [0.002, -0.024] },
   king: { colors: ['#973b0b', '#821907'], light: [0.01, 0.01] },
   lion: { colors: ['#9b7b42', '#512463'], light: [0.146, 0.18] },
+  nirvana: { colors: ['#b94e3a', '#d9aa3c'], light: [0.026, 0.057] },
   n01: { colors: ['#271b09', '#88571c'], light: [0.007, 0.071] },
   n02: { colors: ['#dbba6c', '#681807'], light: [0.002, 0.093] },
   n03: { colors: ['#977240', '#694f2c'], light: [0.002, 0.006] },

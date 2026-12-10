@@ -202,9 +202,11 @@ the real projected work.
   state, no camera travel, frozen flow field, demand-rendered frames).
 - No new runtime dependencies without discussion; everything here uses the
   locked versions in `package-lock.json`.
-- Licensing: the only bundled audio is the artist's own Kazukii track for
-  the opening (`public/audio/`, ownership confirmed 2026-12-09; see
-  docs/ASSET-MANIFEST.md). Add a scene's music only when the artist supplies it
+- Licensing: the only bundled audio is the artist's own Kazukii tracks
+  (`public/audio/`: Rythm core trap, Deep Motion, Middle Eastern mix;
+  supplied by the artist 2026-12-09/10; see docs/ASSET-MANIFEST.md). Streams
+  are copied unchanged; loudness is matched by each slot's `gain` (about
+  −17 LUFS, true peak under 0 dBTP). Add a scene's music only when the artist supplies it
   and confirms the rights. Kazukii — "Take Your Time" is a reference only until
   sync rights and a master are supplied. The Spotify embed is independent and
   not synchronised. Do not add third-party imagery or fonts without a licence record.

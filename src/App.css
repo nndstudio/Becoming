@@ -634,8 +634,9 @@
 }
 
 .is-gl .ch-create .copy {
-  left: calc(var(--art-r, 50vw) + 6.5vw);
-  right: 6vw;
+  /* A fixed measure: the lines are split once, so they must not depend on where the art ends. */
+  left: calc(var(--art-r, 50vw) + 5vw);
+  width: min(26vw, 460px);
   top: 50%;
   transform: translateY(-46%);
 }
@@ -1147,6 +1148,7 @@
     bottom: 15vh;
     max-width: none;
     transform: none;
+    width: auto;
   }
   .is-gl .copy h2,
   .is-gl .ch-listen .copy h2 {

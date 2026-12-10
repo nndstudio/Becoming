@@ -21,6 +21,7 @@ const MAX_YAW = 0.5
 
 export function Create({ index, camera, reduced }: SceneProps) {
   const tex = useArtTexture('color')
+  const nirTex = useArtTexture('nirvana')
   const P = CHAPTERS[index].palette
   const rest = useRestQuaternion(shot)
   const orbit = useMemo(() => ({ ...shot, pos: shot.pos.clone(), target: shot.target.clone() }), [])
@@ -29,15 +30,16 @@ export function Create({ index, camera, reduced }: SceneProps) {
   const set = useMemo(() => {
     const wall = createWall(P, { span: 4 })
     const mount = createMount('color', tex, 'create')
+    const nirvana = createMount('nirvana', nirTex, 'create-nirvana')
     const plates = PLATES.map((c) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }))
       m.quaternion.copy(rest)
       return m
     })
     const group = new THREE.Group()
-    group.add(wall.mesh, ...plates, mount.group)
-    return { wall, mount, plates, group }
-  }, [tex, P, rest])
+    group.add(wall.mesh, ...plates, mount.group, nirvana.group)
+    return { wall, mount, nirvana, plates, group }
+  }, [tex, nirTex, P, rest])
 
   const p = useMemo(() => new THREE.Vector3(), [])
   const q = useMemo(() => new THREE.Vector3(), [])
@@ -50,9 +52,13 @@ export function Create({ index, camera, reduced }: SceneProps) {
     const D = restDepth(shot)
     const vh = visibleHeight(D)
 
+    // Two works: Colorful Nirvana on the left, the colour portrait (with its plates) on the right.
     const art = f.portrait
-      ? { fx: 0, fy: 0.19, ...fitArt('color', D, vh * f.aspect * 0.8, vh * 0.4, f.pxH) }
-      : { fx: -0.19, fy: 0.02, ...fitArt('color', D, vh * f.aspect * 0.38, vh * 0.66, f.pxH) }
+      ? { fx: 0.22, fy: 0.17, ...fitArt('color', D, vh * f.aspect * 0.44, vh * 0.3, f.pxH) }
+      : { fx: -0.012, fy: 0.02, ...fitArt('color', D, vh * f.aspect * 0.3, vh * 0.5, f.pxH) }
+    const nir = f.portrait
+      ? fitArt('nirvana', D, vh * f.aspect * 0.4, vh * 0.36, f.pxH)
+      : fitArt('nirvana', D, vh * f.aspect * 0.3, vh * 0.66, f.pxH)
     pointInView(shot, f.aspect, art.fx, art.fy, D, p)
 
     // Walking around the work: drag sets yaw/pitch, which drift home when left alone.
@@ -80,6 +86,11 @@ export function Create({ index, camera, reduced }: SceneProps) {
 
     set.mount.update(camera, p, art.w, art.h)
     set.mount.publish(camera, f.width, f.height, f.dpr)
+    q.copy(p)
+    q.x -= art.w / 2 + vh * (f.portrait ? 0.03 : 0.06) + nir.w / 2
+    q.y += (nir.h - art.h) / 2 * (f.portrait ? 0 : 0.35)
+    set.nirvana.update(camera, q, nir.w, nir.h)
+    set.nirvana.publish(camera, f.width, f.height, f.dpr)
 
     // Separation plates in register behind the work, stepping up and left.
     set.plates.forEach((m, i) => {
@@ -90,7 +101,7 @@ export function Create({ index, camera, reduced }: SceneProps) {
       m.position.copy(q)
       m.scale.set(art.w * s, art.h * s, 1)
     })
-    set.wall.setArts([set.mount])
+    set.wall.setArts([set.mount, set.nirvana])
     set.wall.u.uPool.value.set(p.x, p.y + art.h * 0.5, Math.max(art.w, art.h) * 1.7, 0.18)
   })
 

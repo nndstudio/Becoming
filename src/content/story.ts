@@ -75,6 +75,14 @@ const CORE_ARTWORKS = {
     crop: [0, 0, 1, 1],
     cutout: true,
   },
+  nirvana: {
+    id: 'nirvana',
+    file: 'nirvana.webp',
+    width: 1600,
+    height: 2400,
+    alt: 'Poster of a woman in profile, eyes closed, her hair a cloud of orange, yellow, green and red paint that drips below her, with flocks of folded-paper birds in every colour flying across the black ground',
+    crop: [0, 0, 1, 1],
+  },
   // inri.webp is retained in /public/artwork but intentionally NOT displayed,
   // matching the Phase 01 decision. Add it here only with author approval.
 } as const satisfies Record<string, Artwork>

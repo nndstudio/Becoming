@@ -623,6 +623,17 @@ function App() {
               <span>Niels Nielsen</span>
               <span>{w.label}</span>
             </p>
+            {w.chapter === 'create' && (
+              <>
+                <figure className="art art-nirvana editorial-only">
+                  <img src={ART_BASE + ARTWORKS.nirvana.file} alt={`Artwork by Niels Nielsen. ${ARTWORKS.nirvana.alt}`} loading="lazy" />
+                </figure>
+                <p className="label label-nirvana" aria-hidden="true" data-wipe="" data-rect="create-nirvana">
+                  <span>Niels Nielsen</span>
+                  <span>Colorful Nirvana</span>
+                </p>
+              </>
+            )}
             {w.chapter === 'believe' && (
               <>
                 <figure className="art art-lion editorial-only">

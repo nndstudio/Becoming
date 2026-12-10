@@ -92,6 +92,18 @@ export const LIFE: Partial<Record<ArtworkId, Life>> = {
       { kind: 'pulse', at: [0.5, 0.77], r: [0.45, 0.12], hue: [350, 12], sat: 0.55, amp: 0.25, scale: 30, speed: 2.4, angle: 0 },
     ],
   },
+  nirvana: {
+    note: 'The paper birds fly on, the upper flock rising to the left and the lower one to the right; her hair of paint billows and breathes; the drips run down; light moves through the yellows and oranges. Her face stays still.',
+    keep: [{ at: [0.7, 0.42], r: [0.11, 0.13] }],
+    effects: [
+      { kind: 'flow', at: [0.14, 0.12], r: [0.18, 0.15], amp: 0.008, scale: 3.5, speed: 0.5, angle: -150, cross: 0.4, seed: 21 },
+      { kind: 'flow', at: [0.86, 0.85], r: [0.2, 0.17], amp: 0.008, scale: 3.5, speed: 0.5, angle: -35, cross: 0.4, seed: 22 },
+      breathe([0.4, 0.32], [0.34, 0.24], 0.009, 0.45, 0.004),
+      hair([0.38, 0.4], [0.36, 0.3], -160, 0.005, 23),
+      { kind: 'flow', at: [0.25, 0.8], r: [0.15, 0.12], amp: 0.005, scale: 4, speed: 0.3, angle: 90, cross: 0.2, seed: 24 },
+      glow([0.4, 0.45], [0.45, 0.45], [20, 60], 0.22, -140, 0.45),
+    ],
+  },
   lion: {
     note: 'The mane streams back from the roar; the jaw works; a glint crosses the Star of David. The eye and the star stay still.',
     keep: [

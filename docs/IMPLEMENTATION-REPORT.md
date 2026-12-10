@@ -403,3 +403,20 @@ Validation (headless Chromium, SwiftShader):
 Limitations: these are designed environments, not the artist's memories made
 visible; real photographs, recordings or Arizona footage from the artist would
 replace or join them. No frame-rate claims (no real GPU here).
+
+## F. Scene music and Colorful Nirvana (2026-12-10)
+
+The artist supplied two more of their own Kazukii tracks and a new work.
+
+| Scene | Track |
+|---|---|
+| Opening, Awakening, Prologue, Chapter II | Rythm core trap |
+| I create, I listen | Deep Motion (2021, 3:14) |
+| I explore, I believe | Middle Eastern mix, take 1 (2022, 3:24) |
+| Still becoming | Rythm core trap, back to where it began |
+
+- Tracks crossfade by scene. A track shared by neighbouring scenes carries on without a restart. The audio streams are copied unchanged, and each slot's `gain` brings them to about −17 LUFS with true peaks under 0 dBTP. Measured: Rythm core trap −14.0 LUFS / +0.7 dBTP, Deep Motion −12.3 / +2.2, Middle Eastern mix −18.0 / −1.4.
+- **Colorful Nirvana** (`nirvana.webp`, 1600×2400 from the artist's 3000×4500 PNG) hangs to the left of the colour portrait in *I create*. Its recipe: the two flocks of paper birds fly on, the hair of paint billows, the drips run, and the face is held still. Magnification is 0.24 at 1440×900, well under the clamp.
+- The *I create* copy has a fixed measure, because its lines are split once.
+
+Checked at 1920×1080, 1440×900, 1100×690, 390×844 and 320×640. Every music change was checked in the browser, with no errors.

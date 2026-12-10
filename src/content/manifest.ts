@@ -259,6 +259,7 @@ const STORY_TREATMENT: Partial<Record<ArtworkId, Treatment>> = {
     description: 'I believe — alive, at the artist’s request: the figure in the oval breathes and leans towards the visitor, the halo’s rays turn behind the head, the sunburst at the foot turns the other way, a glint crosses the lettering, the stars catch the light; a shaft of light from above gathers while the visitor stays. Only the poster’s own pixels; still in reduced motion.',
     status: 'proposed',
   },
+  nirvana: { description: 'I create: Colorful Nirvana hangs to the left of the colour portrait, at the same height, in the same room (supplied by the artist 2026-12-10).', status: 'proposed' },
   lion: { description: 'I believe: a cut-out hung without a mount beside Jesus is King, in the same shaft of light (placed at the artist’s request).', status: 'proposed' },
 }
 
@@ -318,6 +319,17 @@ const MIDDLE_EASTERN_MIX: MusicSlot = {
   loop: true,
   gain: 1.122, // +1 dB: measured −18.0 LUFS, true peak −1.4 dBTP → about −17 LUFS, −0.4 dBTP
   note: 'The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.',
+}
+/** The artist's own track, supplied 2026-12-10 with Colorful Nirvana; for I create and I listen. */
+const DEEP_MOTION: MusicSlot = {
+  src: 'audio/kazukii-deep-motion.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'Deep Motion',
+  from: 0,
+  loop: true,
+  gain: 0.582, // −4.7 dB: measured −12.3 LUFS, true peak +2.2 dBTP → about −17 LUFS, −2.5 dBTP
+  note: 'The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.',
 }
 /**
  * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
@@ -386,8 +398,8 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['create'],
   },
-  create: { id: 'create', music: carryOn('I create'), works: ['color'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
-  listen: { id: 'listen', music: carryOn('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  create: { id: 'create', music: DEEP_MOTION, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: DEEP_MOTION, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
   explore: { id: 'explore', music: MIDDLE_EASTERN_MIX, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
   believe: { id: 'believe', music: MIDDLE_EASTERN_MIX, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
