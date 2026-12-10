@@ -802,6 +802,8 @@
 }
 /* The quiet presence: grace in the serif, never shouted. */
 .brk-6 .brk-signature {
+  /* At display sizes Bodoni's optical size thins the hairlines to nothing. */
+  font-optical-sizing: none;
   --cw: 0.7;
   --top: 64px;
   font-family: var(--f-story);
@@ -826,9 +828,17 @@
   top: 50%;
   transform: translateY(-50%);
 }
+/* Depth: the words stand off the work on a close shadow and a wide one. */
+.brk-passage p,
+.brk-card,
+.brk-scripture,
+.ch5-head {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.6), 0 10px 60px rgba(0, 0, 0, 0.7);
+}
 .brk-passage p {
   margin: 0 0 0.9em;
   font-family: var(--f-ui);
+  font-weight: 500;
   font-size: clamp(17px, 1.3vw, 23px);
   line-height: 1.6;
   user-select: text;
@@ -910,8 +920,9 @@
     font-size: clamp(48px, 17vw, 96px);
   }
   .brk-passage p {
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
   }
   .brk-passage p.is-statement {
     font-size: clamp(22px, 6.4vw, 34px);
@@ -3242,4 +3253,65 @@
   .studio-paints button { width: 21px; height: 21px; }
   .studio-close { padding-right: 4px; }
   .studio-note { display: none; }
+}
+
+/* ---------- The one piece of help text (ScrollHint.tsx) ------------------- */
+
+.scroll-hint {
+  position: fixed;
+  z-index: 24;
+  left: 50%;
+  bottom: 58px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translate(-50%, 6px);
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.scroll-hint.is-shown {
+  opacity: 0.78;
+  transform: translate(-50%, 0);
+  transition: opacity 1.6s ease, transform 1.6s ease;
+}
+/* A hairline with a bead of light travelling down it, as a page turns. */
+.scroll-hint-line {
+  position: relative;
+  width: 1px;
+  height: 22px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.scroll-hint-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  top: -8px;
+  background: currentColor;
+}
+.motion .scroll-hint.is-shown .scroll-hint-line::after {
+  animation: scroll-hint 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+.still .scroll-hint-line::after {
+  top: 7px;
+}
+@keyframes scroll-hint {
+  to {
+    top: 22px;
+  }
+}
+@media (max-aspect-ratio: 85/100) {
+  .scroll-hint {
+    bottom: 52px;
+  }
 }

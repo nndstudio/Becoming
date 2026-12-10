@@ -1,10 +1,13 @@
 /**
- * V — The Breaking. Eight environments designed in code (gl/sets/Breaking.ts)
- * around the artist's own works, one hung in each scene (content/breaking.ts
- * artOf): whole, never cropped, to the right on wide screens and above the
- * words on tall ones, alive by their own recipes (content/life.ts; the hearts
- * beat with the chapter's heartbeat, audio/heart.ts). A work comes and goes
- * through an ink veil; in the last scene it gathers out of fragments.
+ * V — The Breaking. The artist's dark works are the room (the artist,
+ * 2026-12-10: "make sure the dark artwork is the background … come to life
+ * like the other stories"): each covers the frame, alive by its own recipe
+ * (content/life.ts; the hearts beat with the chapter's heartbeat,
+ * audio/heart.ts) and drifting slowly, with its subject away from the words
+ * and a shade under them. Where a
+ * scene has no work (the title, the treatment) its environment designed in
+ * code (gl/sets/Breaking.ts) is the room. Works come and go through an ink
+ * veil across the frame; in the last scene it gathers out of fragments.
  */
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -13,12 +16,34 @@ import { artOf, BREAKING_ART, BREAKING_STEPS } from '../../content/breaking'
 import { ARTWORKS, type ArtworkId } from '../../content/story'
 import { phaseOf } from '../../director/director'
 import { audio } from '../../audio/engine'
-import { createMount, damp, visibleHeight } from '../kit'
+import { createMount, damp, look, visibleHeight } from '../kit'
 import type { SceneProps } from '../Stage'
 import { frameOf, useDeferredTextures } from './common'
 import { breakingWorld, workVeil } from '../sets/Breaking'
 
 const D = 6
+const DRIFT = 48 // seconds for one pass across a work (then back)
+
+/**
+ * How each work fills the frame: where its heart is (image space, y down;
+ * the drift centres on it), how close the view comes (1 = cover; paintings
+ * of land and sky stay wide so their brushwork is not magnified), and how
+ * deep the shade under the words is on a bright work.
+ */
+const FOCUS: Partial<Record<ArtworkId, [x: number, y: number, zoom: number, shade: number]>> = {
+  n41: [0.5, 0.5, 1, 1.15],
+  n46: [0.56, 0.3, 1.18, 1],
+  n44: [0.42, 0.3, 1.18, 1],
+  n45: [0.48, 0.36, 1.18, 1],
+  n42: [0.46, 0.38, 1.12, 1.1],
+  n47: [0.46, 0.38, 1.12, 1.1],
+  n48: [0.5, 0.42, 1.1, 1],
+  king: [0.62, 0.46, 1, 1.7],
+  n39: [0.55, 0.3, 1, 1],
+  n40: [0.4, 0.42, 1, 1],
+  n43: [0.5, 0.38, 1.1, 1],
+  n38: [0.5, 0.42, 1, 1.2],
+}
 const BLANK = (() => {
   const t = new THREE.DataTexture(new Uint8Array([5, 5, 6, 255]), 1, 1)
   t.needsUpdate = true
@@ -38,8 +63,27 @@ export function Breaking({ index, camera, reduced }: SceneProps) {
       group.add(m.group)
       return m
     })
-    group.add(world.mesh, veil.mesh)
-    return { group, world, veil, mounts, loaded: BREAKING_ART.map(() => false) }
+    const shadeU = { uPortrait: { value: 0 }, uAmount: { value: 0 }, uReach: { value: 0.6 } }
+    const shade = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.ShaderMaterial({
+        uniforms: shadeU,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uPortrait, uAmount, uReach; varying vec2 vUv;
+void main(){
+  float side = mix(1.0 - smoothstep(0.0, uReach, vUv.x), 1.0 - smoothstep(0.0, uReach, vUv.y), uPortrait);
+  float a = min(0.94, (0.8 * side * side * (3.0 - 2.0 * side) + 0.12) * uAmount);
+  gl_FragColor = vec4(0.02, 0.02, 0.024, a);
+}`,
+      }),
+    )
+    shade.renderOrder = 30
+    veil.mesh.renderOrder = 40
+    group.add(world.mesh, shade, veil.mesh)
+    return { group, world, veil, shade, shadeU, mounts, loaded: BREAKING_ART.map(() => false) }
   }, [])
 
   const textures = useDeferredTextures(
@@ -116,7 +160,8 @@ export function Breaking({ index, camera, reduced }: SceneProps) {
     right.set(1, 0, 0).applyQuaternion(camera.quaternion)
     up.set(0, 1, 0).applyQuaternion(camera.quaternion)
 
-    // The work: the veil closes over the one leaving, then opens on the next.
+    // The work: an ink veil closes over the frame, then opens on the next
+    // work (or on the world, where the scene has none).
     const k = want ? BREAKING_ART.indexOf(want) : -1
     const ready = k < 0 || set.loaded[k]
     const speed = reduced ? 30 : 1 / 1.1
@@ -127,49 +172,70 @@ export function Breaking({ index, camera, reduced }: SceneProps) {
         // In the last scene the work gathers out of fragments.
         st.shards = step.scene === 7 ? 1 : 0
       }
-    } else if (ready && want) st.open = Math.min(1, st.open + dt * speed * (st.shards ? 0.35 : 1))
+    } else if (ready) st.open = Math.min(1, st.open + dt * speed * (st.shards ? 0.35 : 1))
 
     const vh = visibleHeight(D)
     const vw = vh * f.aspect
     set.mounts.forEach((m) => (m.group.visible = false))
     const showing = st.shown ? BREAKING_ART.indexOf(st.shown) : -1
-    if (showing >= 0 && set.loaded[showing]) {
+    const full = showing >= 0 && set.loaded[showing]
+    if (full) {
+      // The work is the room (as in the story chapters): it covers the frame,
+      // alive, and drifts slowly from one part of it to another. Its subject
+      // stands on the side away from the words.
       const a = ARTWORKS[st.shown!]
+      const fr = FOCUS[st.shown!] ?? [0.5, 0.45, 1.1, 1]
       const ar = (a.width * (a.crop[2] - a.crop[0])) / (a.height * (a.crop[3] - a.crop[1]))
-      let w: number
-      let h: number
-      let cx: number
-      let cy: number
-      if (f.portrait) {
-        h = vh * 0.46
-        w = Math.min(h * ar, vw * 0.88)
-        h = w / ar
-        cx = 0
-        cy = vh * 0.5 - vh * 0.08 - h / 2
-      } else {
-        h = vh * 0.84
-        w = Math.min(h * ar, vw * 0.46)
-        h = w / ar
-        cx = vw * 0.5 - vw * 0.07 - w / 2
-        cy = -vh * 0.01
-      }
-      // A breath of movement: the work settles in as it is revealed.
-      const settle = reduced ? 0 : (1 - st.open) * 0.03
-      c.copy(camera.position).addScaledVector(fwd, D).addScaledVector(right, cx).addScaledVector(up, cy)
+      const phase = reduced ? 0.5 : 0.5 - 0.5 * Math.cos((time / DRIFT) * Math.PI)
+      const breathe = reduced ? 1 : 1 + 0.04 * (0.5 - 0.5 * Math.cos((time / 23) * Math.PI))
+      // Arriving, the work settles from a little closer.
+      const zoom = fr[2] * (f.portrait ? 1.12 : 1) * breathe * (1 + (reduced ? 0 : (1 - st.open) * 0.05))
+      let su = 1
+      let sv = 1
+      if (ar > f.aspect) su = f.aspect / ar
+      else sv = ar / f.aspect
+      su /= zoom
+      sv /= zoom
+      const sx = fr[0] + (reduced ? 0 : look.x * 0.01)
+      const sy = fr[1] + (phase - 0.5) * 0.08 - (reduced ? 0 : look.y * 0.01)
+      // Where the subject should sit on screen: right of centre on wide
+      // screens, in the upper part on tall ones.
+      const px = f.portrait ? 0.5 : 0.64
+      const py = f.portrait ? 0.34 : 0.46
+      const u0 = THREE.MathUtils.clamp(sx - su * px, 0, 1 - su)
+      const v0 = THREE.MathUtils.clamp(sy - sv * py, 0, 1 - sv)
       const m = set.mounts[showing]
-      m.update(camera, c, w * (1 + settle), h * (1 + settle))
+      const base = a.crop
+      const bw = base[2] - base[0]
+      const bh = base[3] - base[1]
+      ;(m.uniforms.uCrop.value as THREE.Vector4).set(base[0] + bw * u0, base[1] + bh * v0, base[0] + bw * (u0 + su), base[1] + bh * (v0 + sv))
+      c.copy(camera.position).addScaledVector(fwd, D)
+      m.update(camera, c, vw, vh)
       m.group.visible = true
-      set.veil.mesh.position.copy(c).addScaledVector(fwd, -0.01)
-      set.veil.mesh.quaternion.copy(camera.quaternion)
-      set.veil.mesh.scale.set(w * 1.002 * (1 + settle), h * 1.002 * (1 + settle), 1)
-      set.veil.mesh.visible = st.open < 0.999
-      set.veil.u.uOpen.value = st.open
-      set.veil.u.uShards.value = st.shards
-      u.uArt.value.set(0.5 + cx / vw, 0.5 + cy / vh)
+      u.uArt.value.set(f.portrait ? 0.5 : 0.64, f.portrait ? 0.66 : 0.5)
     } else {
-      set.veil.mesh.visible = false
       u.uArt.value.set(f.portrait ? 0.5 : 0.72, f.portrait ? 0.72 : 0.5)
     }
+    // The veil covers the whole frame while it is not open.
+    c.copy(camera.position).addScaledVector(fwd, D - 0.02)
+    set.veil.mesh.position.copy(c)
+    set.veil.mesh.quaternion.copy(camera.quaternion)
+    set.veil.mesh.scale.set(vw * 1.01, vh * 1.01, 1)
+    set.veil.mesh.visible = st.open < 0.999
+    set.veil.u.uOpen.value = st.open
+    set.veil.u.uShards.value = st.shards
+    // The shade under the words, over the work: the left on wide screens, the foot on tall ones.
+    c.copy(camera.position).addScaledVector(fwd, D - 0.01)
+    set.shade.position.copy(c)
+    set.shade.quaternion.copy(camera.quaternion)
+    set.shade.scale.set(vw * 1.01, vh * 1.01, 1)
+    set.shadeU.uPortrait.value = f.portrait ? 1 : 0
+    // A bright work (Jesus is King) takes a deeper, wider shade so the words read over it.
+    const bright = (FOCUS[st.shown!]?.[3] ?? 1) > 1.4
+    set.shadeU.uReach.value = damp(set.shadeU.uReach.value, bright ? 0.82 : 0.6, 2, dt)
+    set.shadeU.uAmount.value = damp(set.shadeU.uAmount.value, full && step.kind !== 'title' ? (FOCUS[st.shown!]?.[3] ?? 1) : 0, 1.2, dt)
+    set.shade.visible = set.shadeU.uAmount.value > 0.002
+    if (import.meta.env.DEV) (window as unknown as { __breaking: typeof set }).__breaking = set
   })
 
   return <primitive object={set.group} />

@@ -882,7 +882,10 @@ class AudioEngine {
     const id = CHAPTERS[director.to]?.id
     if (id === 'film') return film.seconds() < 5.6 ? 'desert' : 'gallery'
     if (id === 'beginning') return (['chapel', 'bedroom', 'chapel', 'shore', 'stage', 'dusk'] as const)[CHAPTER_II_STEPS[director.beat]?.env ?? 0]
-    return 'gallery'
+    // Everywhere else, no bed of air: a steady noise read as the sea from
+    // the shore (the artist, 2026-12-10: "the ocean sounds are bleeding into
+    // the other stories"). The surf belongs to "Somewhere by the ocean" alone.
+    return 'none'
   }
   followAmbience() {
     if (!this.amb || !this.enabled) return

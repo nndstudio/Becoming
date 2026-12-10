@@ -99,8 +99,8 @@ if (import.meta.env.DEV) {
  */
 const SCENE_ART: { art: ArtworkId; from: number }[][] = [
   [{ art: 'n41', from: -1 }], // the road under a summer sky
-  [], // the treatment: symbolic, the room alone
-  [{ art: 'n46', from: -1 }, { art: 'n44', from: 3 }], // red veins of light; then "could barely recognize"
+  [{ art: 'n46', from: -1 }], // the treatment: red veins of light (the artist, 2026-12-10: his dark works are the background)
+  [{ art: 'n44', from: -1 }], // a body he no longer recognized
   [{ art: 'n45', from: -1 }], // bowed, alone
   [{ art: 'n42', from: -1 }, { art: 'n47', from: 4 }], // crying out; then bent to the ground
   [{ art: 'n48', from: -1 }, { art: 'king', from: 3 }], // wings of light; then Jesus is King

@@ -19,6 +19,7 @@ import { Intro } from './Intro'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
+import { ScrollHint } from './ScrollHint'
 import { PAGES, Watercolour, type PageId } from './Watercolour'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
@@ -677,6 +678,10 @@ function App() {
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
+  // The air of each world follows the story at once, even while the stage
+  // draws no frames, so one world's sound never lingers in the next.
+  useEffect(() => audio.followAmbience(), [d.to, d.beat])
+
   // Chapter V's sound: the mellow songs, the heartbeat, the drone and the hits on each card.
   useEffect(() => {
     breakingSound.follow(d.to === CHAPTER_INDEX.breaking ? BREAKING_STEPS[d.beat] : null, d.beat)
@@ -814,6 +819,7 @@ function App() {
       {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
 
       {gl && <ChapterReel still={!motion} />}
+      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (
         <p className="sr-only" aria-live="polite">
           {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}

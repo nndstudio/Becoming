@@ -234,9 +234,13 @@ the best interactive sites of 2026. Since then:
   `breakingTime` (slower than Chapter II) and never behind "Read more".
   Eight scenes designed in code (`gl/sets/Breaking.ts`, symbolic: never a
   real treatment room, body or footage); his eleven new works n38–n48
-  (artist upload, 2026-12-10) hang one at a time on the side away from the
-  words (`gl/scenes/Breaking.tsx`, `SCENE_ART`), revealed through an ink or
-  fragment veil. Add no medical detail, dates or events he did not write.
+  (artist upload, 2026-12-10) are the background, as in the story chapters
+  (the artist: "make sure the dark artwork is the background … come to
+  life like the other stories"): each covers the frame, alive, drifting
+  slowly with its heart away from the words, under a shade on the words'
+  side (deeper and wider on a bright work: `FOCUS` in
+  `gl/scenes/Breaking.tsx`), revealed through an ink or fragment veil
+  across the frame (`SCENE_ART`). Add no medical detail, dates or events he did not write.
   INRI stays held back (King is shown in the quiet presence) until he says yes.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
@@ -251,6 +255,16 @@ the best interactive sites of 2026. Since then:
   swell and hit on every card, and a rising chord for "I am still here /
   creating / becoming". "Collapse" and "You Found Me" are his direction,
   not yet supplied; nothing stands in for them.
+- **No sea outside the shore** (the artist, 2026-12-10: "the ocean sounds
+  are bleeding into the other stories"): only Chapter II's worlds have a bed
+  of air (`ambienceKind`); everywhere else it is 'none' (the old gallery hush
+  read as distant surf), and App follows the story at once, not only on
+  rendered frames.
+- **One piece of help text** (the artist: "so the user knows to scroll …
+  without ruining the experience"): `ScrollHint.tsx`, "Scroll to continue" /
+  "Swipe up to continue" above the progress string, after 4.5 s of
+  stillness, gone at the first gesture, and retired after three gestures
+  (localStorage `becoming.moved`).
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
