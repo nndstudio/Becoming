@@ -5,6 +5,7 @@
  */
 import { CHAPTERS } from '../content/story'
 import { beatsOf, director, go, next, on, prev } from './director'
+import { glideOwns, nudge } from './glide'
 
 const WHEEL_THRESHOLD = 60 // accumulated pixels before a wheel gesture counts
 const QUIET_AFTER_MOVE = 650 // ms of ignored wheel input after a transition ends
@@ -34,6 +35,13 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
     if (isInteractive(e.target)) return
     e.preventDefault()
     const now = performance.now()
+    // The gallery glides with the wheel, continuously (director/glide.ts).
+    if (glideOwns() && now >= quietUntil) {
+      const px = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 16 : 1)
+      nudge(Math.max(-0.5, Math.min(0.5, px / 900)))
+      gesture()
+      return
+    }
     if (director.busy || now < quietUntil) {
       // Momentum still decaying from the last gesture: keep absorbing it.
       quietUntil = Math.max(quietUntil, now + MOMENTUM_GAP)
@@ -63,6 +71,7 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   const onTouchEnd = (e: TouchEvent) => {
     if (!touching) return
     touching = false
+    if (glideOwns()) return // the gallery's own drag (glide.ts)
     const t = e.changedTouches[0]
     const dy = touchY - t.clientY
     const dx = touchX - t.clientX
@@ -76,6 +85,12 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   const onKey = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || isInteractive(e.target)) return
     const onButton = e.target instanceof HTMLElement && !!e.target.closest('button, a')
+    if (glideOwns() && ['ArrowDown', 'ArrowRight', 'PageDown', 'ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+      nudge(['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) ? 1 : -1)
+      gesture()
+      e.preventDefault()
+      return
+    }
     switch (e.key) {
       case 'ArrowDown':
       case 'ArrowRight':

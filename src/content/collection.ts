@@ -50,7 +50,7 @@ export const COLLECTION = {
   n23: { id: 'n23', file: 'collection/n23.webp', width: 640, height: 427, alt: "Six gilded panels of women from scripture: Ruth, Esther, Mary, Song of Solomon, Deborah, the woman at the well", crop: [0, 0, 1, 1], source: 'slot.30' },
   n24: { id: 'n24', file: 'collection/n24.webp', width: 512, height: 640, alt: "Four dark gilded panels: Wolves in sheep's clothing, Angel of light, Test the spirits, Narrow gate", crop: [0, 0, 1, 1], source: 'slot.31' },
   n25: { id: 'n25', file: 'collection/n25.webp', width: 2560, height: 1707, alt: "Black-and-white illustration of an anatomical heart among dense flowers and leaves", crop: [0, 0, 1, 1], source: 'slot.35' },
-  n26: { id: 'n26', file: 'collection/n26.webp', width: 1280, height: 960, alt: "Two blue eyes above a red sun and a great breaking wave", crop: [0, 0, 1, 1], source: 'slot.36' },
+  n26: { id: 'n26', file: 'collection/n26.webp', width: 1280, height: 960, alt: "Two blue eyes above a red sun and a great breaking wave", crop: [0, 0.117, 1, 1], source: 'slot.36' },
   n27: { id: 'n27', file: 'collection/n27.webp', width: 1447, height: 2048, alt: "A woman's face in blue with flowing hair lines, beside the words Peace, love, hope", crop: [0, 0, 1, 1], source: 'slot.37' },
   n28: { id: 'n28', file: 'collection/n28.webp', width: 2265, height: 2894, alt: "An anatomical heart with an eye, held in open hands, inside a black baroque frame with red light", crop: [0, 0, 1, 1], source: 'slot.38' },
   n29: { id: 'n29', file: 'collection/n29.webp', width: 1799, height: 2310, alt: "Christ on a cream cross over a red ornamental pattern, with Hebrew lettering above", crop: [0, 0, 1, 1], source: 'slot.39' },

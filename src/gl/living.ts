@@ -115,6 +115,8 @@ export interface Living {
   motes: THREE.Points
   /** Place the work (after mount.update has set its rest pose) at time t. */
   animate(mount: Mount, t: number, arrive: number, look: { x: number; y: number }, vh: number, on: boolean): void
+  /** The work's own pixel life and sequence of acts only: no movement of the work, no aura (the full-screen gallery). */
+  pulse(mount: Mount, t: number, arrive: number, on: boolean): void
 }
 
 export function createLiving(art: ArtworkId, k: number): Living {
@@ -253,6 +255,15 @@ export function createLiving(art: ArtworkId, k: number): Living {
       moteU.uPx.value = vh * 34
       moteU.uAlpha.value = 0.55 * e
 
+      this.pulse(mount, t, arrive, true)
+    },
+    pulse(mount, t, arrive, on) {
+      const life = mount.uniforms as Record<string, THREE.IUniform | undefined>
+      if (!on) {
+        if (life.uGain) life.uGain.value = 1
+        if (life.uSeq) (life.uSeq.value as THREE.Vector4).set(0, 0, 0, 0)
+        return
+      }
       // Stronger pixel life, surging and ebbing on its own clock.
       if (life.uGain) life.uGain.value = 1.7 + 0.9 * Math.sin(t * w[3] * 0.8 + ph[0])
       if (life.uPhase) life.uPhase.value = ph[1] * 7

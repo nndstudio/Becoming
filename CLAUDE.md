@@ -114,6 +114,16 @@ the best interactive sites of 2026. Since then:
   (`App.css`, "Story chapters"). This replaces, for these chapters only, the
   rules that text never covers a work and that a work is never magnified
   beyond its native pixels; "View the whole work" opens it uncropped.
+- **Still becoming is the gallery** (`gl/scenes/Gallery.tsx`,
+  `director/glide.ts`; the artist, 2026-12-10: "all artwork needs to fill the
+  screen", "glide at ease without using numbers"): movement 1 holds the
+  closing words over a full-screen work; movement 2 is the collection side by
+  side, each work filling the screen, alive (its pixel life and sequence of
+  acts, `living.pulse`, never moving the plane), glided through with wheel,
+  drag, swipe or arrow keys with inertia, settling on the next work in the
+  direction of travel. A caption (the description), "View the whole work",
+  and a hint that leaves after the first glide; no numbers, bays or lists.
+  `gl/scenes/Becoming.tsx` (the wall of bays) is kept, unstaged.
 - **The guitars, in close-up** (`gl/sets/Guitars.ts`): the artist's first
   guitar was a Martin acoustic; later a classic Fender Stratocaster in deep-red
   curly maple (the artist, 2026-12-10). Shown as Martin-style and Strat-style
@@ -279,7 +289,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#becoming-<1–11>` (2–11 are the collection bays, three or four large works each), `#gallery` (the first bay; also the masthead's Gallery button). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

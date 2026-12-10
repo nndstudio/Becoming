@@ -97,6 +97,17 @@ export const ARIZONA_IDS = Object.keys(ARIZONA) as (keyof typeof ARIZONA)[]
  * one movement per bay, so every work hangs large (the artist's request,
  * 2026-12-10: "enlarge the artwork"): fours, then threes.
  */
+/**
+ * Still becoming, the gallery (the artist's direction, 2026-12-10: every work
+ * fills the screen; glide through it with the mouse, no numbers): one
+ * movement for the closing words over the cover work, then the collection
+ * side by side, glided through (director/glide.ts).
+ */
+export const GALLERY = {
+  ids: COLLECTION_IDS,
+  /** The work under the closing words: two blue eyes above a red sun and a breaking wave. */
+  cover: COLLECTION_IDS.indexOf('n26'),
+}
 export const COLLECTION_BAYS: readonly (keyof typeof COLLECTION)[][] = (() => {
   const n = COLLECTION_IDS.length
   const fours = n - 3 * Math.ceil(n / 4) >= 0 ? (n - 3 * Math.ceil(n / 4)) : 0
@@ -197,7 +208,7 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'Still becoming',
     palette: { bg: '#080807', wallTop: '#161513', wallBottom: '#050504', ink: '#efe9dc', accent: '#e7137d' }, // black, at the artist's request (2026-12-10)
     interaction: 'Choose a work to return to it',
-    beats: 1 + COLLECTION_BAYS.length, // the four story works, then the bays of the collection
+    beats: 2, // the closing words, then the gallery: every work full screen, glided through (director/glide.ts)
   },
 ]
 
