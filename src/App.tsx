@@ -60,7 +60,7 @@ const Lines = ({ text }: { text: string }) => (
 )
 
 function useAudioState() {
-  useSyncExternalStore(audio.subscribe, () => `${audio.enabled}|${audio.source ?? ''}`)
+  useSyncExternalStore(audio.subscribe, () => `${audio.enabled}|${audio.blocked}|${audio.source ?? ''}`)
   return audio
 }
 
@@ -238,6 +238,21 @@ function App() {
   const [host, setHost] = useState<HTMLElement | null>(null)
   const d = useDirector()
   const sound = useAudioState()
+
+  // The story is scored: the visitor's first tap, click or key anywhere starts the
+  // sound (browsers allow audio only from a gesture). The sound controls handle
+  // their own clicks, and a visitor who turned sound off is never overruled.
+  useEffect(() => {
+    const start = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('[data-sound-control]')) return
+      if (audio.declined) return
+      if (!audio.enabled) void audio.enable()
+      else if (audio.blocked) audio.retry()
+    }
+    const kinds = ['pointerup', 'keydown', 'touchend'] as const
+    kinds.forEach((k) => window.addEventListener(k, start, { capture: true }))
+    return () => kinds.forEach((k) => window.removeEventListener(k, start, { capture: true }))
+  }, [])
   const gl = mode === 'gl'
   const [viewing, setViewing] = useState<number | null>(null)
   /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
@@ -412,8 +427,11 @@ function App() {
           NN / BECOMING
         </a>
         <div>
-          <button onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen}>
+          <button data-sound-control="" onClick={() => (sound.enabled ? sound.disable() : void sound.enable())} aria-pressed={sound.enabled} title="Turn the music and the scene sounds on or off">
             Sound {sound.enabled ? 'on' : 'off'}
+          </button>
+          <button data-sound-control="" className="sound-more" onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen} aria-label="About the music">
+            ♪
           </button>
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused} title="Hold or resume what plays by itself: the opening and the paced reading">
@@ -432,6 +450,12 @@ function App() {
       </header>
 
       {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
+
+      {(!sound.enabled || sound.blocked) && !sound.declined && (
+        <button data-sound-control="" className="sound-invite" onClick={() => (sound.enabled ? sound.retry() : void sound.enable())}>
+          <span aria-hidden="true">♪</span> {sound.blocked ? 'Tap to start the music' : 'Turn on sound: this story has a soundtrack'}
+        </button>
+      )}
 
       {gl && <ChapterReel />}
       {gl && (

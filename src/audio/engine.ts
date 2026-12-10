@@ -77,8 +77,19 @@ class AudioEngine {
     this.listeners.forEach((fn) => fn())
   }
 
-  /** Must be called from a user gesture. */
-  async enable() {
+  /** The visitor turned sound off themselves: never start it again unasked. */
+  declined = false
+  /** A browser refused to start playback outside a gesture; the next tap retries. */
+  blocked = false
+
+  /**
+   * Must be called from a user gesture. Everything that needs the gesture
+   * (resuming the context, starting every element) happens synchronously,
+   * before the first await: iOS and some Android browsers refuse play()
+   * once the gesture's turn has passed.
+   */
+  enable(): Promise<void> {
+    this.declined = false
     if (!this.ctx) {
       const ctx = new AudioContext({ latencyHint: 'interactive' })
       const bus = ctx.createGain()
@@ -98,7 +109,15 @@ class AudioEngine {
       this.amb = new Ambience(ctx, this.ambOut)
       if (SOUNDTRACK.src) this.setTrack(SOUNDTRACK.src, SOUNDTRACK.title || 'Soundtrack', SOUNDTRACK.cues)
     }
-    await this.ctx.resume()
+    // iOS: let the music play through the ring/silent switch, like a video would.
+    try {
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+      if (session) session.type = 'playback'
+    } catch {
+      /* not supported */
+    }
+    const resumed = this.ctx.resume()
+    this.blocked = false
     this.bus!.gain.setTargetAtTime(1, this.ctx.currentTime, 0.1)
     this.ambOut?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3)
     this.enabled = true
@@ -107,9 +126,36 @@ class AudioEngine {
     this.sceneSrc = null
     this.followScene(director.to)
     this.notify()
+    return resumed.catch(() => {})
+  }
+
+  /** A tap after a refused start: start what should be sounding. */
+  retry() {
+    if (!this.enabled || !this.ctx) return
+    void this.ctx.resume()
+    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (s && !director.paused) this.start(s.el)
+  }
+
+  private start(el: HTMLAudioElement) {
+    void el.play().then(
+      () => {
+        if (this.blocked) {
+          this.blocked = false
+          this.notify()
+        }
+      },
+      (e: unknown) => {
+        if ((e as Error)?.name === 'NotAllowedError' && !this.blocked) {
+          this.blocked = true
+          this.notify()
+        }
+      },
+    )
   }
 
   disable() {
+    this.declined = true
     if (!this.ctx || !this.bus) return
     this.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
     this.ambOut?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
@@ -166,7 +212,7 @@ class AudioEngine {
     if (Math.abs(s.el.currentTime - at) > 0.3) s.el.currentTime = at
     s.gain.gain.cancelScheduledValues(now)
     s.gain.gain.setTargetAtTime(music.gain, now, FADE / 4)
-    if (!director.paused) void s.el.play().catch(() => {})
+    if (!director.paused) this.start(s.el)
     this.source = `${music.artist} — ${music.title}`
     this.notify()
   }
@@ -180,7 +226,7 @@ class AudioEngine {
     if (paused) s.el.pause()
     else {
       if (CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
-      void s.el.play().catch(() => {})
+      this.start(s.el)
     }
   }
 

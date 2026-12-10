@@ -1348,3 +1348,42 @@
   padding: 40px 8vw;
   font-size: 12px;
 }
+
+/* ---------- Sound invitation ------------------------------------------- */
+.masthead .sound-more {
+  padding-inline: 11px;
+}
+.sound-invite {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 99px;
+  border: 1px solid rgba(243, 234, 216, 0.45);
+  background: rgba(14, 10, 8, 0.62);
+  backdrop-filter: blur(8px);
+  color: #f3ead8;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: invite 2.8s ease-in-out infinite;
+}
+.sound-invite span {
+  font-size: 15px;
+}
+@keyframes invite {
+  50% { border-color: rgba(243, 234, 216, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-invite { animation: none; }
+}
+@media (max-width: 600px) {
+  .sound-invite { bottom: 84px; font-size: 10.5px; padding: 10px 16px; max-width: 88vw; white-space: nowrap; }
+}
