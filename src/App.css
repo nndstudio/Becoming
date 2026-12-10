@@ -2600,3 +2600,10 @@
     text-align: center;
   }
 }
+.dj-a {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.82em;
+  opacity: 0.6;
+  letter-spacing: 0.02em;
+}

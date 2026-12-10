@@ -10,27 +10,27 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
-| film | **ready** — Niels Nielsen, “mixdown – final” | missing | proposed | 8 works | Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion. | Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter. |
-| awakening | **ready** — Niels Nielsen, “DJ Set” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
-| prologue | **ready** — Niels Nielsen, “DJ Set” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
-| beginning | **ready** — Niels Nielsen, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
-| create | **ready** — Niels Nielsen, “Deep Motion” | missing | proposed | color, nirvana | Orbit around the work by drag. | Editorial copy beside the work. |
-| listen | **ready** — Niels Nielsen, “Deep Motion” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
-| explore | **ready** — Niels Nielsen, “Middle Eastern mix (take 1)” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
-| believe | **ready** — Niels Nielsen, “mixdown – final” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
-| becoming | **ready** — Niels Nielsen, “Future Visions” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
+| film | **ready** — Niels Nielsen with CloudNone, “I Tried” | missing | proposed | 8 works | Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion. | Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter. |
+| awakening | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
+| prologue | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
+| beginning | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
+| create | **ready** — Niels Nielsen with Øneheart, “restless” | missing | proposed | color, nirvana | Orbit around the work by drag. | Editorial copy beside the work. |
+| listen | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
+| explore | **ready** — Niels Nielsen with Direct and CloudNone, “Drifting” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
+| believe | **ready** — Niels Nielsen with CloudNone, “I Tried” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
+| becoming | **ready** — Niels Nielsen with Direct and CloudNone, “Drifting” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
 
-- **film**: `audio/kazukii-mixdown-final.mp4` — The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.
-- **awakening**: `audio/kazukii-dj-set.mp4` — The Awakening and the Prologue share DJ Set (2026-12-10), after the mellow opening. The artist’s own track (WAV 16-bit/44.1 kHz, “DJ Set 4/5/22”, 2:47; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.3 dB for the web; the WAV is not served. Title as the file names it, pending the artist’s title.
-- **prologue**: `audio/kazukii-dj-set.mp4` — The artist’s own track (WAV 16-bit/44.1 kHz, “DJ Set 4/5/22”, 2:47; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.3 dB for the web; the WAV is not served. Title as the file names it, pending the artist’s title.
-- **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): Rythm core trap plays until the artist supplies this scene's own track.
-- **create**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
-- **listen**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
-- **explore**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
-- **believe**: `audio/kazukii-mixdown-final.mp4` — Faith sections: the artist asked for a more mellow track (2026-12-10); mixdown – final is the most mellow by measurement. The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.
-- **becoming**: `audio/kazukii-future-visions.mp4` — The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
+- **film**: `audio/kazukii-i-tried.mp3` — The opening: the artist asked for a mellow track at the beginning of the intro, then to replace every soundtrack with the Kazukii library (2026-12-10). LOST TAPES (2025-11-07), ambient, 72 BPM, 3:16. Measured −10.3 LUFS, peak +0.2 dBFS; −6.7 dB.
+- **awakening**: `audio/kazukii-haunted.mp3` — The Awakening and the Prologue share haunted, after the mellow opening (2026-12-10). Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
+- **prologue**: `audio/kazukii-haunted.mp3` — Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
+- **beginning**: `audio/kazukii-haunted.mp3` — Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
+- **create**: `audio/kazukii-restless.mp3` — Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.
+- **listen**: `audio/kazukii-haunted.mp3` — Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
+- **explore**: `audio/kazukii-drifting.mp3` — Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.
+- **believe**: `audio/kazukii-i-tried.mp3` — LOST TAPES (2025-11-07), ambient, 72 BPM, 3:16. Measured −10.3 LUFS, peak +0.2 dBFS; −6.7 dB.
+- **becoming**: `audio/kazukii-drifting.mp3` — Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.
 - Reference: Niels Nielsen — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
 ## The opening (22 s)

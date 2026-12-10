@@ -159,7 +159,10 @@ export function DjPlayer({ onClose }: { onClose: () => void }) {
             <li key={t.src}>
               <button className={playing ? 'is-playing' : ''} onClick={() => s.play(k)} aria-current={playing ? 'true' : undefined}>
                 <span className="dj-n">{String(k + 1).padStart(2, '0')}</span>
-                <span className="dj-t">{t.title}</span>
+                <span className="dj-t">
+                  {t.title}
+                  {t.dj && <span className="dj-a">{t.dj}</span>}
+                </span>
                 <span className="dj-tag">{playing ? 'Playing' : onA ? 'Deck A' : onB ? 'Deck B' : ''}</span>
               </button>
             </li>

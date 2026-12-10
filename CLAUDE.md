@@ -129,9 +129,13 @@ the best interactive sites of 2026. Since then:
   curly maple (the artist, 2026-12-10). Shown as Martin-style and Strat-style
   instruments built in code, without logos; their own strings are played.
 
-**Credit (the artist's request, 2026-12-10):** all music is credited to
-**Niels Nielsen** everywhere on the site, never "Kazukii" (the name in older
-notes and file names below). The Spotify player shows Spotify's own artist
+**Credit (the artist's request, 2026-12-10):** music is credited to
+**Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
+CloudNone"); "Kazukii" (the artist's release name) appears only in the DJ
+player, in each track's `dj` line. **The Kazukii library** (I Tried, haunted,
+restless, Drifting; supplied 2026-12-10, rights confirmed by the artist,
+collaborations and Monstercat releases included) replaces the scene
+soundtracks; more tracks are coming and go the same way (manifest `KAZUKII`). The Spotify player shows Spotify's own artist
 name, which the site cannot change.
 
 ## Architecture

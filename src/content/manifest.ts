@@ -330,6 +330,8 @@ export interface MusicSlot extends MediaSlot {
   loop: boolean
   /** Playback gain, so every track sits at the same loudness (about −17 LUFS). */
   gain: number
+  /** The release's full artist line, shown only in the DJ player (the artist's request, 2026-12-10). */
+  dj?: string
 }
 
 /** Every track is credited to the artist by name (the artist's request, 2026-12-10: Niels Nielsen everywhere, never Kazukii). */
@@ -412,18 +414,35 @@ const FUTURE_VISIONS: MusicSlot = {
   note: 'The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.',
 }
 /** The faith sections take the most mellow track (the artist's request, 2026-12-10). */
-const FAITH: MusicSlot = { ...MIXDOWN_FINAL, note: 'Faith sections: the artist asked for a more mellow track (2026-12-10); mixdown – final is the most mellow by measurement. ' + MIXDOWN_FINAL.note }
+/**
+ * The Kazukii library (supplied 2026-12-10; the artist confirmed the rights to
+ * stream all four in full, collaborations and label releases included). On
+ * the site each is credited to Niels Nielsen with the co-artists; the release's
+ * artist line (with Kazukii) appears only in the DJ player (the artist's
+ * request, 2026-12-10). MP3 streams copied unchanged, cover art and tags
+ * removed; gain to about −17 LUFS (measured with ffmpeg ebur128).
+ */
+const KAZUKII = (o: { file: string; title: string; artist: string; dj: string; gain: number; note: string }): MusicSlot => ({
+  src: `audio/${o.file}`,
+  status: 'ready',
+  artist: o.artist,
+  dj: o.dj,
+  title: o.title,
+  from: 0,
+  loop: true,
+  gain: o.gain,
+  note: o.note,
+})
+const I_TRIED = KAZUKII({ file: 'kazukii-i-tried.mp3', title: 'I Tried', artist: 'Niels Nielsen with CloudNone', dj: 'Kazukii & CloudNone', gain: 0.462, note: 'LOST TAPES (2025-11-07), ambient, 72 BPM, 3:16. Measured −10.3 LUFS, peak +0.2 dBFS; −6.7 dB.' })
+const HAUNTED = KAZUKII({ file: 'kazukii-haunted.mp3', title: 'haunted', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.537, note: 'Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.' })
+const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.617, note: 'Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.' })
+const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
+
 /**
  * Every track the artist has supplied, in the DJ's running order (audio/dj.ts):
  * from the most mellow to the most driving, by measurement.
  */
-export const TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
-/**
- * Stopgap at the artist's request (2026-12-10): until each scene's own
- * track is supplied, Rythm core trap plays through the scene (the opening has
- * its own mellow track since 2026-12-10). Swap in the real track when it arrives.
- */
-const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: Rythm core trap plays until the artist supplies this scene's own track.` })
+export const TRACKS: readonly MusicSlot[] = [I_TRIED, HAUNTED, RESTLESS, DRIFTING, MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
 export interface SceneRecord {
   id: ChapterId
@@ -444,7 +463,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   film: {
     id: 'film',
     // The artist's direction (2026-12-10): the mellow track opens the intro.
-    music: { ...MIXDOWN_FINAL, note: 'The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). ' + MIXDOWN_FINAL.note },
+    music: { ...I_TRIED, note: 'The opening: the artist asked for a mellow track at the beginning of the intro, then to replace every soundtrack with the Kazukii library (2026-12-10). ' + I_TRIED.note },
     works: OPENING.works,
     video: OPENING.footage,
     ambience: synth('Desert wind under the cold open, then the gallery hush.'),
@@ -455,7 +474,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   awakening: {
     id: 'awakening',
-    music: { ...DJ_SET, note: 'The Awakening and the Prologue share DJ Set (2026-12-10), after the mellow opening. ' + DJ_SET.note },
+    music: { ...HAUNTED, note: 'The Awakening and the Prologue share haunted, after the mellow opening (2026-12-10). ' + HAUNTED.note },
     works: ['color'],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -466,7 +485,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   prologue: {
     id: 'prologue',
-    music: DJ_SET,
+    music: HAUNTED,
     works: [],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -477,7 +496,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   beginning: {
     id: 'beginning',
-    music: carryOn('Chapter II (or one per environment)'),
+    music: HAUNTED,
     works: [],
     video: noFootage('Per environment — see ENVIRONMENTS.'),
     ambience: synth('Per environment — see ENVIRONMENTS.'),
@@ -486,13 +505,13 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['create'],
   },
-  create: { id: 'create', music: DEEP_MOTION, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
-  listen: { id: 'listen', music: DEEP_MOTION, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
-  explore: { id: 'explore', music: MIDDLE_EASTERN_MIX, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: FAITH, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  create: { id: 'create', music: RESTLESS, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: HAUNTED, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
-    music: FUTURE_VISIONS,
+    music: DRIFTING,
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -511,10 +530,10 @@ export const MUSIC = {
 /** The track each chapter plays (null: none supplied yet). Read by the audio engine. */
 /** Chapter II environments with their own track (by ENVIRONMENTS id); the rest play the chapter's. */
 const ENV_MUSIC: Partial<Record<string, MusicSlot>> = {
-  'pastors-son': FAITH,
-  'music-and-faith': FAITH,
-  'by-the-ocean': MIXDOWN_FINAL,
-  'first-stage': DYSTOPIAN_SOUNDTRACK,
+  'pastors-son': I_TRIED,
+  'music-and-faith': I_TRIED,
+  'by-the-ocean': DRIFTING,
+  'first-stage': RESTLESS,
 }
 
 export const sceneMusic = (index: number, beat = 0) => {
