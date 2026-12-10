@@ -19,12 +19,15 @@ only image. Reduced motion and `?life=off` show the exact, still work.
 
 ## Not produced (no media files exist)
 
-No AI-generated image-to-video has been made, and none is shown. The brief
-allows it through an external service; the project's standing rule (CLAUDE.md
-principle 4) is "no generated imagery". This needs the artist's decision. If
-approved, these are the production prompts, each to be run on the artist's own
-high-resolution file, with the output checked against the original frame by
-frame and labelled as generated in the manifest:
+No AI-generated image-to-video has been made, and none is shown. The artist
+approved generated motion from his own artwork files on 2026-12-10 (CLAUDE.md
+principle 4). It cannot be produced from this build environment (no
+generation service is connected), so each slot in `src/content/motion.ts` is
+`missing`. To add one: run the prompt below on the artist's own
+high-resolution file, save the clip as `public/motion/<work>.mp4`, set the
+slot to `{ src: 'motion/<work>.mp4', status: 'ready', made: '<service, date>' }`,
+check it against the original frame by frame, and it replaces that work's
+real-time life (reduced motion still shows the untouched work):
 
 - **color**: "Animate only the hair of this painting: the magenta, cyan and
   yellow strands keep streaming up and to the right in the direction they are

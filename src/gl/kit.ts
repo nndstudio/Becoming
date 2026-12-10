@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 import { ARTWORKS, type ArtworkId, type Palette } from '../content/story'
 import { LIFE, type Effect } from '../content/life'
+import { motionOf } from '../content/motion'
 import { shaders } from './shaders'
 import { stage } from './store'
 
@@ -183,6 +184,33 @@ export function updateLife(time: number, dt: number, reduced: boolean, rms: numb
 }
 
 const MAX_EFFECTS = 8
+/**
+ * A work's generated motion (content/motion.ts), when the artist has supplied
+ * one: a muted, looping, inline video, decoded only while life is on.
+ */
+const motionCache = new Map<ArtworkId, THREE.VideoTexture | null>()
+function motionTexture(art: ArtworkId): THREE.VideoTexture | null {
+  if (motionCache.has(art)) return motionCache.get(art)!
+  const m = motionOf(art)
+  const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!m || LIFE_OFF || reduced || typeof document === 'undefined') {
+    motionCache.set(art, null)
+    return null
+  }
+  const v = document.createElement('video')
+  v.src = `${import.meta.env.BASE_URL}${m.src!.replace(/^\//, '')}`
+  v.muted = true
+  v.loop = true
+  v.playsInline = true
+  v.crossOrigin = 'anonymous'
+  void v.play().catch(() => undefined)
+  const t = new THREE.VideoTexture(v)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.minFilter = THREE.LinearFilter
+  t.generateMipmaps = false
+  motionCache.set(art, t)
+  return t
+}
 const RAD = Math.PI / 180
 function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
   const recipe = LIFE[art]
@@ -238,6 +266,12 @@ function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
   })
   return {
     ...LIFE_U,
+    // Per work: the living collection's gain and clock (gl/living.ts), and a
+    // supplied generated-motion clip (content/motion.ts), if any.
+    uGain: { value: 1 },
+    uPhase: { value: 0 },
+    uMotion: { value: motionTexture(art) },
+    uHasMotion: { value: motionTexture(art) ? 1 : 0 },
     uAR: { value: a.height / a.width },
     uN: { value: effects.length },
     uK: { value: K },

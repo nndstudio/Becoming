@@ -19,6 +19,8 @@ uniform vec4 uCrop;
 uniform float uCutout;
 uniform float uTime;
 uniform float uLive;
+uniform sampler2D uMotion;  // generated motion from the artist's own file (content/motion.ts)
+uniform float uHasMotion;
 uniform float uGain;        // the living collection: stronger, surging life (1 elsewhere)
 uniform float uPhase;       // its own clock
 uniform float uAudio;
@@ -78,6 +80,15 @@ void main() {
     float a0 = mix(1.0, c0.a, uCutout);
     if (a0 < 0.004) discard;
     gl_FragColor = vec4(c0.rgb, a0);
+    #include <colorspace_fragment>
+    return;
+  }
+  // A supplied clip replaces the real-time life: one sample of its frame.
+  if (uHasMotion > 0.5) {
+    vec4 m = texture2D(uMotion, vec2(p.x, 1.0 - p.y));
+    float am = mix(1.0, m.a, uCutout);
+    if (am < 0.004) discard;
+    gl_FragColor = vec4(mix(at(p).rgb, m.rgb, clamp(uLive, 0.0, 1.0)), am);
     #include <colorspace_fragment>
     return;
   }

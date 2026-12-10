@@ -45,8 +45,14 @@ Principles:
 3. **Static first.** Every chapter must hold as a still composition before any
    animation is judged. Add no effect before composition and fidelity are
    resolved.
-4. **Original art only.** No stock imagery, no generated imagery, no invented
-   artworks or biographical claims. `inri.webp` (and its site copy, nnart
+4. **Original art only.** No stock imagery, no invented artworks or
+   biographical claims, and no generated imagery, with one exception
+   (the artist's decision, 2026-12-10): **generated motion made from the
+   artist's own artwork file** may replace that work's real-time life. It
+   keeps the original's framing, holds faces and sacred symbols still, is
+   labelled as generated motion, and lives in `content/motion.ts` (a slot
+   plays only when a real file is supplied; prompts in docs/LIVING-MEDIA.md).
+   Never claim a clip exists before the file does. `inri.webp` (and its site copy, nnart
    `slot.06`) is deliberately not displayed (Phase 01 decision) — add it only
    with the artist's approval. Works come from the artist's files or the
    artist's own site, nnart.co; never the site builder's generated mock-ups
