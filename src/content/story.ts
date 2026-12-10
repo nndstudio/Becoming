@@ -193,7 +193,7 @@ export const FILM = {
   poster: null as string | null,
   credit: '',
   /** Length of the opening sequence (seconds): five movements, content/manifest.ts OPENING. */
-  titleSequence: 40,
+  titleSequence: 44,
 }
 
 /**

@@ -456,8 +456,8 @@ function App() {
           {!film.hasFootage() ? (
             <>
               <p className="film-slate">
-                Opening · the artist’s Arizona footage is not yet supplied. Shown instead: three of the artist’s Arizona desert
-                paintings, then the colour portrait
+                Opening · the artist’s Arizona footage is not yet supplied. Shown instead: a designed desert, built in code, that
+                turns into three of the artist’s Arizona paintings, then the colour portrait
               </p>
               <ul className="film-arizona">
                 {ARIZONA_IDS.map((id, i) => (

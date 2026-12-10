@@ -17,12 +17,16 @@
  *   rehearsing sync before a track is cleared. It never leaves the browser.
  * - The plucked string in "I listen": synthesised here (Karplus–Strong), so it
  *   is original sound, not a sample.
+ * - Environmental sound (audio/ambience.ts): each world's air, synthesised —
+ *   desert wind, a church, birds at a window, surf, a crowd, crickets — routed
+ *   straight to the output, past the analyser.
  *
  * Nothing makes a sound until the visitor turns Sound on (a user gesture, as
  * browsers require). The Spotify embed is separate and is never analysed.
  */
 import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
-import { sceneMusic, type MusicSlot } from '../content/manifest'
+import { CHAPTER_II_STEPS, sceneMusic, type MusicSlot } from '../content/manifest'
+import { Ambience, type AmbienceKind } from './ambience'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
@@ -57,6 +61,8 @@ class AudioEngine {
   private sceneSrc: string | null = null
   private sceneIndex = -1
   private held = false
+  private amb: Ambience | null = null
+  private ambOut: GainNode | null = null
 
   enabled = false
   /** Name of what is playing, for the UI. */
@@ -87,11 +93,16 @@ class AudioEngine {
       this.freq = new Uint8Array(analyser.frequencyBinCount)
       this.wave = new Float32Array(analyser.fftSize)
       this.prevSpectrum = new Float32Array(analyser.frequencyBinCount)
+      this.ambOut = ctx.createGain()
+      this.ambOut.connect(ctx.destination)
+      this.amb = new Ambience(ctx, this.ambOut)
       if (SOUNDTRACK.src) this.setTrack(SOUNDTRACK.src, SOUNDTRACK.title || 'Soundtrack', SOUNDTRACK.cues)
     }
     await this.ctx.resume()
     this.bus!.gain.setTargetAtTime(1, this.ctx.currentTime, 0.1)
+    this.ambOut?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3)
     this.enabled = true
+    this.followAmbience()
     if (this.track) void this.track.play().catch(() => {})
     this.sceneSrc = null
     this.followScene(director.to)
@@ -101,6 +112,7 @@ class AudioEngine {
   disable() {
     if (!this.ctx || !this.bus) return
     this.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
+    this.ambOut?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
     this.track?.pause()
     this.scenes.forEach((s) => s.el.pause())
     this.sceneSrc = null
@@ -248,8 +260,25 @@ class AudioEngine {
     src.start()
   }
 
+  /** The air of the world on screen. */
+  ambienceKind(): AmbienceKind {
+    const id = CHAPTERS[director.to]?.id
+    if (id === 'film') return film.seconds() < 15.5 ? 'desert' : 'gallery'
+    if (id === 'beginning') return (['chapel', 'bedroom', 'chapel', 'shore', 'stage', 'dusk'] as const)[CHAPTER_II_STEPS[director.beat]?.env ?? 0]
+    return 'gallery'
+  }
+  followAmbience() {
+    if (!this.amb || !this.enabled) return
+    this.amb.set(this.ambienceKind())
+  }
+  /** What is sounding now (DEV, QA). */
+  get ambience() {
+    return this.amb?.kind ?? 'none'
+  }
+
   /** Called once per rendered frame by the stage. */
   update(dt: number) {
+    this.followAmbience()
     const L = this.levels
     const a = this.analyser
     if (!a || !this.enabled) {

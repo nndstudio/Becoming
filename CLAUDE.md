@@ -63,9 +63,14 @@ Principles:
    `ready` tracks play; the rest are `missing`, and nothing stands in.
    The opening film plays only the artist's own
    Arizona footage (`FILM.sources`, empty until supplied); until then it is a
-   title sequence that says so, with the artist's Arizona desert paintings
-   hung as paintings (`ARIZONA`). Never present paintings or atmospheric
-   material as real footage or childhood imagery. The soundtrack engine plays only cleared
+   44-second title sequence that says so: a designed Arizona desert built in
+   code (`gl/sets/Desert.ts`) at dawn, which turns into the artist's three
+   Arizona paintings (`ARIZONA`), then the colour portrait. Chapter II's six
+   environments are likewise designed 3D sets built in code (`gl/sets/`:
+   chapel, bedroom, shore, first stage). Sets are labelled as designed or
+   staged; never present them, paintings or atmospheric material as real
+   footage or childhood imagery. Environmental sound (`audio/ambience.ts`) is
+   synthesised in the browser, follows the scene, and is separate from music. The soundtrack engine plays only cleared
    audio (`SOUNDTRACK.src`); the Spotify embed is independent and unsynced.
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
    navigation and a complete non-WebGL edition are features, not fallbacks.
@@ -92,10 +97,13 @@ src/
   director/director.ts     Non-React store: which chapter/movement, transition t,
                            GSAP tween, queue, auto-advance, phaseOf(), events
   director/input.ts        Wheel (momentum absorbed), touch, keys, hash routing
+  audio/ambience.ts        Synthesised environmental sound per scene (desert wind
+                           and birds, chapel room tone, bedroom afternoon, shore
+                           waves, stage crowd, dusk crickets), crossfaded
   audio/engine.ts          WebAudio bus + analyser (levels), Karplus–Strong pluck,
                            scene music (crossfades per scene, held by Pause,
                            the opening's track on the film clock), ?audio=local
-  film/film.ts             The opening's pausable clock (40 s) and shared <video>
+  film/film.ts             The opening's pausable clock (44 s) and shared <video>
                            (footage pending)
   hooks/useChapterText.ts  Director-driven SplitText line masks and wipes
   hooks/useFilmTitles.ts   Title cards timed across the film
@@ -106,6 +114,12 @@ src/
     kit.ts                 fitArt (fidelity clamp), placeCamera, pointInView,
                            createMount (art + edge + rect publication), createWall,
                            createType (dimensional type planes)
+    sets/                  Designed 3D sets built in code (kit: beams, dust,
+                           stained glass, sky, water, guitar): Chapel, Bedroom,
+                           Shore, Concert (Chapter II worlds), Desert (opening,
+                           rendered to a target). Never presented as footage
+    Depth.tsx              Foreground bokeh + mid dust for gallery chapters;
+                           parallax with the camera, never over a work's rect
     scenes/*.tsx           Film, Awakening, Prologue, Beginning, Create, Listen,
                            Explore, Believe, Becoming — each its own THREE.Scene
                            and camera, its own composition and interaction

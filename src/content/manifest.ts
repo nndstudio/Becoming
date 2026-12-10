@@ -56,34 +56,34 @@ export interface OpeningMovement {
 }
 
 export const OPENING = {
-  length: 40,
+  length: 44,
   movements: [
-    { id: 'silence', name: 'Silence', from: 0, to: 4, picture: 'Darkness. A first warmth gathers low in the frame.', card: null },
+    { id: 'silence', name: 'Silence', from: 0, to: 4, picture: 'Darkness: the desert before first light.', card: null },
     {
       id: 'landscape',
-      name: 'The Arizona landscape',
+      name: 'The living Arizona landscape',
       from: 4,
-      to: 17,
-      picture: "The artist's three Arizona desert paintings, one after another, each in a dawn light read from its own colours. Paintings, never presented as footage.",
+      to: 14.6,
+      picture: 'Dawn over the desert, a designed 3D set built in code: red-rock buttes in strata, saguaros and brush, a hawk turning, dust in the first sun; the camera glides low towards the rock as the sun comes up. Staged, never presented as footage.',
       card: 'Niels Nielsen',
     },
     {
       id: 'pigment',
       name: 'Landscape into pigment',
-      from: 17,
-      to: 25,
-      picture: 'The last desert painting gives way as pigment: the paint of one work flows into the paint of the next.',
+      from: 14.6,
+      to: 30.5,
+      picture: "The living desert pours as pigment into the artist's three Arizona paintings, one after another; the last gives way to the colour portrait as paint.",
       card: 'An interactive autobiography',
     },
     {
       id: 'emergence',
       name: 'The work emerges',
-      from: 25,
-      to: 34,
-      picture: 'The colour portrait, settled and untouched, alive in the light of its own magenta and yellow.',
+      from: 30.5,
+      to: 38,
+      picture: 'The colour portrait, settled and alive in the light of its own magenta and yellow.',
       card: null,
     },
-    { id: 'title', name: 'BECOMING', from: 34, to: 40, picture: 'The title, then the exhibition opens on the same work.', card: 'BECOMING' },
+    { id: 'title', name: 'BECOMING', from: 38, to: 44, picture: 'The title, then the exhibition opens on the same work.', card: 'BECOMING' },
   ] satisfies OpeningMovement[],
   /** The footage slot: the artist's own Arizona landscape film. */
   footage: {
@@ -91,7 +91,7 @@ export const OPENING = {
     mobile: null,
     poster: null,
     status: 'missing',
-    note: "The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement; the paintings remain for the pigment passage.",
+    note: "The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement in place of the designed desert; the paintings remain for the pigment passage.",
   } satisfies MediaSlot,
   works: ['az01', 'az02', 'az03', 'color'] as ArtworkId[],
 }
@@ -118,7 +118,7 @@ export interface Environment {
   line: string | null
   /** Paragraph indices of chapter-02.json, grouped into passages (one beat each). */
   passages: number[][]
-  /** Visual world: built from light, the room and the strings (no imagery invented). */
+  /** Visual world: a designed 3D set built in code (gl/sets), staged, never presented as footage. */
   world: string
   /** Typographic register of the passage text. */
   type: 'chapel' | 'bedroom' | 'hymn' | 'shore' | 'stage' | 'echo'
@@ -130,7 +130,8 @@ export interface Environment {
 
 const P = chapterII.movements
 const noFootage = (what: string): MediaSlot => ({ src: null, mobile: null, poster: null, status: 'missing', note: `${what} Never substitute stock, generated or reconstructed childhood footage.` })
-const noSound = (what: string): MediaSlot => ({ src: null, status: 'missing', note: `${what} Plays only when an original or cleared recording is supplied.` })
+/** Ambience synthesised in the browser (audio/ambience.ts): no recording, nothing sampled. */
+const synth = (what: string): MediaSlot => ({ src: null, status: 'proposed', note: `${what} Synthesised in the browser (audio/ambience.ts); an original recording from the artist would replace it.` })
 
 export const ENVIRONMENTS: Environment[] = [
   {
@@ -140,10 +141,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[0].line,
     passages: [[0], [1], [2]],
-    world: 'A quiet church interior suggested by light alone: three tall arched windows laid across a warm wall, the morning moving slowly through them.',
+    world: 'A designed chapel built in code: a nave of pews, a plain wooden cross and candles at the altar, morning light through stained-glass lancets, dust turning in the beams.',
     type: 'chapel',
     video: noFootage('Church interior: the artist’s own footage or photographs, if they exist.'),
-    ambience: noSound('Room tone of an empty church.'),
+    ambience: synth('Room tone of an empty church.'),
     direction: P[0].artDirection,
   },
   {
@@ -153,10 +154,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[1].line,
     passages: [[3], [4], [5], [6, 7]],
-    world: 'A bedroom window. Its light crosses the wall as the afternoon passes; six strings appear across the room and can be played.',
+    world: 'A designed bedroom built in code: a window with moving curtains and leaves outside, the afternoon sun crossing the floor, a guitar leaning on the bed; six strings appear and can be played.',
     type: 'bedroom',
     video: noFootage('Guitar, strings and wood in a child’s room: authentic or licensed media only.'),
-    ambience: noSound('An afternoon room, a guitar being played.'),
+    ambience: synth('An afternoon room: air, distant birds.'),
     direction: P[1].artDirection,
   },
   {
@@ -166,10 +167,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'excerpt',
     line: null,
     passages: [[8], [9]],
-    world: 'The church light returns, and the strings hang in it: the two worlds in one room. The strings sound when touched.',
+    world: 'The designed chapel again, with a guitar on a stand, a microphone and a music stand at the altar in a spotlight; the strings hang in the church light and sound when touched.',
     type: 'hymn',
     video: noFootage('Worship music at his father’s church.'),
-    ambience: noSound('A congregation room, guitar.'),
+    ambience: synth('Church room tone.'),
     direction: 'Church light and guitar together; no reconstructed services or congregations.',
   },
   {
@@ -179,10 +180,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[2].line,
     passages: [[10], [11], [12, 13]],
-    world: 'The room opens to the water: a soft horizon below, and window light sliding past along the wall like the view from a moving bus.',
+    world: 'A designed shore built in code: sunset over moving water, a bus on the coast road above the beach, surfboards in the sand and a surfer crossing the swell.',
     type: 'shore',
     video: noFootage('Coastal bus-window view, open ocean, surf.'),
-    ambience: noSound('Surf, wind, a bus.'),
+    ambience: synth('Surf and wind.'),
     direction: P[2].artDirection,
   },
   {
@@ -192,10 +193,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[3].line,
     passages: [[14], [15, 16], [17, 18], [19]],
-    world: 'The room goes dark. A single stage light from above; the strings lit beneath it.',
+    world: 'A designed first stage built in code: amps, drums, a microphone in a white spot, coloured truss lights sweeping with the sound through haze over a crowd in silhouette.',
     type: 'stage',
     video: noFootage('Stage light and guitar performance — never a fabricated historical concert.'),
-    ambience: noSound('A hall before a concert.'),
+    ambience: synth('A hall and a crowd.'),
     direction: P[3].artDirection,
   },
   {
@@ -205,10 +206,10 @@ export const ENVIRONMENTS: Environment[] = [
     titleSource: 'package',
     line: P[4].line,
     passages: [[20], [21, 22], [23], [24, 25], [26, 27, 28]],
-    world: 'The bedroom window again, in the low sun of late day, and the strings, still. At the last words the light settles towards the next chapter.',
+    world: 'The designed bedroom again at dusk: low light, the strings still, the colours of the colour portrait rising from the guitar towards the window.',
     type: 'echo',
     video: noFootage('Intimate guitar detail and stillness.'),
-    ambience: noSound('Quiet room tone.'),
+    ambience: synth('Dusk: crickets, quiet room tone.'),
     direction: P[4].artDirection,
   },
 ]
@@ -325,7 +326,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     },
     works: OPENING.works,
     video: OPENING.footage,
-    ambience: noSound('Desert wind at dawn.'),
+    ambience: synth('Desert wind and birds at dawn.'),
     camera: 'A slow push towards each work across the forty seconds; still in reduced motion.',
     typography: 'Three title cards in the open dark; the BECOMING title last.',
     transition: T,
@@ -336,7 +337,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     music: noMusic('the Awakening'),
     works: ['color'],
     video: noFootage('None planned.'),
-    ambience: noSound('None planned.'),
+    ambience: synth('A gallery hush.'),
     camera: 'Rest, with parallax that follows the visitor.',
     typography: 'A masked display title; a single line of intro.',
     transition: T,
@@ -347,7 +348,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     music: noMusic('the Prologue'),
     works: [],
     video: noFootage('None planned.'),
-    ambience: noSound('None planned.'),
+    ambience: synth('A gallery hush.'),
     camera: 'Steered by the visitor through dimensional words.',
     typography: 'Words set in space.',
     transition: T,
@@ -358,22 +359,22 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     music: noMusic('Chapter II (or one per environment)'),
     works: [],
     video: noFootage('Per environment — see ENVIRONMENTS.'),
-    ambience: noSound('Per environment — see ENVIRONMENTS.'),
+    ambience: synth('Per environment — see ENVIRONMENTS.'),
     camera: 'Per environment: a camera move inside one room, never a cut.',
     typography: 'Per environment: chapel, bedroom, hymn, shore, stage, echo.',
     transition: T,
     preload: ['create'],
   },
-  create: { id: 'create', music: noMusic('I create'), works: ['color'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
-  listen: { id: 'listen', music: noMusic('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
-  explore: { id: 'explore', music: noMusic('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: noMusic('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: noSound('None planned.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  create: { id: 'create', music: noMusic('I create'), works: ['color'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: noMusic('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  explore: { id: 'explore', music: noMusic('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  believe: { id: 'believe', music: noMusic('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
     music: noMusic('Still becoming'),
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
-    ambience: noSound('None planned.'),
+    ambience: synth('A gallery hush.'),
     camera: 'The story works, then a sideways walk along four bays of the collection.',
     typography: 'A closing line; quiet captions in the viewer.',
     transition: T,

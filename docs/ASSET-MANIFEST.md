@@ -10,43 +10,43 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
-| film | **ready** — Kazukii, “Rythm core trap” | missing | missing | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
-| awakening | missing — A Kazukii track for the Awakening: to be chosen and supplied by the artist. | missing | missing | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
-| prologue | missing — A Kazukii track for the Prologue: to be chosen and supplied by the artist. | missing | missing |  | Steered by the visitor through dimensional words. | Words set in space. |
-| beginning | missing — A Kazukii track for Chapter II (or one per environment): to be chosen and supplied by the artist. | missing | missing |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
-| create | missing — A Kazukii track for I create: to be chosen and supplied by the artist. | missing | missing | color | Orbit around the work by drag. | Editorial copy beside the work. |
-| listen | missing — A Kazukii track for I listen: to be chosen and supplied by the artist. | missing | missing | ink | Rest. | Editorial copy beside the work. |
-| explore | missing — A Kazukii track for I explore: to be chosen and supplied by the artist. | missing | missing | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
-| believe | missing — A Kazukii track for I believe: to be chosen and supplied by the artist. | missing | missing | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
-| becoming | missing — A Kazukii track for Still becoming: to be chosen and supplied by the artist. | missing | missing | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
+| film | **ready** — Kazukii, “Rythm core trap” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
+| awakening | missing — A Kazukii track for the Awakening: to be chosen and supplied by the artist. | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
+| prologue | missing — A Kazukii track for the Prologue: to be chosen and supplied by the artist. | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
+| beginning | missing — A Kazukii track for Chapter II (or one per environment): to be chosen and supplied by the artist. | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
+| create | missing — A Kazukii track for I create: to be chosen and supplied by the artist. | missing | proposed | color | Orbit around the work by drag. | Editorial copy beside the work. |
+| listen | missing — A Kazukii track for I listen: to be chosen and supplied by the artist. | missing | proposed | ink | Rest. | Editorial copy beside the work. |
+| explore | missing — A Kazukii track for I explore: to be chosen and supplied by the artist. | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
+| believe | missing — A Kazukii track for I believe: to be chosen and supplied by the artist. | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
+| becoming | missing — A Kazukii track for Still becoming: to be chosen and supplied by the artist. | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
 
 - **film**: `audio/kazukii-rythm-core-trap.mp4` — The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
-## The opening (40 s)
+## The opening (44 s)
 
 | Movement | Seconds | Picture | Card |
 | --- | --- | --- | --- |
-| Silence | 0–4 | Darkness. A first warmth gathers low in the frame. | — |
-| The Arizona landscape | 4–17 | The artist's three Arizona desert paintings, one after another, each in a dawn light read from its own colours. Paintings, never presented as footage. | Niels Nielsen |
-| Landscape into pigment | 17–25 | The last desert painting gives way as pigment: the paint of one work flows into the paint of the next. | An interactive autobiography |
-| The work emerges | 25–34 | The colour portrait, settled and untouched, alive in the light of its own magenta and yellow. | — |
-| BECOMING | 34–40 | The title, then the exhibition opens on the same work. | BECOMING |
+| Silence | 0–4 | Darkness: the desert before first light. | — |
+| The living Arizona landscape | 4–14.6 | Dawn over the desert, a designed 3D set built in code: red-rock buttes in strata, saguaros and brush, a hawk turning, dust in the first sun; the camera glides low towards the rock as the sun comes up. Staged, never presented as footage. | Niels Nielsen |
+| Landscape into pigment | 14.6–30.5 | The living desert pours as pigment into the artist's three Arizona paintings, one after another; the last gives way to the colour portrait as paint. | An interactive autobiography |
+| The work emerges | 30.5–38 | The colour portrait, settled and alive in the light of its own magenta and yellow. | — |
+| BECOMING | 38–44 | The title, then the exhibition opens on the same work. | BECOMING |
 
-Footage slot: **missing** — The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement; the paintings remain for the pigment passage.
+Footage slot: **missing** — The artist's own Arizona landscape footage. When supplied (FILM.sources), it plays through Silence and the Landscape movement in place of the designed desert; the paintings remain for the pigment passage.
 
 ## Chapter II — six environments
 
 | # | Environment | Heading | Passages (paragraphs of chapter-02.json) | World | Type | Video | Ambience |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | The pastor’s son | A world shaped by faith (package) | card, 0, 1, 2 | A quiet church interior suggested by light alone: three tall arched windows laid across a warm wall, the morning moving slowly through them. | chapel | missing — Church interior: the artist’s own footage or photographs, if they exist. Never substitute stock, generated or reconstructed childhood footage. | missing |
-| 2 | Six years old | The first six strings (package) | card, 3, 4, 5, 6+7 | A bedroom window. Its light crosses the wall as the afternoon passes; six strings appear across the room and can be played. | bedroom | missing — Guitar, strings and wood in a child’s room: authentic or licensed media only. Never substitute stock, generated or reconstructed childhood footage. | missing |
-| 3 | Music and faith | Where two important parts of my life came together (excerpt) | 8, 9 | The church light returns, and the strings hang in it: the two worlds in one room. The strings sound when touched. | hymn | missing — Worship music at his father’s church. Never substitute stock, generated or reconstructed childhood footage. | missing |
-| 4 | Somewhere by the ocean | Days without an ending (package) | card, 10, 11, 12+13 | The room opens to the water: a soft horizon below, and window light sliding past along the wall like the view from a moving bus. | shore | missing — Coastal bus-window view, open ocean, surf. Never substitute stock, generated or reconstructed childhood footage. | missing |
-| 5 | The first stage | When passion became purpose (package) | card, 14, 15+16, 17+18, 19 | The room goes dark. A single stage light from above; the strings lit beneath it. | stage | missing — Stage light and guitar performance — never a fabricated historical concert. Never substitute stock, generated or reconstructed childhood footage. | missing |
-| 6 | The boy within | The boy within (package) | card, 20, 21+22, 23, 24+25, 26+27+28 | The bedroom window again, in the low sun of late day, and the strings, still. At the last words the light settles towards the next chapter. | echo | missing — Intimate guitar detail and stillness. Never substitute stock, generated or reconstructed childhood footage. | missing |
+| 1 | The pastor’s son | A world shaped by faith (package) | card, 0, 1, 2 | A designed chapel built in code: a nave of pews, a plain wooden cross and candles at the altar, morning light through stained-glass lancets, dust turning in the beams. | chapel | missing — Church interior: the artist’s own footage or photographs, if they exist. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 2 | Six years old | The first six strings (package) | card, 3, 4, 5, 6+7 | A designed bedroom built in code: a window with moving curtains and leaves outside, the afternoon sun crossing the floor, a guitar leaning on the bed; six strings appear and can be played. | bedroom | missing — Guitar, strings and wood in a child’s room: authentic or licensed media only. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 3 | Music and faith | Where two important parts of my life came together (excerpt) | 8, 9 | The designed chapel again, with a guitar on a stand, a microphone and a music stand at the altar in a spotlight; the strings hang in the church light and sound when touched. | hymn | missing — Worship music at his father’s church. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 4 | Somewhere by the ocean | Days without an ending (package) | card, 10, 11, 12+13 | A designed shore built in code: sunset over moving water, a bus on the coast road above the beach, surfboards in the sand and a surfer crossing the swell. | shore | missing — Coastal bus-window view, open ocean, surf. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 5 | The first stage | When passion became purpose (package) | card, 14, 15+16, 17+18, 19 | A designed first stage built in code: amps, drums, a microphone in a white spot, coloured truss lights sweeping with the sound through haze over a crowd in silhouette. | stage | missing — Stage light and guitar performance — never a fabricated historical concert. Never substitute stock, generated or reconstructed childhood footage. | proposed |
+| 6 | The boy within | The boy within (package) | card, 20, 21+22, 23, 24+25, 26+27+28 | The designed bedroom again at dusk: low light, the strings still, the colours of the colour portrait rising from the guitar towards the window. | echo | missing — Intimate guitar detail and stillness. Never substitute stock, generated or reconstructed childhood footage. | proposed |
 
 26 director beats; every paragraph appears once, in order. Deep links: `#beginning-1` … `#beginning-26`.
 

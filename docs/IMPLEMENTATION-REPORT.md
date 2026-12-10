@@ -380,3 +380,26 @@ Validation (headless Chromium, SwiftShader):
 - Clip: `docs/qa/evidence/works-alive.mp4`, recorded with the DEV clock hold `window.__lifeTime`.
 
 Limitations: the motion comes only from each work's pixels (warps and light), so nothing new is drawn. The recipes are a first pass for the artist's review, work by work.
+
+## E. The missing visuals from the brief (artist's direction, 2026-12-10)
+
+"We're missing some major visuals based on the brief." The artist chose all
+four gaps, built as **designed 3D sets in code** — staged environments, never
+photographs, footage or generated imagery, and labelled as such.
+
+| Part | Where |
+|---|---|
+| Chapter II's six worlds: chapel (morning light through stained glass, dust in the beams), the bedroom (an afternoon passing across the floor, curtains, a guitar against the bed), the hymn (guitar on a stand at the altar), the shore (sunset water, a bus on the coast road, surfboards, a surfer), the first stage (truss lights sweeping with the audio, a crowd), dusk (pigment rising from the guitar to the window). Each crossfades through a dip; the six strings follow the camera | `src/gl/sets/*`, `src/gl/scenes/Beginning.tsx` |
+| The living Arizona opening (44 s): a designed desert at dawn — buttes, saguaros, brush, a hawk, dust — that the pigment transition carries into the three Arizona paintings, then the colour portrait | `src/gl/sets/Desert.ts`, `src/gl/scenes/Film.tsx`, `content/manifest.ts` OPENING |
+| Depth in every gallery chapter: a foreground bokeh layer and a mid-air dust layer with camera parallax; both are masked out of every work's rect, so nothing crosses the art | `src/gl/Depth.tsx`, `src/gl/Stage.tsx` |
+| Environmental sound, synthesised in the browser and crossfaded by scene: desert wind and birds, chapel room tone, bedroom afternoon, shore waves, stage crowd, dusk crickets; a gallery hush elsewhere. Separate from the music, which is unchanged | `src/audio/ambience.ts`, `src/audio/engine.ts` |
+
+Validation (headless Chromium, SwiftShader):
+- All six worlds render at 1440×900 and 390×844, and the text stays legible over them (light ink, scrim, shadow). All 34 Chapter II paragraphs are present, and paced reading still advances.
+- Opening: the phases and cards are correct, the desert hands over to the paintings, it advances to Awakening on its own, and there are no errors.
+- Ambience follows the scenes (desert → chapel / bedroom / chapel / shore / stage / dusk → gallery) with the opening's Kazukii track still playing.
+- Fidelity with life off is unchanged from §D (flat-area error 0.43–0.52/255). Build, lint and type-check pass.
+
+Limitations: these are designed environments, not the artist's memories made
+visible; real photographs, recordings or Arizona footage from the artist would
+replace or join them. No frame-rate claims (no real GPU here).

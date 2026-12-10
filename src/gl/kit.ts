@@ -333,6 +333,7 @@ export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: str
       }
     },
   }
+  group.userData.mount = mount
   return mount
 }
 

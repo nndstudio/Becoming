@@ -371,7 +371,7 @@
   opacity: 1;
 }
 .is-gl [data-phase='silence'] .film-arizona .label,
-.is-gl [data-phase='pigment'] .film-arizona .label,
+.is-gl [data-phase='landscape'] .film-arizona .label,
 .is-gl [data-phase='emergence'] .film-arizona .label,
 .is-gl [data-phase='title'] .film-arizona .label,
 .is-gl [data-phase='emergence'] .film-slate,
@@ -522,11 +522,32 @@
   letter-spacing: 0.01em;
   line-height: 1.7;
 }
-/* The first stage: light from above, the words in it. */
-.is-gl[data-env='stage'],
-.is-gl [data-env='stage'] {
-  --ink: #f1e5cc !important;
-  color: #f1e5cc;
+/* Chapter II's worlds are designed 3D sets (gl/sets): the words are light,
+   over a shade that keeps the left of the frame quiet for reading. */
+.is-gl[data-env],
+.is-gl [data-env] {
+  --ink: #f3ead8 !important;
+  color: #f3ead8;
+}
+.is-gl .ch-beginning::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(9, 6, 4, 0.8) 0%, rgba(9, 6, 4, 0.58) 32%, rgba(9, 6, 4, 0) 60%),
+    linear-gradient(0deg, rgba(9, 6, 4, 0.55) 0%, rgba(9, 6, 4, 0) 22%),
+    linear-gradient(180deg, rgba(9, 6, 4, 0.5) 0%, rgba(9, 6, 4, 0) 18%);
+}
+.is-gl .ch-beginning .passage,
+.is-gl .ch-beginning .env-head,
+.is-gl .ch-beginning .ch2-head {
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45);
+}
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .ch-beginning::before {
+    background: linear-gradient(180deg, rgba(9, 6, 4, 0.78) 0%, rgba(9, 6, 4, 0.6) 50%, rgba(9, 6, 4, 0.15) 78%, rgba(9, 6, 4, 0.5) 100%);
+  }
 }
 .env-stage .passage p.is-statement {
   font-family: var(--font-grotesk);

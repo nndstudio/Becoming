@@ -18,6 +18,7 @@ import { Listen } from './scenes/Listen'
 import { Explore } from './scenes/Explore'
 import { Believe } from './scenes/Believe'
 import { Becoming } from './scenes/Becoming'
+import { Depth } from './Depth'
 
 export interface SceneProps {
   index: number
@@ -38,6 +39,8 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   becoming: Becoming,
 }
 
+const NO_DEPTH = new Set(['film', 'beginning'])
+
 /** Scenes register here; the compositor renders whichever the director needs. */
 const registry: ({ scene: THREE.Scene; camera: THREE.PerspectiveCamera } | undefined)[] = []
 if (import.meta.env.DEV) (window as unknown as { __scenes: unknown }).__scenes = registry
@@ -55,7 +58,17 @@ function SceneHost({ index, reduced }: { index: number; reduced: boolean }) {
     return () => void (registry[index] = undefined)
   }, [index, scene, camera])
   const Scene = SCENES[CHAPTERS[index].id]
-  return createPortal(<Scene index={index} camera={camera} reduced={reduced} />, scene, { camera })
+  // The gallery chapters get the shared depth layers; the opening and
+  // Chapter II have their own designed sets.
+  const depth = !NO_DEPTH.has(CHAPTERS[index].id)
+  return createPortal(
+    <>
+      <Scene index={index} camera={camera} reduced={reduced} />
+      {depth && <Depth index={index} camera={camera} reduced={reduced} />}
+    </>,
+    scene,
+    { camera },
+  )
 }
 
 /**
