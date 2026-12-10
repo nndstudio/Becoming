@@ -42,6 +42,10 @@ MOTION.ink = ready('Meta AI, 2026-12-10', 'ink')
 MOTION.ornament = ready('ChatGPT, 2026-12-10', 'ornament')
 // nirvana: the artist's ChatGPT animation (paper_birds), 1080x1620, used as is.
 MOTION.nirvana = ready('ChatGPT, 2026-12-10', 'nirvana')
+// king: the artist's ChatGPT animation (jesus_is_king) came ~5% zoomed in; it is
+// scaled 94.8% and set into the work's own still at (0, 22) with feathered edges,
+// so the poster's full frame and border stay exactly as painted.
+MOTION.king = ready('ChatGPT, 2026-12-10', 'king')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
