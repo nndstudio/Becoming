@@ -512,3 +512,59 @@ body {
     white-space: nowrap;
   }
 }
+
+/* ---------- The way into the gallery ---------------------------------------- */
+/* Always in the masthead, in the chapter's accent: one tap to the collection. */
+.masthead .gallery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: var(--accent, #e7137d);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.masthead .gallery-link::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 4px 4px no-repeat,
+    linear-gradient(currentColor 0 0) 6px 0 / 4px 4px no-repeat,
+    linear-gradient(currentColor 0 0) 0 6px / 4px 4px no-repeat,
+    linear-gradient(currentColor 0 0) 6px 6px / 4px 4px no-repeat;
+}
+.masthead .gallery-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+/* The bays' own navigation: large and plain on every screen. */
+.is-gl .ch-becoming .bays-nav button {
+  font-size: var(--t-nav);
+  padding: 8px 2px;
+}
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .ch-becoming .bays-nav {
+    left: 5vw;
+    right: 5vw;
+    bottom: 14vh;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-aspect-ratio: 85/100) {
+  /* Phones: the controls take two rows, the gallery first. */
+  .masthead {
+    align-items: flex-start;
+  }
+  .masthead div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 8px;
+    column-gap: 6px;
+  }
+}

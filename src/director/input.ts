@@ -135,6 +135,8 @@ export function hashOf(index: number, beat: number) {
 
 /** Chapter (and movement) requested by the URL, if any. */
 export function initialChapter() {
+  // #gallery: straight to the first bay of the collection.
+  if (location.hash === '#gallery') return { index: CHAPTERS.findIndex((c) => c.id === 'becoming'), beat: 1 }
   const m = /^([a-z]+)(?:-(\d+))?$/.exec(location.hash.slice(1))
   if (!m) return null
   const index = CHAPTERS.findIndex((c) => c.id === m[1])

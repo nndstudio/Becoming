@@ -434,6 +434,18 @@ function App() {
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div>
+          <a
+            className="gallery-link"
+            href="#gallery"
+            onClick={(e) => {
+              e.preventDefault()
+              if (!gl) return document.querySelector('.collection')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+              if (director.to === CHAPTER_INDEX.becoming) setBeat(Math.max(1, director.beat))
+              else go(CHAPTER_INDEX.becoming, { beat: 1 })
+            }}
+          >
+            Gallery
+          </a>
           <button data-sound-control="" onClick={() => (sound.enabled ? sound.disable() : void sound.enable())} aria-pressed={sound.enabled} title="Turn the music and the scene sounds on or off">
             Sound {sound.enabled ? 'on' : 'off'}
           </button>

@@ -72,11 +72,17 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [P, ...textures])
 
-  const deferred = useDeferredTextures(BAY_IDS, (i, t) => {
-    set.collection[i].setTexture(t)
-    set.collection[i].group.visible = true
-    stage.awakeUntil = performance.now() + 1500
-  })
+  const deferred = useDeferredTextures(
+    BAY_IDS,
+    (i, t) => {
+      set.collection[i].setTexture(t)
+      set.collection[i].group.visible = true
+      stage.awakeUntil = performance.now() + 1500
+    },
+    (i) => (set.collection[i].group.visible = false),
+  )
+  // Which bays to hold on the GPU: the one in view and its neighbours.
+  const want = useMemo(() => ({ key: '', set: new Set<number>() }), [])
 
   const shot: Shot = useMemo(() => ({ ...base, pos: base.pos.clone(), target: base.target.clone() }), [])
   const p = useMemo(() => new THREE.Vector3(), [])
@@ -87,7 +93,22 @@ export function Becoming({ index, camera, reduced }: SceneProps) {
 
   useFrame((state, dt) => {
     // Start fetching the collection a chapter or two ahead of arrival.
-    if (director.to >= index - 2) deferred.load()
+    {
+      const near = director.to >= index - 2
+      const at = director.to === index ? Math.max(0, director.beat - 1) : 0
+      const key = near ? `${at}` : 'none'
+      if (key !== want.key) {
+        want.key = key
+        want.set.clear()
+        if (near)
+          COLLECTION_BAYS.forEach((ids, b) => {
+            if (Math.abs(b - at) > 1) return
+            const start = COLLECTION_BAYS.slice(0, b).reduce((a, x) => a + x.length, 0)
+            ids.forEach((_, j) => want.set.add(start + j))
+          })
+        deferred.ensure(want.set)
+      }
+    }
     const ph = phaseOf(index)
     if (!ph.live) {
       pan.init = false

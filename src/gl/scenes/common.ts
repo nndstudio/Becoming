@@ -52,19 +52,55 @@ export const restDepth = (shot: Shot) => shot.pos.distanceTo(shot.target)
 
 /**
  * Textures that load in the background, without suspending the stage: for
- * works that are not needed at first paint. `load()` starts the requests
- * (once); `onLoad` receives each texture, configured, as it arrives.
+ * works that are not needed at first paint (the collection). `ensure(set)`
+ * keeps exactly those indices on the GPU: it loads what is missing and frees
+ * the rest, so a phone never holds all 37 works at once. Each image is drawn
+ * no larger than the screen can show it in the gallery (the whole original is
+ * still what the viewer dialog opens). `onLoad` receives each texture,
+ * configured, as it arrives; `onUnload` when it is freed.
  */
-export function useDeferredTextures(ids: readonly ArtworkId[], onLoad: (i: number, t: THREE.Texture) => void) {
+export function useDeferredTextures(ids: readonly ArtworkId[], onLoad: (i: number, t: THREE.Texture) => void, onUnload?: (i: number) => void) {
   const gl = useThree((s) => s.gl)
   return useMemo(() => {
-    let started = false
-    const loader = new THREE.TextureLoader()
+    const held = new Map<number, THREE.Texture | null>()
+    const cap = () => {
+      const px = Math.ceil(window.innerHeight * Math.min(2, window.devicePixelRatio || 1) * 0.62)
+      return Math.min(gl.capabilities.maxTextureSize, Math.max(640, Math.min(2048, px)))
+    }
+    const load = (i: number) => {
+      held.set(i, null)
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => {
+        if (!held.has(i) || held.get(i)) return // freed while loading
+        const c = cap()
+        const k = Math.min(1, c / Math.max(img.naturalWidth, img.naturalHeight))
+        let t: THREE.Texture
+        if (k < 1) {
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * k))
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * k))
+          const ctx = canvas.getContext('2d')!
+          ctx.imageSmoothingQuality = 'high'
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+          t = new THREE.CanvasTexture(canvas)
+        } else t = new THREE.Texture(img)
+        held.set(i, t)
+        onLoad(i, configureTexture(t, gl))
+      }
+      img.src = ART_BASE + ARTWORKS[ids[i]].file
+    }
     return {
-      load() {
-        if (started) return
-        started = true
-        ids.forEach((id, i) => loader.load(ART_BASE + ARTWORKS[id].file, (t) => onLoad(i, configureTexture(t, gl))))
+      ensure(want: Set<number>) {
+        want.forEach((i) => held.has(i) || load(i))
+        held.forEach((t, i) => {
+          if (want.has(i)) return
+          held.delete(i)
+          if (t) {
+            t.dispose()
+            onUnload?.(i)
+          }
+        })
       },
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

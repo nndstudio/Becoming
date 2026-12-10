@@ -228,6 +228,8 @@ export function createLiving(art: ArtworkId, k: number): Living {
       g.rotateX(-look.y * 0.1 * lean)
       g.rotateZ(rz)
       g.scale.set(sx, 1, 1)
+      // Not yet arrived (or long gone): out of sight, never peeking into another bay.
+      if (e <= 0.002) g.scale.setScalar(1e-4)
       g.updateMatrixWorld()
 
       // The aura and the pigment, sized from the work.

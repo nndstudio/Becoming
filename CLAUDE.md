@@ -205,6 +205,9 @@ the real projected work.
   `lookAt` (PerspectiveCamera), or it faces away and is backface-culled.
 - Works that are not needed at first paint (the collection) load with
   `useDeferredTextures`, never `useTexture` (which suspends the whole stage).
+  `ensure()` holds only the bay in view and its neighbours on the GPU, each
+  drawn no larger than the screen needs (all 37 at once is ~210 MB, which
+  phones cannot hold).
 - DEV handles: `window.__director` (go, next, prev, setBeat, setPaused, pose,
   release), `__scenes`, `__rects`, `__audio`, `__film`, `__manifest`.
 - Chapter II text is never shown behind a "Read more": each passage is a
@@ -223,7 +226,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#becoming-<1–5>` (2–5 are the collection bays). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#becoming-<1–5>` (2–5 are the collection bays), `#gallery` (the first bay; also the masthead's Gallery button). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base
