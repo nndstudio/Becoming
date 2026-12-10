@@ -128,7 +128,13 @@ class AudioEngine {
     this.sceneIndex = index
     const music = sceneMusic(index)
     const src = music ? BASE + music.src : null
-    if (!this.ctx || !this.bus || !this.enabled || src === this.sceneSrc) return
+    if (!this.ctx || !this.bus || !this.enabled) return
+    if (src === this.sceneSrc) {
+      // The same track carries on across scenes; only the opening re-syncs to its clock.
+      const s = src ? this.scenes.get(src) : null
+      if (s && CHAPTERS[index]?.id === 'film' && Math.abs(s.el.currentTime - film.seconds()) > 0.3) s.el.currentTime = film.seconds()
+      return
+    }
     const now = this.ctx.currentTime
     for (const [key, s] of this.scenes) {
       if (key === src) continue

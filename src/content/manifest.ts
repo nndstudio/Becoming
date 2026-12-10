@@ -295,7 +295,22 @@ export interface MusicSlot extends MediaSlot {
 }
 
 const KAZUKII = 'Kazukii'
-const noMusic = (scene: string): MusicSlot => ({ src: null, status: 'missing', artist: KAZUKII, title: '', from: 0, loop: true, note: `A Kazukii track for ${scene}: to be chosen and supplied by the artist.` })
+/** The artist's own track, the only one supplied so far (2026-12-09). */
+const RYTHM_CORE_TRAP: MusicSlot = {
+  src: 'audio/kazukii-rythm-core-trap.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'Rythm core trap',
+  from: 0,
+  loop: true,
+  note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.',
+}
+/**
+ * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
+ * track is supplied, the opening's track carries on through the scene, one
+ * continuous loop. Swap in the scene's real track when it arrives.
+ */
+const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.` })
 
 export interface SceneRecord {
   id: ChapterId
@@ -315,15 +330,7 @@ const T = { duration: 2.6, reduced: 0.55, kind: 'Ink: the next scene spreads fro
 export const SCENES: Record<ChapterId, SceneRecord> = {
   film: {
     id: 'film',
-    music: {
-      src: 'audio/kazukii-rythm-core-trap.mp4',
-      status: 'ready',
-      artist: KAZUKII,
-      title: 'Rythm core trap',
-      from: 0,
-      loop: false,
-      note: 'The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.',
-    },
+    music: RYTHM_CORE_TRAP,
     works: OPENING.works,
     video: OPENING.footage,
     ambience: synth('Desert wind and birds at dawn.'),
@@ -334,7 +341,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   awakening: {
     id: 'awakening',
-    music: noMusic('the Awakening'),
+    music: carryOn('the Awakening'),
     works: ['color'],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -345,7 +352,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   prologue: {
     id: 'prologue',
-    music: noMusic('the Prologue'),
+    music: carryOn('the Prologue'),
     works: [],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -356,7 +363,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   beginning: {
     id: 'beginning',
-    music: noMusic('Chapter II (or one per environment)'),
+    music: carryOn('Chapter II (or one per environment)'),
     works: [],
     video: noFootage('Per environment — see ENVIRONMENTS.'),
     ambience: synth('Per environment — see ENVIRONMENTS.'),
@@ -365,13 +372,13 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['create'],
   },
-  create: { id: 'create', music: noMusic('I create'), works: ['color'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
-  listen: { id: 'listen', music: noMusic('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
-  explore: { id: 'explore', music: noMusic('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: noMusic('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  create: { id: 'create', music: carryOn('I create'), works: ['color'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: carryOn('I listen'), works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  explore: { id: 'explore', music: carryOn('I explore'), works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  believe: { id: 'believe', music: carryOn('I believe'), works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
-    music: noMusic('Still becoming'),
+    music: carryOn('Still becoming'),
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),

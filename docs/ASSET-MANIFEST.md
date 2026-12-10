@@ -11,18 +11,26 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
 | film | **ready** — Kazukii, “Rythm core trap” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
-| awakening | missing — A Kazukii track for the Awakening: to be chosen and supplied by the artist. | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
-| prologue | missing — A Kazukii track for the Prologue: to be chosen and supplied by the artist. | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
-| beginning | missing — A Kazukii track for Chapter II (or one per environment): to be chosen and supplied by the artist. | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
-| create | missing — A Kazukii track for I create: to be chosen and supplied by the artist. | missing | proposed | color | Orbit around the work by drag. | Editorial copy beside the work. |
-| listen | missing — A Kazukii track for I listen: to be chosen and supplied by the artist. | missing | proposed | ink | Rest. | Editorial copy beside the work. |
-| explore | missing — A Kazukii track for I explore: to be chosen and supplied by the artist. | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
-| believe | missing — A Kazukii track for I believe: to be chosen and supplied by the artist. | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
-| becoming | missing — A Kazukii track for Still becoming: to be chosen and supplied by the artist. | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
+| awakening | **ready** — Kazukii, “Rythm core trap” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
+| prologue | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
+| beginning | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
+| create | **ready** — Kazukii, “Rythm core trap” | missing | proposed | color | Orbit around the work by drag. | Editorial copy beside the work. |
+| listen | **ready** — Kazukii, “Rythm core trap” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
+| explore | **ready** — Kazukii, “Rythm core trap” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
+| believe | **ready** — Kazukii, “Rythm core trap” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
+| becoming | **ready** — Kazukii, “Rythm core trap” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
 
 - **film**: `audio/kazukii-rythm-core-trap.mp4` — The artist’s own track (Launchpad export, 6 Aug 2026, 2:52; supplied 2026-12-09 for the opening, artist confirmed ownership). Audio stream copied from the upload unchanged (AAC 44.1 kHz stereo, audio-only MP4). Title as the file names it, pending confirmation.
+- **awakening**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Awakening: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **prologue**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Prologue: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **create**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I create: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **listen**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I listen: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **explore**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I explore: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **believe**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for I believe: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
+- **becoming**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Still becoming: the opening's track carries on, uninterrupted, until the artist supplies this scene's own Kazukii track.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
 ## The opening (44 s)

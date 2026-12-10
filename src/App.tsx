@@ -119,7 +119,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         <h3>In the exhibition</h3>
         <p>
           {a.source
-            ? `Playing ${a.source}. Each scene has its own music; it changes as the film moves on.`
+            ? `Playing ${a.source}, the artist’s own track. It carries through every scene until each scene’s own Kazukii track arrives.`
             : a.enabled
               ? 'This scene’s Kazukii track has not been supplied yet. The strings sound when you touch them.'
               : 'Turn sound on for Kazukii’s music: each scene has its own track (the opening’s is here; the others are still to come).'}
