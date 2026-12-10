@@ -90,7 +90,15 @@ const CORE_ARTWORKS = {
 
 /** Every work the stage can hang: the four story works, the collection, the Arizona paintings. */
 export const ARTWORKS = { ...CORE_ARTWORKS, ...COLLECTION, ...ARIZONA }
-export const COLLECTION_IDS = Object.keys(COLLECTION) as (keyof typeof COLLECTION)[]
+/**
+ * Works held back from the gallery until a clean file is supplied. n09 (the
+ * cracked skull with the flame): the site's web copy carries cut-out damage
+ * (grey blocks, white squares and coloured specks around every shape), which
+ * read as pixelation on screen (the artist, 2026-12-10: "it looks
+ * pixelated … not looking good").
+ */
+export const HELD_BACK: readonly string[] = ['n09']
+export const COLLECTION_IDS = (Object.keys(COLLECTION) as (keyof typeof COLLECTION)[]).filter((id) => !HELD_BACK.includes(id))
 export const ARIZONA_IDS = Object.keys(ARIZONA) as (keyof typeof ARIZONA)[]
 /**
  * The collection wall in "Still becoming" hangs in bays of a few works each,

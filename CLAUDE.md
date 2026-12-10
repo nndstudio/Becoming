@@ -203,6 +203,11 @@ the best interactive sites of 2026. Since then:
   there. Undo, Clear, Keep it (PNG with his credit and SHARE_URL; nothing
   leaves the browser otherwise). From the Menu, I create, the ink chapter
   and those works in the gallery.
+- **Held back: n09** (cracked skull with flame; `HELD_BACK` in
+  content/story.ts): the nnart.co web copy has cut-out damage (grey
+  blocks, white squares, coloured specks around every shape) that reads as
+  pixelation (the artist, 2026-12-10). Returns when the artist's clean file
+  replaces it. Checked: no other work has it.
 - **Not built: a live string shared between visitors.** The platform's
   live room admits only signed-in members of the owner's organization and
   invited guests, not public-link visitors; it needs the site's own
