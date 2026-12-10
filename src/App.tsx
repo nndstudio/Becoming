@@ -1,140 +1,70 @@
-import {
-  Fragment,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
-import {
-  ARIZONA_IDS,
-  ARTWORKS,
-  ART_BASE,
-  CHAPTERS,
-  CHAPTER_II,
-  CHAPTER_INDEX,
-  COLLECTION_IDS,
-  FILM,
-  SPOTIFY,
-  STUDIO_URL,
-  WORKS,
-  type ArtworkId,
-  type Chapter,
-} from "./content/story";
-import { detectCapabilities, prefersReducedMotion } from "./gl/capabilities";
-import { stage, QUALITY, type QualityTier } from "./gl/store";
-import {
-  director,
-  getVersion,
-  go,
-  next,
-  on,
-  prev,
-  setBeat,
-  setPaused,
-  subscribe,
-} from "./director/director";
-import {
-  CHAPTER_II_STEPS,
-  ENVIRONMENT_STARTS,
-  ENVIRONMENTS,
-  imagesOf,
-  OPENING,
-  openingMovement,
-  readingTime,
-  SCENES,
-} from "./content/manifest";
-import { PALETTES } from "./content/palettes";
-import { motionLine } from "./content/sequences";
-import { motionOf } from "./content/motion";
-import { bindInput, initialChapter } from "./director/input";
-import { audio } from "./audio/engine";
-import { DjPlayer } from "./DjPlayer";
-import { film } from "./film/film";
-import { useChapterText } from "./hooks/useChapterText";
-import { useFilmTitles } from "./hooks/useFilmTitles";
-import { Intro } from "./Intro";
-import { bindGlide, glide, glideTo, subscribeGlide } from "./director/glide";
-import "./App.css";
-import "./typography.css";
-import markUrl from "./assets/brand/nn-mark.webp";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type ArtworkId, type Chapter } from './content/story'
+import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
+import { stage, QUALITY, type QualityTier } from './gl/store'
+import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
+import { PALETTES } from './content/palettes'
+import { motionLine } from './content/sequences'
+import { motionOf } from './content/motion'
+import { bindInput, initialChapter } from './director/input'
+import { audio } from './audio/engine'
+import { DjPlayer } from './DjPlayer'
+import { film } from './film/film'
+import { useChapterText } from './hooks/useChapterText'
+import { useFilmTitles } from './hooks/useFilmTitles'
+import { Intro } from './Intro'
+import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
+import './App.css'
+import './typography.css'
+import markUrl from './assets/brand/nn-mark.webp'
 
 /** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
-const Mark = () => (
-  <span
-    className="nn-mark"
-    aria-hidden="true"
-    style={{ ["--mark" as string]: `url(${markUrl})` }}
-  />
-);
+const Mark = () => <span className="nn-mark" aria-hidden="true" style={{ ['--mark' as string]: `url(${markUrl})` }} />
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
-const Stage = lazy(() => import("./gl/Stage"));
-const LiveArt = lazy(() => import("./gl/LiveArt"));
+const Stage = lazy(() => import('./gl/Stage'))
+const LiveArt = lazy(() => import('./gl/LiveArt'))
 
-type Mode = "gl" | "editorial";
+type Mode = 'gl' | 'editorial'
 
 /** The second work of a story chapter, on its own beat. Titles as the site already gives them. */
-const SECOND: Partial<
-  Record<string, { art: ArtworkId; title: string; eyeline: string }>
-> = {
-  create: {
-    art: "nirvana",
-    title: "Colorful Nirvana",
-    eyeline: "Color / movement",
-  },
-  believe: {
-    art: "lion",
-    title: "A roaring lion, the Star of David at its chest",
-    eyeline: "Faith / devotion",
-  }, // a description, not a title
-};
+const SECOND: Partial<Record<string, { art: ArtworkId; title: string; eyeline: string }>> = {
+  create: { art: 'nirvana', title: 'Colorful Nirvana', eyeline: 'Color / movement' },
+  believe: { art: 'lion', title: 'A roaring lion, the Star of David at its chest', eyeline: 'Faith / devotion' }, // a description, not a title
+}
 
 /** The worlds where the guitar's strings can be played. */
-const STRUNG = ["six-years-old", "first-stage", "boy-within"];
+const STRUNG = ['six-years-old', 'first-stage', 'boy-within']
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n).padStart(2, '0')
 
 function palette(c: Chapter): CSSProperties {
-  return {
-    "--ink": c.palette.ink,
-    "--accent": c.palette.accent,
-    "--bg": c.palette.bg,
-  } as CSSProperties;
+  return { '--ink': c.palette.ink, '--accent': c.palette.accent, '--bg': c.palette.bg } as CSSProperties
 }
 
 /** Transition origin (viewport UV, y up) from an element on screen. */
 function originOf(el: Element | null) {
-  if (!el) return undefined;
-  const r = el.getBoundingClientRect();
-  return {
-    x: (r.left + r.width / 2) / innerWidth,
-    y: 1 - (r.top + r.height / 2) / innerHeight,
-  };
+  if (!el) return undefined
+  const r = el.getBoundingClientRect()
+  return { x: (r.left + r.width / 2) / innerWidth, y: 1 - (r.top + r.height / 2) / innerHeight }
 }
 
 function useDirector() {
-  useSyncExternalStore(subscribe, getVersion);
-  return director;
+  useSyncExternalStore(subscribe, getVersion)
+  return director
 }
 
 /** Which movement of the opening is on screen (polled from the film clock). */
 function useOpeningMovement(active: boolean) {
-  const [m, setM] = useState(0);
+  const [m, setM] = useState(0)
   useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(
-      () => setM(openingMovement(film.seconds())),
-      200,
-    );
-    return () => window.clearInterval(id);
-  }, [active]);
-  return m;
+    if (!active) return
+    const id = window.setInterval(() => setM(openingMovement(film.seconds())), 200)
+    return () => window.clearInterval(id)
+  }, [active])
+  return m
 }
 
 /**
@@ -142,81 +72,63 @@ function useOpeningMovement(active: boolean) {
  * a way to open it whole, and a hint that leaves once the visitor glides.
  * No numbers, no lists.
  */
-function GalleryUi({
-  current,
-  onOpen,
-}: {
-  current: boolean;
-  onOpen: (k: number, from: DOMRect) => void;
-}) {
-  const g = useSyncExternalStore(
-    subscribeGlide,
-    () => `${glide.index}|${glide.used}`,
-  );
-  const [k, used] = [Number(g.split("|")[0]), g.endsWith("true")];
-  const a = ARTWORKS[COLLECTION_IDS[k]];
+function GalleryUi({ current, onOpen }: { current: boolean; onOpen: (k: number, from: DOMRect) => void }) {
+  const g = useSyncExternalStore(subscribeGlide, () => `${glide.index}|${glide.used}`)
+  const [k, used] = [Number(g.split('|')[0]), g.endsWith('true')]
+  const a = ARTWORKS[COLLECTION_IDS[k]]
   // The work hangs right on even pages, left on odd ones (gl/scenes/Gallery.tsx); the words take the other side.
-  const side = k % 2 ? "is-right" : "is-left";
+  const side = k % 2 ? 'is-right' : 'is-left'
   // The words travel with their page and fade as it leaves.
-  const words = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!current) return;
-    let raf = 0;
+    if (!current) return
+    let raf = 0
     const frame = () => {
-      raf = requestAnimationFrame(frame);
-      const el = words.current;
-      if (!el) return;
-      const d = glide.x - glide.index;
-      el.style.transform = `translateX(${(-d * 100).toFixed(2)}vw)`;
-      el.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 2.2));
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [current]);
+      raf = requestAnimationFrame(frame)
+      const el = words.current
+      if (!el) return
+      const d = glide.x - glide.index
+      el.style.transform = `translateX(${(-d * 100).toFixed(2)}vw)`
+      el.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 2.2))
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [current])
   return (
-    <div
-      className={`gallery-ui ${side}${current ? " is-current" : ""}`}
-      inert={!current ? true : undefined}
-    >
+    <div className={`gallery-ui ${side}${current ? ' is-current' : ''}`} inert={!current ? true : undefined}>
       <div ref={words} className="gallery-page">
         <div key={k} className="gallery-caption" aria-live="polite">
           <p className="gallery-artist">Niels Nielsen · From the studio</p>
           <p className="gallery-alt">{a.alt}</p>
           <span className="gallery-rule" aria-hidden="true" />
-          <button
-            className="gallery-open"
-            onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}
-          >
+          <button className="gallery-open" onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}>
             View the whole work <span aria-hidden="true">↗</span>
           </button>
         </div>
       </div>
-      <p className={`gallery-hint${used ? " is-gone" : ""}`} aria-hidden="true">
+      <p className={`gallery-hint${used ? ' is-gone' : ''}`} aria-hidden="true">
         <span className="gallery-hint-line" />
         Scroll, drag or swipe
       </p>
     </div>
-  );
+  )
 }
 
 /** The author's line breaks, kept. */
 const Lines = ({ text }: { text: string }) => (
   <>
-    {text.split("\n").map((l, j) => (
+    {text.split('\n').map((l, j) => (
       <Fragment key={j}>
         {j > 0 && <br />}
         {l}
       </Fragment>
     ))}
   </>
-);
+)
 
 function useAudioState() {
-  useSyncExternalStore(
-    audio.subscribe,
-    () => `${audio.enabled}|${audio.blocked}|${audio.source ?? ""}`,
-  );
-  return audio;
+  useSyncExternalStore(audio.subscribe, () => `${audio.enabled}|${audio.blocked}|${audio.source ?? ''}`)
+  return audio
 }
 
 /**
@@ -225,19 +137,12 @@ function useAudioState() {
  * every chapter. (Redesign, 2026-12-10: the artist found the controls cluttered.)
  */
 function ChapterReel() {
-  const d = useDirector();
-  const c = CHAPTERS[d.to];
-  const sub =
-    d.to === CHAPTER_INDEX.beginning
-      ? (d.beat + 1) / CHAPTER_II_STEPS.length
-      : 1;
-  const progress =
-    (d.to + (d.to === CHAPTER_INDEX.beginning ? sub : 1)) / CHAPTERS.length;
+  const d = useDirector()
+  const c = CHAPTERS[d.to]
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : 1
+  const progress = (d.to + (d.to === CHAPTER_INDEX.beginning ? sub : 1)) / CHAPTERS.length
   return (
-    <nav
-      className={`reel${d.busy ? " is-travelling" : ""}`}
-      aria-label="Progress"
-    >
+    <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
       <p className="reel-now" aria-hidden="true">
         <span className="reel-count">{pad(d.to + 1)}</span>
         <span className="reel-title" key={c.id}>
@@ -248,23 +153,15 @@ function ChapterReel() {
         <span style={{ transform: `scaleX(${progress})` }} />
       </span>
       <div className="reel-step">
-        <button
-          onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })}
-          disabled={d.to === 0}
-          aria-label="Previous chapter"
-        >
+        <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} disabled={d.to === 0} aria-label="Previous chapter">
           <span aria-hidden="true">↑</span>
         </button>
-        <button
-          onClick={() => next({ origin: { x: 0.8, y: 0.3 } })}
-          disabled={d.to === CHAPTERS.length - 1}
-          aria-label="Next chapter"
-        >
+        <button onClick={() => next({ origin: { x: 0.8, y: 0.3 } })} disabled={d.to === CHAPTERS.length - 1} aria-label="Next chapter">
           <span aria-hidden="true">↓</span>
         </button>
       </div>
     </nav>
-  );
+  )
 }
 
 /**
@@ -282,55 +179,43 @@ function Menu({
   openDj,
   openMusic,
 }: {
-  onClose: () => void;
-  gl: boolean;
-  motion: boolean;
-  setMotion: (f: (m: boolean) => boolean) => void;
-  toggleEdition: () => void;
-  canEdition: boolean;
-  openDj: () => void;
-  openMusic: () => void;
+  onClose: () => void
+  gl: boolean
+  motion: boolean
+  setMotion: (f: (m: boolean) => boolean) => void
+  toggleEdition: () => void
+  canEdition: boolean
+  openDj: () => void
+  openMusic: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const d = useDirector();
+  const ref = useRef<HTMLDialogElement>(null)
+  const d = useDirector()
   useLayoutEffect(() => {
-    const el = ref.current!;
-    const back = document.activeElement as HTMLElement | null;
-    el.showModal();
+    const el = ref.current!
+    const back = document.activeElement as HTMLElement | null
+    el.showModal()
     return () => {
-      el.close();
-      back?.focus?.();
-    };
-  }, []);
+      el.close()
+      back?.focus?.()
+    }
+  }, [])
   const goTo = (i: number, beat?: number) => (e: React.MouseEvent) => {
-    const origin = originOf(e.currentTarget);
-    onClose();
-    if (!gl)
-      return document
-        .getElementById(CHAPTERS[i].id)
-        ?.scrollIntoView({ behavior: motion ? "smooth" : "auto" });
-    if (i === d.to && beat !== undefined) setBeat(beat);
-    else go(i, { origin, beat });
-  };
+    const origin = originOf(e.currentTarget)
+    onClose()
+    if (!gl) return document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+    if (i === d.to && beat !== undefined) setBeat(beat)
+    else go(i, { origin, beat })
+  }
   return (
-    <dialog
-      ref={ref}
-      className="menu"
-      aria-label="Menu"
-      onCancel={(e) => (e.preventDefault(), onClose())}
-      onClick={(e) => e.target === ref.current && onClose()}
-    >
+    <dialog ref={ref} className="menu" aria-label="Menu" onCancel={(e) => (e.preventDefault(), onClose())} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="menu-inner">
         <button className="menu-close" onClick={onClose}>
           Close
         </button>
         <ol className="menu-chapters">
           {CHAPTERS.map((ch, i) => (
-            <li key={ch.id} style={{ ["--i" as string]: i }}>
-              <button
-                onClick={goTo(i)}
-                aria-current={i === d.to ? "step" : undefined}
-              >
+            <li key={ch.id} style={{ ['--i' as string]: i }}>
+              <button onClick={goTo(i)} aria-current={i === d.to ? 'step' : undefined}>
                 <span className="menu-n">{pad(i + 1)}</span>
                 <span className="menu-t">{ch.nav}</span>
               </button>
@@ -338,9 +223,7 @@ function Menu({
                 <ol className="menu-worlds">
                   {ENVIRONMENTS.map((e, k) => (
                     <li key={e.id}>
-                      <button onClick={goTo(i, ENVIRONMENT_STARTS[k])}>
-                        {e.name}
-                      </button>
+                      <button onClick={goTo(i, ENVIRONMENT_STARTS[k])}>{e.name}</button>
                     </li>
                   ))}
                 </ol>
@@ -352,15 +235,11 @@ function Menu({
           <a
             href="#gallery"
             onClick={(e) => {
-              e.preventDefault();
-              onClose();
-              if (!gl)
-                return document
-                  .querySelector(".collection")
-                  ?.scrollIntoView({ behavior: motion ? "smooth" : "auto" });
-              if (director.to === CHAPTER_INDEX.becoming)
-                setBeat(Math.max(1, director.beat));
-              else go(CHAPTER_INDEX.becoming, { beat: 1 });
+              e.preventDefault()
+              onClose()
+              if (!gl) return document.querySelector('.collection')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+              if (director.to === CHAPTER_INDEX.becoming) setBeat(Math.max(1, director.beat))
+              else go(CHAPTER_INDEX.becoming, { beat: 1 })
             }}
           >
             The collection
@@ -368,41 +247,32 @@ function Menu({
           <button data-sound-control="" onClick={() => (onClose(), openDj())}>
             NN DJ
           </button>
-          <button
-            data-sound-control=""
-            onClick={() => (onClose(), openMusic())}
-          >
+          <button data-sound-control="" onClick={() => (onClose(), openMusic())}>
             About the music
           </button>
           {gl && (
-            <button
-              onClick={() => setPaused(!d.paused)}
-              aria-pressed={d.paused}
-            >
-              {d.paused ? "Resume the story" : "Pause the story"}
+            <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
+              {d.paused ? 'Resume the story' : 'Pause the story'}
             </button>
           )}
           <button onClick={() => setMotion((m) => !m)} aria-pressed={!motion}>
-            Motion {motion ? "on" : "off"}
+            Motion {motion ? 'on' : 'off'}
           </button>
           {canEdition && (
-            <button
-              onClick={() => (onClose(), toggleEdition())}
-              aria-pressed={!gl}
-            >
-              {gl ? "Editorial edition" : "Exhibition"}
+            <button onClick={() => (onClose(), toggleEdition())} aria-pressed={!gl}>
+              {gl ? 'Editorial edition' : 'Exhibition'}
             </button>
           )}
           <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
       </div>
     </dialog>
-  );
+  )
 }
 
 function SoundPanel({ onClose }: { onClose: () => void }) {
-  const a = useAudioState();
-  const local = new URLSearchParams(location.search).get("audio") === "local";
+  const a = useAudioState()
+  const local = new URLSearchParams(location.search).get('audio') === 'local'
   return (
     <aside className="sound" aria-label="Sound">
       <div className="sound-head">
@@ -415,28 +285,23 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
           {a.source
             ? `Playing ${a.source}, the artist’s own music. Each scene has its track, crossfading as the film moves on.`
             : a.enabled
-              ? "This scene’s track by Niels Nielsen has not been supplied yet. The strings sound when you touch them."
-              : "Turn sound on for the music of Niels Nielsen: each scene has its own track."}
+              ? 'This scene’s track by Niels Nielsen has not been supplied yet. The strings sound when you touch them.'
+              : 'Turn sound on for the music of Niels Nielsen: each scene has its own track.'}
         </p>
-        <button
-          className="sound-toggle"
-          aria-pressed={a.enabled}
-          onClick={() => (a.enabled ? a.disable() : void a.enable())}
-        >
-          Sound {a.enabled ? "on" : "off"}
+        <button className="sound-toggle" aria-pressed={a.enabled} onClick={() => (a.enabled ? a.disable() : void a.enable())}>
+          Sound {a.enabled ? 'on' : 'off'}
         </button>
         {local && (
           <label className="sound-file">
-            Rehearse with a recording on this computer (it stays on this
-            computer)
+            Rehearse with a recording on this computer (it stays on this computer)
             <input
               type="file"
               accept="audio/*"
               onChange={async (e) => {
-                const f = e.currentTarget.files?.[0];
-                if (!f) return;
-                await a.enable();
-                a.loadLocalFile(f);
+                const f = e.currentTarget.files?.[0]
+                if (!f) return
+                await a.enable()
+                a.loadLocalFile(f)
               }}
             />
           </label>
@@ -454,7 +319,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         />
       </section>
     </aside>
-  );
+  )
 }
 
 /**
@@ -464,113 +329,67 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
  * collection; Escape closes and returns focus.
  */
 /** The enlarged work may show at up to twice its natural size (the artist asked for it large). */
-const VIEW_SCALE = 2;
+const VIEW_SCALE = 2
 
 /** The story's works, in story order, for the viewer opened from a chapter. */
-const STORY_VIEW: ArtworkId[] = WORKS.flatMap((w) =>
-  w.chapter === "create"
-    ? [w.art, "nirvana" as ArtworkId]
-    : w.chapter === "believe"
-      ? [w.art, "lion" as ArtworkId]
-      : [w.art],
-);
-type Viewing = { ids: readonly ArtworkId[]; k: number; from?: DOMRect };
-const EASE = "cubic-bezier(0.7, 0, 0.18, 1)";
+const STORY_VIEW: ArtworkId[] = WORKS.flatMap((w) => (w.chapter === 'create' ? [w.art, 'nirvana' as ArtworkId] : w.chapter === 'believe' ? [w.art, 'lion' as ArtworkId] : [w.art]))
+type Viewing = { ids: readonly ArtworkId[]; k: number; from?: DOMRect }
+const EASE = 'cubic-bezier(0.7, 0, 0.18, 1)'
 
-function Viewer({
-  ids,
-  index,
-  from,
-  onIndex,
-  onClose,
-  live,
-}: {
-  ids: readonly ArtworkId[];
-  index: number;
-  from?: DOMRect;
-  onIndex: (k: number) => void;
-  onClose: () => void;
-  live: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const art = useRef<HTMLDivElement>(null);
-  const first = useRef(index);
-  const closing = useRef(false);
-  const id = ids[index];
-  const a = ARTWORKS[id];
-  const n = ids.length;
+function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly ArtworkId[]; index: number; from?: DOMRect; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const art = useRef<HTMLDivElement>(null)
+  const first = useRef(index)
+  const closing = useRef(false)
+  const id = ids[index]
+  const a = ARTWORKS[id]
+  const n = ids.length
   /** The work flies between its place in the scene and the viewer (FLIP). */
   const fly = (out: boolean): Promise<unknown> => {
-    const el = art.current;
-    const d = ref.current;
-    if (!el || !d || prefersReducedMotion()) return Promise.resolve();
-    const r = el.getBoundingClientRect();
-    const fade = d.querySelectorAll(
-      ".viewer-veil, figcaption, .viewer-controls",
-    );
-    const back = !out || index === first.current;
-    const at =
-      from && back && r.width > 0
-        ? `translate(${from.left + from.width / 2 - (r.left + r.width / 2)}px, ${from.top + from.height / 2 - (r.top + r.height / 2)}px) scale(${from.width / r.width}, ${from.height / r.height})`
-        : "scale(0.94)";
-    const frames = [
-      { transform: at, opacity: from && back ? 1 : 0 },
-      { transform: "none", opacity: 1 },
-    ];
-    const o = {
-      duration: out ? 560 : 820,
-      easing: EASE,
-      fill: "both" as const,
-      direction: out ? ("reverse" as const) : ("normal" as const),
-    };
-    fade.forEach((f, i) =>
-      f.animate([{ opacity: 0 }, { opacity: 1 }], {
-        ...o,
-        duration: out ? 420 : 640,
-        delay: out ? 0 : i ? 380 : 0,
-      }),
-    );
-    return el.animate(frames, o).finished;
-  };
+    const el = art.current
+    const d = ref.current
+    if (!el || !d || prefersReducedMotion()) return Promise.resolve()
+    const r = el.getBoundingClientRect()
+    const fade = d.querySelectorAll('.viewer-veil, figcaption, .viewer-controls')
+    const back = !out || index === first.current
+    const at = from && back && r.width > 0
+      ? `translate(${from.left + from.width / 2 - (r.left + r.width / 2)}px, ${from.top + from.height / 2 - (r.top + r.height / 2)}px) scale(${from.width / r.width}, ${from.height / r.height})`
+      : 'scale(0.94)'
+    const frames = [{ transform: at, opacity: from && back ? 1 : 0 }, { transform: 'none', opacity: 1 }]
+    const o = { duration: out ? 560 : 820, easing: EASE, fill: 'both' as const, direction: out ? ('reverse' as const) : ('normal' as const) }
+    fade.forEach((f, i) => f.animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: out ? 420 : 640, delay: out ? 0 : i ? 380 : 0 }))
+    return el.animate(frames, o).finished
+  }
   const close = () => {
-    if (closing.current) return;
-    closing.current = true;
-    void fly(true).then(onClose, onClose);
-  };
+    if (closing.current) return
+    closing.current = true
+    void fly(true).then(onClose, onClose)
+  }
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const back = document.activeElement as HTMLElement | null;
-    el.showModal();
+    const el = ref.current
+    if (!el) return
+    const back = document.activeElement as HTMLElement | null
+    el.showModal()
     // Only on open: later works cross-fade in place.
-    void fly(false);
+    void fly(false)
     return () => {
-      el.close();
-      back?.focus();
-    };
+      el.close()
+      back?.focus()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [])
   return (
     <dialog
       ref={ref}
       className="viewer"
-      style={
-        {
-          "--work-a": PALETTES[id].colors[0],
-          "--work-b": PALETTES[id].colors[1],
-        } as CSSProperties
-      }
+      style={{ '--work-a': PALETTES[id].colors[0], '--work-b': PALETTES[id].colors[1] } as CSSProperties}
       data-own-keys=""
       aria-label={`Work ${index + 1} of ${n}`}
       onCancel={(e) => (e.preventDefault(), close())}
-      onClick={(e) =>
-        (e.target === e.currentTarget ||
-          (e.target as HTMLElement).classList.contains("viewer-veil")) &&
-        close()
-      }
+      onClick={(e) => (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('viewer-veil')) && close()}
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") onIndex((index + 1) % n);
-        if (e.key === "ArrowLeft") onIndex((index + n - 1) % n);
+        if (e.key === 'ArrowRight') onIndex((index + 1) % n)
+        if (e.key === 'ArrowLeft') onIndex((index + n - 1) % n)
       }}
     >
       <div className="viewer-veil" />
@@ -579,13 +398,7 @@ function Viewer({
           <img
             src={ART_BASE + a.file}
             alt={a.alt}
-            style={
-              {
-                "--nw": `${a.width * VIEW_SCALE}px`,
-                "--nh": `${a.height * VIEW_SCALE}px`,
-                "--ar": `${a.width / a.height}`,
-              } as CSSProperties
-            }
+            style={{ '--nw': `${a.width * VIEW_SCALE}px`, '--nh': `${a.height * VIEW_SCALE}px`, '--ar': `${a.width / a.height}` } as CSSProperties}
           />
           {/* The work, alive at full size (gl/LiveArt.tsx); the still stays beneath. */}
           {live && (
@@ -595,26 +408,15 @@ function Viewer({
           )}
         </div>
         <figcaption>
-          <span>
-            Niels Nielsen · work {index + 1} of {n}
-          </span>
-          {live && (
-            <span className="viewer-motion">
-              {motionOf(id)
-                ? `Generated motion from the artist’s own file (${motionOf(id)!.made ?? "image-to-video"}).`
-                : motionLine(id)}
-            </span>
-          )}
+          <span>Niels Nielsen · work {index + 1} of {n}</span>
+          {live && <span className="viewer-motion">{motionOf(id) ? `Generated motion from the artist’s own file (${motionOf(id)!.made ?? 'image-to-video'}).` : motionLine(id)}</span>}
           <a href={STUDIO_URL} target="_blank" rel="noreferrer">
             More at the studio ↗
           </a>
         </figcaption>
       </figure>
       <div className="viewer-controls">
-        <button
-          onClick={() => onIndex((index + n - 1) % n)}
-          aria-label="Previous work"
-        >
+        <button onClick={() => onIndex((index + n - 1) % n)} aria-label="Previous work">
           ←
         </button>
         <button onClick={() => onIndex((index + 1) % n)} aria-label="Next work">
@@ -625,215 +427,190 @@ function Viewer({
         </button>
       </div>
     </dialog>
-  );
+  )
 }
 
 function App() {
-  const root = useRef<HTMLElement>(null);
-  const [caps] = useState(detectCapabilities);
-  const [mode, setMode] = useState<Mode>(caps.webgl ? "gl" : "editorial");
-  const [notice, setNotice] = useState<string | undefined>(
-    caps.webgl ? undefined : caps.reason,
-  );
-  const [motion, setMotion] = useState(() => !prefersReducedMotion());
-  const [soundOpen, setSoundOpen] = useState(false);
-  const [djOpen, setDjOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const root = useRef<HTMLElement>(null)
+  const [caps] = useState(detectCapabilities)
+  const [mode, setMode] = useState<Mode>(caps.webgl ? 'gl' : 'editorial')
+  const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
+  const [motion, setMotion] = useState(() => !prefersReducedMotion())
+  const [soundOpen, setSoundOpen] = useState(false)
+  const [djOpen, setDjOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
-  const [entered, setEntered] = useState(
-    () => new URLSearchParams(location.search).get("gate") === "off",
-  );
-  const [ready, setReady] = useState(!caps.webgl);
-  const [tier, setTier] = useState<QualityTier>(caps.tier);
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  const d = useDirector();
-  const sound = useAudioState();
+  const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
+  const [ready, setReady] = useState(!caps.webgl)
+  const [tier, setTier] = useState<QualityTier>(caps.tier)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const d = useDirector()
+  const sound = useAudioState()
 
   // The story is scored: the visitor's first tap, click or key anywhere starts the
   // sound (browsers allow audio only from a gesture). The sound controls handle
   // their own clicks, and a visitor who turned sound off is never overruled.
   useEffect(() => {
     const start = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.("[data-sound-control]"))
-        return;
-      if (audio.declined) return;
-      if (!audio.enabled) void audio.enable();
-      else if (audio.blocked) audio.retry();
-    };
-    const kinds = ["pointerup", "keydown", "touchend"] as const;
-    kinds.forEach((k) => window.addEventListener(k, start, { capture: true }));
-    return () =>
-      kinds.forEach((k) =>
-        window.removeEventListener(k, start, { capture: true }),
-      );
-  }, []);
-  const gl = mode === "gl";
-  const [viewing, setViewing] = useState<Viewing | null>(null);
+      if ((e.target as Element | null)?.closest?.('[data-sound-control]')) return
+      if (audio.declined) return
+      if (!audio.enabled) void audio.enable()
+      else if (audio.blocked) audio.retry()
+    }
+    const kinds = ['pointerup', 'keydown', 'touchend'] as const
+    kinds.forEach((k) => window.addEventListener(k, start, { capture: true }))
+    return () => kinds.forEach((k) => window.removeEventListener(k, start, { capture: true }))
+  }, [])
+  const gl = mode === 'gl'
+  const [viewing, setViewing] = useState<Viewing | null>(null)
   /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
-  const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0;
+  const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0
   /** Chapter II: which passage (beat) and which environment is in view. */
-  const step = d.to === CHAPTER_INDEX.beginning ? d.beat : 0;
-  const env = CHAPTER_II_STEPS[step].env;
-  const opening = useOpeningMovement(gl && d.to === 0);
-  useLayoutEffect(() => setHost(root.current), []);
+  const step = d.to === CHAPTER_INDEX.beginning ? d.beat : 0
+  const env = CHAPTER_II_STEPS[step].env
+  const opening = useOpeningMovement(gl && d.to === 0)
+  useLayoutEffect(() => setHost(root.current), [])
 
-  director.reduced = !motion;
+  director.reduced = !motion
 
   // Follow the OS-level reduced-motion preference live.
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setMotion(!mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setMotion(!mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   // Where the film starts: a deep link, the awakening (reduced motion), or the film.
   useEffect(() => {
-    const target = initialChapter();
-    if (target) go(target.index, { instant: true, beat: target.beat });
-    else if (!motion || !gl) go(CHAPTER_INDEX.awakening, { instant: true });
+    const target = initialChapter()
+    if (target) go(target.index, { instant: true, beat: target.beat })
+    else if (!motion || !gl) go(CHAPTER_INDEX.awakening, { instant: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [])
 
   // Gestures drive the director only in the exhibition edition.
   useEffect(() => {
-    if (!gl || !root.current) return;
-    const offGlide = bindGlide(root.current);
-    const offInput = bindInput(root.current);
-    return () => (offGlide(), offInput());
-  }, [gl]);
+    if (!gl || !root.current) return
+    const offGlide = bindGlide(root.current)
+    const offInput = bindInput(root.current)
+    return () => (offGlide(), offInput())
+  }, [gl])
 
   // Pointer, normalised, for every scene's interaction model.
   useEffect(() => {
-    if (!gl) return;
-    const el = root.current!;
+    if (!gl) return
+    const el = root.current!
     const onMove = (e: PointerEvent) => {
-      stage.pointer.x = (e.clientX / innerWidth) * 2 - 1;
-      stage.pointer.y = -((e.clientY / innerHeight) * 2 - 1);
-      stage.pointer.active = true;
+      stage.pointer.x = (e.clientX / innerWidth) * 2 - 1
+      stage.pointer.y = -((e.clientY / innerHeight) * 2 - 1)
+      stage.pointer.active = true
       if (stage.pointer.down) {
-        stage.drag.x += e.movementX / innerWidth;
-        stage.drag.y += e.movementY / innerHeight;
+        stage.drag.x += e.movementX / innerWidth
+        stage.drag.y += e.movementY / innerHeight
       }
-      stage.lastMove = performance.now();
-      stage.awakeUntil = stage.lastMove + 1500;
-    };
+      stage.lastMove = performance.now()
+      stage.awakeUntil = stage.lastMove + 1500
+    }
     const onDown = (e: PointerEvent) => {
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest("button, a, input, iframe, .sound")
-      )
-        return;
-      stage.pointer.down = true;
-    };
-    const onUp = () => (stage.pointer.down = false);
-    const onLeave = () => (stage.pointer.active = false);
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-    document.documentElement.addEventListener("pointerleave", onLeave);
+      if (e.target instanceof HTMLElement && e.target.closest('button, a, input, iframe, .sound')) return
+      stage.pointer.down = true
+    }
+    const onUp = () => (stage.pointer.down = false)
+    const onLeave = () => (stage.pointer.active = false)
+    el.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-    };
-  }, [gl]);
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+    }
+  }, [gl])
 
   // The soundtrack follows the director's cues.
   // Each scene's music follows the director, and the playback control holds it.
   useEffect(
     () =>
       subscribe(() => {
-        audio.followChapter(director.to);
-        audio.followScene(director.to);
-        audio.hold(director.paused);
+        audio.followChapter(director.to)
+        audio.followScene(director.to)
+        audio.hold(director.paused)
       }),
     [],
-  );
+  )
 
   // Chapter II reads itself at a calm pace while playing: each passage stays
   // for its reading time, then the next one comes. The playback control
   // holds it; every gesture still works.
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return;
-    if (d.beat >= CHAPTER_II_STEPS.length - 1) return;
-    const id = window.setTimeout(
-      () =>
-        director.to === CHAPTER_INDEX.beginning && setBeat(director.beat + 1),
-      readingTime(CHAPTER_II_STEPS[d.beat]) * 1000,
-    );
-    return () => window.clearTimeout(id);
-  }, [gl, d.to, d.beat, d.busy, d.paused]);
+    if (!gl || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
+    if (d.beat >= CHAPTER_II_STEPS.length - 1) return
+    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.beginning && setBeat(director.beat + 1), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
 
   // Preload: when a scene settles, warm the images of the scenes it leads to.
   useEffect(
     () =>
-      on("arrive", (i) => {
-        for (const id of SCENES[CHAPTERS[i].id].preload)
-          for (const file of imagesOf(id)) new Image().src = ART_BASE + file;
+      on('arrive', (i) => {
+        for (const id of SCENES[CHAPTERS[i].id].preload) for (const file of imagesOf(id)) new Image().src = ART_BASE + file
       }),
     [],
-  );
+  )
 
   // Never hold the audience behind the curtain: if the stage is slow, open anyway.
   useEffect(() => {
-    if (ready) return;
-    const id = window.setTimeout(() => setReady(true), 7000);
-    return () => window.clearTimeout(id);
-  }, [ready]);
+    if (ready) return
+    const id = window.setTimeout(() => setReady(true), 7000)
+    return () => window.clearTimeout(id)
+  }, [ready])
 
-  const onStageReady = useCallback(() => setReady(true), []);
+  const onStageReady = useCallback(() => setReady(true), [])
   const onStageFailure = useCallback((reason: string) => {
-    setMode("editorial");
-    setNotice(reason);
-    setReady(true);
-  }, []);
+    setMode('editorial')
+    setNotice(reason)
+    setReady(true)
+  }, [])
 
-  useChapterText(root, gl, motion);
-  useFilmTitles(root, gl, ready && entered);
+  useChapterText(root, gl, motion)
+  useFilmTitles(root, gl, ready && entered)
 
   const toggleEdition = () => {
-    if (!caps.webgl) return;
-    setMode((m) => (m === "gl" ? "editorial" : "gl"));
-    setNotice(undefined);
-  };
+    if (!caps.webgl) return
+    setMode((m) => (m === 'gl' ? 'editorial' : 'gl'))
+    setNotice(undefined)
+  }
 
-  const visible = (i: number) => !gl || i === d.to || (d.busy && i === d.from);
+  const visible = (i: number) => !gl || i === d.to || (d.busy && i === d.from)
   const sectionProps = (i: number) => ({
-    "data-chapter": CHAPTERS[i].id,
-    className: `chapter ch-${CHAPTERS[i].id}${visible(i) ? " is-on" : ""}`,
+    'data-chapter': CHAPTERS[i].id,
+    className: `chapter ch-${CHAPTERS[i].id}${visible(i) ? ' is-on' : ''}`,
     inert: gl && i !== d.to ? true : undefined,
     style: palette(CHAPTERS[i]),
     id: CHAPTERS[i].id,
-  });
+  })
 
   const cue = (i: number) =>
     CHAPTERS[i].interaction && (
       <p className="cue gl-only" data-wipe="">
         {CHAPTERS[i].interaction}
       </p>
-    );
+    )
 
-  const current = CHAPTERS[d.to];
-  const className = [
-    gl ? "is-gl" : "is-editorial",
-    motion ? "motion" : "still",
-    ready ? "is-ready" : "",
-  ].join(" ");
+  const current = CHAPTERS[d.to]
+  const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready ? 'is-ready' : ''].join(' ')
 
   return (
     <main
       ref={root}
       className={className}
       data-quality={QUALITY[tier].name}
-      data-env={
-        gl && d.to === CHAPTER_INDEX.beginning
-          ? ENVIRONMENTS[env].type
-          : undefined
-      }
+      data-env={gl && d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].type : undefined}
       style={gl ? palette(current) : undefined}
     >
       <div className="curtain" aria-hidden="true">
@@ -857,24 +634,15 @@ function App() {
       )}
 
       <header className="masthead">
-        <a
-          href="#awakening"
-          onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}
-        >
+        <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
           <Mark />
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div className="masthead-controls">
           <button
             data-sound-control=""
-            className={`sound-switch${sound.enabled && !sound.blocked ? " is-on" : ""}`}
-            onClick={() =>
-              sound.enabled
-                ? sound.blocked
-                  ? sound.retry()
-                  : sound.disable()
-                : void sound.enable()
-            }
+            className={`sound-switch${sound.enabled && !sound.blocked ? ' is-on' : ''}`}
+            onClick={() => (sound.enabled ? (sound.blocked ? sound.retry() : sound.disable()) : void sound.enable())}
             aria-pressed={sound.enabled && !sound.blocked}
             aria-label="Sound"
           >
@@ -884,20 +652,9 @@ function App() {
               <i />
               <i />
             </span>
-            <span className="sound-word">
-              {sound.enabled && !sound.blocked
-                ? "Sound"
-                : sound.blocked
-                  ? "Tap for sound"
-                  : "Sound off"}
-            </span>
+            <span className="sound-word">{sound.enabled && !sound.blocked ? 'Sound' : sound.blocked ? 'Tap for sound' : 'Sound off'}</span>
           </button>
-          <button
-            className="menu-open"
-            onClick={() => setMenuOpen(true)}
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
-          >
+          <button className="menu-open" onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-haspopup="dialog">
             <span className="menu-word">Menu</span>
             <span className="burger" aria-hidden="true">
               <i />
@@ -931,27 +688,11 @@ function App() {
       )}
 
       {/* 00 — The opening (Intro.tsx; content/manifest.ts OPENING) */}
-      <section
-        {...sectionProps(0)}
-        aria-label="Opening film"
-        data-phase={OPENING.movements[opening].id}
-      >
+      <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
+        {gl && <Intro active={d.to === 0} motion={motion} entered={entered} onEnter={() => setEntered(true)} />}
+        <h1 className="sr-only">Niels Nielsen — BECOMING. An interactive autobiography.</h1>
         {gl && (
-          <Intro
-            active={d.to === 0}
-            motion={motion}
-            entered={entered}
-            onEnter={() => setEntered(true)}
-          />
-        )}
-        <h1 className="sr-only">
-          Niels Nielsen — BECOMING. An interactive autobiography.
-        </h1>
-        {gl && (
-          <button
-            className="film-skip"
-            onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}
-          >
+          <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
             Skip film <span aria-hidden="true">→</span>
           </button>
         )}
@@ -963,23 +704,14 @@ function App() {
             <ul className="film-arizona">
               {ARIZONA_IDS.map((id) => (
                 <li key={id}>
-                  <img
-                    src={ART_BASE + ARTWORKS[id].file}
-                    alt={ARTWORKS[id].alt}
-                    loading="lazy"
-                  />
+                  <img src={ART_BASE + ARTWORKS[id].file} alt={ARTWORKS[id].alt} loading="lazy" />
                 </li>
               ))}
             </ul>
           </div>
         )}
         {!gl && FILM.sources.length > 0 && (
-          <video
-            controls
-            playsInline
-            poster={FILM.poster ?? undefined}
-            preload="metadata"
-          >
+          <video controls playsInline poster={FILM.poster ?? undefined} preload="metadata">
             {FILM.sources.map((s) => (
               <source key={s.src} src={s.src} type={s.type} media={s.media} />
             ))}
@@ -990,11 +722,7 @@ function App() {
       {/* Awakening */}
       <section {...sectionProps(CHAPTER_INDEX.awakening)} data-rect="awakening">
         <figure className="art">
-          <img
-            src={ART_BASE + ARTWORKS.color.file}
-            alt={ARTWORKS.color.alt}
-            fetchPriority="high"
-          />
+          <img src={ART_BASE + ARTWORKS.color.file} alt={ARTWORKS.color.alt} fetchPriority="high" />
         </figure>
         <p className="eyeline" data-wipe="">
           An interactive autobiography / Niels Nielsen
@@ -1017,23 +745,16 @@ function App() {
           Not everything can be said <em>in words.</em>
         </h2>
         <p className="prologue-copy" data-split="">
-          There are parts of my life that are hard to put into words. Music and
-          art have always helped me find a way to express them.
+          There are parts of my life that are hard to put into words. Music and art have always helped me find a way to
+          express them.
         </p>
         {cue(CHAPTER_INDEX.prologue)}
       </section>
 
       {/* Chapter II — The Beginning: six environments, the author's complete
           text one passage at a time (content/manifest.ts ENVIRONMENTS) */}
-      <section
-        {...sectionProps(CHAPTER_INDEX.beginning)}
-        aria-labelledby="ch2-title"
-        data-env={gl ? ENVIRONMENTS[env].type : undefined}
-      >
-        <header
-          className={`ch2-head${!gl || step === 0 ? " is-current" : ""}`}
-          data-movement="0"
-        >
+      <section {...sectionProps(CHAPTER_INDEX.beginning)} aria-labelledby="ch2-title" data-env={gl ? ENVIRONMENTS[env].type : undefined}>
+        <header className={`ch2-head${!gl || step === 0 ? ' is-current' : ''}`} data-movement="0">
           <p className="eyeline" data-wipe="">
             Chapter {CHAPTER_II.roman}
           </p>
@@ -1045,26 +766,12 @@ function App() {
           </p>
         </header>
         {ENVIRONMENTS.map((e, k) => {
-          const beats = CHAPTER_II_STEPS.flatMap((st, b) =>
-            st.env === k ? [b] : [],
-          );
-          const here = !gl || env === k;
+          const beats = CHAPTER_II_STEPS.flatMap((st, b) => (st.env === k ? [b] : []))
+          const here = !gl || env === k
           return (
-            <article
-              key={e.id}
-              id={e.id}
-              className={`env env-${e.type}${here ? " is-current" : ""}`}
-              inert={gl && !here ? true : undefined}
-              aria-labelledby={`${e.id}-title`}
-            >
+            <article key={e.id} id={e.id} className={`env env-${e.type}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`${e.id}-title`}>
               {/* The world's title stands with its first beat only; then the words have the screen to themselves. */}
-              <header
-                className={`env-head${here && (!gl || (step > 0 && step === beats[0])) ? " is-current" : ""}`}
-                data-movement={beats
-                  .filter((b) => b > 0)
-                  .slice(0, 1)
-                  .join(" ")}
-              >
+              <header className={`env-head${here && (!gl || (step > 0 && step === beats[0])) ? ' is-current' : ''}`} data-movement={beats.filter((b) => b > 0).slice(0, 1).join(' ')}>
                 <p className="eyeline env-label" data-wipe="">
                   {pad(k + 1)}
                   {e.name !== e.title && ` / ${e.name}`}
@@ -1075,94 +782,52 @@ function App() {
               </header>
               {e.video.credit && <p className="env-credit">{e.video.credit}</p>}
               {beats.map((b) => {
-                const st = CHAPTER_II_STEPS[b];
-                const now = !gl || step === b;
-                const cls = `passage${now ? " is-current" : ""}`;
+                const st = CHAPTER_II_STEPS[b]
+                const now = !gl || step === b
+                const cls = `passage${now ? ' is-current' : ''}`
                 return st.passage < 0 ? (
-                  <blockquote
-                    key={b}
-                    className={`${cls} env-line`}
-                    data-movement={b}
-                    inert={gl && !now ? true : undefined}
-                  >
+                  <blockquote key={b} className={`${cls} env-line`} data-movement={b} inert={gl && !now ? true : undefined}>
                     <p data-split="">{e.line}</p>
                   </blockquote>
                 ) : (
-                  <div
-                    key={b}
-                    className={cls}
-                    data-movement={b}
-                    inert={gl && !now ? true : undefined}
-                  >
+                  <div key={b} className={cls} data-movement={b} inert={gl && !now ? true : undefined}>
                     {st.paragraphs.map((i) => {
-                      const text = CHAPTER_II.paragraphs[i];
+                      const text = CHAPTER_II.paragraphs[i]
                       return (
-                        <p
-                          key={i}
-                          data-split=""
-                          className={
-                            text.split(/\s+/).length <= 12
-                              ? "is-statement"
-                              : undefined
-                          }
-                        >
+                        <p key={i} data-split="" className={text.split(/\s+/).length <= 12 ? 'is-statement' : undefined}>
                           <Lines text={text} />
                         </p>
-                      );
+                      )
                     })}
                   </div>
-                );
+                )
               })}
             </article>
-          );
+          )
         })}
-        {gl &&
-          d.to === CHAPTER_INDEX.beginning &&
-          STRUNG.includes(ENVIRONMENTS[env].id) && (
-            <button
-              className="strum-cue gl-only"
-              key={env}
-              onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}
-            >
-              <span aria-hidden="true" className="strum-line" />
-              Swipe across the strings
-            </button>
-          )}
+        {gl && d.to === CHAPTER_INDEX.beginning && STRUNG.includes(ENVIRONMENTS[env].id) && (
+          <button className="strum-cue gl-only" key={env} onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}>
+            <span aria-hidden="true" className="strum-line" />
+            Swipe across the strings
+          </button>
+        )}
       </section>
 
       {/* The four story chapters: each work fills the screen, alive, and the
           words are layered over it, every chapter composed its own way
           (gl/scenes/Story.tsx; the artist's direction, 2026-12-10). */}
       {WORKS.map((w) => {
-        const i = CHAPTER_INDEX[w.chapter];
-        const art = ARTWORKS[w.art];
-        const second = SECOND[w.chapter];
-        const beat = d.to === i ? d.beat : 0;
-        const showing = second && beat >= 1 ? second.art : w.art;
+        const i = CHAPTER_INDEX[w.chapter]
+        const art = ARTWORKS[w.art]
+        const second = SECOND[w.chapter]
+        const beat = d.to === i ? d.beat : 0
+        const showing = second && beat >= 1 ? second.art : w.art
         return (
-          <section
-            {...sectionProps(i)}
-            key={w.chapter}
-            data-rect={w.chapter}
-            data-story={beat}
-          >
+          <section {...sectionProps(i)} key={w.chapter} data-rect={w.chapter} data-story={beat}>
             <figure className="art editorial-only">
-              <img
-                src={ART_BASE + art.file}
-                alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`}
-                loading="lazy"
-              />
+              <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
             </figure>
-            {gl && (
-              <p className="story-mono" aria-hidden="true">
-                {w.words.replace(/^I |\.$/g, "")}
-              </p>
-            )}
-            <div
-              className={`story-copy${!gl || beat === 0 ? " is-current" : ""}`}
-              data-movement={second ? 0 : undefined}
-              inert={gl && beat !== 0 ? true : undefined}
-            >
+            <div className={`story-copy${!gl || beat === 0 ? ' is-current' : ''}`} data-movement={second ? 0 : undefined} inert={gl && beat !== 0 ? true : undefined}>
               <p className="eyeline" data-wipe="">
                 {pad(i)} / {w.label}
               </p>
@@ -1170,25 +835,39 @@ function App() {
               <p className="story-text" data-split="">
                 {w.copy}
               </p>
+              {gl && (
+                <div className="story-actions">
+                  <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art), from: e.currentTarget.getBoundingClientRect() })}>
+                    View the whole work <span aria-hidden="true">↗</span>
+                  </button>
+                  {second && (
+                    <button className="story-next" data-wipe="" onClick={() => setBeat(1)}>
+                      {second.title} <span aria-hidden="true">→</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
             {second && (
               <>
                 <figure className="art editorial-only">
-                  <img
-                    src={ART_BASE + ARTWORKS[second.art].file}
-                    alt={`Artwork by Niels Nielsen. ${ARTWORKS[second.art].alt}`}
-                    loading="lazy"
-                  />
+                  <img src={ART_BASE + ARTWORKS[second.art].file} alt={`Artwork by Niels Nielsen. ${ARTWORKS[second.art].alt}`} loading="lazy" />
                 </figure>
-                <div
-                  className={`story-second${!gl || beat === 1 ? " is-current" : ""}`}
-                  data-movement="1"
-                  inert={gl && beat !== 1 ? true : undefined}
-                >
+                <div className={`story-second${!gl || beat === 1 ? ' is-current' : ''}`} data-movement="1" inert={gl && beat !== 1 ? true : undefined}>
                   <p className="eyeline" data-wipe="">
                     {pad(i)} / {second.eyeline}
                   </p>
                   <h3 data-split="">{second.title}</h3>
+                  {gl && (
+                    <div className="story-actions">
+                      <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(second.art), from: e.currentTarget.getBoundingClientRect() })}>
+                        View the whole work <span aria-hidden="true">↗</span>
+                      </button>
+                      <button className="story-next" data-wipe="" onClick={() => setBeat(0)}>
+                        <span aria-hidden="true">←</span> {w.words}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -1196,59 +875,25 @@ function App() {
               <div className="story-foot">
                 <p className="story-credit" data-wipe="">
                   Niels Nielsen — {second && beat >= 1 ? second.title : w.label}
-                  {motionOf(showing)
-                    ? " · generated motion from the artist’s own file"
-                    : ""}
+                  {motionOf(showing) ? ' · generated motion from the artist’s own file' : ''}
                 </p>
-                <button
-                  className="story-open"
-                  data-wipe=""
-                  onClick={(e) =>
-                    setViewing({
-                      ids: STORY_VIEW,
-                      k: STORY_VIEW.indexOf(showing),
-                      from: e.currentTarget.getBoundingClientRect(),
-                    })
-                  }
-                >
-                  View the whole work <span aria-hidden="true">↗</span>
-                </button>
-                {second && (
-                  <button
-                    className="story-next"
-                    data-wipe=""
-                    onClick={() => setBeat(beat >= 1 ? 0 : 1)}
-                  >
-                    {beat >= 1 ? `← ${w.label}` : `${second.title} →`}
-                  </button>
-                )}
               </div>
             )}
           </section>
-        );
+        )
       })}
 
       {/* Still becoming: the four works of the story, then the collection in four bays */}
       <section {...sectionProps(CHAPTER_INDEX.becoming)}>
-        <div
-          className={`becoming-scrim gl-only${bay === 0 ? " is-current" : ""}`}
-          aria-hidden="true"
-        />
-        <div
-          className={`copy becoming-intro${bay === 0 ? " is-current" : ""}`}
-          data-movement={0}
-          inert={gl && bay !== 0 ? true : undefined}
-        >
+        <div className={`becoming-scrim gl-only${bay === 0 ? ' is-current' : ''}`} aria-hidden="true" />
+        <div className={`copy becoming-intro${bay === 0 ? ' is-current' : ''}`} data-movement={0} inert={gl && bay !== 0 ? true : undefined}>
           <p className="eyeline" data-wipe="">
             The story continues
           </p>
           <h2 data-split="">Still becoming.</h2>
           <p data-split="">The first movement of an unfinished life.</p>
           <div className="outro-links" data-wipe="">
-            <a
-              href="#film"
-              onClick={(e) => (gl ? (e.preventDefault(), go(0)) : undefined)}
-            >
+            <a href="#film" onClick={(e) => (gl ? (e.preventDefault(), go(0)) : undefined)}>
               Return to the beginning ↑
             </a>
             <a href={STUDIO_URL} target="_blank" rel="noreferrer">
@@ -1257,59 +902,37 @@ function App() {
           </div>
         </div>
         {gl ? (
-          <GalleryUi
-            current={bay === 1}
-            onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })}
-          />
+          <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} />
         ) : (
           <>
             <div className="bay">
               <h3 className="bay-title">The collection</h3>
               <p className="bay-hint">
-                {COLLECTION_IDS.length} works from the studio,{" "}
-                <a href={STUDIO_URL}>nnart.co</a>.
+                {COLLECTION_IDS.length} works from the studio, <a href={STUDIO_URL}>nnart.co</a>.
               </p>
             </div>
             <ul className="collection" aria-label="The collection">
               {COLLECTION_IDS.map((id) => {
-                const a = ARTWORKS[id];
+                const a = ARTWORKS[id]
                 return (
                   <li key={id}>
-                    <img
-                      src={ART_BASE + a.file}
-                      alt={a.alt}
-                      width={a.width}
-                      height={a.height}
-                      loading="lazy"
-                    />
+                    <img src={ART_BASE + a.file} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
                   </li>
-                );
+                )
               })}
             </ul>
           </>
         )}
       </section>
 
-      {gl && viewing !== null && (
-        <Viewer
-          ids={viewing.ids}
-          index={viewing.k}
-          from={viewing.from}
-          onIndex={(k) => (
-            setViewing({ ...viewing, k }),
-            viewing.ids === COLLECTION_IDS && glideTo(k, true)
-          )}
-          onClose={() => setViewing(null)}
-          live={motion}
-        />
-      )}
+      {gl && viewing !== null && <Viewer ids={viewing.ids} index={viewing.k} from={viewing.from} onIndex={(k) => (setViewing({ ...viewing, k }), viewing.ids === COLLECTION_IDS && glideTo(k, true))} onClose={() => setViewing(null)} live={motion} />}
 
       <footer>
         <span>© Niels Nielsen / BECOMING 2.0</span>
         {notice && <span className="notice">Editorial edition · {notice}</span>}
       </footer>
     </main>
-  );
+  )
 }
 
-export default App;
+export default App

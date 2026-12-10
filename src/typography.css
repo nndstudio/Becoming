@@ -257,6 +257,19 @@ body {
   letter-spacing: 0;
   line-height: 1.6;
 }
+/* While the title stands (the world's first beat), the words stand on it,
+   never behind it; a statement here runs wide, like the horizon. */
+.is-gl .env-shore .env-head.is-current ~ .passage {
+  top: auto;
+  bottom: calc(17vh + 36px + min(var(--t-chapter), 9.6vw, 17vh) * 0.84 + 64px);
+}
+.env-shore .env-line p,
+.env-shore .passage p.is-statement {
+  font-size: min(var(--t-statement), 4.2vw, 7.4vh);
+  line-height: 1.06;
+  max-width: 15em;
+  letter-spacing: -0.015em;
+}
 /* The first stage: statements in the identity face, as if on a marquee. */
 .env-stage .passage p.is-statement {
   font-family: var(--f-identity);
@@ -388,6 +401,7 @@ body {
   }
   .is-gl .env-shore .env-title {
     white-space: normal;
+    line-height: 0.94;
   }
   .is-gl .passage,
   .is-gl .env-bedroom .passage,
@@ -422,8 +436,14 @@ body {
     bottom: 24vh;
   }
   .is-gl .env-bedroom .passage,
-  .is-gl .env-shore .passage {
+  .is-gl .env-shore .passage,
+  .is-gl .env-shore .env-head.is-current ~ .passage {
     top: 10vh;
+    bottom: auto;
+  }
+  .env-shore .env-line p,
+  .env-shore .passage p.is-statement {
+    font-size: clamp(28px, 8vw, 40px);
   }
   .is-gl .ch-becoming .copy {
     max-width: none;
@@ -591,7 +611,7 @@ body {
 .is-gl .env-credit {
   position: fixed;
   right: 3.4vw;
-  bottom: calc(17vh + 4px);
+  bottom: 96px;
   max-width: min(34em, 60vw);
   text-align: right;
   visibility: hidden;
@@ -604,9 +624,9 @@ body {
 @media (max-aspect-ratio: 85/100) {
   .is-gl .env-credit {
     left: 5vw;
-    right: 24vw;
-    top: 112px;
-    bottom: auto;
+    right: 5vw;
+    top: auto;
+    bottom: 76px;
     max-width: none;
     text-align: left;
     font-size: 10px;
