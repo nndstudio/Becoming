@@ -26,6 +26,7 @@ uniform float uGain;        // the living collection: stronger, surging life (1 
 uniform float uPhase;       // its own clock
 uniform float uAudio;
 uniform vec2 uLean;
+uniform float uBeat;        // the heart's swell (audio/heart.ts)
 uniform float uAR;          // image height / width
 uniform int uN;
 uniform float uK[8];
@@ -211,6 +212,10 @@ void main() {
       float n = snoise(vec3(q, t * 0.07 + C.y));
       float m = snoise(vec3(q * 1.7 + 5.3, t * 0.09 + C.y));
       src -= (dir * n + vec2(-dir.y, dir.x) * m * C.x) * B.x * w;
+    } else if (k == 7) {
+      // A heart beating: it swells towards the visitor on each beat.
+      float w = region(A, p) * live;
+      src -= (p - A.xy) * B.x * uBeat * w;
     } else if (k == 3) {
       float w = region(A, p) * hold * live;
       src.x += sin(p.y * uAR * B.y * 6.2831 + t * B.z) * B.x * w * (0.6 + 0.4 * snoise(vec3(p * 9.0, t * 0.3)));
@@ -248,6 +253,9 @@ void main() {
       float phase = mod(t / B.x, 1.0) * (A.z - A.x + 0.6) + A.x - 0.3;
       float band = exp(-pow((p.x + (p.y - (A.y + A.w) * 0.5) * B.w - phase) / B.y, 2.0));
       lift += inBox * light * band * C.x;
+    } else if (k == 7) {
+      // ...and its own red glows with the beat.
+      lift += region(A, p) * hueIn(q, C.x, C.y, 0.25) * uBeat * B.y;
     } else if (k == 6) {
       float w = region(A, p);
       vec2 dir = vec2(cos(C.z), sin(C.z));

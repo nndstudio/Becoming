@@ -9,6 +9,8 @@ import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
+import { breakingSound } from './audio/breaking'
+import { BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER } from './content/breaking'
 import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
@@ -232,8 +234,8 @@ function useAudioState() {
 function ChapterReel({ still }: { still: boolean }) {
   const d = useDirector()
   const c = CHAPTERS[d.to]
-  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : 1
-  const progress = (d.to + (d.to === CHAPTER_INDEX.beginning ? sub : 1)) / CHAPTERS.length
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : 1
+  const progress = (d.to + sub) / CHAPTERS.length
   return (
     <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
       <p className="reel-now" aria-hidden="true">
@@ -577,6 +579,9 @@ function App() {
   /** Chapter II: which passage (beat) and which environment is in view. */
   const step = d.to === CHAPTER_INDEX.beginning ? d.beat : 0
   const env = CHAPTER_II_STEPS[step].env
+  /** Chapter V: which beat and scene is in view. */
+  const breakingBeat = d.to === CHAPTER_INDEX.breaking ? d.beat : 0
+  const brk = BREAKING_STEPS[breakingBeat]
   const opening = useOpeningMovement(gl && d.to === 0)
   useLayoutEffect(() => setHost(root.current), [])
 
@@ -662,6 +667,20 @@ function App() {
     const id = window.setTimeout(() => director.to === CHAPTER_INDEX.beginning && setBeat(director.beat + 1), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
+
+  // Chapter V reads itself the same way, more slowly ("do not rush the
+  // conclusion"); its last beat stays until the visitor moves on.
+  useEffect(() => {
+    if (!gl || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
+    if (d.beat >= BREAKING_STEPS.length - 1) return
+    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.breaking && setBeat(director.beat + 1), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
+
+  // Chapter V's sound: the mellow songs, the heartbeat, the drone and the hits on each card.
+  useEffect(() => {
+    breakingSound.follow(d.to === CHAPTER_INDEX.breaking ? BREAKING_STEPS[d.beat] : null, d.beat)
+  }, [d.to, d.beat])
 
   // Preload: when a scene settles, warm the images of the scenes it leads to.
   useEffect(
@@ -1002,6 +1021,82 @@ function App() {
           </section>
         )
       })}
+
+      {/* Chapter V — The Breaking: eight scenes, each opened by his signature
+          typography, then his text one passage at a time (content/breaking.ts) */}
+      <section {...sectionProps(CHAPTER_INDEX.breaking)} aria-labelledby="ch5-title" data-scene={gl ? CHAPTER_V.sections[brk.scene].id : undefined}>
+        <header className={`ch5-head${!gl || brk.kind === 'title' ? ' is-current' : ''}`} data-movement="0">
+          <p className="eyeline" data-wipe="">
+            Chapter {CHAPTER_V.roman}
+          </p>
+          <h2 id="ch5-title" data-split="">
+            {CHAPTER_V.title}
+          </h2>
+          <p className="ch5-subtitle" data-wipe="">
+            {CHAPTER_V.subtitle}
+          </p>
+          <p className="ch5-note" data-wipe="">
+            {CHAPTER_V.note}
+          </p>
+        </header>
+        {CHAPTER_V.sections.map((s, k) => {
+          const here = !gl || (brk.scene === k && brk.kind !== 'title')
+          const card = SCENE_STARTS[k]
+          return (
+            <article key={s.id} id={s.id} data-place={s.id} className={`brk brk-${k + 1}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`${s.id}-title`}>
+              <header className={`brk-card${!gl || breakingBeat === card ? ' is-current' : ''}`} data-movement={card}>
+                <p className="eyeline brk-label" data-wipe="">
+                  {s.roman} / {s.scene}
+                </p>
+                <h3 id={`${s.id}-title`} className="brk-title" data-wipe="">
+                  {s.title}
+                </h3>
+                <p className="brk-signature" style={{ '--len': Math.max(...s.signature.map((l) => l.length)) } as CSSProperties}>
+                  {s.signature.map((line, j) => (
+                    <span key={j} className="brk-sig-line" data-wipe="">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+                {s.after && (
+                  <p className="brk-after" data-wipe="">
+                    {s.after}
+                  </p>
+                )}
+              </header>
+              {s.passages.map((ps, j) => {
+                const b = card + 1 + j
+                const now = !gl || breakingBeat === b
+                return (
+                  <div key={j} className={`brk-passage${now ? ' is-current' : ''}${ps.length === 1 && s.paragraphs[ps[0]].split(/\s+/).length <= 8 ? ' is-alone' : ''}`} data-movement={b} inert={gl && !now ? true : undefined}>
+                    {ps.map((i) => {
+                      const text = s.paragraphs[i]
+                      return (
+                        <p key={i} data-split="" className={text.split(/\s+/).length <= 9 ? 'is-statement' : undefined}>
+                          <Lines text={text} />
+                        </p>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+              {k === SCRIPTURE_AFTER && (
+                <div className={`brk-scripture${!gl || breakingBeat === card + s.passages.length + 1 ? ' is-current' : ''}`} data-movement={card + s.passages.length + 1}>
+                  {CHAPTER_V.scripture.verses.map((v) => (
+                    <blockquote key={v.ref}>
+                      <p data-split="">{v.text}</p>
+                      <cite data-wipe="">{v.ref}</cite>
+                    </blockquote>
+                  ))}
+                  <p className="brk-translation" data-wipe="">
+                    {CHAPTER_V.scripture.translation}
+                  </p>
+                </div>
+              )}
+            </article>
+          )
+        })}
+      </section>
 
       {/* Still becoming: the four works of the story, then the collection in four bays */}
       <section {...sectionProps(CHAPTER_INDEX.becoming)}>

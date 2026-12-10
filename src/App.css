@@ -698,6 +698,245 @@
   top: calc(var(--art-b, 80vh) - 24vh + 120px);
 }
 
+/* ---------- V The Breaking: eight scenes ---------------------------------
+   The words stand on the dark side of the frame (the left on wide screens,
+   the foot on tall ones); his work hangs on the other (gl/scenes/Breaking).
+   Each scene opens on its signature, monumental; then the passages. */
+
+.is-gl .ch5-head,
+.is-gl .brk,
+.is-gl .brk > *,
+.is-gl .ch-breaking [data-movement] {
+  visibility: hidden;
+  transition: visibility 0s linear 0.7s;
+}
+.is-gl .chapter.is-on .ch5-head.is-current,
+.is-gl .chapter.is-on .brk.is-current,
+.is-gl .chapter.is-on .brk.is-current > .is-current {
+  visibility: visible;
+  transition: none;
+}
+.ch-breaking {
+  --brk-left: 6.2vw;
+  --brk-width: min(600px, 37vw);
+}
+.is-gl .brk {
+  position: absolute;
+  inset: 0;
+}
+.is-gl .brk > * {
+  position: absolute;
+  margin: 0;
+  left: var(--brk-left);
+  width: var(--brk-width);
+}
+.is-gl .ch5-head {
+  left: var(--brk-left);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--brk-width);
+}
+.ch5-head h2 {
+  white-space: nowrap;
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(56px, 7.6vw, 150px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  margin: 14px 0 18px;
+}
+.ch5-subtitle {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(17px, 1.4vw, 24px);
+  line-height: 1.35;
+  margin: 0 0 22px;
+  opacity: 0.86;
+}
+.ch5-note {
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  letter-spacing: 0.08em;
+  opacity: 0.62;
+  margin: 0;
+}
+
+/* The card: his signature, monumental, line by line. */
+.is-gl .brk-card {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.brk-label {
+  margin: 0 0 6px;
+}
+.brk-title {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(17px, 1.35vw, 23px);
+  margin: 0 0 26px;
+  opacity: 0.82;
+}
+.brk-signature {
+  /* Each line whole, as large as the column allows: --len is the longest line, --cw a face's capital width. */
+  --cw: 0.45;
+  --top: 96px;
+  margin: 0;
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  font-size: min(var(--top), calc(var(--brk-width) / (var(--len) * var(--cw))));
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+}
+.brk-sig-line {
+  display: block;
+  white-space: nowrap;
+}
+/* The weight of being strong, and what remains: the identity face, heavier. */
+.brk-5 .brk-signature,
+.brk-8 .brk-signature {
+  --cw: 0.74;
+  font-family: var(--f-identity);
+  letter-spacing: -0.02em;
+}
+/* The quiet presence: grace in the serif, never shouted. */
+.brk-6 .brk-signature {
+  --cw: 0.7;
+  --top: 64px;
+  font-family: var(--f-story);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+.brk-after {
+  margin: 26px 0 0;
+  font-family: var(--f-story);
+  font-size: clamp(17px, 1.35vw, 23px);
+  opacity: 0.84;
+}
+/* The treatment: the accent of a line that will not stop. */
+.brk-2 .brk-sig-line:last-child,
+.brk-8 .brk-sig-line:last-child {
+  color: var(--accent);
+}
+
+/* The passages: one at a time, unhurried. */
+.is-gl .brk-passage {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.brk-passage p {
+  margin: 0 0 0.9em;
+  font-family: var(--f-ui);
+  font-size: clamp(17px, 1.3vw, 23px);
+  line-height: 1.6;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.brk-passage p:last-child {
+  margin-bottom: 0;
+}
+.brk-passage p.is-statement {
+  font-family: var(--f-story);
+  font-size: clamp(26px, 2.5vw, 46px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+/* A line on its own: the screen is given to it. */
+.brk-passage.is-alone p.is-statement {
+  font-size: clamp(34px, 3.8vw, 72px);
+  line-height: 1.04;
+}
+.brk-8 .brk-passage.is-alone p.is-statement {
+  font-family: var(--f-identity);
+  letter-spacing: -0.025em;
+}
+
+/* Scripture (King James Version): quiet, set apart. */
+.is-gl .brk-scripture {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.brk-scripture blockquote {
+  margin: 0 0 1.4em;
+}
+.brk-scripture blockquote p {
+  margin: 0 0 6px;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(19px, 1.6vw, 28px);
+  line-height: 1.35;
+}
+.brk-scripture cite {
+  display: inline-block;
+  font-family: var(--f-ui);
+  font-style: normal;
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+.brk-translation {
+  margin: 0;
+  font-size: var(--t-label);
+  opacity: 0.5;
+}
+
+@media (max-aspect-ratio: 85/100) {
+  .ch-breaking {
+    --brk-left: 7vw;
+    --brk-width: 86vw;
+  }
+  .is-gl .ch5-head,
+  .is-gl .brk-card,
+  .is-gl .brk-passage,
+  .is-gl .brk-scripture {
+    top: auto;
+    bottom: 12vh;
+    transform: none;
+    width: var(--brk-width);
+  }
+  .is-gl .ch5-head {
+    bottom: 14vh;
+  }
+  .brk-title {
+    margin-bottom: 14px;
+  }
+  .brk-signature {
+    --top: 56px;
+  }
+  .ch5-head h2 {
+    font-size: clamp(48px, 17vw, 96px);
+  }
+  .brk-passage p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .brk-passage p.is-statement {
+    font-size: clamp(22px, 6.4vw, 34px);
+  }
+  .brk-passage.is-alone p.is-statement {
+    font-size: clamp(30px, 9vw, 48px);
+  }
+  .brk-scripture blockquote p {
+    font-size: 17px;
+  }
+}
+
+/* The editorial edition: every scene in order, the whole text. */
+.is-editorial .ch-breaking .brk {
+  margin: 0 0 12vh;
+}
+.is-editorial .brk-card {
+  margin: 0 0 6vh;
+}
+.is-editorial .brk-passage,
+.is-editorial .brk-scripture {
+  max-width: 40ch;
+  margin: 0 0 1.6em;
+}
+
 /* ---------- 07 Still becoming ------------------------------------------- */
 
 .is-gl .ch-becoming .copy {

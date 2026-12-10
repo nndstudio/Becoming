@@ -9,6 +9,7 @@
  */
 
 import chapterII from './chapter-02.json'
+import { BREAKING_STEPS } from './breaking'
 import { ARIZONA, COLLECTION } from './collection'
 
 export const ART_BASE = import.meta.env.BASE_URL + 'artwork/'
@@ -149,7 +150,7 @@ export interface Palette {
  * section in App.tsx.
  */
 export interface Chapter {
-  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'believe' | 'becoming'
+  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'believe' | 'breaking' | 'becoming'
   /** Short name for the chapter navigation. */
   nav: string
   palette: Palette
@@ -210,6 +211,14 @@ export const CHAPTERS: readonly Chapter[] = [
     palette: { bg: '#0c0705', wallTop: '#2a1a10', wallBottom: '#0c0705', ink: '#f4db9e', accent: '#f2a93b' },
     interaction: 'Stay a while',
     beats: 2, // Jesus is King, then the lion
+  },
+  {
+    id: 'breaking',
+    nav: 'The Breaking',
+    // Chapter V (the artist's handoff, 2026-12-10): eight scenes, his complete text in passages (content/breaking.ts).
+    palette: { bg: '#07080a', wallTop: '#14161a', wallBottom: '#07080a', ink: '#ece7de', accent: '#b3262c' },
+    interaction: 'Scroll for the next passage',
+    beats: BREAKING_STEPS.length,
   },
   {
     id: 'becoming',

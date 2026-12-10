@@ -23,6 +23,7 @@ import { LIFE } from './life'
 import chapterII from './chapter-02.json'
 import { ARTWORKS, ARIZONA_IDS, CHAPTERS, COLLECTION_IDS, type ArtworkId, type ChapterId } from './story'
 import { PALETTES } from './palettes'
+import { BREAKING_ART } from './breaking'
 
 export type Status = 'ready' | 'proposed' | 'missing' | 'reference' | 'withheld'
 
@@ -332,6 +333,8 @@ export interface MusicSlot extends MediaSlot {
   gain: number
   /** The release's full artist line, shown only in the DJ player (the artist's request, 2026-12-10). */
   dj?: string
+  /** A rights line the artist asked for, shown under the title (DJ player) and in the credits. */
+  credit?: string
 }
 
 /** Every track is credited to the artist by name (the artist's request, 2026-12-10: Niels Nielsen everywhere, never Kazukii). */
@@ -437,6 +440,8 @@ const I_TRIED = KAZUKII({ file: 'kazukii-i-tried.mp3', title: 'I Tried', artist:
 const HAUNTED = KAZUKII({ file: 'kazukii-haunted.mp3', title: 'haunted', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.537, note: 'Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.' })
 const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.617, note: 'Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.' })
 const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
+/** Chapter V keeps to the mellow songs (the artist, 2026-12-10: "use kazukii mellow tracks"). */
+export const BREAKING_MUSIC = [I_TRIED, HAUNTED]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -451,6 +456,9 @@ const INDIE_GROOVES: MusicSlot = {
   status: 'ready',
   artist: ARTIST,
   title: 'Indie grooves',
+  // The artist, 2026-12-10: "that's me so please add niels nielsen - Original soundtrack - copyright@2027 niels nielsen".
+  dj: 'Niels Nielsen · Original soundtrack · © 2027 Niels Nielsen',
+  credit: 'Original soundtrack · © 2027 Niels Nielsen',
   from: 0,
   loop: true,
   gain: 1,
@@ -530,7 +538,20 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   create: { id: 'create', music: RESTLESS, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
   listen: { id: 'listen', music: HAUNTED, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
   explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
-  believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
+  believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
+  breaking: {
+    id: 'breaking',
+    // The artist's direction is Kazukii's "Collapse", then "You Found Me" into the next chapter. Neither is supplied yet:
+    // the programme begins with I Tried (ambient, 72 BPM) here until they are, and nothing stands in for them.
+    music: { ...I_TRIED, note: 'Chapter V: Collapse and You Found Me (Kazukii) are the artist’s direction, not yet supplied; I Tried until then. ' + I_TRIED.note },
+    works: BREAKING_ART,
+    video: noFootage('Eight scenes designed in code (gl/sets/Breaking.ts): symbolic, never documentary.'),
+    ambience: synth('Sparse: the music steps back in the treatment and the quiet presence, and holds a silence before the light.'),
+    camera: 'Per scene: travel through the desert, stillness in the treatment room, depth through the body, the world passing the still figure.',
+    typography: 'His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Space Grotesk).',
+    transition: T,
+    preload: ['becoming'],
+  },
   becoming: {
     id: 'becoming',
     music: DRIFTING,

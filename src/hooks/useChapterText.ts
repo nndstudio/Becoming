@@ -41,6 +41,16 @@ const PLACES: Record<string, [heading: Mode, body: Mode]> = {
   explore: ['scan', 'scan'],
   believe: ['ascend', 'ascend'],
   becoming: ['stamp', 'rise'],
+  // Chapter V — The Breaking, by scene (data-place)
+  breaking: ['letters', 'rise'],
+  'life-before': ['light', 'light'],
+  'the-treatment': ['scan', 'scan'],
+  'body-unfamiliar': ['tremor', 'tremor'],
+  'invisible-battle': ['converge', 'rise'],
+  'weight-of-strength': ['letters', 'rise'],
+  'quiet-presence': ['ascend', 'ascend'],
+  'learning-to-stand': ['grow', 'light'],
+  'what-remains': ['stamp', 'rise'],
 }
 const UNIT: Record<Mode, 'lines' | 'words' | 'chars'> = {
   rise: 'lines', ascend: 'lines', tremor: 'lines', scan: 'lines', light: 'lines',
@@ -49,7 +59,7 @@ const UNIT: Record<Mode, 'lines' | 'words' | 'chars'> = {
 
 function modeOf(node: HTMLElement): Mode {
   const env = node.closest<HTMLElement>('.env')
-  const place = env ? (/env-(\w+)/.exec(env.className)?.[1] ?? '') : (node.closest<HTMLElement>('[data-chapter]')?.dataset.chapter ?? '')
+  const place = env ? (/env-(\w+)/.exec(env.className)?.[1] ?? '') : (node.closest<HTMLElement>('[data-place]')?.dataset.place ?? node.closest<HTMLElement>('[data-chapter]')?.dataset.chapter ?? '')
   const pair = PLACES[place] ?? ['rise', 'rise']
   return /^H[1-6]$/.test(node.tagName) ? pair[0] : pair[1]
 }

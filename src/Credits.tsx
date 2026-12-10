@@ -49,6 +49,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           {TRACKS.map((t) => (
             <p key={t.title}>
               <em>{t.title}</em> · {t.artist}
+              {t.credit && <span className="credits-note"> · {t.credit}</span>}
             </p>
           ))}
           <p className="credits-note">One programme that never stops. The strings you play are tuned to the song playing.</p>

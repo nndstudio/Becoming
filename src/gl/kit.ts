@@ -3,6 +3,7 @@
  * scene updates its camera first and then its objects, in one useFrame, so a
  * hung work is always exactly fronto-parallel to the camera that sees it.
  */
+import { heartEnvelope } from '../audio/heart'
 import * as THREE from 'three'
 import { ARTWORKS, type ArtworkId, type Palette } from '../content/story'
 import { LIFE, type Effect } from '../content/life'
@@ -173,6 +174,8 @@ export const LIFE_U = {
   uLive: { value: 0 },
   uAudio: { value: 0 },
   uLean: { value: new THREE.Vector2() },
+  /** The heart's swell (audio/heart.ts), 0..1. */
+  uBeat: { value: 0 },
 }
 export function updateLife(time: number, dt: number, reduced: boolean, rms: number) {
   // DEV: QA can hold the living works' clock to record smooth frames.
@@ -180,6 +183,7 @@ export function updateLife(time: number, dt: number, reduced: boolean, rms: numb
   LIFE_U.uTime.value = qa ?? time
   LIFE_U.uLive.value = reduced || LIFE_OFF ? 0 : damp(LIFE_U.uLive.value, 1, 1.5, dt)
   LIFE_U.uAudio.value = damp(LIFE_U.uAudio.value, rms, 6, dt)
+  LIFE_U.uBeat.value = reduced || LIFE_OFF ? 0 : heartEnvelope()
   LIFE_U.uLean.value.set(damp(LIFE_U.uLean.value.x, look.x, 1.2, dt), damp(LIFE_U.uLean.value.y, look.y, 1.2, dt))
 }
 
@@ -251,6 +255,12 @@ export function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | n
         A[i].set(...e.box)
         B[i].set(e.period, e.width ?? 0.05, e.light ?? 0.55, e.slope ?? 0.5)
         C[i].set(e.gain ?? 0.45, 0, 0, 0)
+        break
+      case 'beat':
+        K[i] = 7
+        A[i].set(e.at[0], e.at[1], e.r[0], e.r[1])
+        B[i].set(e.amp, e.light, 0, 0)
+        C[i].set(e.hue[0], e.hue[1], 0, 0)
         break
       case 'pulse':
         K[i] = 6

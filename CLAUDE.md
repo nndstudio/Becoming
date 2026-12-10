@@ -225,6 +225,32 @@ the best interactive sites of 2026. Since then:
   "for now"); generated-motion labels stay. ChatGPT is not named anywhere on
   the site either ("remove any chatgpt on the credits"): its clips show the
   date only (`content/motion.ts`).
+- **Chapter V — The Breaking** (the artist's handoff and treatment,
+  2026-12-10): his chemotherapy and recovery, darker by his choice. Text
+  verbatim in `content/chapter-05.json` (every line, in order; scripture in
+  the King James Version, public domain, chosen as the licensed wording);
+  `content/breaking.ts` turns it into 58 beats: a title, then per scene his
+  signature typography as a card and his passages, one beat each, paced by
+  `breakingTime` (slower than Chapter II) and never behind "Read more".
+  Eight scenes designed in code (`gl/sets/Breaking.ts`, symbolic: never a
+  real treatment room, body or footage); his eleven new works n38–n48
+  (artist upload, 2026-12-10) hang one at a time on the side away from the
+  words (`gl/scenes/Breaking.tsx`, `SCENE_ART`), revealed through an ink or
+  fragment veil. Add no medical detail, dates or events he did not write.
+  INRI stays held back (King is shown in the quiet presence) until he says yes.
+- **The hearts beat** (the artist: "add animations to the heart beat in the
+  images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
+  life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub
+  envelope (`audio/heart.ts`), the same clock as the chapter's heartbeat
+  sound. Reduced motion and `?life=off`: still.
+- **The Breaking's sound** (the artist: "kazukii mellow tracks … this needs
+  to hit real real hard"): `audio/breaking.ts` keeps the programme to the
+  mellow songs (`BREAKING_MUSIC`: I Tried, haunted; `audio.keepTo`), shades
+  the music per scene (`audio.setShade`), and adds a synthesised heartbeat
+  (slowing to near silence in "the weight of being strong"), a low drone, a
+  swell and hit on every card, and a rising chord for "I am still here /
+  creating / becoming". "Collapse" and "You Found Me" are his direction,
+  not yet supplied; nothing stands in for them.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
@@ -397,7 +423,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#breaking-<1–58>`, `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

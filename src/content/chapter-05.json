@@ -1,0 +1,502 @@
+{
+  "id": "the-breaking",
+  "number": 5,
+  "roman": "V",
+  "title": "The Breaking",
+  "subtitle": "When the life I knew was no longer mine.",
+  "author": "Niels Nielsen",
+  "soundtrack": {
+    "artist": "Kazukii",
+    "track": "Collapse",
+    "next": "You Found Me",
+    "status": "reference: not supplied; the programme plays on until the artist supplies the files and confirms the rights"
+  },
+  "atmosphere": "Vulnerability, isolation, uncertainty, physical suffering, perseverance and faith.",
+  "note": "This chapter speaks of illness, pain and depression.",
+  "scripture": {
+    "translation": "King James Version (public domain)",
+    "verses": [
+      {
+        "ref": "Psalm 34:18",
+        "text": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+      },
+      {
+        "ref": "2 Corinthians 12:9",
+        "text": "My grace is sufficient for thee: for my strength is made perfect in weakness."
+      },
+      {
+        "ref": "Matthew 11:28",
+        "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "roman": "I",
+      "title": "Before Everything Changed",
+      "paragraphs": [
+        "There was a time when I never thought twice about standing up, walking across a room or simply getting out of bed in the morning.",
+        "My body carried me through life without demanding much of my attention. I could work, create, play music and move through the world independently.",
+        "I had spent decades building a life around creativity. Art, music and design were not simply things I did. They were extensions of who I was.",
+        "I had plans. Dreams. Ideas that had yet to become something real.",
+        "And then life took a direction I could never have anticipated.",
+        "Nothing quite prepares you for the moment when your health becomes the center of your existence. When conversations about the future are replaced by medical appointments, treatment plans and uncertainty.",
+        "Suddenly, the things that once seemed important begin to lose their significance.",
+        "You find yourself wanting something remarkably simple.",
+        "To have your life back."
+      ],
+      "passages": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "id": "life-before",
+      "scene": "The Life Before",
+      "signature": [
+        "THERE WAS A TIME",
+        "WHEN I NEVER THOUGHT",
+        "TWICE ABOUT WALKING."
+      ]
+    },
+    {
+      "roman": "II",
+      "title": "The Treatment",
+      "paragraphs": [
+        "My journey through chemotherapy and immunotherapy became one of the most difficult experiences of my life.",
+        "There is a particular kind of vulnerability that comes with placing your body in the hands of medicine. You move forward hoping that the treatment will restore your health, trusting that what you are enduring will eventually lead somewhere better.",
+        "But my journey became far more complicated.",
+        "The treatments ended, yet their consequences remained.",
+        "I began experiencing extensive nerve damage and peripheral neuropathy. My relationship with my own body was changing in ways I could neither fully understand nor control.",
+        "The very body that had carried me through decades of creativity, music and independence was becoming increasingly unfamiliar to me.",
+        "I wanted to believe that this was temporary.",
+        "That eventually I would wake up and everything would return to the way it had been.",
+        "But life was asking something different of me.",
+        "Something I wasn't prepared for."
+      ],
+      "passages": [
+        [
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      "id": "the-treatment",
+      "scene": "The Treatment",
+      "signature": [
+        "THE TREATMENTS ENDED.",
+        "THE CONSEQUENCES REMAINED."
+      ]
+    },
+    {
+      "roman": "III",
+      "title": "A Body I No Longer Recognized",
+      "paragraphs": [
+        "There is a profound difference between understanding pain and living inside it.",
+        "Pain changes the way you experience time. It changes how you sleep, how you think, how you move and how you understand the world around you.",
+        "The simplest daily activities can become enormous accomplishments.",
+        "Standing.",
+        "Walking.",
+        "Getting dressed.",
+        "Preparing a meal.",
+        "Making it through another day.",
+        "At one point, severe swelling caused me to gain more than fifty pounds of fluid, predominantly in my legs.",
+        "I experienced hospitalizations and emergencies that reminded me how quickly the independence I had always taken for granted could disappear.",
+        "There were moments when I could barely recognize the physical person I had become.",
+        "Looking at myself was difficult. Not simply because my appearance had changed, but because I was grieving the loss of a version of myself that I had known for so many years.",
+        "The man who could move freely.",
+        "The man who could accomplish whatever he put his mind to.",
+        "The man who rarely needed to ask anyone for help.",
+        "I missed him.",
+        "And sometimes, I still do."
+      ],
+      "passages": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          12,
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ]
+      ],
+      "id": "body-unfamiliar",
+      "scene": "The Body Becomes Unfamiliar",
+      "signature": [
+        "A BODY",
+        "I NO LONGER",
+        "RECOGNIZED."
+      ]
+    },
+    {
+      "roman": "IV",
+      "title": "The Invisible Battle",
+      "paragraphs": [
+        "One of the hardest things about living with chronic pain is how invisible it can be to everyone else.",
+        "People see you standing.",
+        "They see you working.",
+        "They hear you speaking.",
+        "They assume that because you are functioning, you must be doing better.",
+        "What they cannot see is the physical effort behind those ordinary moments. The pain that accompanies every movement. The exhaustion that accumulates throughout the day. The strength it takes to appear composed when your body is anything but comfortable.",
+        "There were days when my pain reached a level that made even the simplest things difficult to endure.",
+        "Yet somehow, life continued to demand that I participate.",
+        "Responsibilities did not disappear because I was suffering. Financial obligations remained. Expectations remained.",
+        "The world continued moving forward while I was trying to understand how to move forward within it.",
+        "And perhaps one of the deepest wounds was not always the physical pain itself.",
+        "It was the loneliness of feeling that very few people understood what I was experiencing.",
+        "I discovered that it was possible to be surrounded by people and still feel profoundly alone.",
+        "I wasn't looking for pity.",
+        "I simply wanted to be understood."
+      ],
+      "passages": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "id": "invisible-battle",
+      "scene": "The Invisible Battle",
+      "signature": [
+        "WHAT THEY SEE.",
+        "WHAT THEY CANNOT SEE."
+      ]
+    },
+    {
+      "roman": "V",
+      "title": "When Strength Becomes Exhaustion",
+      "paragraphs": [
+        "For much of my life, I had taken pride in my ability to persevere.",
+        "I worked hard. I gave everything I had to my creative endeavors. I believed in showing up, doing my best and continuing forward regardless of the obstacles placed before me.",
+        "But illness challenged that part of my identity.",
+        "There were moments when perseverance became exhausting.",
+        "When being strong no longer felt empowering.",
+        "When I wished I didn't have to demonstrate how much I could endure.",
+        "Depression and anxiety became part of the experience. Not because I had stopped appreciating life, but because the life I knew had changed so dramatically.",
+        "I struggled with uncertainty.",
+        "With my appearance.",
+        "With the possibility of never fully recovering.",
+        "With wondering whether the person I had become would still be accepted, respected or loved.",
+        "Some days, the emotional weight felt almost as overwhelming as the physical pain.",
+        "I began to realize how much of my identity had become intertwined with achievement, productivity and the acceptance of others.",
+        "When those things became uncertain, I was left facing a question that reached far deeper than my illness.",
+        "Who am I when I can no longer be everything I once was?"
+      ],
+      "passages": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7,
+          8,
+          9,
+          10
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          13
+        ],
+        [
+          14
+        ]
+      ],
+      "id": "weight-of-strength",
+      "scene": "The Weight of Being Strong",
+      "signature": [
+        "WHEN DID",
+        "BEING STRONG",
+        "BECOME SO EXHAUSTING?"
+      ]
+    },
+    {
+      "roman": "VI",
+      "title": "The Quiet Presence",
+      "paragraphs": [
+        "Through all of this, my faith in Jesus Christ remained central to my life.",
+        "That does not mean I never questioned.",
+        "It does not mean I never felt discouraged, frightened or exhausted.",
+        "Faith did not make the physical pain disappear.",
+        "It did not prevent the difficult days or provide immediate answers to every question I carried.",
+        "There were times when I prayed simply for relief.",
+        "Times when I wanted to understand why so much of my life had become so difficult.",
+        "But beneath those questions remained something that had been part of my life since childhood.",
+        "The knowledge that Christ's love for me was not dependent upon my appearance, my accomplishments, my physical strength or my ability to meet the expectations of others.",
+        "I was reminded that grace is not something we earn through performance.",
+        "I did not have to prove that I was worthy of being loved.",
+        "I did not have to become someone else to be accepted by God.",
+        "Even within the uncertainty, even within the suffering, I could still find a place to rest in Him.",
+        "Perhaps that was one of the most important things I needed to rediscover.",
+        "Not how to become stronger.",
+        "But how to stop believing that I always had to be strong."
+      ],
+      "passages": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15
+        ]
+      ],
+      "id": "quiet-presence",
+      "scene": "The Quiet Presence",
+      "signature": [
+        "I DID NOT HAVE TO",
+        "PROVE THAT I WAS",
+        "WORTHY OF LOVE."
+      ],
+      "after": "Grace is not something we earn through performance."
+    },
+    {
+      "roman": "VII",
+      "title": "Learning to Stand Again",
+      "paragraphs": [
+        "Eventually, I began trying to rebuild parts of my life.",
+        "Returning to work was not a simple decision. It required me to confront the limitations of my body while attempting to reclaim some of the independence I had lost.",
+        "I began working part-time, gradually building the stamina to work longer hours.",
+        "Eventually, I returned to working full-time.",
+        "What might appear ordinary to someone else represented an enormous personal accomplishment for me.",
+        "Every hour carried its own physical challenges.",
+        "Every day required determination.",
+        "There was no dramatic moment when everything suddenly became better.",
+        "Progress came slowly, often accompanied by pain, uncertainty and exhaustion.",
+        "But somewhere within that struggle, I began reconnecting with parts of myself that I feared I might lose forever.",
+        "I was still capable of creating.",
+        "Still capable of expressing myself.",
+        "Still capable of imagining something beautiful.",
+        "My circumstances had changed.",
+        "My physical abilities had changed.",
+        "But the artist within me had not disappeared."
+      ],
+      "passages": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15
+        ]
+      ],
+      "id": "learning-to-stand",
+      "scene": "Learning to Stand Again",
+      "signature": [
+        "EVERY HOUR",
+        "WAS AN ACCOMPLISHMENT.",
+        "I WAS STILL",
+        "CAPABLE OF CREATING."
+      ]
+    },
+    {
+      "roman": "VIII",
+      "title": "What Remains",
+      "paragraphs": [
+        "I wish I could tell this story from the other side of complete recovery.",
+        "I wish I could say that the pain ended, that my body returned to what it once was, and that everything I had lost was restored.",
+        "But that would not be an honest account of my life.",
+        "I am still living with the consequences of what happened.",
+        "There are difficult mornings.",
+        "Exhausting afternoons.",
+        "Nights when even walking becomes a challenge.",
+        "There are days when I feel frustrated by the limitations of my own body and moments when I grieve the freedom I once possessed.",
+        "But there is also beauty.",
+        "There is music.",
+        "There is art.",
+        "There is the quiet companionship of my dog, Beauty.",
+        "There are moments when I become so immersed in creating something that, for a little while, the pain is no longer the only thing occupying my attention.",
+        "And there is Christ.",
+        "The same Christ I grew up worshipping in my father's church. The same faith that accompanied me through my early years as a musician. The same presence I continue to turn toward today.",
+        "I do not know everything the future holds.",
+        "But I know that I am more than my illness.",
+        "I am more than the limitations of my body.",
+        "I am more than what other people understand about me.",
+        "I am an artist.",
+        "A musician.",
+        "A man of faith.",
+        "A human being still learning how to live within a life that looks different from the one he once imagined.",
+        "And perhaps the breaking was not the end of my story.",
+        "Perhaps there are still things within me waiting to become something beautiful.",
+        "I am still here.",
+        "I am still creating.",
+        "I am still becoming."
+      ],
+      "passages": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16,
+          17,
+          18
+        ],
+        [
+          19,
+          20,
+          21,
+          22
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          25
+        ],
+        [
+          26
+        ],
+        [
+          27
+        ]
+      ],
+      "id": "what-remains",
+      "scene": "What Remains",
+      "signature": [
+        "I AM MORE",
+        "THAN MY ILLNESS."
+      ]
+    }
+  ]
+}

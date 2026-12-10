@@ -108,6 +108,10 @@ class AudioEngine {
   private voiceBeat = ''
   /** Under his voice the music steps back. */
   private dip = 1
+  /** Chapter V's shading of the music (1 elsewhere): it steps back, and falls almost silent before the light. */
+  private shade = 1
+  /** A chapter's own programme (Chapter V: the mellow songs), or null for all of TRACKS. */
+  private within: number[] | null = null
 
   /** The artist's voice reads its lines (only once he has recorded them). Remembered. */
   voiceOn = (() => {
@@ -325,8 +329,52 @@ class AudioEngine {
       const el = out.el
       window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
     }
-    this.play(this.prog + 1, 'next', XF)
+    this.play(this.following(), 'next', XF)
     window.setTimeout(() => (this.handing = false), XF * 1000 + 500)
+  }
+
+  /** The song after the one playing: within a chapter's own programme if it has one. */
+  private following() {
+    const w = this.within
+    if (!w?.length) return this.prog + 1
+    const at = w.indexOf(this.prog)
+    return w[(at + 1) % w.length]
+  }
+
+  /**
+   * Chapter V (the artist, 2026-12-10: "use kazukii mellow tracks"): while
+   * there, the programme keeps to `songs`; if another song is playing it
+   * hands over now. Null returns to the whole programme, which carries on
+   * from the song playing.
+   */
+  keepTo(songs: MusicSlot[] | null) {
+    const w = songs ? songs.map((m) => TRACKS.findIndex((t) => t.src === m.src)).filter((k) => k >= 0) : null
+    this.within = w?.length ? w : null
+    if (!this.within || this.djOn || !this.ctx || this.prog < 0 || this.within.includes(this.prog) || this.handing) return
+    this.prog = this.within[this.within.length - 1] // so that next() hands over to the first of them
+    const out = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    this.handing = true
+    if (out) {
+      const now = this.ctx.currentTime
+      out.gain.gain.cancelScheduledValues(now)
+      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
+      out.gain.gain.linearRampToValueAtTime(0, now + XF)
+      const el = out.el
+      window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
+    }
+    this.play(this.within[0], 'start', XF)
+    window.setTimeout(() => (this.handing = false), XF * 1000 + 500)
+  }
+
+  /** Shade the music (Chapter V): 1 is its full level; `seconds` is how slowly it moves. */
+  setShade(s: number, seconds = 2) {
+    this.shade = s
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * this.dip * s, this.ctx.currentTime, seconds / 3)
+  }
+
+  /** Where Chapter V's sound design plays (audio/breaking.ts): the bus, after enable(). */
+  fx(): { ctx: AudioContext; out: AudioNode; room: AudioNode | null } | null {
+    return this.ctx && this.bus && this.enabled ? { ctx: this.ctx, out: this.bus, room: this.room } : null
   }
 
   /** The playback control: hold or resume the scene's music with the picture. */
@@ -354,7 +402,7 @@ class AudioEngine {
       /* private mode */
     }
     if (this.ctx && this.music && this.meter) {
-      this.music.gain.setTargetAtTime(this.volume * this.dip, this.ctx.currentTime, 0.05)
+      this.music.gain.setTargetAtTime(this.volume * this.dip * this.shade, this.ctx.currentTime, 0.05)
       this.meter.gain.setTargetAtTime(meterGain(this.volume), this.ctx.currentTime, 0.05)
     }
     this.notify()
@@ -656,7 +704,7 @@ class AudioEngine {
   /** The music's level under the artist's voice (or back up when he stops). */
   private setDip(d: number) {
     this.dip = d
-    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * d, this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * d * this.shade, this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
   }
 
   private hush() {
