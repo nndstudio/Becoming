@@ -321,7 +321,7 @@ function placementOf(id: ArtworkId): Treatment {
 // ---------------------------------------------------------------------------
 // Scenes: one per chapter, in the director's order.
 
-/** A scene's music: a track by Niels Nielsen, played only when supplied and cleared by the artist. */
+/** A scene's music: a track by Niels Nielsen or a guest artist, played only when supplied and cleared by the artist. */
 export interface MusicSlot extends MediaSlot {
   artist: string
   title: string
@@ -440,8 +440,35 @@ const I_TRIED = KAZUKII({ file: 'kazukii-i-tried.mp3', title: 'I Tried', artist:
 const HAUNTED = KAZUKII({ file: 'kazukii-haunted.mp3', title: 'haunted', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.537, note: 'Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.' })
 const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.617, note: 'Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.' })
 const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
-/** Chapter V keeps to the mellow songs (the artist, 2026-12-10: "use kazukii mellow tracks"). */
-export const BREAKING_MUSIC = [I_TRIED, HAUNTED]
+/**
+ * Tracks by other artists (the artist supplied them, 2026-12-10, and
+ * confirmed permission to stream them on the site). Credited to their own
+ * artists everywhere, never to Niels Nielsen; MP3 streams copied unchanged,
+ * tags and cover art removed; gain to about −17 LUFS (ffmpeg ebur128).
+ */
+const GUEST = (o: { file: string; title: string; artist: string; gain: number; note: string }): MusicSlot => ({
+  src: `audio/${o.file}`,
+  status: 'ready',
+  artist: o.artist,
+  dj: o.artist,
+  title: o.title,
+  from: 0,
+  loop: true,
+  gain: o.gain,
+  note: o.note,
+})
+const SHATTERED_PROMISE = GUEST({ file: 'kjg-shattered-promise.mp3', title: 'Shattered Promise', artist: 'Kenneth James Gibson', gain: 0.741, note: 'Kompakt, Pop Ambient 2027 (2026-12-04), ambient, 4:50; A minor, almost no beat, a slow build. Measured −14.4 LUFS, peak −1.0 dBFS; −2.6 dB.' })
+const THROUGH_THE_FIELDS = GUEST({ file: 'oneheart-through-the-fields.mp3', title: 'through the fields', artist: 'Øneheart', gain: 0.767, note: 'find yourself (2026-05-22), ambient, 1:52; A♯ minor, 90 BPM, the darkest of the library. Measured −14.7 LUFS, peak −0.1 dBFS; −2.3 dB.' })
+const BUBBLY = GUEST({ file: 'cloudnone-bubbly.mp3', title: 'Bubbly', artist: 'CloudNone', gain: 0.351, note: 'Dream Running, LOST TAPES (2025-11-07), electronica, 1:58; F major, 130 BPM, the brightest of the library, building. Measured −7.9 LUFS, peak +1.2 dBFS; −9.1 dB.' })
+const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'another night in bed alone', artist: 'CloudNone', gain: 0.302, note: 'Dream Running, LOST TAPES (2025-11-07), electronica, 1:00; A major, 126 BPM, warm and level. Measured −6.6 LUFS, peak +0.4 dBFS; −10.4 dB.' })
+
+/**
+ * Chapter V keeps to the mellow songs (the artist, 2026-12-10: "use kazukii
+ * mellow tracks"; then of the new tracks, "decide which should flow well into
+ * the new story"): by measurement the darkest and slowest, minor keys and a
+ * weak pulse, opening on Shattered Promise.
+ */
+export const BREAKING_MUSIC = [SHATTERED_PROMISE, THROUGH_THE_FIELDS, I_TRIED, HAUNTED]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -470,7 +497,10 @@ const INDIE_GROOVES: MusicSlot = {
  * from the most mellow to the most driving, by measurement.
  */
 /** What plays, in the scenes and the DJ player: only the Kazukii library (the artist, 2026-12-10: "only use these songs for now"). */
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, HAUNTED, RESTLESS, DRIFTING]
+// From the mellow to the driving, neighbours in related keys so each
+// 7-second handover blends (the artist, 2026-12-10: "blend them"):
+// C → G → A♯m → Am → Dm → A → C → F → A♯m, and round to the entrance.
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, BUBBLY, DRIFTING]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
@@ -535,15 +565,14 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['create'],
   },
-  create: { id: 'create', music: RESTLESS, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
-  listen: { id: 'listen', music: HAUNTED, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
+  create: { id: 'create', music: BUBBLY, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
+  listen: { id: 'listen', music: ANOTHER_NIGHT, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
   explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
   believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
   breaking: {
     id: 'breaking',
-    // The artist's direction is Kazukii's "Collapse", then "You Found Me" into the next chapter. Neither is supplied yet:
-    // the programme begins with I Tried (ambient, 72 BPM) here until they are, and nothing stands in for them.
-    music: { ...I_TRIED, note: 'Chapter V: Collapse and You Found Me (Kazukii) are the artist’s direction, not yet supplied; I Tried until then. ' + I_TRIED.note },
+    // Chapter V's music: the mellow songs by measurement (BREAKING_MUSIC); Collapse and You Found Me remain the artist's direction.
+    music: { ...SHATTERED_PROMISE, note: 'Chapter V opens on Shattered Promise and keeps to the mellow songs (BREAKING_MUSIC). Collapse and You Found Me (Kazukii) remain the artist’s direction, not yet supplied. ' + SHATTERED_PROMISE.note },
     works: BREAKING_ART,
     video: noFootage('Eight scenes designed in code (gl/sets/Breaking.ts): symbolic, never documentary.'),
     ambience: synth('Sparse: the music steps back in the treatment and the quiet presence, and holds a silence before the light.'),

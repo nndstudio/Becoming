@@ -29,6 +29,46 @@
     "beatStrength": 0.386,
     "seconds": 157.5
   },
+  "kjg-shattered-promise.mp3": {
+    "key": "A",
+    "root": 9,
+    "mode": "minor",
+    "keyConfidence": 0.587,
+    "bpm": 135.93,
+    "offset": 0.386,
+    "beatStrength": 0.098,
+    "seconds": 290.36
+  },
+  "oneheart-through-the-fields.mp3": {
+    "key": "A#",
+    "root": 10,
+    "mode": "minor",
+    "keyConfidence": 0.777,
+    "bpm": 89.95,
+    "offset": 0.435,
+    "beatStrength": 0.433,
+    "seconds": 111.51
+  },
+  "cloudnone-bubbly.mp3": {
+    "key": "F",
+    "root": 5,
+    "mode": "major",
+    "keyConfidence": 0.728,
+    "bpm": 130.02,
+    "offset": 0.235,
+    "beatStrength": 0.218,
+    "seconds": 118.04
+  },
+  "cloudnone-another-night.mp3": {
+    "key": "A",
+    "root": 9,
+    "mode": "major",
+    "keyConfidence": 0.82,
+    "bpm": 126.51,
+    "offset": 0.302,
+    "beatStrength": 0.207,
+    "seconds": 60.0
+  },
   "kazukii-drifting.mp3": {
     "key": "A#",
     "root": 10,

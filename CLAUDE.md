@@ -283,6 +283,17 @@ programme, first in `TRACKS` and the opening's music, then hands over to
 the four. The Spotify player shows Spotify's own artist
 name, which the site cannot change.
 
+**Guest artists** (supplied by the artist with permission to stream,
+2026-12-10): Kenneth James Gibson "Shattered Promise", Øneheart "through
+the fields", CloudNone "Bubbly" and "another night in bed alone" (manifest
+`GUEST`), credited to their own artists, never to Niels Nielsen. Placed by
+measurement (the artist: "decide which should flow well into the new
+story … add the rest on the other scenes and blend them"): Chapter V opens
+on Shattered Promise and keeps to the darkest, slowest four
+(`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
+bed alone; `TRACKS` runs mellow to driving with neighbours in related keys
+so each crossfade blends.
+
 ## Architecture
 
 ```

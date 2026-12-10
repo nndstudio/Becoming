@@ -2,7 +2,7 @@
  * The closing credits (the treatment, docs/research/reports/): the film ends
  * by saying where every frame came from. The artist's own works and words;
  * the music, credited to Niels Nielsen with any co-artists (never Kazukii:
- * that line lives only in the DJ player); what is designed in code; the
+ * that line lives only in the DJ player), and guest artists' tracks to them; what is designed in code; the
  * stock photographs and footage with their licences; any motion generated
  * from the artist's own files, by whom it was made; the typefaces. Built
  * from the manifests, so it cannot drift from what the site actually shows.

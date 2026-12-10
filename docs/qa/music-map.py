@@ -32,6 +32,10 @@ TRACKS = {
     'kazukii-i-tried.mp3': 72,
     'kazukii-haunted.mp3': 99,
     'kazukii-restless.mp3': None,  # catalogue says 143; the onsets show no pulse there (strongest: ~126)
+    'kjg-shattered-promise.mp3': 151,  # Beatport tag (ambient: the pulse may be weak)
+    'oneheart-through-the-fields.mp3': 90,
+    'cloudnone-bubbly.mp3': 130,
+    'cloudnone-another-night.mp3': 128,
     'kazukii-drifting.mp3': 132,
     'niels-indie-grooves.mp4': None,  # the artist's own recording (2026-12-10): no catalogue tempo
 }

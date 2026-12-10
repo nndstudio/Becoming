@@ -87,11 +87,11 @@ export function DjPlayer({ onClose }: { onClose: () => void }) {
         </p>
         <button onClick={onClose}>Close ×</button>
       </div>
-      <p className="dj-credit">All music created by Niels Nielsen.</p>
+      <p className="dj-credit">Music by Niels Nielsen, with the guest artists named.</p>
       <Spectrum />
       <div className="dj-now" aria-live="polite">
-        <strong>{cur.track ? cur.track.title : 'All of Niels Nielsen’s music'}</strong>
-        <span>{cur.track ? `Niels Nielsen · ${clock(cur.time)} / ${clock(cur.duration)}` : `${s.tracks.length} tracks, all created by Niels Nielsen. Press play to start the set.`}</span>
+        <strong>{cur.track ? cur.track.title : 'Niels Nielsen’s music, and his guests'}</strong>
+        <span>{cur.track ? `${cur.track.artist} · ${clock(cur.time)} / ${clock(cur.duration)}` : `${s.tracks.length} tracks by Niels Nielsen and guest artists. Press play to start the set.`}</span>
       </div>
       <input
         className="dj-seek"
@@ -169,7 +169,7 @@ export function DjPlayer({ onClose }: { onClose: () => void }) {
           )
         })}
       </ol>
-      <p className="dj-note">Niels Nielsen’s own music, mixed live in your browser. While the set plays, the exhibition listens to it: the works and the strings move with the music. End the set to hear each scene’s own track again.</p>
+      <p className="dj-note">Niels Nielsen’s music and his guests’, mixed live in your browser. While the set plays, the exhibition listens to it: the works and the strings move with the music. End the set to hear each scene’s own track again.</p>
     </aside>
   )
 }
