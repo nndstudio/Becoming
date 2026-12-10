@@ -67,10 +67,10 @@ export const LIFE: Partial<Record<ArtworkId, Life>> = {
   },
   ink: {
     note: 'The hair keeps dissolving into ink, drifting away to the right; the drops of ink tremble. Her face stays still.',
-    keep: [{ at: [0.405, 0.48], r: [0.05, 0.075] }],
+    keep: [{ at: [0.2, 0.45], r: [0.08, 0.2] }, { at: [0.84, 0.86], r: [0.14, 0.1] }],
     effects: [
-      { kind: 'flow', at: [0.58, 0.46], r: [0.2, 0.15], amp: 0.005, scale: 7, speed: 0.3, angle: 5, cross: 0.6 },
-      { kind: 'breathe', at: [0.43, 0.47], r: [0.1, 0.12], amp: 0.006, speed: 0.5, lean: 0.004 },
+      { kind: 'flow', at: [0.56, 0.42], r: [0.3, 0.3], amp: 0.005, scale: 7, speed: 0.3, angle: 5, cross: 0.6 },
+      { kind: 'breathe', at: [0.24, 0.42], r: [0.14, 0.26], amp: 0.006, speed: 0.5, lean: 0.004 },
     ],
   },
   ornament: {

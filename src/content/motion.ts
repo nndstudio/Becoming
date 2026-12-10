@@ -32,6 +32,12 @@ const missing: MotionSlot = { src: null, status: 'missing' }
 export const ready = (made: string, id: string): MotionSlot => ({ src: `motion/${id}.mp4`, status: 'ready', made })
 export const MOTION: Partial<Record<ArtworkId, MotionSlot>> = Object.fromEntries(Object.keys(LIFE).map((id) => [id, missing]))
 // Supplied clips, one line each, e.g.: MOTION.n01 = ready('Meta AI, 2026-12-10', 'n01')
+// color: the artist's Meta AI animation (approved 2026-12-10, redraw accepted);
+// scaled 110% and centred to sit on the painting, frames interpolated, looped.
+MOTION.color = ready('Meta AI, 2026-12-10', 'color')
+// ink: the artist's Meta AI animation of the flat drawing; its first frame is
+// now the work's still (story.ts), so still and motion line up exactly.
+MOTION.ink = ready('Meta AI, 2026-12-10', 'ink')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]

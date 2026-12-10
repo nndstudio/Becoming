@@ -1407,3 +1407,25 @@
 @media (max-width: 600px) {
   .sound-invite { bottom: 84px; font-size: 10.5px; padding: 10px 16px; max-width: 88vw; white-space: nowrap; }
 }
+
+/* A story work opens whole in the viewer, as the collection's do. */
+.art-open {
+  display: none;
+}
+.is-gl .art-open {
+  display: block;
+  position: absolute;
+  left: var(--art-l);
+  top: var(--art-t);
+  width: calc(var(--art-r) - var(--art-l));
+  height: calc(var(--art-b) - var(--art-t));
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+  z-index: 2;
+}
+.is-gl .art-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}

@@ -43,12 +43,13 @@ const CORE_ARTWORKS = {
   },
   ink: {
     id: 'ink',
-    file: 'ink.webp',
-    width: 1536,
-    height: 1024,
-    alt: 'Black ink drawing of a face whose hair dissolves into flowing ink, framed on a sunlit wall',
-    // Focus on the framed drawing; the room mock-up stays in the DOM original.
-    crop: [0.228, 0.255, 0.772, 0.728],
+    // The flat drawing with its verse, from the artist's own animation
+    // (2026-12-10); it replaced the framed-on-a-wall mock-up (ink.webp, kept).
+    file: 'ink-flat.webp',
+    width: 1316,
+    height: 650,
+    alt: 'Black ink drawing of a face whose hair dissolves into flowing ink, with the words Exodus 14:14, The Lord will fight for you',
+    crop: [0, 0, 1, 1],
   },
   ornament: {
     id: 'ornament',

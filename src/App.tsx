@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_BAYS, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type Chapter } from './content/story'
+import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_BAYS, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type ArtworkId, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { COLLECTION_HOVER, stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
@@ -180,11 +180,15 @@ const bayOf = (k: number) => BAY_STARTS.findLastIndex((start) => k >= start)
 /** The enlarged work may show at up to twice its natural size (the artist asked for it large). */
 const VIEW_SCALE = 2
 
-function Viewer({ index, onIndex, onClose, live }: { index: number; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
+/** The story's works, in story order, for the viewer opened from a chapter. */
+const STORY_VIEW: ArtworkId[] = WORKS.flatMap((w) => (w.chapter === 'create' ? [w.art, 'nirvana' as ArtworkId] : w.chapter === 'believe' ? [w.art, 'lion' as ArtworkId] : [w.art]))
+type Viewing = { ids: readonly ArtworkId[]; k: number }
+
+function Viewer({ ids, index, onIndex, onClose, live }: { ids: readonly ArtworkId[]; index: number; onIndex: (k: number) => void; onClose: () => void; live: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const id = COLLECTION_IDS[index]
+  const id = ids[index]
   const a = ARTWORKS[id]
-  const n = COLLECTION_IDS.length
+  const n = ids.length
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -275,7 +279,8 @@ function App() {
     return () => kinds.forEach((k) => window.removeEventListener(k, start, { capture: true }))
   }, [])
   const gl = mode === 'gl'
-  const [viewing, setViewing] = useState<number | null>(null)
+  const [viewing, setViewing] = useState<Viewing | null>(null)
+  const press = useRef<[number, number] | null>(null)
   /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
   const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0
   /** Chapter II: which passage (beat) and which environment is in view. */
@@ -694,6 +699,19 @@ function App() {
             <figure className="art">
               <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
             </figure>
+            {gl && (
+              <button
+                className="art-open"
+                aria-label={`${w.label}: open the work whole.`}
+                onPointerDown={(e) => (press.current = [e.clientX, e.clientY])}
+                onClick={(e) => {
+                  // A drag that walks around the work is not a click.
+                  const p = press.current
+                  if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 6) return
+                  setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art) })
+                }}
+              />
+            )}
             <p className="label" aria-hidden="true" data-wipe="">
               <span>Niels Nielsen</span>
               <span>{w.label}</span>
@@ -816,7 +834,7 @@ function App() {
                     onPointerLeave={() => (stage.hover = -1)}
                     onFocus={() => (stage.hover = COLLECTION_HOVER + k)}
                     onBlur={() => (stage.hover = -1)}
-                    onClick={() => setViewing(k)}
+                    onClick={() => setViewing({ ids: COLLECTION_IDS, k })}
                   />
                 ) : (
                   <img src={ART_BASE + a.file} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
@@ -836,7 +854,7 @@ function App() {
         )}
       </section>
 
-      {gl && viewing !== null && <Viewer index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} live={motion} />}
+      {gl && viewing !== null && <Viewer ids={viewing.ids} index={viewing.k} onIndex={(k) => setViewing({ ...viewing, k })} onClose={() => setViewing(null)} live={motion} />}
 
       <footer>
         <span>© Niels Nielsen / BECOMING 2.0</span>
