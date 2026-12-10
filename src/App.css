@@ -1782,3 +1782,275 @@
 }
 .still .strum-cue,
 .still .strum-line { animation: none; }
+
+/* ==========================================================================
+   Story chapters (redesign 2026-12-10): the work fills the screen, alive,
+   and the words are layered over it. Every chapter is composed its own way.
+   ========================================================================== */
+.is-gl [data-story] {
+  --scrim: transparent;
+}
+.is-gl [data-story]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrim);
+  transition: opacity 1.2s ease;
+}
+.is-gl [data-story] .label,
+.is-gl [data-story] .cue,
+.is-gl [data-story] .art-open {
+  display: none;
+}
+.is-gl .story-copy,
+.is-gl .story-second {
+  position: fixed;
+  z-index: 3;
+  margin: 0;
+  color: var(--story-ink, #fff);
+}
+.is-gl .story-copy h2,
+.is-gl .story-second h3 {
+  margin: 0;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+  text-wrap: balance;
+}
+.is-gl .story-copy .eyeline,
+.is-gl .story-second .eyeline {
+  margin: 0 0 1.6em;
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.is-gl .story-text {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: clamp(17px, 1.45vw, 26px);
+  line-height: 1.42;
+  max-width: 27ch;
+  text-wrap: pretty;
+}
+/* The monumental word: drawn into the work, not on a card. */
+.is-gl .story-mono {
+  position: fixed;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  font-family: var(--f-chapter);
+  text-transform: uppercase;
+  line-height: 0.78;
+  white-space: nowrap;
+  color: #fff;
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 1.6s ease 0.4s, transform 2.4s cubic-bezier(0.2, 0.7, 0.1, 1) 0.2s;
+}
+.is-gl [data-story].is-on .story-mono {
+  opacity: 0.9;
+}
+.motion .story-mono {
+  animation: mono-drift 40s ease-in-out infinite alternate;
+}
+@keyframes mono-drift {
+  to { translate: -3vw 0; }
+}
+.is-gl .story-foot {
+  position: fixed;
+  z-index: 4;
+  left: 3.4vw;
+  right: 3.4vw;
+  bottom: 62px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  color: var(--story-ink, #fff);
+  font-family: var(--f-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.is-gl .story-credit {
+  margin: 0 auto 0 0;
+  opacity: 0.75;
+}
+.is-gl .story-foot button {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  padding: 4px 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.is-gl .story-foot button:hover { border-bottom-color: currentColor; }
+.is-gl .story-foot button:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
+
+/* 05 — I create: the colour portrait. A deep blue night rises from the
+   foot; the words sit low and large; CREATE runs across the base of the work. */
+.is-gl .ch-create {
+  --scrim: linear-gradient(to top, rgb(9 12 52 / 0.92) 0%, rgb(9 12 52 / 0.55) 28%, transparent 58%),
+    linear-gradient(to right, rgb(9 12 52 / 0.45), transparent 45%);
+}
+.is-gl .ch-create .story-mono {
+  left: -1vw;
+  bottom: -5.5vw;
+  font-size: 30vw;
+}
+.is-gl .ch-create .story-copy {
+  left: 3.4vw;
+  right: 3.4vw;
+  bottom: 120px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 5vw;
+}
+.is-gl .ch-create .story-copy .eyeline { grid-column: 1 / -1; }
+.is-gl .ch-create .story-copy h2 {
+  font-size: clamp(84px, 13vw, 250px);
+  text-shadow: 0 0.04em 0.4em rgb(9 12 52 / 0.35);
+}
+.is-gl .ch-create .story-text { max-width: 24ch; padding-bottom: 1.2vw; }
+.is-gl .ch-create .story-second {
+  right: 3.4vw;
+  bottom: 120px;
+  text-align: right;
+}
+.is-gl .ch-create .story-second h3 { font-size: clamp(64px, 9vw, 170px); max-width: 8ch; margin-left: auto; }
+
+/* 06 — I listen: ink on paper. Quiet: dark words in the paper's own white,
+   above the hair as it streams away; LISTEN stands vertical at the edge,
+   barely there. */
+.is-gl .ch-listen {
+  --story-ink: #15140f;
+  --scrim: linear-gradient(to bottom, rgb(238 233 222 / 0.94) 0%, rgb(238 233 222 / 0.75) 26%, transparent 46%);
+}
+.is-gl .ch-listen .story-mono {
+  right: -1.5vw;
+  top: 10vh;
+  font-size: 15vw;
+  writing-mode: vertical-rl;
+  color: #15140f;
+  mix-blend-mode: multiply;
+}
+.is-gl .ch-listen.is-on .story-mono { opacity: 0; } /* the silence is the paper itself */
+.is-gl .ch-listen .story-copy {
+  left: 42vw;
+  right: 12vw;
+  top: 9vh;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  column-gap: 3vw;
+}
+.is-gl .ch-listen .story-copy .eyeline { flex-basis: 100%; }
+.is-gl .ch-listen .story-copy h2 { font-size: clamp(64px, 7.6vw, 150px); }
+.is-gl .ch-listen .story-text { font-family: var(--f-story); font-size: clamp(17px, 1.35vw, 24px); line-height: 1.35; max-width: 24ch; padding-bottom: 0.4em; }
+
+/* 07 — I explore: the ornament. A green dusk from the left; the words in one
+   tall column beside the face; EXPLORE across the top, in the gold of the work. */
+.is-gl .ch-explore {
+  --story-ink: #fbf4da;
+  --scrim: linear-gradient(to right, rgb(14 22 8 / 0.94) 0%, rgb(14 22 8 / 0.78) 32%, transparent 60%);
+}
+.is-gl .ch-explore .story-mono {
+  left: -1vw;
+  bottom: -5vw;
+  font-size: 22vw;
+  color: #ffd979;
+  mix-blend-mode: soft-light;
+}
+.is-gl .ch-explore .story-copy {
+  left: 3.4vw;
+  top: 50%;
+  translate: 0 -40%;
+  max-width: 36vw;
+}
+.is-gl .ch-explore .story-copy h2 {
+  font-family: var(--f-identity);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-size: clamp(56px, 7.4vw, 140px);
+  line-height: 0.9;
+  margin-bottom: 0.35em;
+}
+
+/* 08 — I believe: Jesus is King. Night on the right; the words in gold
+   ascend there; BELIEVE stands down the left like light on a wall. */
+.is-gl .ch-believe {
+  --story-ink: #f4db9e;
+  --scrim: linear-gradient(to left, rgb(10 6 4 / 0.92) 0%, rgb(10 6 4 / 0.6) 30%, transparent 56%);
+}
+.is-gl .ch-believe .story-mono {
+  left: 1vw;
+  bottom: 10vh;
+  font-size: 13vw;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  color: #f4db9e;
+  mix-blend-mode: screen;
+}
+.is-gl .ch-believe.is-on .story-mono { opacity: 0; } /* the work's own lettering speaks */
+.is-gl .ch-believe .story-copy {
+  right: 4vw;
+  top: 50%;
+  translate: 0 -45%;
+  max-width: 34vw;
+  text-align: right;
+}
+.is-gl .ch-believe .story-copy h2 { font-size: clamp(76px, 9.5vw, 180px); margin-bottom: 0.35em; }
+.is-gl .ch-believe .story-text { margin-left: auto; }
+.is-gl .ch-believe .story-second {
+  left: 3.4vw;
+  top: 50%;
+  translate: 0 -45%;
+  max-width: 34vw;
+}
+.is-gl .ch-believe .story-second h3 { font-size: clamp(44px, 5vw, 96px); line-height: 0.95; }
+.is-gl .ch-believe[data-story='1'] { --scrim: linear-gradient(to right, rgb(10 6 4 / 0.7), transparent 50%); }
+.is-gl .ch-believe[data-story='1'] .story-mono { opacity: 0; }
+
+/* Phones: the work above, the words below it on the night of the chapter. */
+@media (max-aspect-ratio: 85/100) {
+  .is-gl [data-story] { --scrim: linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.5) 42%, transparent 66%); }
+  .is-gl .ch-listen { --scrim: linear-gradient(to top, rgb(240 235 224 / 0.95) 0%, rgb(240 235 224 / 0.7) 42%, transparent 66%); }
+  .is-gl .ch-create .story-copy,
+  .is-gl .ch-listen .story-copy,
+  .is-gl .ch-explore .story-copy,
+  .is-gl .ch-believe .story-copy,
+  .is-gl .story-second {
+    left: 6vw;
+    right: 6vw;
+    top: auto;
+    bottom: 150px;
+    translate: none;
+    max-width: none;
+    display: block;
+    text-align: left;
+  }
+  .is-gl .story-copy h2 { font-size: clamp(56px, 17vw, 110px) !important; margin-bottom: 0.25em; }
+  .is-gl .story-second h3 { font-size: clamp(40px, 11vw, 80px) !important; margin-left: 0 !important; }
+  .is-gl .story-mono { font-size: 34vw !important; top: 12vh !important; bottom: auto !important; left: -2vw !important; right: auto !important; writing-mode: horizontal-tb !important; rotate: none !important; }
+  .is-gl .story-foot { bottom: 56px; left: 6vw; right: 6vw; flex-wrap: wrap; gap: 8px 18px; }
+  .is-gl .story-credit { display: none; }
+  .is-gl .ch-believe .story-text { margin-left: 0; }
+  .is-gl .story-next { max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Words over the guitars stay legible on a phone. */
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .ch-beginning .passage p,
+  .is-gl .ch-beginning .env-line p { text-shadow: 0 1px 14px rgb(0 0 0 / 0.85), 0 0 2px rgb(0 0 0 / 0.6); }
+}

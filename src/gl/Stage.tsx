@@ -13,10 +13,7 @@ import { Film } from './scenes/Film'
 import { Awakening } from './scenes/Awakening'
 import { Prologue } from './scenes/Prologue'
 import { Beginning } from './scenes/Beginning'
-import { Create } from './scenes/Create'
-import { Listen } from './scenes/Listen'
-import { Explore } from './scenes/Explore'
-import { Believe } from './scenes/Believe'
+import { Story } from './scenes/Story'
 import { Becoming } from './scenes/Becoming'
 import { Depth } from './Depth'
 
@@ -32,10 +29,12 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   awakening: Awakening,
   prologue: Prologue,
   beginning: Beginning,
-  create: Create,
-  listen: Listen,
-  explore: Explore,
-  believe: Believe,
+  // Redesign 2026-12-10: the works fill the screen, the words over them (scenes/Story.tsx).
+  // The earlier rooms (Create, Listen, Explore, Believe) are kept, unstaged.
+  create: Story,
+  listen: Story,
+  explore: Story,
+  believe: Story,
   becoming: Becoming,
 }
 

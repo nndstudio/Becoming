@@ -27,6 +27,12 @@ const LiveArt = lazy(() => import('./gl/LiveArt'))
 
 type Mode = 'gl' | 'editorial'
 
+/** The second work of a story chapter, on its own beat. Titles as the site already gives them. */
+const SECOND: Partial<Record<string, { art: ArtworkId; title: string; eyeline: string }>> = {
+  create: { art: 'nirvana', title: 'Colorful Nirvana', eyeline: 'Color / movement' },
+  believe: { art: 'lion', title: 'A roaring lion, the Star of David at its chest', eyeline: 'Faith / devotion' }, // a description, not a title
+}
+
 /** The worlds where the guitar's strings can be played. */
 const STRUNG = ['six-years-old', 'first-stage', 'boy-within']
 
@@ -410,7 +416,6 @@ function App() {
   }, [])
   const gl = mode === 'gl'
   const [viewing, setViewing] = useState<Viewing | null>(null)
-  const press = useRef<[number, number] | null>(null)
   /** Which movement of Still becoming is in view: 0 = the story works, 1–4 = collection bays. */
   const bay = d.to === CHAPTER_INDEX.becoming ? d.beat : 0
   /** Chapter II: which passage (beat) and which environment is in view. */
@@ -785,67 +790,63 @@ function App() {
         )}
       </section>
 
-      {/* The four works */}
+      {/* The four story chapters: each work fills the screen, alive, and the
+          words are layered over it, every chapter composed its own way
+          (gl/scenes/Story.tsx; the artist's direction, 2026-12-10). */}
       {WORKS.map((w) => {
         const i = CHAPTER_INDEX[w.chapter]
         const art = ARTWORKS[w.art]
+        const second = SECOND[w.chapter]
+        const beat = d.to === i ? d.beat : 0
+        const showing = second && beat >= 1 ? second.art : w.art
         return (
-          <section {...sectionProps(i)} key={w.chapter} data-rect={w.chapter}>
-            <figure className="art">
+          <section {...sectionProps(i)} key={w.chapter} data-rect={w.chapter} data-story={beat}>
+            <figure className="art editorial-only">
               <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
             </figure>
             {gl && (
-              <button
-                className="art-open"
-                aria-label={`${w.label}: open the work whole.`}
-                onPointerDown={(e) => (press.current = [e.clientX, e.clientY])}
-                onClick={(e) => {
-                  // A drag that walks around the work is not a click.
-                  const p = press.current
-                  if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 6) return
-                  setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art), from: e.currentTarget.getBoundingClientRect() })
-                }}
-              />
+              <p className="story-mono" aria-hidden="true">
+                {w.words.replace(/^I |\.$/g, '')}
+              </p>
             )}
-            <p className="label" aria-hidden="true" data-wipe="">
-              <span>Niels Nielsen</span>
-              <span>{w.label}</span>
-            </p>
-            {w.chapter === 'create' && (
-              <>
-                <figure className="art art-nirvana editorial-only">
-                  <img src={ART_BASE + ARTWORKS.nirvana.file} alt={`Artwork by Niels Nielsen. ${ARTWORKS.nirvana.alt}`} loading="lazy" />
-                </figure>
-                <p className="label label-nirvana" aria-hidden="true" data-wipe="" data-rect="create-nirvana">
-                  <span>Niels Nielsen</span>
-                  <span>Colorful Nirvana</span>
-                </p>
-              </>
-            )}
-            {w.chapter === 'believe' && (
-              <>
-                <figure className="art art-lion editorial-only">
-                  <img src={ART_BASE + ARTWORKS.lion.file} alt={`Artwork by Niels Nielsen. ${ARTWORKS.lion.alt}`} loading="lazy" />
-                </figure>
-                <p className="label label-lion" aria-hidden="true" data-wipe="" data-rect="believe-lion">
-                  <span>Niels Nielsen</span>
-                  <span>Lion / cut-out</span>
-                </p>
-              </>
-            )}
-            <div className="copy">
+            <div className={`story-copy${!gl || beat === 0 ? ' is-current' : ''}`} data-movement={second ? 0 : undefined} inert={gl && beat !== 0 ? true : undefined}>
               <p className="eyeline" data-wipe="">
                 {pad(i)} / {w.label}
               </p>
               <h2 data-split="">{w.words}</h2>
-              <p data-split="">{w.copy}</p>
-              {cue(i)}
-              {w.chapter === 'listen' && gl && (
-                <button className="pluck" data-wipe="" onClick={() => (stage.pluck = { u: 0.32, velocity: 0.8 })}>
-                  Pluck the string
-                </button>
-              )}
+              <p className="story-text" data-split="">
+                {w.copy}
+              </p>
             </div>
+            {second && (
+              <>
+                <figure className="art editorial-only">
+                  <img src={ART_BASE + ARTWORKS[second.art].file} alt={`Artwork by Niels Nielsen. ${ARTWORKS[second.art].alt}`} loading="lazy" />
+                </figure>
+                <div className={`story-second${!gl || beat === 1 ? ' is-current' : ''}`} data-movement="1" inert={gl && beat !== 1 ? true : undefined}>
+                  <p className="eyeline" data-wipe="">
+                    {pad(i)} / {second.eyeline}
+                  </p>
+                  <h3 data-split="">{second.title}</h3>
+                </div>
+              </>
+            )}
+            {gl && (
+              <div className="story-foot">
+                <p className="story-credit" data-wipe="">
+                  Niels Nielsen — {second && beat >= 1 ? second.title : w.label}
+                  {motionOf(showing) ? ' · generated motion from the artist’s own file' : ''}
+                </p>
+                <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(showing), from: e.currentTarget.getBoundingClientRect() })}>
+                  View the whole work <span aria-hidden="true">↗</span>
+                </button>
+                {second && (
+                  <button className="story-next" data-wipe="" onClick={() => setBeat(beat >= 1 ? 0 : 1)}>
+                    {beat >= 1 ? `← ${w.label}` : `${second.title} →`}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         )
       })}

@@ -171,6 +171,7 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'I create',
     palette: { bg: '#0c1238', wallTop: '#1a2768', wallBottom: '#0c1238', ink: '#ffffff', accent: '#f31183' },
     interaction: 'Drag to walk around the work',
+    beats: 2, // the colour portrait, then Colorful Nirvana
   },
   {
     id: 'listen',
@@ -189,6 +190,7 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'I believe',
     palette: { bg: '#0c0705', wallTop: '#2a1a10', wallBottom: '#0c0705', ink: '#f4db9e', accent: '#f2a93b' },
     interaction: 'Stay a while',
+    beats: 2, // Jesus is King, then the lion
   },
   {
     id: 'becoming',

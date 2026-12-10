@@ -87,6 +87,24 @@ Principles:
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
    navigation and a complete non-WebGL edition are features, not fallbacks.
 
+**Redesign (the artist's direction, 2026-12-10):** the artist found the
+navigation and stories cluttered and asked for an experience on the level of
+the best interactive sites of 2026. Since then:
+- **One quiet frame.** The top bar holds the mark, a sound switch and one
+  Menu (a full-screen index of chapters and worlds, with music, playback,
+  motion and edition controls at its foot). The foot holds one hairline of
+  progress. No pills, side lists or counters over the story.
+- **The artwork is the forefront in the story chapters** (`gl/scenes/Story.tsx`):
+  each work fills the screen, alive, and drifts slowly within its frame; the
+  story's words are layered over it, every chapter composed its own way
+  (`App.css`, "Story chapters"). This replaces, for these chapters only, the
+  rules that text never covers a work and that a work is never magnified
+  beyond its native pixels; "View the whole work" opens it uncropped.
+- **The guitars, in close-up** (`gl/sets/Guitars.ts`): the artist's first
+  guitar was a Martin acoustic; later a classic Fender Stratocaster in deep-red
+  curly maple (the artist, 2026-12-10). Shown as Martin-style and Strat-style
+  instruments built in code, without logos; their own strings are played.
+
 **Credit (the artist's request, 2026-12-10):** all music is credited to
 **Niels Nielsen** everywhere on the site, never "Kazukii" (the name in older
 notes and file names below). The Spotify player shows Spotify's own artist
