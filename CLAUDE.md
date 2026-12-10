@@ -203,8 +203,10 @@ the real projected work.
 - No new runtime dependencies without discussion; everything here uses the
   locked versions in `package-lock.json`.
 - Licensing: the only bundled audio is the artist's own Kazukii tracks
-  (`public/audio/`: Rythm core trap, Deep Motion, Middle Eastern mix;
-  supplied by the artist 2026-12-09/10; see docs/ASSET-MANIFEST.md). Streams
+  (`public/audio/`: Rythm core trap, Deep Motion, Middle Eastern mix,
+  Dystopian Soundtrack, mixdown – final; supplied by the artist 2026-12-09/10;
+  see docs/ASSET-MANIFEST.md). Chapter II worlds may carry their own track
+  (`ENV_MUSIC` in content/manifest.ts). Streams
   are copied unchanged; loudness is matched by each slot's `gain` (about
   −17 LUFS, true peak under 0 dBTP). Add a scene's music only when the artist supplies it
   and confirms the rights. Kazukii — "Take Your Time" is a reference only until

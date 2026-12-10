@@ -420,3 +420,12 @@ The artist supplied two more of their own Kazukii tracks and a new work.
 - The *I create* copy has a fixed measure, because its lines are split once.
 
 Checked at 1920×1080, 1440×900, 1100×690, 390×844 and 320×640. Every music change was checked in the browser, with no errors.
+
+### F.2 Per-world music in Chapter II and four originals (2026-12-10)
+
+- Chapter II worlds can carry their own track (`ENV_MUSIC`, read by `sceneMusic(index, beat)`):
+  - **By the ocean** plays *mixdown – final* (BandLab export, 2023, 4:14; warm, a steady groove at about 129 BPM). The stream is copied unchanged at gain −2.1 dB.
+  - **The first stage** plays *Dystopian Soundtrack* (WAV, 2021, 2:46; slow and cinematic, with a wide dynamic range). It was encoded once to AAC 192 kb/s at −3.9 dB, which gives −17.1 LUFS and −1.3 dBTP.
+  - The other worlds keep *Rythm core trap*.
+  - Checked beat by beat in the browser.
+- The artist's original files replace the web copies for collection works n18 (Eyes of Nirvana, now uncropped), n32, n35 and n36 (the lion, whose web copy was squashed to a square). Each is at most 1800 px on its long side, and each is marked `original: true`. The n18 recipe's `keep` was re-placed on the eye and on the small eye in the flower.

@@ -331,6 +331,28 @@ const DEEP_MOTION: MusicSlot = {
   gain: 0.582, // −4.7 dB: measured −12.3 LUFS, true peak +2.2 dBTP → about −17 LUFS, −2.5 dBTP
   note: 'The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.',
 }
+/** The artist's own track (WAV, 5 May 2021, 2:46; supplied 2026-12-10). For the first stage: slow, cinematic, from near silence to full. */
+const DYSTOPIAN_SOUNDTRACK: MusicSlot = {
+  src: 'audio/kazukii-dystopian-soundtrack.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'Dystopian Soundtrack',
+  from: 0,
+  loop: true,
+  gain: 1, // encoded from the WAV at −3.9 dB: measured −13.1 LUFS, +0.3 dBTP → −17.1 LUFS, −1.3 dBTP
+  note: 'The artist’s own track (WAV 16-bit/44.1 kHz, 5 May 2021, 2:46; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.9 dB for the web; the WAV is not served.',
+}
+/** The artist's own track (BandLab video export by nndesign, 2 Nov 2023, 4:14; supplied 2026-12-10). For the shore: warm, a steady groove. */
+const MIXDOWN_FINAL: MusicSlot = {
+  src: 'audio/kazukii-mixdown-final.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'mixdown – final',
+  from: 0,
+  loop: true,
+  gain: 0.785, // −2.1 dB: measured −14.9 LUFS, +0.2 dBTP → about −17 LUFS, −1.9 dBTP
+  note: 'The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.',
+}
 /**
  * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
  * track is supplied, the opening's track carries on through the scene, one
@@ -421,8 +443,16 @@ export const MUSIC = {
 }
 
 /** The track each chapter plays (null: none supplied yet). Read by the audio engine. */
-export const sceneMusic = (index: number) => {
-  const music = SCENES[CHAPTERS[index]?.id]?.music
+/** Chapter II environments with their own track (by ENVIRONMENTS id); the rest play the chapter's. */
+const ENV_MUSIC: Partial<Record<string, MusicSlot>> = {
+  'by-the-ocean': MIXDOWN_FINAL,
+  'first-stage': DYSTOPIAN_SOUNDTRACK,
+}
+
+export const sceneMusic = (index: number, beat = 0) => {
+  const id = CHAPTERS[index]?.id
+  const env = id === 'beginning' ? ENVIRONMENTS[CHAPTER_II_STEPS[beat]?.env ?? 0] : null
+  const music = (env && ENV_MUSIC[env.id]) || SCENES[id]?.music
   return music?.src && music.status === 'ready' ? music : null
 }
 

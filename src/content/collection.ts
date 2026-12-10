@@ -19,6 +19,8 @@ export interface CollectedWork extends Artwork {
   /** Key of the image on nnart.co (for tracing back to the site). */
   source: string
   title?: string
+  /** Replaced by the artist's own original file (2026-12-10), not the site's web copy. */
+  original?: boolean
 }
 
 /** 37 works for the collection wall in "Still becoming", in the site's own order. */
@@ -40,7 +42,7 @@ export const COLLECTION = {
   n15: { id: 'n15', file: 'collection/n15.jpg', width: 640, height: 640, alt: "A girl with blue hair, sugar-skull make-up and red flowers, on dark purple", crop: [0, 0, 1, 1], source: 'slot.19' },
   n16: { id: 'n16', file: 'collection/n16.jpg', width: 802, height: 960, alt: "Tattoo flash of a woman's face beside a red demon mask, with roses, under the words Not today Satan", crop: [0, 0, 1, 1], source: 'slot.20' },
   n17: { id: 'n17', file: 'collection/n17.jpg', width: 640, height: 640, alt: "Black-and-grey portrait of a woman with sugar-skull face paint and a rose", crop: [0, 0, 1, 1], source: 'slot.21' },
-  n18: { id: 'n18', file: 'collection/n18.jpg', width: 338, height: 640, alt: "A blue eye surrounded by pale blue flowers and leaves, on black", crop: [0, 0, 1, 1], source: 'slot.23' },
+  n18: { id: 'n18', file: 'collection/n18.jpg', width: 1200, height: 1800, alt: "A blue eye surrounded by pale blue flowers and leaves, on black", crop: [0, 0, 1, 1], source: 'slot.23', original: true },
   n19: { id: 'n19', file: 'collection/n19.webp', width: 427, height: 640, alt: "A roaring lion in purple and gold with a Star of David, on yellow", crop: [0, 0, 1, 1], source: 'slot.24' },
   n20: { id: 'n20', file: 'collection/n20.webp', width: 640, height: 640, alt: "Anniversary illustration of a woman with sugar-skull make-up and roses, with a winged 25th", crop: [0, 0, 1, 1], source: 'slot.25' },
   n21: { id: 'n21', file: 'collection/n21.webp', width: 427, height: 640, alt: "Dark painting of the risen Christ in robes and light, with the words The Resurrection beneath", crop: [0, 0, 1, 1], source: 'slot.26' },
@@ -54,11 +56,11 @@ export const COLLECTION = {
   n29: { id: 'n29', file: 'collection/n29.webp', width: 1799, height: 2310, alt: "Christ on a cream cross over a red ornamental pattern, with Hebrew lettering above", crop: [0, 0, 1, 1], source: 'slot.39' },
   n30: { id: 'n30', file: 'collection/n30.webp', width: 950, height: 1280, alt: "Pin-up style portrait of a woman in gold jewellery and a yellow top, titled Esther", crop: [0, 0, 1, 1], source: 'slot.40' },
   n31: { id: 'n31', file: 'collection/n31.webp', width: 948, height: 1280, alt: "Pin-up style portrait of a woman with dark hair, jewels and tattoos, titled Delilah", crop: [0, 0, 1, 1], source: 'slot.41' },
-  n32: { id: 'n32', file: 'collection/n32.webp', width: 726, height: 960, alt: "Sepia line drawing of the crucifixion surrounded by swirling patterns, roses and a star", crop: [0, 0, 1, 1], source: 'slot.42' },
+  n32: { id: 'n32', file: 'collection/n32.webp', width: 1362, height: 1800, alt: "Sepia line drawing of the crucifixion surrounded by swirling patterns, roses and a star", crop: [0, 0, 1, 1], source: 'slot.42', original: true },
   n33: { id: 'n33', file: 'collection/n33.webp', width: 640, height: 960, alt: "A snarling wolf in an orange baroque frame on black, under the words Watch out for wolves in sheep's clothing", crop: [0, 0, 1, 1], source: 'banner.background' },
   n34: { id: 'n34', file: 'collection/n34.jpg', width: 640, height: 427, alt: "Black-and-white engraving of a dove and a crown above a bearded face among scrolling ornament", crop: [0, 0, 1, 1], source: 'hero.background' },
-  n35: { id: 'n35', file: 'collection/n35.jpg', width: 640, height: 427, alt: "Weathered painting of Christ with a crown of thorns before a red sun, with Jesus is King in script", crop: [0, 0, 1, 1], source: 'hero.statue' },
-  n36: { id: 'n36', file: 'collection/n36.webp', width: 640, height: 640, alt: "Sepia drawing of a lion facing forward, wearing a Star of David pendant, in an arched frame", crop: [0, 0, 1, 1], source: 'services.poster' },
+  n35: { id: 'n35', file: 'collection/n35.jpg', width: 1800, height: 1200, alt: "Weathered painting of Christ with a crown of thorns before a red sun, with Jesus is King in script", crop: [0, 0, 1, 1], source: 'hero.statue', original: true },
+  n36: { id: 'n36', file: 'collection/n36.webp', width: 1350, height: 1800, alt: "Sepia drawing of a lion facing forward, wearing a Star of David pendant, in an arched frame", crop: [0, 0, 1, 1], source: 'services.poster', original: true },
   n37: { id: 'n37', file: 'collection/n37.jpg', width: 640, height: 308, alt: "Line drawing of a sailing ship on a blue wave surrounded by octopus tentacles", crop: [0, 0, 1, 1], source: 'desert.road' },
 } as const satisfies Record<string, CollectedWork>
 

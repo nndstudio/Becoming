@@ -126,7 +126,7 @@ class AudioEngine {
    */
   followScene(index: number) {
     this.sceneIndex = index
-    const music = sceneMusic(index)
+    const music = sceneMusic(index, director.beat)
     const src = music ? BASE + music.src : null
     if (!this.ctx || !this.bus || !this.enabled) return
     if (src === this.sceneSrc) {
