@@ -29,10 +29,13 @@
 import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
 import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
 import { Ambience, type AmbienceKind } from './ambience'
+import MUSIC_MAP from '../content/music-map.json'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
 const BASE = ART_BASE.replace(/artwork\/$/, '')
+/** Standard tuning, low E to high E (Hz): the strings with no song under them. */
+const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
 /** Seconds over which one song hands over to the next. */
 const XF = 7
@@ -418,7 +421,51 @@ class AudioEngine {
    * A plucked string (Karplus–Strong). `position` 0..1 along the string shapes
    * the tone (near the bridge is brighter), `velocity` 0..1 the strength.
    */
-  pluck(frequency: number, velocity = 0.7, position = 0.5) {
+  /**
+   * The music under the strings: the playing song's key and beat grid, from
+   * the offline analysis (docs/qa/music-map.py, content/music-map.json).
+   */
+  private songNow(): { root: number; mode: string; bpm: number; offset: number; beatStrength: number; t: number } | null {
+    if (!this.enabled || this.djOn) return null
+    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (!s || s.el.paused) return null
+    const file = s.music.src?.split('/').pop() ?? ''
+    const m = (MUSIC_MAP as Record<string, { root: number; mode: string; bpm: number; offset: number; beatStrength: number }>)[file]
+    return m ? { ...m, t: s.el.currentTime } : null
+  }
+
+  /**
+   * String i (0 = lowest) of the visitor's six, tuned to the playing song: an
+   * open chord in its key (root, fifth, octave, third, fifth, octave), so
+   * whatever is played belongs to the music. With no song, standard tuning.
+   */
+  stringNote(i: number): number {
+    const song = this.songNow()
+    if (!song) return STANDARD[i] ?? STANDARD[0]
+    // The root low on the guitar: between D2 (73.4 Hz) and C#3.
+    const root = 73.42 * Math.pow(2, ((song.root - 2 + 12) % 12) / 12)
+    const steps = song.mode === 'minor' ? [0, 7, 12, 15, 19, 24] : [0, 7, 12, 16, 19, 24]
+    return root * Math.pow(2, steps[i] / 12)
+  }
+
+  /**
+   * The visitor plays string i: tuned to the song, and, where the song's
+   * pulse is clear and the next sixteenth is a breath away, placed on it.
+   * Never delayed by more than 70 ms, so the hand always feels answered.
+   */
+  playString(i: number, velocity = 0.7, position = 0.5) {
+    const song = this.songNow()
+    let wait = 0
+    if (song && song.beatStrength >= 0.3 && this.ctx) {
+      const grid = 60 / song.bpm / 4
+      const into = (song.t - song.offset) / grid
+      const next = (Math.ceil(into) - into) * grid
+      if (next < 0.07) wait = next
+    }
+    this.pluck(this.stringNote(i), velocity, position, wait)
+  }
+
+  pluck(frequency: number, velocity = 0.7, position = 0.5, wait = 0) {
     const ctx = this.ctx
     if (!ctx || !this.bus || !this.enabled) return
     const sr = ctx.sampleRate
@@ -447,7 +494,7 @@ class AudioEngine {
     const gain = ctx.createGain()
     gain.gain.value = 0.18 + 0.32 * velocity
     src.connect(gain).connect(this.bus)
-    src.start()
+    src.start(ctx.currentTime + wait)
   }
 
   /** The air of the world on screen. */

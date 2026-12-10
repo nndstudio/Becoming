@@ -42,7 +42,7 @@ const STAGED = [0, 0, 0, 1, 0, 0] as const
 /** How visible the six strings drawn over the frame are: over the sound hole in every world but the ocean. */
 const STRINGS = [1, 1, 1, 0, 1, 1]
 
-// Open strings, low E to high E (Hz). The first six strings.
+// Six strings (their notes come from audio.stringNote: tuned to the playing song).
 const TUNING = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
 
 export function Beginning({ index, camera, reduced }: SceneProps) {
@@ -193,7 +193,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
         s.u.uPos.value = pos
         s.u.uSince.value = 0
         s.u.uAmp.value = svh * (0.006 + 0.012 * velocity)
-        audio.pluck(TUNING[i], velocity, pos)
+        audio.playString(i, velocity, pos)
         stage.awakeUntil = performance.now() + 6000
       }
     })
@@ -204,7 +204,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
           s.u.uPos.value = 0.3
           s.u.uSince.value = 0
           s.u.uAmp.value = svh * 0.012
-          audio.pluck(TUNING[i], 0.6, 0.3)
+          audio.playString(i, 0.6, 0.3)
         }, i * 45)
       })
       stage.pluck = null
@@ -225,7 +225,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
           const speed = Math.hypot(x - mem.px, y - mem.py) / Math.max(dt, 1 / 120)
           const velocity = THREE.MathUtils.clamp(speed / 6, 0.15, 1)
           play.pluck(i, t, velocity)
-          audio.pluck(TUNING[i], velocity, THREE.MathUtils.clamp(t * 0.5, 0.05, 0.5))
+          audio.playString(i, velocity, THREE.MathUtils.clamp(t * 0.5, 0.05, 0.5))
           stage.awakeUntil = performance.now() + 6000
         }
       }
@@ -233,7 +233,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
         for (let i = 0; i < play.count; i++) {
           window.setTimeout(() => {
             play.pluck(i, 0.3, 0.6)
-            audio.pluck(TUNING[i], 0.6, 0.3)
+            audio.playString(i, 0.6, 0.3)
           }, i * 45)
         }
         stage.pluck = null

@@ -146,6 +146,13 @@ the best interactive sites of 2026. Since then:
   its own way (`MOODS`). The earlier rooms (Chapel, Bedroom, Guitars:
   Martin-style acoustic and deep-red Strat, Concert, Shore) are kept,
   unstaged, and on branch `backup-chapter-ii-sets-2026-12-10`.
+- **The strings play in the song** (the treatment, `docs/research/reports/`):
+  `audio.playString(i)` tunes the visitor's six strings to the playing song's
+  key, as an open chord (root, fifth, octave, third, fifth, octave), and
+  places a pluck on the next sixteenth only when it is under 70 ms away and
+  the song's pulse is clear. Key, tempo and beat come from an offline
+  analysis (`docs/qa/music-map.py` → `content/music-map.json`; re-run it when
+  a track is added). With no song playing, standard tuning.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
