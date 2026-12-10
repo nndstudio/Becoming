@@ -43,7 +43,8 @@ export default function LiveArt({ art }: { art: ArtworkId }) {
       ...own,
       uMap: { value: null },
       uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uCutout: { value: 0 },
+      // A cut-out (the lion) floats on the viewer's room, as on its wall.
+      uCutout: { value: 'cutout' in a && a.cutout ? 1 : 0 },
       uTime: { value: 0 },
       uLive: { value: 0 },
       uAudio: { value: 0 },
@@ -51,7 +52,7 @@ export default function LiveArt({ art }: { art: ArtworkId }) {
       uGain: { value: 1.5 },
       uPhase: { value: 0 },
     }
-    const material = new THREE.ShaderMaterial({ vertexShader: shaders.art.vertex, fragmentShader: own ? shaders.life.fragment : shaders.art.fragment, uniforms: u, toneMapped: false })
+    const material = new THREE.ShaderMaterial({ vertexShader: shaders.art.vertex, fragmentShader: own ? shaders.life.fragment : shaders.art.fragment, uniforms: u, toneMapped: false, transparent: 'cutout' in a && !!a.cutout })
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
     scene.add(mesh)
 

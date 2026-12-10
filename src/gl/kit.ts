@@ -272,6 +272,7 @@ export function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | n
     uPhase: { value: 0 },
     uMotion: { value: motionTexture(art) },
     uHasMotion: { value: motionTexture(art) ? 1 : 0 },
+    uMotionSide: { value: motionTexture(art) && motionOf(art)?.alpha === 'side' ? 1 : 0 },
     uAR: { value: a.height / a.width },
     uN: { value: effects.length },
     uK: { value: K },

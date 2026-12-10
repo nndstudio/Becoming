@@ -18,6 +18,8 @@ export interface MotionSlot {
   status: 'ready' | 'missing'
   /** The service and date it was made with, for the manifest and the label. */
   made?: string
+  /** 'side': colour (premultiplied) on the left half, its alpha as grey on the right — a cut-out work's clip. */
+  alpha?: 'side'
 }
 
 const missing: MotionSlot = { src: null, status: 'missing' }
@@ -29,7 +31,7 @@ const missing: MotionSlot = { src: null, status: 'missing' }
  * prompts" page and docs/LIVING-MEDIA.md, saved as public/motion/<id>.mp4,
  * and switched on here one by one: `n01: ready('Meta AI, 2026-12-…')`.
  */
-export const ready = (made: string, id: string): MotionSlot => ({ src: `motion/${id}.mp4`, status: 'ready', made })
+export const ready = (made: string, id: string, alpha?: 'side'): MotionSlot => ({ src: `motion/${id}.mp4`, status: 'ready', made, alpha })
 export const MOTION: Partial<Record<ArtworkId, MotionSlot>> = Object.fromEntries(Object.keys(LIFE).map((id) => [id, missing]))
 // Supplied clips, one line each, e.g.: MOTION.n01 = ready('Meta AI, 2026-12-10', 'n01')
 // color: the artist's Meta AI animation (approved 2026-12-10, redraw accepted);
@@ -46,6 +48,11 @@ MOTION.nirvana = ready('ChatGPT, 2026-12-10', 'nirvana')
 // scaled 94.8% and set into the work's own still at (0, 22) with feathered edges,
 // so the poster's full frame and border stay exactly as painted.
 MOTION.king = ready('ChatGPT, 2026-12-10', 'king')
+// lion: the artist's ChatGPT animation (lion_animation) on white, lifted off it
+// frame by frame (white key, enclosed light kept, premultiplied), scaled 93% and
+// set at (-72, -24) on the cut-out's own 896x1374 canvas with feathered edges.
+// Colour left, alpha right: the cut-out floats over the scene as the still does.
+MOTION.lion = ready('ChatGPT, 2026-12-10', 'lion', 'side')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]

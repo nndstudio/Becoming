@@ -21,6 +21,7 @@ uniform float uTime;
 uniform float uLive;
 uniform sampler2D uMotion;  // generated motion from the artist's own file (content/motion.ts)
 uniform float uHasMotion;
+uniform float uMotionSide; // 1: colour left, alpha right (a cut-out's clip)
 uniform float uGain;        // the living collection: stronger, surging life (1 elsewhere)
 uniform float uPhase;       // its own clock
 uniform float uAudio;
@@ -171,7 +172,16 @@ void main() {
   }
   // A supplied clip replaces the real-time life: one sample of its frame.
   if (uHasMotion > 0.5) {
-    vec4 m = texture2D(uMotion, vec2(p.x, 1.0 - p.y));
+    vec2 mq = vec2(p.x, 1.0 - p.y);
+    vec4 m;
+    if (uMotionSide > 0.5) {
+      m = texture2D(uMotion, vec2(mq.x * 0.5, mq.y));
+      m.a = texture2D(uMotion, vec2(0.5 + mq.x * 0.5, mq.y)).g;
+      m.rgb /= max(m.a, 0.004); // stored premultiplied, to filter cleanly
+      m.rgb = clamp(m.rgb, 0.0, 1.0);
+    } else {
+      m = texture2D(uMotion, mq);
+    }
     // three uploads video frames undecoded (no sRGB texture format for video),
     // so decode here, as its own materials do; otherwise clips play washed out.
     m.rgb = mix(m.rgb / 12.92, pow((m.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), m.rgb));
