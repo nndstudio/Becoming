@@ -15,6 +15,7 @@ import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
 import { Intro } from './Intro'
 import { ReelString } from './ReelString'
+import { Keepsake } from './Keepsake'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -812,6 +813,7 @@ function App() {
             Swipe across the strings
           </button>
         )}
+        {gl && <Keepsake visible={d.to === CHAPTER_INDEX.beginning && STRUNG.includes(ENVIRONMENTS[env].id)} />}
       </section>
 
       {/* The four story chapters: each work fills the screen, alive, and the

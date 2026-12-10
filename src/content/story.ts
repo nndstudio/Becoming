@@ -312,3 +312,5 @@ export const SPOTIFY = {
 }
 
 export const STUDIO_URL = 'https://nnart.co'
+/** Where a shared keepsake points: the public experience (replace with its own domain when it has one). */
+export const SHARE_URL = 'https://claude.ai/artifact/HCA1SJYwAQAR3od2y9MTvF'

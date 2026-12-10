@@ -30,6 +30,7 @@ import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story
 import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
 import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
+import { phrase } from './phrase'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
@@ -462,7 +463,14 @@ class AudioEngine {
       const next = (Math.ceil(into) - into) * grid
       if (next < 0.07) wait = next
     }
-    this.pluck(this.stringNote(i), velocity, position, wait)
+    const f = this.stringNote(i)
+    this.pluck(f, velocity, position, wait)
+    if (this.enabled) phrase.record(i, f, this.source)
+  }
+
+  /** Play a phrase back: its own notes, at their own pitches and times. */
+  replay(notes: readonly { i: number; t: number; f: number }[]) {
+    notes.forEach((n) => window.setTimeout(() => this.pluck(n.f, 0.6, 0.3), n.t * 1000))
   }
 
   pluck(frequency: number, velocity = 0.7, position = 0.5, wait = 0) {
