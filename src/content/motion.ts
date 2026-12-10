@@ -62,6 +62,9 @@ MOTION.az02 = ready('ChatGPT, 2026-12-10', 'az02')
 // further in; the clip is cropped to the skull (1004x1506 at 35,59) and the
 // painting's own border is kept around it through a feathered frame mask.
 MOTION.n01 = ready('ChatGPT, 2026-12-10', 'n01')
+// n02: the artist's ChatGPT animation (praying_hands_rotating_v2), r 0.979 to
+// the painting, same 2:3 frame, used as is.
+MOTION.n02 = ready('ChatGPT, 2026-12-10', 'n02')
 
 export function motionOf(art: ArtworkId): MotionSlot | null {
   const m = MOTION[art]
