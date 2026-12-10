@@ -6,7 +6,9 @@
 # artist; never written here:
 #   DH_HOST      the DreamHost server, e.g. iad1-shared-b7-12.dreamhost.com
 #   DH_USER      the SFTP user
-#   DH_PASSWORD  its password
+#   DH_SSH_KEY   the private half of a deploy key made for this (preferred;
+#                its public half is in ~/.ssh/authorized_keys on the server)
+#   DH_PASSWORD  the user's password (used only when DH_SSH_KEY is not set)
 #   DH_PATH      the web directory, e.g. /home/<user>/becomingnn.com
 name: Deploy to DreamHost
 
@@ -29,17 +31,19 @@ jobs:
           DH_HOST: ${{ secrets.DH_HOST }}
           DH_USER: ${{ secrets.DH_USER }}
           DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
           DH_PATH: ${{ secrets.DH_PATH }}
         run: |
           missing=""
-          for n in DH_HOST DH_USER DH_PASSWORD DH_PATH; do
+          for n in DH_HOST DH_USER DH_PATH; do
             [ -n "${!n}" ] || missing="$missing $n"
           done
+          [ -n "$DH_SSH_KEY" ] || [ -n "$DH_PASSWORD" ] || missing="$missing DH_SSH_KEY"
           if [ -n "$missing" ]; then
             echo "::error::Missing repository secret(s):$missing (Settings > Secrets and variables > Actions)"
             exit 1
           fi
-          echo "All four secrets are set."
+          echo "Secrets are set; signing in with $([ -n "$DH_SSH_KEY" ] && echo 'the deploy key' || echo 'the password')."
 
       - uses: actions/checkout@v4
 
@@ -63,28 +67,34 @@ jobs:
           DH_HOST: ${{ secrets.DH_HOST }}
           DH_USER: ${{ secrets.DH_USER }}
           DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
           DH_PATH: ${{ secrets.DH_PATH }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          # Trim stray spaces or line breaks pasted into the secrets, and hand
-          # the password to lftp through its environment, so characters such
-          # as " \ $ , or @ in it cannot break the command.
+          # Trim stray spaces or line breaks pasted into the secrets.
           trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
           DH_HOST=$(trim "$DH_HOST"); DH_USER=$(trim "$DH_USER"); DH_PATH=$(trim "$DH_PATH")
-          export LFTP_PASSWORD="$DH_PASSWORD"
           # The mirror deletes what the site does not have: never aim it at
           # the home folder itself.
           case "${DH_PATH%/}" in
             ""|/|/home|"/home/$DH_USER") echo "::error::DH_PATH must be the site's folder, e.g. /home/$DH_USER/becomingnn.com"; exit 1;;
           esac
-          # A short sign-in check that says why a login fails, never the password.
-          sudo apt-get install -y -qq sshpass >/dev/null
-          echo "host is 173.236.216.241: $([ "$DH_HOST" = 173.236.216.241 ] && echo yes || echo no); user is nnbecome: $([ "$DH_USER" = nnbecome ] && echo yes || echo no)"
-          echo "user: ${#DH_USER} characters; password: ${#LFTP_PASSWORD} characters; host is an IP: $([[ $DH_HOST =~ ^[0-9.]+$ ]] && echo yes || echo no)"
-          SSHPASS="$LFTP_PASSWORD" sshpass -e sftp -v -o StrictHostKeyChecking=accept-new \
-            -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 \
-            -b /dev/null "$DH_USER@$DH_HOST" 2>&1 \
-            | grep -E 'Remote protocol|Authentications that can continue|Authenticated to|Permission denied|Connection closed|subsystem|This service' || true
+          if [ -n "$DH_SSH_KEY" ]; then
+            # The deploy key: written for this run only, readable by the runner alone.
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null 2>&1 || { echo "::error::DH_SSH_KEY is not a readable private key: paste the whole file, from -----BEGIN to END-----"; exit 1; }
+            SSH="ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no"
+            # A short sign-in check that says why a login fails.
+            sftp -v -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no \
+              -b /dev/null "$DH_USER@$DH_HOST" 2>&1 \
+              | grep -E 'Remote protocol|Authentications that can continue|Authenticated to|Permission denied|Connection closed|subsystem|This service' || true
+            OPEN="set sftp:connect-program \"$SSH\"; open -u \"$DH_USER,\" sftp://$DH_HOST"
+          else
+            export LFTP_PASSWORD="$DH_PASSWORD"
+            OPEN="open --env-password -u \"$DH_USER\" sftp://$DH_HOST"
+          fi
           # Mirror dist/ to the web directory: changed files only; files the
           # site no longer has are removed, except DreamHost's own
           # (.well-known holds the HTTPS certificate's checks).
@@ -92,7 +102,7 @@ jobs:
             set sftp:auto-confirm yes
             set net:max-retries 3
             set net:timeout 30
-            open --env-password -u \"$DH_USER\" sftp://$DH_HOST
+            $OPEN
             mirror --reverse --delete --only-newer --parallel=4 --verbose=1 \
               --exclude-glob .well-known/ --exclude-glob .dh-diag \
               dist/ \"$DH_PATH/\"

@@ -218,7 +218,10 @@ the best interactive sites of 2026. Since then:
   `shareCard()` in vite.config.ts; `SHARE_URL` follows it), removes
   inri.webp and mirrors `dist/` over SFTP on every push to this branch or
   by hand. Secrets DH_HOST, DH_USER, DH_PASSWORD, DH_PATH are set by the
-  artist in GitHub; never in the repo or chat. `public/.htaccess`: HTTPS,
+  artist in GitHub; never in the repo or chat. Sign-in is by a deploy key
+  (`DH_SSH_KEY`, made on the artist's Mac; its public half in
+  `~/.ssh/authorized_keys` on the server); the password is the fallback,
+  which the server refused from GitHub. `public/.htaccess`: HTTPS,
   no www, types, compression, caching. The claude.ai artifact build (no
   VITE_SITE_URL) is unchanged.
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
