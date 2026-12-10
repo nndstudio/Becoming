@@ -84,7 +84,22 @@ jobs:
             install -m 700 -d ~/.ssh
             printf '%s\n' "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
             chmod 600 ~/.ssh/deploy_key
-            ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null 2>&1 || { echo "::error::DH_SSH_KEY is not a readable private key: paste the whole file, from -----BEGIN to END-----"; exit 1; }
+            # Say plainly what is wrong with the key, never what it is.
+            first=$(head -n1 ~/.ssh/deploy_key)
+            case "$first" in
+              ssh-ed25519*|ssh-rsa*) echo "::error::DH_SSH_KEY holds the public key (.pub). Paste the private file, becoming-deploy without .pub"; exit 1;;
+              "-----BEGIN"*) ;;
+              *) echo "::error::DH_SSH_KEY does not start with -----BEGIN (first line has ${#first} characters). Paste the whole private file"; exit 1;;
+            esac
+            grep -q -- '-----END' ~/.ssh/deploy_key || { echo "::error::DH_SSH_KEY has no -----END line: part of the key was not pasted"; exit 1; }
+            echo "key: $(wc -l < ~/.ssh/deploy_key) lines"
+            if ! err=$(ssh-keygen -y -P '' -f ~/.ssh/deploy_key 2>&1 >/dev/null); then
+              case "$err" in
+                *passphrase*) echo "::error::DH_SSH_KEY is protected by a passphrase. Make a key without one (ssh-keygen ... -N \"\")";;
+                *) echo "::error::DH_SSH_KEY could not be read ($err). Copy it with: pbcopy < ~/Desktop/becoming-deploy";;
+              esac
+              exit 1
+            fi
             SSH="ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no"
             # A short sign-in check that says why a login fails.
             sftp -v -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no \
