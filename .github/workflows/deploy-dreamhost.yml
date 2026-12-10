@@ -79,6 +79,7 @@ jobs:
           esac
           # A short sign-in check that says why a login fails, never the password.
           sudo apt-get install -y -qq sshpass >/dev/null
+          echo "host is 173.236.216.241: $([ "$DH_HOST" = 173.236.216.241 ] && echo yes || echo no); user is nnbecome: $([ "$DH_USER" = nnbecome ] && echo yes || echo no)"
           echo "user: ${#DH_USER} characters; password: ${#LFTP_PASSWORD} characters; host is an IP: $([[ $DH_HOST =~ ^[0-9.]+$ ]] && echo yes || echo no)"
           SSHPASS="$LFTP_PASSWORD" sshpass -e sftp -v -o StrictHostKeyChecking=accept-new \
             -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1 \
