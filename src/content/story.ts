@@ -176,7 +176,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     id: 'becoming',
     nav: 'Still becoming',
-    palette: { bg: '#e2d8c4', wallTop: '#f3eee2', wallBottom: '#e0d6c1', ink: '#161613', accent: '#e7137d' },
+    palette: { bg: '#080807', wallTop: '#161513', wallBottom: '#050504', ink: '#efe9dc', accent: '#e7137d' }, // black, at the artist's request (2026-12-10)
     interaction: 'Choose a work to return to it',
     beats: 5, // the four story works, then four bays of the collection
   },
