@@ -75,7 +75,13 @@ Principles:
    environments are likewise designed 3D sets built in code (`gl/sets/`:
    chapel, bedroom, shore, first stage). Sets are labelled as designed or
    staged; never present them, paintings or atmospheric material as real
-   footage or childhood imagery. Environmental sound (`audio/ambience.ts`) is
+   footage or childhood imagery.
+   **Exception (the artist's decision, 2026-12-10):** "Somewhere by the
+   ocean" shows real beach footage, free-licence stock (Isola Rossa, Benoît
+   Prieur, CC0, Wikimedia Commons; `public/film/`, `gl/sets/Footage.ts`),
+   with its licence in the manifest and an on-screen credit saying it is
+   atmospheric footage, not the artist's beach. Any further stock needs the
+   artist's approval and the same record and credit. Environmental sound (`audio/ambience.ts`) is
    synthesised in the browser, follows the scene, and is separate from music. The soundtrack engine plays only cleared
    audio (`SOUNDTRACK.src`); the Spotify embed is independent and unsynced.
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
