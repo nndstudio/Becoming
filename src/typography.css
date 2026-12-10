@@ -604,7 +604,7 @@ body {
 @media (max-aspect-ratio: 85/100) {
   .is-gl .env-credit {
     left: 5vw;
-    right: 5vw;
+    right: 24vw;
     top: 112px;
     bottom: auto;
     max-width: none;
