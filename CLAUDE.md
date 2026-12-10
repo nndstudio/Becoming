@@ -189,6 +189,20 @@ the best interactive sites of 2026. Since then:
   VOICE lines (by paragraph of chapter-02.json, read verbatim) are heard as
   their passage appears, the music stepping back under them, with a "His
   voice" switch in the Menu once any exist. Nothing stands in meanwhile.
+- **His voice names the Menu** (the artist, 2026-12-10): `NAV_VOICE` in
+  `content/recordings.ts`, by chapter or world id; spoken on hover or focus
+  after 140 ms (a sweep stays quiet), music dipped a little; follows "His
+  voice". Empty until recorded (brief section 3).
+- **The watercolour studio** (`Watercolour.tsx`; the artist, 2026-12-10:
+  "allowing visitor to create a water color painting"): his line works
+  (n05, n34, n11, ink) on white paper; the visitor's wash is painted
+  beneath and the work laid over it in multiply, so unpainted it is the
+  work exactly. Paints read from his colour works (`docs/qa/watercolours.py`
+  → `content/watercolours.json`). Each stroke is wet (soft, blooming), then
+  dries into the paper grain with a darker rim and glazes over what was
+  there. Undo, Clear, Keep it (PNG with his credit and SHARE_URL; nothing
+  leaves the browser otherwise). From the Menu, I create, the ink chapter
+  and those works in the gallery.
 - **Not built: a live string shared between visitors.** The platform's
   live room admits only signed-in members of the owner's organization and
   invited guests, not public-link visitors; it needs the site's own

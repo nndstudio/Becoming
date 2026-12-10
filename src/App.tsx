@@ -17,8 +17,9 @@ import { Intro } from './Intro'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
+import { PAGES, Watercolour, type PageId } from './Watercolour'
 import MELODIES from './content/melodies.json'
-import { VOICE } from './content/recordings'
+import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -77,7 +78,7 @@ function useOpeningMovement(active: boolean) {
  * a way to open it whole, and a hint that leaves once the visitor glides.
  * No numbers, no lists.
  */
-function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (k: number, from: DOMRect) => void; onCredits: () => void }) {
+function GalleryUi({ current, onOpen, onCredits, onPaint }: { current: boolean; onOpen: (k: number, from: DOMRect) => void; onCredits: () => void; onPaint: (p: PageId) => void }) {
   const g = useSyncExternalStore(subscribeGlide, () => `${glide.index}|${glide.used}`)
   const [k, used] = [Number(g.split('|')[0]), g.endsWith('true')]
   useSyncExternalStore(audio.subscribe, () => audio.enabled)
@@ -127,6 +128,11 @@ function GalleryUi({ current, onOpen, onCredits }: { current: boolean; onOpen: (
           <button className="gallery-open" onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}>
             View the whole work <span aria-hidden="true">↗</span>
           </button>
+          {(PAGES as readonly string[]).includes(COLLECTION_IDS[k]) && (
+            <button className="gallery-open gallery-hear" onClick={() => onPaint(COLLECTION_IDS[k] as PageId)}>
+              Paint it in watercolour
+            </button>
+          )}
           {audio.enabled && (
             <button className={`gallery-open gallery-hear${singing ? ' is-singing' : ''}`} onClick={hear} title="Its melody is read from where the light sits in the work, left to right, played in the song's key">
               Hear the work <span className="gallery-hear-wave" aria-hidden="true" />
@@ -186,13 +192,20 @@ function Headphones() {
 /** The artist's voice (content/recordings.ts): offered only once he has recorded lines. */
 function Voice() {
   const on = useSyncExternalStore(audio.subscribe, () => audio.voiceOn)
-  if (!Object.keys(VOICE).length) return null
+  if (!Object.keys(VOICE).length && !Object.keys(NAV_VOICE).length) return null
   return (
     <button data-sound-control="" onClick={() => audio.setVoice(!on)} aria-pressed={on}>
       His voice {on ? 'on' : 'off'}
     </button>
   )
 }
+
+/** The artist says a Menu name on hover or focus (NAV_VOICE, once recorded). */
+const sayName = (key: string) => ({
+  onPointerEnter: () => audio.sayName(key),
+  onPointerLeave: () => audio.sayName(null),
+  onFocus: () => audio.sayName(key),
+})
 
 /** The author's line breaks, kept. */
 const Lines = ({ text }: { text: string }) => (
@@ -259,6 +272,7 @@ function Menu({
   openDj,
   openMusic,
   openCredits,
+  openStudio,
 }: {
   onClose: () => void
   gl: boolean
@@ -269,6 +283,7 @@ function Menu({
   openDj: () => void
   openMusic: () => void
   openCredits: () => void
+  openStudio: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const d = useDirector()
@@ -276,6 +291,7 @@ function Menu({
     const el = ref.current!
     const back = document.activeElement as HTMLElement | null
     el.showModal()
+    audio.warmNames()
     return () => {
       el.close()
       back?.focus?.()
@@ -297,7 +313,7 @@ function Menu({
         <ol className="menu-chapters">
           {CHAPTERS.map((ch, i) => (
             <li key={ch.id} style={{ ['--i' as string]: i }}>
-              <button onClick={goTo(i)} aria-current={i === d.to ? 'step' : undefined}>
+              <button onClick={goTo(i)} aria-current={i === d.to ? 'step' : undefined} {...sayName(ch.id)}>
                 <span className="menu-n">{pad(i + 1)}</span>
                 <span className="menu-t">{ch.nav}</span>
               </button>
@@ -305,7 +321,9 @@ function Menu({
                 <ol className="menu-worlds">
                   {ENVIRONMENTS.map((e, k) => (
                     <li key={e.id}>
-                      <button onClick={goTo(i, ENVIRONMENT_STARTS[k])}>{e.name}</button>
+                      <button onClick={goTo(i, ENVIRONMENT_STARTS[k])} {...sayName(e.id)}>
+                        {e.name}
+                      </button>
                     </li>
                   ))}
                 </ol>
@@ -348,6 +366,7 @@ function Menu({
               {gl ? 'Editorial edition' : 'Exhibition'}
             </button>
           )}
+          <button onClick={() => (onClose(), openStudio())}>Paint in watercolour</button>
           <button onClick={() => (onClose(), openCredits())}>Credits</button>
           <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
@@ -527,6 +546,8 @@ function App() {
   const [djOpen, setDjOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [creditsOpen, setCreditsOpen] = useState(false)
+  /** The watercolour studio, open on a drawing (or closed). */
+  const [studio, setStudio] = useState<PageId | null>(null)
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
   const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
@@ -767,9 +788,11 @@ function App() {
           openDj={() => (setSoundOpen(false), setDjOpen(true))}
           openMusic={() => (setDjOpen(false), setSoundOpen(true))}
           openCredits={() => setCreditsOpen(true)}
+          openStudio={() => setStudio(PAGES[0])}
         />
       )}
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
+      {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
 
       {gl && <ChapterReel still={!motion} />}
       {gl && (
@@ -932,6 +955,11 @@ function App() {
                   <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art), from: e.currentTarget.getBoundingClientRect() })}>
                     View the whole work <span aria-hidden="true">↗</span>
                   </button>
+                  {(w.chapter === 'create' || (PAGES as readonly string[]).includes(w.art)) && (
+                    <button className="story-next" data-wipe="" onClick={() => setStudio((PAGES as readonly string[]).includes(w.art) ? (w.art as PageId) : PAGES[0])}>
+                      Paint in watercolour <span aria-hidden="true">→</span>
+                    </button>
+                  )}
                   {second && (
                     <button className="story-next" data-wipe="" onClick={() => setBeat(1)}>
                       {second.title} <span aria-hidden="true">→</span>
@@ -994,7 +1022,7 @@ function App() {
           </div>
         </div>
         {gl ? (
-          <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} onCredits={() => setCreditsOpen(true)} />
+          <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} onCredits={() => setCreditsOpen(true)} onPaint={setStudio} />
         ) : (
           <>
             <div className="bay">

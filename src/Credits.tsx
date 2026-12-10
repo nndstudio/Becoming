@@ -73,6 +73,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
           <p>The works’ melodies, read from where the light sits in each work, played in the song’s key</p>
           <p>Chapter II’s light, which follows the hour where you are</p>
+          <p>The watercolour studio, its paints read from the artist’s works</p>
           <p className="credits-note">Staged and designed; never footage of the artist’s life.</p>
 
           <h3>Photographs and footage</h3>

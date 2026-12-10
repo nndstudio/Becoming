@@ -31,7 +31,7 @@ import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content
 import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
 import { phrase } from './phrase'
-import { DUET, VOICE, keyName, type DuetKind } from '../content/recordings'
+import { DUET, NAV_VOICE, VOICE, keyName, type DuetKind } from '../content/recordings'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
@@ -605,6 +605,41 @@ class AudioEngine {
     // He answers from just right of centre, a little above the strings.
     src.connect(g).connect(this.place(0.35, 0.25))
     src.start(ctx.currentTime + Math.max(0.02, wait))
+  }
+
+  /** The artist saying a Menu name (NAV_VOICE), on hover or focus. */
+  private navTimer = 0
+  private navSrc: AudioBufferSourceNode | null = null
+  /** Decode the Menu's names ahead, when the Menu opens. */
+  warmNames() {
+    if (!this.ctx || !this.enabled || !this.voiceOn) return
+    Object.values(NAV_VOICE).forEach((v) => void this.buffer(v.src))
+  }
+  /** Say the name after a short hover (a sweep across the list stays quiet); `null` cancels. */
+  sayName(key: string | null) {
+    window.clearTimeout(this.navTimer)
+    if (!key) return
+    const line = NAV_VOICE[key]
+    if (!line || !this.ctx || !this.bus || !this.enabled || !this.voiceOn) return
+    this.navTimer = window.setTimeout(async () => {
+      const buf = await this.buffer(line.src)
+      const ctx = this.ctx
+      if (!buf || !ctx || !this.bus || !this.enabled) return
+      try {
+        this.navSrc?.stop()
+      } catch {
+        /* already ended */
+      }
+      const src = ctx.createBufferSource()
+      src.buffer = buf
+      const g = ctx.createGain()
+      g.gain.value = 1
+      src.connect(g).connect(this.bus)
+      src.start()
+      this.navSrc = src
+      this.setDip(0.6)
+      src.onended = () => this.navSrc === src && !this.voiceEl && this.setDip(1)
+    }, 140)
   }
 
   setVoice(on: boolean) {

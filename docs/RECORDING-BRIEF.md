@@ -101,6 +101,41 @@ in which the chapter plays as an audiobook over the strings.
 
 ---
 
+## 3. The Menu, in your voice
+
+**How it will work.** In the Menu, when a visitor hovers over a chapter or a
+world (or moves to it with the keyboard), they hear you say its name. A quick
+sweep across the list stays quiet: a name is spoken only after a short
+pause on it. The music dips a little under your voice. It follows the same
+"His voice" switch, and it is silent when sound is off.
+
+**The names** (exactly as the Menu shows them):
+
+| File                               | Name                      |
+|------------------------------------|---------------------------|
+| `voice/nav/film.wav`               | Opening film              |
+| `voice/nav/awakening.wav`          | Awakening                 |
+| `voice/nav/prologue.wav`           | Prologue                  |
+| `voice/nav/beginning.wav`          | The Beginning             |
+| `voice/nav/pastors-son.wav`        | The pastor's son          |
+| `voice/nav/six-years-old.wav`      | Six years old             |
+| `voice/nav/music-and-faith.wav`    | Music and faith           |
+| `voice/nav/by-the-ocean.wav`       | Somewhere by the ocean    |
+| `voice/nav/first-stage.wav`        | The first stage           |
+| `voice/nav/boy-within.wav`         | The boy within            |
+| `voice/nav/create.wav`             | I create                  |
+| `voice/nav/listen.wav`             | I listen                  |
+| `voice/nav/explore.wav`            | I explore                 |
+| `voice/nav/believe.wav`            | I believe                 |
+| `voice/nav/becoming.wav`           | Still becoming            |
+
+**How to record.** The same set-up as the lines above. Say each name once,
+close and quiet, as if naming a room as you walk into it. Each file should be
+under 2 seconds, with the silence trimmed tight (a name has to answer the
+hand at once). Two or three takes per file are welcome.
+
+---
+
 ## Rights and records
 
 - Confirm that the recordings are yours to use on the site, as with the

@@ -35,10 +35,20 @@ export const DUET: DuetPhrase[] = []
 
 export const VOICE: Record<number, VoiceLine> = {}
 
+/**
+ * NAV_VOICE: the artist saying the Menu's names (his idea, 2026-12-10),
+ * heard when a visitor hovers over or moves to a chapter or a world. Keyed
+ * by chapter id ('film', 'awakening', … 'becoming') or Chapter II world id
+ * ('pastors-son', 'six-years-old', 'music-and-faith', 'by-the-ocean',
+ * 'first-stage', 'boy-within'), e.g.
+ *   awakening: { src: 'audio/voice/nav/awakening.wav', supplied: '2026-12-11' }
+ */
+export const NAV_VOICE: Record<string, VoiceLine> = {}
+
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 /** The music map's key (root 0..11, mode) as the brief names it: 'A#-minor'. */
 export const keyName = (root: number, mode: string) => `${NAMES[((root % 12) + 12) % 12]}-${mode}`
 
 if (import.meta.env.DEV) {
-  ;(window as unknown as { __recordings: unknown }).__recordings = { DUET, VOICE }
+  ;(window as unknown as { __recordings: unknown }).__recordings = { DUET, VOICE, NAV_VOICE }
 }
