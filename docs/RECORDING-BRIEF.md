@@ -6,8 +6,9 @@ answers**. Nothing here is generated or imitated: the site plays only what
 you record, and until the files exist, nothing stands in for them.
 
 Send the files the same way as the Kazukii tracks. They go in
-`public/audio/duet/` and `public/audio/voice/`, with a record of each in the
-manifest.
+`public/audio/duet/` and `public/audio/voice/`, with a record of each in
+`src/content/recordings.ts`. The playback is already built and waiting: the
+moment a file is listed there, it plays.
 
 ---
 
@@ -104,7 +105,7 @@ in which the chapter plays as an audiobook over the strings.
 
 - Confirm that the recordings are yours to use on the site, as with the
   Kazukii tracks.
-- Each file gets an entry in `content/manifest.ts` (what it is, who
-  recorded it, when supplied) and a line in the closing credits.
+- Each file gets an entry in `content/recordings.ts` (what it is and when
+  it was supplied), and the closing credits gain a line for it.
 - Nothing from visitors is ever recorded. The notes a visitor plays stay in
   their browser (`audio/phrase.ts`).

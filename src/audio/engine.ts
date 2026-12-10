@@ -31,6 +31,7 @@ import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content
 import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
 import { phrase } from './phrase'
+import { DUET, VOICE, keyName, type DuetKind } from '../content/recordings'
 import { director } from '../director/director'
 import { film } from '../film/film'
 
@@ -94,6 +95,26 @@ class AudioEngine {
       return localStorage.getItem('becoming.volume') !== null && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4
     } catch {
       return 0.4
+    }
+  })()
+
+  /** The artist's recordings (content/recordings.ts), decoded once. */
+  private buffers = new Map<string, Promise<AudioBuffer | null>>()
+  private answerTimer = 0
+  private answers = 0
+  private lastAnswer = ''
+  /** The artist's voice now speaking, and the beat it was started for. */
+  private voiceEl: HTMLAudioElement | null = null
+  private voiceBeat = ''
+  /** Under his voice the music steps back. */
+  private dip = 1
+
+  /** The artist's voice reads its lines (only once he has recorded them). Remembered. */
+  voiceOn = (() => {
+    try {
+      return localStorage.getItem('becoming.voice') !== '0'
+    } catch {
+      return true
     }
   })()
 
@@ -183,6 +204,7 @@ class AudioEngine {
     this.bus!.gain.setTargetAtTime(1, this.ctx.currentTime, 0.1)
     this.ambOut?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3)
     this.enabled = true
+    this.voiceBeat = ''
     this.followAmbience()
     if (this.track) void this.track.play().catch(() => {})
     this.sceneSrc = null
@@ -223,6 +245,7 @@ class AudioEngine {
     this.ambOut?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08)
     this.track?.pause()
     this.scenes.forEach((s) => s.el.pause())
+    this.hush()
     this.sceneSrc = null
     this.enabled = false
     this.notify()
@@ -331,7 +354,7 @@ class AudioEngine {
       /* private mode */
     }
     if (this.ctx && this.music && this.meter) {
-      this.music.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05)
+      this.music.gain.setTargetAtTime(this.volume * this.dip, this.ctx.currentTime, 0.05)
       this.meter.gain.setTargetAtTime(meterGain(this.volume), this.ctx.currentTime, 0.05)
     }
     this.notify()
@@ -530,6 +553,112 @@ class AudioEngine {
     const f = this.stringNote(i)
     this.pluck(f, velocity, position, wait, pan)
     if (this.enabled) phrase.record(i, f, this.source)
+    // When the visitor lets the phrase rest, the artist's guitar may answer.
+    window.clearTimeout(this.answerTimer)
+    if (this.enabled && DUET.length) this.answerTimer = window.setTimeout(() => void this.answer(), 1400)
+  }
+
+  /** Decode one of the artist's recordings (cached). */
+  private buffer(src: string): Promise<AudioBuffer | null> {
+    let b = this.buffers.get(src)
+    if (!b) {
+      const ctx = this.ctx!
+      b = fetch(BASE + src)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((a) => ctx.decodeAudioData(a))
+        .catch(() => null)
+      this.buffers.set(src, b)
+    }
+    return b
+  }
+
+  /**
+   * The duet (content/recordings.ts DUET): after a phrase of three notes or
+   * more, one of the artist's recorded replies in the song's key, chosen by
+   * how the visitor played (quick: bright; slow: calm; every fourth answer
+   * comes home), never the same twice running, started on the song's beat.
+   */
+  private async answer() {
+    const ctx = this.ctx
+    const song = this.songNow()
+    const notes = phrase.notes
+    if (!ctx || !song || !this.enabled || notes.length < 3 || CHAPTERS[director.to]?.id !== 'beginning') return
+    const pool = DUET.filter((d) => d.key === keyName(song.root, song.mode))
+    if (!pool.length) return
+    const span = Math.max(0.5, notes[notes.length - 1].t - notes[0].t)
+    this.answers++
+    const kind: DuetKind = this.answers % 4 === 0 ? 'resolve' : notes.length / span > 3 ? 'bright' : 'calm'
+    const choice = pool.filter((d) => d.kind === kind && d.src !== this.lastAnswer)
+    const from = choice.length ? choice : pool.filter((d) => d.src !== this.lastAnswer)
+    const pick = (from.length ? from : pool)[Math.floor(Math.random() * (from.length || pool.length))]
+    this.lastAnswer = pick.src
+    const buf = await this.buffer(pick.src)
+    const now = this.songNow()
+    if (!buf || !now || !this.enabled) return
+    const beat = 60 / now.bpm
+    const into = (now.t - now.offset) / beat
+    const wait = now.beatStrength >= 0.3 ? (Math.ceil(into) - into) * beat : 0.05
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const g = ctx.createGain()
+    g.gain.value = 0.9
+    // He answers from just right of centre, a little above the strings.
+    src.connect(g).connect(this.place(0.35, 0.25))
+    src.start(ctx.currentTime + Math.max(0.02, wait))
+  }
+
+  setVoice(on: boolean) {
+    this.voiceOn = on
+    try {
+      localStorage.setItem('becoming.voice', on ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+    if (!on) this.hush()
+    this.notify()
+  }
+
+  /** The music's level under the artist's voice (or back up when he stops). */
+  private setDip(d: number) {
+    this.dip = d
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * d, this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
+  }
+
+  private hush() {
+    if (this.voiceEl) {
+      this.voiceEl.pause()
+      this.voiceEl = null
+    }
+    this.setDip(1)
+  }
+
+  /**
+   * The artist's voice (content/recordings.ts VOICE): as a passage of
+   * Chapter II appears, its first recorded line is heard, once, over the
+   * music, which steps back under it.
+   */
+  private followVoice() {
+    const key = `${director.to}:${director.beat}`
+    if (key === this.voiceBeat) return
+    this.voiceBeat = key
+    this.hush()
+    if (!this.ctx || !this.bus || !this.enabled || !this.voiceOn || this.djOn) return
+    if (CHAPTERS[director.to]?.id !== 'beginning') return
+    const line = CHAPTER_II_STEPS[director.beat]?.paragraphs.map((p) => VOICE[p]).find(Boolean)
+    if (!line) return
+    const el = new Audio(BASE + line.src)
+    el.preload = 'auto'
+    const g = this.ctx.createGain()
+    g.gain.value = 1
+    this.ctx.createMediaElementSource(el).connect(g).connect(this.bus)
+    el.addEventListener('ended', () => this.voiceEl === el && this.hush())
+    this.voiceEl = el
+    // A breath after the words arrive.
+    window.setTimeout(() => {
+      if (this.voiceEl !== el) return
+      this.setDip(0.45)
+      void el.play().catch(() => this.hush())
+    }, 900)
   }
 
   /** Play a phrase back: its own notes, at their own pitches and times. */
@@ -684,6 +813,7 @@ class AudioEngine {
   /** Called once per rendered frame by the stage. */
   update(dt: number) {
     this.followAmbience()
+    if (Object.keys(VOICE).length) this.followVoice()
     const L = this.levels
     const a = this.analyser
     if (!a || !this.enabled) {

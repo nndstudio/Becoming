@@ -182,6 +182,19 @@ the best interactive sites of 2026. Since then:
   (desktop), in the Menu and the sound panel. The strings, chimes and air
   keep their level, and a meter tap keeps the analyser hearing the music at
   full level, so the visuals answer alike at any volume.
+- **The duet and his voice, ready for the files** (`content/recordings.ts`,
+  both empty until the artist records them; brief in
+  `docs/RECORDING-BRIEF.md`): DUET replies answer a visitor's phrase of
+  three notes or more in Chapter II, in the song's key and on its beat;
+  VOICE lines (by paragraph of chapter-02.json, read verbatim) are heard as
+  their passage appears, the music stepping back under them, with a "His
+  voice" switch in the Menu once any exist. Nothing stands in meanwhile.
+- **Not built: a live string shared between visitors.** The platform's
+  live room admits only signed-in members of the owner's organization and
+  invited guests, not public-link visitors; it needs the site's own
+  hosting and a small live server.
+- **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
+  "for now"); generated-motion labels stay.
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with

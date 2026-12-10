@@ -18,6 +18,7 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import MELODIES from './content/melodies.json'
+import { VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
@@ -182,6 +183,17 @@ function Headphones() {
   )
 }
 
+/** The artist's voice (content/recordings.ts): offered only once he has recorded lines. */
+function Voice() {
+  const on = useSyncExternalStore(audio.subscribe, () => audio.voiceOn)
+  if (!Object.keys(VOICE).length) return null
+  return (
+    <button data-sound-control="" onClick={() => audio.setVoice(!on)} aria-pressed={on}>
+      His voice {on ? 'on' : 'off'}
+    </button>
+  )
+}
+
 /** The author's line breaks, kept. */
 const Lines = ({ text }: { text: string }) => (
   <>
@@ -321,6 +333,7 @@ function Menu({
             About the music
           </button>
           <Headphones />
+          <Voice />
           <MusicVolume />
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
