@@ -135,7 +135,13 @@ src/
     living.ts              The living collection: every work in "Still becoming"
                            gets its own choreography (orbit, turn, lean, depth),
                            entrance, aura and escaping pigment, plus surging
-                           pixel life (life.frag uGain/uPhase), all behind it
+                           pixel life (life.frag uGain/uPhase), all behind it,
+                           and its own animated sequence
+  content/sequences.ts     The motion gallery: every work's loop of acts (paint,
+                           ignite, tide, depth, echo, mosaic; life.frag uSeq),
+                           each act starting and ending on the exact work; the
+                           works are painted in as a bay arrives. DEV:
+                           window.__seq = { act: 1–6, y: 0–1 } holds one act
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt
   assets/brand/nn-mark.webp The artist's mark (Niels Art Studio), supplied

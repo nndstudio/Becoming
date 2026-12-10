@@ -47,3 +47,28 @@ real-time life (reduced motion still shows the untouched work):
 Delivery format: H.264/HEVC MP4 at the source resolution, 24–30 fps, loopable;
 a video texture would replace the life shader for that work only, with the
 still original as the reduced-motion and fallback frame.
+
+
+## The motion gallery (2026-12-10)
+
+The artist asked for "a motion driven gallery where each artwork has motion,
+not just image floating but a real animated sequence for each artwork".
+Every work in "Still becoming" now plays its own sequence
+(`src/content/sequences.ts`), drawn in real time from its own pixels by
+`life.frag` (`uSeq`, `uSeqF`), over the life in its recipe:
+
+| Act | What happens |
+|---|---|
+| paint | It washes back to an underpainting of its own colours and is painted in again in strokes along the direction of its paint; its heart (a kept face) arrives first. Every bay opens with it: the works are painted in as you arrive. |
+| ignite | Light is born at its heart and streams out through its own highlights; a ring of its colour widens across it. |
+| tide | Its pigment is carried off on a current, curling round its heart, and flows back. |
+| depth | The subject comes forward from its ground while the view drifts (2.5D from the work's layout). |
+| echo | A memory of the work swells out of its heart and fades, twice. |
+| mosaic | It breaks into tiles of itself that turn and drift apart, then lock back. |
+
+Each work's acts, order, heart, direction and timing come from what is in it
+(its recipe), and the story works have signature sequences. Each act begins
+and ends on the exact work, and kept regions (faces, eyes, symbols) are never
+displaced. Reduced motion and `?life=off` show the still work. These are
+real-time sequences, not video files: a supplied clip (`content/motion.ts`)
+still replaces a work's real-time life.

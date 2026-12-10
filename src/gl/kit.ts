@@ -279,6 +279,9 @@ function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
     uB: { value: B },
     uC: { value: C },
     uKeep: { value: keep },
+    // The motion gallery's current act (content/sequences.ts, set by gl/living.ts).
+    uSeq: { value: new THREE.Vector4() },
+    uSeqF: { value: new THREE.Vector4(0.5, 0.5, 1, 0) },
   }
 }
 

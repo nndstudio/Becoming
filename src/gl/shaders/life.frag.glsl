@@ -32,6 +32,9 @@ uniform vec4 uA[8];
 uniform vec4 uB[8];
 uniform vec4 uC[8];
 uniform vec4 uKeep[3];      // xy centre, zw radii (0 = unused)
+// The motion gallery (content/sequences.ts): one act at a time.
+uniform vec4 uSeq;          // x act (0 none, 1 paint, 2 ignite, 3 tide, 4 depth, 5 echo, 6 mosaic), y progress 0..1, z strength, w seed
+uniform vec4 uSeqF;         // xy the work's heart, zw the direction of its paint
 varying vec2 vUv;
 
 vec3 hsl(vec3 c) {
@@ -69,6 +72,50 @@ vec2 rotateAbout(vec2 p, vec2 o, float a) {
   vec2 d = (p - o) * vec2(1.0, uAR);
   d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d;
   return o + d / vec2(1.0, uAR);
+}
+
+// ---- The motion gallery: each act begins and ends on the exact work. ----
+float envOf(float y) { float e = sin(3.14159265 * clamp(y, 0.0, 1.0)); return e * e * (3.0 - 2.0 * e); }
+float seqLuma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec2 hash2(vec2 c) { return fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453); }
+// Where the act takes the pixel from (paint, ignite, echo sample afterwards).
+vec2 seqWarp(vec2 p, vec2 src, float hold, float t, out float seam) {
+  seam = 0.0;
+  int k = int(uSeq.x + 0.5);
+  float y = uSeq.y, e = envOf(y) * uSeq.z * uLive;
+  vec2 f = uSeqF.xy, dir = uSeqF.zw, perp = vec2(-dir.y, dir.x);
+  vec2 asp = vec2(1.0, uAR);
+  if (k == 3) {
+    // Tide: a current carries the pigment off, curling round the heart, and back.
+    vec2 q = p * asp * 2.4 - dir * t * 0.25;
+    float n1 = snoise(vec3(q, t * 0.12 + uSeq.w * 7.0));
+    float n2 = snoise(vec3(q * 1.9 + 3.1, t * 0.15 + uSeq.w * 3.0));
+    float far = smoothstep(0.0, 0.35, length((p - f) * asp));
+    src += (dir * (0.6 + n1) + perp * n2 * 0.9) * 0.05 * e * hold * far;
+    float a = 0.35 * e * hold * (1.0 - smoothstep(0.0, 0.55, length((p - f) * asp)));
+    src = rotateAbout(src, f, a);
+  } else if (k == 4) {
+    // Depth: the subject (near its heart, and its light) stands forward of its
+    // ground; the view drifts, so the two move against each other.
+    float near = (1.0 - smoothstep(0.08, 0.5, length((p - f) * asp))) * 0.75 + seqLuma(at(p).rgb) * 0.25;
+    vec2 drift = (dir * sin(6.2831853 * y) * 0.6 + perp * (1.0 - cos(6.2831853 * y)) * 0.4) * 0.03 * uSeq.z * uLive;
+    src -= drift * (near - 0.45) * hold;
+    src = f + (src - f) * (1.0 - 0.035 * e * near);
+  } else if (k == 6) {
+    // Mosaic: tiles of the work turn and drift apart, then lock back.
+    float n = 5.0 + floor(uSeq.w * 5.0);
+    vec2 g = p * asp * n;
+    vec2 id = floor(g), uv = fract(g) - 0.5;
+    vec2 h = hash2(id + uSeq.w * 13.0);
+    float m = e * hold;
+    float ang = (h.x - 0.5) * 0.9 * m;
+    vec2 ruv = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * uv;
+    vec2 push = normalize((id + 0.5) / n - f * asp + 1e-4) * (0.2 + h.y) * 0.035 * m;
+    src = src + ((ruv - uv) / n) / asp - push / asp;
+    float edge = max(abs(ruv.x), abs(ruv.y));
+    seam = smoothstep(0.43, 0.5, edge) * m;
+  }
+  return src;
 }
 
 void main() {
@@ -117,6 +164,9 @@ void main() {
       src.x += sin(p.y * uAR * B.y * 6.2831 + t * B.z) * B.x * w * (0.6 + 0.4 * snoise(vec3(p * 9.0, t * 0.3)));
     }
   }
+  float seam = 0.0;
+  int seqK = int(uSeq.x + 0.5);
+  if (seqK > 0) src = seqWarp(p, src, hold, t, seam);
   vec4 c = at(src);
   // Rays: a pixel of the ray hue takes the colour of the ray turned into its place.
   for (int i = 0; i < 8; i++) {
@@ -154,6 +204,56 @@ void main() {
     }
   }
   c.rgb = min(c.rgb + c.rgb * lift * uLive * min(uGain, 1.5), vec3(1.0));
+  // The motion gallery's light and paint (from the work's own pixels).
+  if (seqK > 0) {
+    float y = uSeq.y, e = envOf(y) * uSeq.z * uLive;
+    vec2 f = uSeqF.xy, dir = uSeqF.zw, asp = vec2(1.0, uAR);
+    float rr = length((p - f) * asp);
+    if (seqK == 1) {
+      // Paint: the work washes back to an underpainting of its own colours,
+      // then is painted in again in strokes along its own direction; its
+      // heart (a face is kept) arrives first.
+      float along = dot(p - 0.5, dir) / (abs(dir.x) + abs(dir.y) * uAR + 1e-3) * 0.9 + 0.5;
+      float stroke = snoise(vec3(dot(p * asp, vec2(-dir.y, dir.x)) * 22.0, dot(p * asp, dir) * 2.0, uSeq.w * 9.0));
+      float front = along + stroke * 0.12 + snoise(vec3(p * asp * 3.0, uSeq.w)) * 0.1 - (1.0 - smoothstep(0.0, 0.35, rr)) * 0.35 * (1.0 - hold * 0.5);
+      float wash = smoothstep(0.0, 0.42, y), paint = smoothstep(0.5, 1.0, y);
+      float covered = y < 0.46 ? 1.0 - smoothstep(-0.06, 0.06, (1.15 - front) - wash * 1.5)
+                               : smoothstep(-0.06, 0.06, front - (paint * 1.5 - 0.25));
+      covered *= uSeq.z * uLive;
+      vec2 smear = src + dir * stroke * 0.006;
+      vec3 under = texture2D(uMap, vec2(smear.x, 1.0 - smear.y), 3.5).rgb;
+      vec3 ground = texture2D(uMap, vec2(p.x, 1.0 - p.y), 9.0).rgb;
+      under = mix(ground, under, 0.55) * (0.94 + 0.06 * stroke);
+      float wet = exp(-pow((front - (y < 0.46 ? 1.15 - wash * 1.5 : paint * 1.5 - 0.25)) / 0.03, 2.0)) * uSeq.z * uLive;
+      c.rgb = mix(c.rgb, under, covered);
+      c.rgb += c.rgb * wet * 0.35;
+    } else if (seqK == 2) {
+      // Ignite: its highlights stream out from its heart; a ring of its own
+      // colour widens across it.
+      vec3 acc = vec3(0.0);
+      for (int i = 1; i <= 10; i++) {
+        vec2 sp = mix(src, f, float(i) / 10.0 * 0.45 * e);
+        vec3 sc = at(sp).rgb;
+        acc += sc * smoothstep(0.5, 0.85, seqLuma(sc));
+      }
+      c.rgb += acc / 10.0 * 1.3 * e;
+      float ring = exp(-pow((rr - y * 1.3) / 0.07, 2.0)) * e;
+      c.rgb += c.rgb * ring * 0.9;
+    } else if (seqK == 5) {
+      // Echo: a memory of the work swells out of its heart and fades.
+      for (int i = 0; i < 2; i++) {
+        float yy = fract(y + float(i) * 0.5);
+        float s = 1.0 + yy * 0.45;
+        vec2 ep = f + (p - f) / s;
+        vec3 ec = at(ep).rgb;
+        float w = (1.0 - yy) * smoothstep(0.0, 0.15, yy) * e * 0.5;
+        c.rgb = 1.0 - (1.0 - c.rgb) * (1.0 - ec * w);
+      }
+    } else if (seqK == 6) {
+      c.rgb *= 1.0 - seam * 0.55;
+    }
+    c.rgb = min(c.rgb, vec3(1.0));
+  }
   float a = mix(1.0, c.a, uCutout);
   if (a < 0.004) discard;
   gl_FragColor = vec4(c.rgb, a);
