@@ -70,3 +70,4 @@
   .dj-decks { grid-template-columns: 1fr 1fr; }
   .dj-fader { grid-column: 1 / -1; grid-row: 2; }
 }
+.masthead .dj-link[aria-expanded='true'] { background: #e7137d; border-color: #e7137d; color: #fff; }

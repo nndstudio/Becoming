@@ -11,26 +11,26 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
 | film | **ready** — Kazukii, “mixdown – final” | missing | proposed | az01, az02, az03, color | A slow push towards each work across the forty seconds; still in reduced motion. | Three title cards in the open dark; the BECOMING title last. |
-| awakening | **ready** — Kazukii, “Rythm core trap” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
-| prologue | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
+| awakening | **ready** — Kazukii, “DJ Set” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
+| prologue | **ready** — Kazukii, “DJ Set” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
 | beginning | **ready** — Kazukii, “Rythm core trap” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
 | create | **ready** — Kazukii, “Deep Motion” | missing | proposed | color, nirvana | Orbit around the work by drag. | Editorial copy beside the work. |
 | listen | **ready** — Kazukii, “Deep Motion” | missing | proposed | ink | Rest. | Editorial copy beside the work. |
 | explore | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
 | believe | **ready** — Kazukii, “Middle Eastern mix (take 1)” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
-| becoming | **ready** — Kazukii, “Rythm core trap” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
+| becoming | **ready** — Kazukii, “Future Visions” | missing | proposed | 41 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
 
 - **film**: `audio/kazukii-mixdown-final.mp4` — The opening: the artist asked for the mellow track at the beginning of the intro (2026-12-10). The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.
-- **awakening**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Awakening: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
-- **prologue**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for the Prologue: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
+- **awakening**: `audio/kazukii-dj-set.mp4` — The Awakening and the Prologue share DJ Set (2026-12-10), after the mellow opening. The artist’s own track (WAV 16-bit/44.1 kHz, “DJ Set 4/5/22”, 2:47; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.3 dB for the web; the WAV is not served. Title as the file names it, pending the artist’s title.
+- **prologue**: `audio/kazukii-dj-set.mp4` — The artist’s own track (WAV 16-bit/44.1 kHz, “DJ Set 4/5/22”, 2:47; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.3 dB for the web; the WAV is not served. Title as the file names it, pending the artist’s title.
 - **beginning**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Chapter II (or one per environment): Rythm core trap plays until the artist supplies this scene's own Kazukii track.
 - **create**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **listen**: `audio/kazukii-deep-motion.mp4` — The artist’s own track (m4a, 8 Dec 2021, 3:14, AAC 130 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - **explore**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
 - **believe**: `audio/kazukii-middle-eastern-mix.mp4` — The artist’s own track (m4a, 13 Sep 2022, 3:24, AAC 128 kb/s; supplied 2026-12-10, artist confirmed). Audio stream copied unchanged into an audio-only MP4. Title as the file names it, pending confirmation.
-- **becoming**: `audio/kazukii-rythm-core-trap.mp4` — Stopgap for Still becoming: Rythm core trap plays until the artist supplies this scene's own Kazukii track.
+- **becoming**: `audio/kazukii-future-visions.mp4` — The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.
 - Reference: Kazukii — “Take Your Time” (reference): Reference only until sync rights and a master are supplied. The Spotify embed is independent and never analysed.
 
 ## The opening (44 s)

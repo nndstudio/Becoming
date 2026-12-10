@@ -7,6 +7,7 @@ import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, imagesOf, OPENING, 
 import { PALETTES } from './content/palettes'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
+import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
@@ -238,6 +239,7 @@ function App() {
   const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
   const [soundOpen, setSoundOpen] = useState(false)
+  const [djOpen, setDjOpen] = useState(false)
   const [ready, setReady] = useState(!caps.webgl)
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -452,6 +454,18 @@ function App() {
           <button data-sound-control="" className="sound-more" onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen} aria-label="About the music">
             ♪
           </button>
+          <button
+            data-sound-control=""
+            className="dj-link"
+            onClick={() => {
+              setSoundOpen(false)
+              setDjOpen((o) => !o)
+            }}
+            aria-expanded={djOpen}
+            title="Kazukii DJ: all of the artist’s music on two decks"
+          >
+            DJ
+          </button>
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused} title="Hold or resume what plays by itself: the opening and the paced reading">
               {d.paused ? 'Play' : 'Pause'}
@@ -469,6 +483,7 @@ function App() {
       </header>
 
       {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
+      {djOpen && <DjPlayer onClose={() => setDjOpen(false)} />}
 
       {(!sound.enabled || sound.blocked) && !sound.declined && (
         <button data-sound-control="" className="sound-invite" onClick={() => (sound.enabled ? sound.retry() : void sound.enable())}>

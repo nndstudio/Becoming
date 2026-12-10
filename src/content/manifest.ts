@@ -353,6 +353,33 @@ const MIXDOWN_FINAL: MusicSlot = {
   gain: 0.785, // −2.1 dB: measured −14.9 LUFS, +0.2 dBTP → about −17 LUFS, −1.9 dBTP
   note: 'The artist’s own track (BandLab export “mixdown-final-video”, 2023, 4:14). Audio stream copied unchanged; the cover-art picture is not used. Title as the file names it, pending the artist’s title.',
 }
+/** The artist's own track (WAV, "DJ Set", 5 Apr 2022, 2:47; supplied 2026-12-10). Warm, unhurried (about 92 bpm): for the Awakening and the Prologue, after the mellow opening. */
+const DJ_SET: MusicSlot = {
+  src: 'audio/kazukii-dj-set.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'DJ Set',
+  from: 0,
+  loop: true,
+  gain: 1, // encoded from the WAV at −3.3 dB: measured −14.0 LUFS, +0.2 dBTP → −17.4 LUFS, −2.6 dBTP
+  note: 'The artist’s own track (WAV 16-bit/44.1 kHz, “DJ Set 4/5/22”, 2:47; supplied 2026-12-10). Encoded once to AAC 192 kb/s at −3.3 dB for the web; the WAV is not served. Title as the file names it, pending the artist’s title.',
+}
+/** The artist's own track (m4a, "Future Visions", 16 Jul 2021, 1:56; supplied 2026-12-10). For Still becoming, the motion gallery: the work still to come. */
+const FUTURE_VISIONS: MusicSlot = {
+  src: 'audio/kazukii-future-visions.mp4',
+  status: 'ready',
+  artist: KAZUKII,
+  title: 'Future Visions',
+  from: 0,
+  loop: true,
+  gain: 0.861, // −1.3 dB: measured −15.7 LUFS, true peak +0.2 dBTP → about −17 LUFS, −1.1 dBTP
+  note: 'The artist’s own track (m4a, 16 Jul 2021, 1:56, AAC 128 kb/s; supplied 2026-12-10). Audio stream copied unchanged into an audio-only MP4. Title as the file names it.',
+}
+/**
+ * Every track the artist has supplied, in the DJ's running order (audio/dj.ts):
+ * from the most mellow to the most driving, by measurement.
+ */
+export const TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 /**
  * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
  * track is supplied, Rythm core trap plays through the scene (the opening has
@@ -390,7 +417,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   awakening: {
     id: 'awakening',
-    music: carryOn('the Awakening'),
+    music: { ...DJ_SET, note: 'The Awakening and the Prologue share DJ Set (2026-12-10), after the mellow opening. ' + DJ_SET.note },
     works: ['color'],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -401,7 +428,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   prologue: {
     id: 'prologue',
-    music: carryOn('the Prologue'),
+    music: DJ_SET,
     works: [],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
@@ -427,7 +454,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   believe: { id: 'believe', music: MIDDLE_EASTERN_MIX, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['becoming'] },
   becoming: {
     id: 'becoming',
-    music: carryOn('Still becoming'),
+    music: FUTURE_VISIONS,
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),

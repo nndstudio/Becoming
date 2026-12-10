@@ -61,6 +61,8 @@ class AudioEngine {
   private sceneSrc: string | null = null
   private sceneIndex = -1
   private held = false
+  /** The DJ (audio/dj.ts) has the floor: scene music steps aside. */
+  private djOn = false
   private amb: Ambience | null = null
   private ambOut: GainNode | null = null
 
@@ -134,7 +136,7 @@ class AudioEngine {
     if (!this.enabled || !this.ctx) return
     void this.ctx.resume()
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
-    if (s && !director.paused) this.start(s.el)
+    if (s && !director.paused && !this.djOn) this.start(s.el)
   }
 
   private start(el: HTMLAudioElement) {
@@ -172,6 +174,7 @@ class AudioEngine {
    */
   followScene(index: number) {
     this.sceneIndex = index
+    if (this.djOn) return
     const music = sceneMusic(index, director.beat)
     const src = music ? BASE + music.src : null
     if (!this.ctx || !this.bus || !this.enabled) return
@@ -221,6 +224,7 @@ class AudioEngine {
   hold(paused: boolean) {
     if (paused === this.held) return
     this.held = paused
+    if (this.djOn) return
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (!s || !this.enabled) return
     if (paused) s.el.pause()
@@ -228,6 +232,37 @@ class AudioEngine {
       if (CHAPTERS[this.sceneIndex]?.id === 'film') s.el.currentTime = film.seconds()
       this.start(s.el)
     }
+  }
+
+  /** The bus the DJ's decks play into (after enable()). */
+  mixer(): { ctx: AudioContext; bus: GainNode } | null {
+    return this.ctx && this.bus ? { ctx: this.ctx, bus: this.bus } : null
+  }
+
+  /** The DJ takes the floor (scene music fades out) or gives it back. */
+  duck(on: boolean) {
+    if (on === this.djOn) return
+    this.djOn = on
+    if (on && this.ctx) {
+      const now = this.ctx.currentTime
+      for (const s of this.scenes.values()) {
+        s.gain.gain.cancelScheduledValues(now)
+        s.gain.gain.setTargetAtTime(0, now, FADE / 4)
+        window.setTimeout(() => this.djOn && s.el.pause(), FADE * 1000 + 200)
+      }
+      this.sceneSrc = null
+      this.source = 'Kazukii DJ'
+      this.notify()
+    } else {
+      this.sceneSrc = null
+      this.followScene(director.to)
+    }
+  }
+
+  /** The analyser's spectrum now (0..255 per bin), for the DJ's display. */
+  spectrum(): Uint8Array {
+    if (this.analyser && this.enabled) this.analyser.getByteFrequencyData(this.freq)
+    return this.freq ?? EMPTY
   }
 
   /** The opening restarted: its music starts again with it. */
@@ -374,6 +409,7 @@ class AudioEngine {
   }
 }
 
+const EMPTY = new Uint8Array(1024)
 export const audio = new AudioEngine()
 
 if (import.meta.env.DEV) {
