@@ -212,6 +212,15 @@ the best interactive sites of 2026. Since then:
   live room admits only signed-in members of the owner's organization and
   invited guests, not public-link visitors; it needs the site's own
   hosting and a small live server.
+- **Hosting: becomingnn.com on DreamHost** (the artist, 2026-12-10).
+  `.github/workflows/deploy-dreamhost.yml` builds with
+  `VITE_SITE_URL=https://becomingnn.com` (canonical and share-card tags from
+  `shareCard()` in vite.config.ts; `SHARE_URL` follows it), removes
+  inri.webp and mirrors `dist/` over SFTP on every push to this branch or
+  by hand. Secrets DH_HOST, DH_USER, DH_PASSWORD, DH_PATH are set by the
+  artist in GitHub; never in the repo or chat. `public/.htaccess`: HTTPS,
+  no www, types, compression, caching. The claude.ai artifact build (no
+  VITE_SITE_URL) is unchanged.
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
   "for now"); generated-motion labels stay.
 

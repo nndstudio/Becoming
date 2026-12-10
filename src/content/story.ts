@@ -321,4 +321,5 @@ export const SPOTIFY = {
 
 export const STUDIO_URL = 'https://nnart.co'
 /** Where a shared keepsake points: the public experience (replace with its own domain when it has one). */
-export const SHARE_URL = 'https://claude.ai/artifact/HCA1SJYwAQAR3od2y9MTvF'
+/** The site's own address: becomingnn.com when built for it (VITE_SITE_URL, the DreamHost deploy), else the artifact. */
+export const SHARE_URL: string = import.meta.env.VITE_SITE_URL || 'https://claude.ai/artifact/HCA1SJYwAQAR3od2y9MTvF'

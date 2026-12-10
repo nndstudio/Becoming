@@ -1,0 +1,86 @@
+# Builds BECOMING for https://becomingnn.com and uploads it to DreamHost by
+# SFTP. Runs on a push to the working branch, or by hand: Actions tab,
+# "Deploy to DreamHost", Run workflow.
+#
+# Repository secrets (Settings > Secrets and variables > Actions), set by the
+# artist; never written here:
+#   DH_HOST      the DreamHost server, e.g. iad1-shared-b7-12.dreamhost.com
+#   DH_USER      the SFTP user
+#   DH_PASSWORD  its password
+#   DH_PATH      the web directory, e.g. /home/<user>/becomingnn.com
+name: Deploy to DreamHost
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-02-living-pigments]
+
+concurrency:
+  group: deploy-dreamhost
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the DreamHost secrets
+        env:
+          DH_HOST: ${{ secrets.DH_HOST }}
+          DH_USER: ${{ secrets.DH_USER }}
+          DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
+          DH_PATH: ${{ secrets.DH_PATH }}
+        run: |
+          missing=""
+          for n in DH_HOST DH_USER DH_PASSWORD DH_PATH; do
+            [ -n "${!n}" ] || missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          echo "All four secrets are set."
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build for becomingnn.com
+        env:
+          VITE_SITE_URL: https://becomingnn.com
+        run: |
+          npm ci
+          npm run build -- --base /
+          # Held back by the artist's Phase 01 decision: never published.
+          rm -f dist/artwork/inri.webp
+          test -f dist/index.html && test -f dist/.htaccess
+
+      - name: Upload to DreamHost
+        env:
+          DH_HOST: ${{ secrets.DH_HOST }}
+          DH_USER: ${{ secrets.DH_USER }}
+          DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
+          DH_PATH: ${{ secrets.DH_PATH }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Mirror dist/ to the web directory: changed files only; files the
+          # site no longer has are removed, except DreamHost's own
+          # (.well-known holds the HTTPS certificate's checks).
+          lftp -c "
+            set sftp:auto-confirm yes
+            set net:max-retries 3
+            set net:timeout 30
+            open -u \"$DH_USER\",\"$DH_PASSWORD\" sftp://$DH_HOST
+            mirror --reverse --delete --only-newer --parallel=4 --verbose=1 \
+              --exclude-glob .well-known/ --exclude-glob .dh-diag \
+              dist/ \"$DH_PATH/\"
+          "
+
+      - name: Check the live site
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://becomingnn.com/ || true)
+          echo "https://becomingnn.com/ answered $code"

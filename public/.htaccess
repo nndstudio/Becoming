@@ -1,0 +1,41 @@
+# BECOMING on DreamHost (Apache). Written for becomingnn.com.
+
+# Always HTTPS, and one address (no www).
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# The types the experience needs (audio in MP4 and MP3, WebP, fonts).
+AddType audio/mp4 .mp4 .m4a
+AddType audio/mpeg .mp3
+AddType video/webm .webm
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+AddType application/javascript .js
+AddType text/css .css
+
+# Compress code and text.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain
+</IfModule>
+
+# Built code and fonts have content hashes in their names: keep them a year.
+# Artwork and music change rarely: a week. The page itself: always fresh.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpg|jpeg|png|mp4|mp3|webm|txt)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+Options -Indexes
