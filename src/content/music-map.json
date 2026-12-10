@@ -38,5 +38,15 @@
     "offset": 0.334,
     "beatStrength": 0.258,
     "seconds": 225.75
+  },
+  "niels-indie-grooves.mp4": {
+    "key": "C",
+    "root": 0,
+    "mode": "major",
+    "keyConfidence": 0.935,
+    "bpm": 151.9,
+    "offset": 0.136,
+    "beatStrength": 0.446,
+    "seconds": 278.1
   }
 }

@@ -10,7 +10,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 | Scene | Music | Video | Ambience | Works | Camera | Typography |
 | --- | --- | --- | --- | --- | --- | --- |
-| film | **ready** — Niels Nielsen with CloudNone, “I Tried” | missing | proposed | 8 works | Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion. | Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter. |
+| film | **ready** — Niels Nielsen, “Indie grooves” | missing | proposed | 8 works | Full-bleed cuts with a slow push on each; no push, weave or grain in reduced motion. | Slam words on the hits: NIELS NIELSEN, ARTIST. MUSICIAN. DESIGNER., then BECOMING letter by letter. |
 | awakening | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed | color | Rest, with parallax that follows the visitor. | A masked display title; a single line of intro. |
 | prologue | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed |  | Steered by the visitor through dimensional words. | Words set in space. |
 | beginning | **ready** — Niels Nielsen with Øneheart, “haunted” | missing | proposed |  | Per environment: a camera move inside one room, never a cut. | Per environment: chapel, bedroom, hymn, shore, stage, echo. |
@@ -22,7 +22,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 
 ### Music notes
 
-- **film**: `audio/kazukii-i-tried.mp3` — The opening: the artist asked for a mellow track at the beginning of the intro, then to replace every soundtrack with the Kazukii library (2026-12-10). LOST TAPES (2025-11-07), ambient, 72 BPM, 3:16. Measured −10.3 LUFS, peak +0.2 dBFS; −6.7 dB.
+- **film**: `audio/niels-indie-grooves.mp4` — The opening: the song a visitor enters to (the artist, 2026-12-10: "Use this track when they enter the site"). The artist’s own recording (m4a, 18 Apr 2024, 4:38; supplied 2026-12-10), the song a visitor enters to. Title as the file names it. Measured −17.7 LUFS, true peak −0.1 dBTP; no gain.
 - **awakening**: `audio/kazukii-haunted.mp3` — The Awakening and the Prologue share haunted, after the mellow opening (2026-12-10). Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
 - **prologue**: `audio/kazukii-haunted.mp3` — Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.
 - **beginning**: `audio/kazukii-haunted.mp3` — Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.

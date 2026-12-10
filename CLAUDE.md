@@ -219,7 +219,11 @@ collaborations and Monstercat releases included) replaces the scene
 soundtracks; more tracks are coming and go the same way (manifest `KAZUKII`).
 For now only these four play, in the scenes and the DJ player (the artist,
 2026-12-10: "only use these songs for now"); the earlier tracks are kept as
-`RETIRED_TRACKS`, unplayed. The Spotify player shows Spotify's own artist
+`RETIRED_TRACKS`, unplayed. **The entrance** (the artist, 2026-12-10: "Use
+this track when they enter the site"): his own recording "Indie grooves"
+(`INDIE_GROOVES`, `public/audio/niels-indie-grooves.mp4`) opens the
+programme, first in `TRACKS` and the opening's music, then hands over to
+the four. The Spotify player shows Spotify's own artist
 name, which the site cannot change.
 
 ## Architecture

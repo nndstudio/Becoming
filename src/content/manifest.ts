@@ -439,11 +439,30 @@ const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', arti
 const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
 
 /**
+ * The entrance (the artist, 2026-12-10: "Use this track when they enter the
+ * site"): his own recording "Indie grooves" (m4a from 18 Apr 2024, 6:04 AM,
+ * as the file names it; 4:38, AAC 125 kb/s, supplied 2026-12-10). Stream
+ * copied unchanged into an audio-only MP4, tags removed. Measured −17.7 LUFS,
+ * true peak −0.1 dBTP: already at the library's level, so no gain. C major,
+ * about 152 BPM (docs/qa/music-map.py).
+ */
+const INDIE_GROOVES: MusicSlot = {
+  src: 'audio/niels-indie-grooves.mp4',
+  status: 'ready',
+  artist: ARTIST,
+  title: 'Indie grooves',
+  from: 0,
+  loop: true,
+  gain: 1,
+  note: 'The artist’s own recording (m4a, 18 Apr 2024, 4:38; supplied 2026-12-10), the song a visitor enters to. Title as the file names it. Measured −17.7 LUFS, true peak −0.1 dBTP; no gain.',
+}
+
+/**
  * Every track the artist has supplied, in the DJ's running order (audio/dj.ts):
  * from the most mellow to the most driving, by measurement.
  */
 /** What plays, in the scenes and the DJ player: only the Kazukii library (the artist, 2026-12-10: "only use these songs for now"). */
-export const TRACKS: readonly MusicSlot[] = [I_TRIED, HAUNTED, RESTLESS, DRIFTING]
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, HAUNTED, RESTLESS, DRIFTING]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
@@ -466,7 +485,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   film: {
     id: 'film',
     // The artist's direction (2026-12-10): the mellow track opens the intro.
-    music: { ...I_TRIED, note: 'The opening: the artist asked for a mellow track at the beginning of the intro, then to replace every soundtrack with the Kazukii library (2026-12-10). ' + I_TRIED.note },
+    music: { ...INDIE_GROOVES, note: 'The opening: the song a visitor enters to (the artist, 2026-12-10: "Use this track when they enter the site"). ' + INDIE_GROOVES.note },
     works: OPENING.works,
     video: OPENING.footage,
     ambience: synth('Desert wind under the cold open, then the gallery hush.'),

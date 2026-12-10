@@ -33,6 +33,7 @@ TRACKS = {
     'kazukii-haunted.mp3': 99,
     'kazukii-restless.mp3': None,  # catalogue says 143; the onsets show no pulse there (strongest: ~126)
     'kazukii-drifting.mp3': 132,
+    'niels-indie-grooves.mp4': None,  # the artist's own recording (2026-12-10): no catalogue tempo
 }
 
 
