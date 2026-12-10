@@ -4,18 +4,17 @@
  * images aren't going to cut it"; "use the mouse to flow through the artwork,
  * glide at ease, without numbers").
  *
- * No wall and no frames: the work is the room. Movement 1 holds the closing
- * words over a work. Movement 2 is the collection side by side, each work
- * filling the screen, glided through with wheel, drag, swipe or keys
- * (director/glide.ts). Each work moves within its own panel more slowly than
- * the panel (a window sliding over it), and while it is in view it is alive:
- * its own pixel life and sequence of acts (gl/living.ts pulse, life.frag
- * uSeq), and a slow documentary drift across the part the screen cannot hold.
- * "View the whole work" opens it uncropped and alive (LiveArt).
- *
- * Fidelity: as in the story chapters, the one place a work is shown larger
- * than its native pixels (the artist's request). Reduced motion: no drift, no
- * acts, no inner parallax.
+ * Redesigned (the artist, 2026-12-10: full screen "ruins my artwork"; "large
+ * enough to fit within the view but a more editorial style layout, very
+ * clean and very very modern"): an editorial spread on black. Every work is
+ * whole, never cropped, as large as the page allows but never more than
+ * MAX_UP times its natural size, to one side, its words to the other
+ * (alternating). Movement 1 holds the closing words beside a work; movement
+ * 2 is the collection, page after page, glided through with wheel, drag,
+ * swipe or keys (director/glide.ts). In view, each work is alive: its own
+ * pixel life and sequence of acts (gl/living.ts pulse, life.frag uSeq); the
+ * work itself never floats or drifts. "View the whole work" opens it alive.
+ * Reduced motion: still works, no settle.
  */
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -23,16 +22,14 @@ import * as THREE from 'three'
 import { ARTWORKS, GALLERY } from '../../content/story'
 import { director, phaseOf } from '../../director/director'
 import { glide, stepGlide } from '../../director/glide'
-import { createMount, LIFE_U, look, smooth, visibleHeight, type Mount } from '../kit'
+import { createMount, LIFE_U, smooth, visibleHeight, type Mount } from '../kit'
 import { stage } from '../store'
 import type { SceneProps } from '../Stage'
 import { createLiving } from '../living'
 import { frameOf, useDeferredTextures } from './common'
 
 const D = 6
-const DRIFT = 26 // seconds for one pass across a work's hidden part (then back)
-const INNER = 0.4 // how much the work slides inside its panel as the panel passes
-const ZOOM = 1.1 // a little more than cover, so the work has room to slide
+const MAX_UP = 1.35 // a work is never shown larger than this times its natural size (CSS pixels)
 
 export function Gallery({ index, camera, reduced }: SceneProps) {
   const set = useMemo(() => {
@@ -95,37 +92,33 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
     const arrive = reduced ? 0 : 1 - smooth(ph.enter)
     const on = !reduced && LIFE_U.uLive.value > 0
 
-    /** Hang work k in a full-screen panel whose centre is `offset` screens from the middle. */
-    const hang = (m: Mount, k: number, offset: number, t: number) => {
+    /**
+     * Hang work k whole, large, on its page `offset` screens from the middle:
+     * an editorial spread, the work to one side and its words to the other
+     * (DOM, App.css "gallery"). Never cropped, never enlarged past what its
+     * file holds (MAX_UP times its natural size in CSS pixels).
+     */
+    const hang = (m: Mount, k: number, offset: number, side: number, t: number, cover = false) => {
       const a = ARTWORKS[GALLERY.ids[k]]
       const bw = a.crop[2] - a.crop[0]
       const bh = a.crop[3] - a.crop[1]
       const imgAR = (a.width * bw) / (a.height * bh)
-      let su = 1
-      let sv = 1
-      if (imgAR > f.aspect) su = f.aspect / imgAR
-      else sv = imgAR / f.aspect
-      const breathe = ZOOM * (reduced ? 1 : 1 + 0.03 * (0.5 - 0.5 * Math.cos((t / 19) * Math.PI)) + arrive * 0.06)
-      su /= breathe
-      sv /= breathe
-      const tall = imgAR <= f.aspect
-      const p = reduced ? 0.35 : 0.5 - 0.5 * Math.cos((t / DRIFT) * Math.PI)
-      // The window slides over the work more slowly than the panel moves.
-      const slide = reduced ? 0 : -offset * INNER * (1 - su)
-      const cx = (tall ? 0.5 : THREE.MathUtils.lerp(0.2, 0.8, p)) + slide + (reduced ? 0 : look.x * 0.01)
-      const cy = (tall ? THREE.MathUtils.lerp(0.12, 0.88, p) : 0.5) - (reduced ? 0 : look.y * 0.01)
-      let u0 = THREE.MathUtils.clamp(cx - su / 2, 0, 1 - su)
-      let u1 = u0 + su
-      const v0 = THREE.MathUtils.clamp(cy - sv / 2, 0, 1 - sv)
-      // The panel, clipped to the screen (its pixels never stretch).
-      const l = Math.max(-0.5, offset - 0.5)
-      const r = Math.min(0.5, offset + 0.5)
-      if (r - l <= 1e-4) return false
-      const cu = (x: number) => u0 + su * (x - (offset - 0.5))
-      ;[u0, u1] = [cu(l), cu(r)]
-      ;(m.uniforms.uCrop.value as THREE.Vector4).set(a.crop[0] + bw * u0, a.crop[1] + bh * v0, a.crop[0] + bw * u1, a.crop[1] + bh * (v0 + sv))
-      c.copy(camera.position).addScaledVector(fwd, D).addScaledVector(right, ((l + r) / 2) * vw)
-      m.update(camera, c, (r - l) * vw, vh)
+      // The box the page gives the work.
+      // The cover sits beside the closing words, clear of the headline.
+      const boxW = f.portrait ? vw * 0.86 : vw * (cover ? 0.38 : 0.5)
+      const boxH = f.portrait ? vh * (cover ? 0.34 : 0.52) : vh * (cover ? 0.6 : 0.74)
+      let h = Math.min(boxH, boxW / imgAR)
+      // No more than MAX_UP x its natural size (CSS pixels): small web copies stay crisp.
+      h = Math.min(h, ((a.height * bh * MAX_UP) / f.height) * vh)
+      const w = h * imgAR
+      // A breath of life in its scale as it arrives, no drift, no crop.
+      const settle = reduced ? 1 : 1 + 0.035 * Math.exp(-t * 1.6) + arrive * 0.03
+      ;(m.uniforms.uCrop.value as THREE.Vector4).set(a.crop[0], a.crop[1], a.crop[2], a.crop[3])
+      const cx = f.portrait ? 0 : side * vw * (cover ? 0.26 : 0.2)
+      const cy = f.portrait ? vh * (cover ? -0.22 : 0.12) : -vh * (cover ? 0.06 : 0.01)
+      c.copy(camera.position).addScaledVector(fwd, D).addScaledVector(right, cx + offset * vw * 1.0)
+      c.y += cy
+      m.update(camera, c, w * settle, h * settle)
       return true
     }
 
@@ -133,11 +126,18 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
     const shift = view.enter // 0: the cover fills the screen; 1: the strip does
     set.mounts.forEach((m, k) => {
       let offset = Infinity
-      if (k === GALLERY.cover && shift < 0.999) offset = -shift
+      let asCover = false
+      if (k === GALLERY.cover && shift < 0.999) {
+        offset = -shift
+        asCover = true
+      }
       // The strip: the cover's place is taken over; with it at work 0, glide.x.
       const s = k - glide.x + (1 - shift)
-      if (Math.abs(s) < Math.abs(offset) && shift > 0.001) offset = s
-      const visible = Math.abs(offset) < 1 && set.ready.has(k)
+      if (Math.abs(s) < Math.abs(offset) && shift > 0.001) {
+        offset = s
+        asCover = false
+      }
+      const visible = Math.abs(offset) < 1.3 && set.ready.has(k)
       if (!visible) {
         m.group.visible = false
         if (view.since.has(k) && Math.abs(offset) >= 1.5) view.since.delete(k)
@@ -145,7 +145,9 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
       }
       if (!view.since.has(k)) view.since.set(k, now)
       const t = reduced ? 0 : now - view.since.get(k)!
-      m.group.visible = hang(m, k, offset, t)
+      // The cover stands to the right of the closing words; then the works alternate.
+      const side = asCover ? 1 : k % 2 ? -1 : 1
+      m.group.visible = hang(m, k, offset, side, t, asCover)
       set.living[k].pulse(m, LIFE_U.uTime.value, t, on && Math.abs(offset) < 0.6)
     })
     if (on || Math.abs(glide.target - glide.x) > 1e-3 || Math.abs(goal - view.enter) > 1e-3) stage.awakeUntil = Math.max(stage.awakeUntil, performance.now() + 120)

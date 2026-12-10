@@ -115,15 +115,17 @@ the best interactive sites of 2026. Since then:
   rules that text never covers a work and that a work is never magnified
   beyond its native pixels; "View the whole work" opens it uncropped.
 - **Still becoming is the gallery** (`gl/scenes/Gallery.tsx`,
-  `director/glide.ts`; the artist, 2026-12-10: "all artwork needs to fill the
-  screen", "glide at ease without using numbers"): movement 1 holds the
-  closing words over a full-screen work; movement 2 is the collection side by
-  side, each work filling the screen, alive (its pixel life and sequence of
-  acts, `living.pulse`, never moving the plane), glided through with wheel,
-  drag, swipe or arrow keys with inertia, settling on the next work in the
-  direction of travel. A caption (the description), "View the whole work",
-  and a hint that leaves after the first glide; no numbers, bays or lists.
-  `gl/scenes/Becoming.tsx` (the wall of bays) is kept, unstaged.
+  `director/glide.ts`; the artist, 2026-12-10: "glide at ease without using
+  numbers"; then, of full screen, "it ruins my artwork … a more editorial
+  style layout, very clean and very very modern"): an editorial spread on
+  black. Every work whole (never cropped), as large as its page allows but
+  never above 1.35x its natural size in CSS pixels, to one side, alternating;
+  its words on the other (description, "View the whole work"), travelling and
+  fading with their page. Alive in view (`living.pulse`: its pixel life and
+  acts), never floating or drifting. Glided through with wheel, drag, swipe
+  or arrow keys, with inertia, settling on the next work in the direction of
+  travel. Movement 1: the closing words beside a work. `gl/scenes/Becoming.tsx`
+  (the wall of bays) is kept, unstaged.
 - **The guitars, in close-up** (`gl/sets/Guitars.ts`): the artist's first
   guitar was a Martin acoustic; later a classic Fender Stratocaster in deep-red
   curly maple (the artist, 2026-12-10). Shown as Martin-style and Strat-style

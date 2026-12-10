@@ -2456,23 +2456,17 @@
 
 /* ===========================================================================
    Still becoming, the gallery (gl/scenes/Gallery.tsx, director/glide.ts):
-   every work fills the screen; glide through them. Few words, no numbers.
+   an editorial spread on black. The work whole, large, to one side; its
+   words to the other. Glide through; no numbers.
    =========================================================================== */
 .is-gl .becoming-scrim {
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, #070605ee 0%, #070605a8 36%, transparent 66%);
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.is-gl .ch-becoming.is-on .becoming-scrim.is-current {
-  opacity: 1;
+  display: none;
 }
 .is-gl .ch-becoming .becoming-intro {
-  color: #f6f1e6;
+  color: #f1ece1;
 }
 .is-gl .ch-becoming .becoming-intro a {
-  color: #f6f1e6;
+  color: #f1ece1;
 }
 .is-gl .ch-becoming .bays-nav {
   display: none;
@@ -2481,7 +2475,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: #f6f1e6;
+  color: #f1ece1;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.8s ease, visibility 0s 0.8s;
@@ -2491,67 +2485,82 @@
   visibility: visible;
   transition: opacity 0.8s ease 0.4s;
 }
-.is-gl .gallery-ui::before {
-  content: '';
+.gallery-page {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 34vh;
-  background: linear-gradient(0deg, #050403c4, transparent);
+  inset: 0;
+  will-change: transform, opacity;
 }
 .gallery-caption {
   position: absolute;
-  left: 3.4vw;
-  bottom: 74px;
-  margin: 0;
-  max-width: min(46ch, 60vw);
+  top: 50%;
+  width: min(30vw, 440px);
+  translate: 0 -50%;
   display: grid;
-  gap: 8px;
-  text-shadow: 0 2px 18px #0009;
-  animation: caption-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  justify-items: start;
+  gap: 22px;
+  animation: caption-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.is-left .gallery-caption {
+  left: 7vw;
+}
+.is-right .gallery-caption {
+  left: 63vw;
 }
 @keyframes caption-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(18px); }
+}
+.gallery-caption > * {
+  margin: 0;
 }
 .gallery-artist {
-  font: 600 11px/1 var(--f-ui);
-  letter-spacing: 0.26em;
+  font: 600 10.5px/1 var(--f-ui);
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.55;
 }
 .gallery-alt {
-  font: italic 700 clamp(19px, 1.9vw, 30px)/1.18 var(--f-story);
+  font: italic 400 clamp(24px, 2.35vw, 40px)/1.14 var(--f-story);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.gallery-rule {
+  width: 56px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
 }
 .gallery-open {
-  position: absolute;
-  right: 3.4vw;
-  bottom: 74px;
   pointer-events: auto;
   background: none;
-  border: 1px solid #f6f1e655;
-  border-radius: 99px;
+  border: 0;
+  padding: 0 0 4px;
   color: inherit;
-  padding: 10px 18px;
   font: 600 11px/1 var(--f-ui);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.gallery-open:hover {
-  background: #f6f1e61a;
+.gallery-open:hover,
+.gallery-open:focus-visible {
+  background-size: 100% 1px;
 }
 .gallery-hint {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
+  right: 3.4vw;
+  bottom: 74px;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 14px;
-  font: 600 11px/1 var(--f-ui);
-  letter-spacing: 0.24em;
+  font: 600 10.5px/1 var(--f-ui);
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  text-shadow: 0 2px 14px #000c;
+  opacity: 0.6;
   transition: opacity 0.6s ease;
 }
 .gallery-hint.is-gone {
@@ -2574,30 +2583,30 @@
 .is-gl.is-ready .ch-becoming.is-on {
   cursor: grab;
 }
+.is-gl .ch-becoming.is-on:active {
+  cursor: grabbing;
+}
 /* The gallery's own drag: the browser does not pan or zoom it. */
 .is-gl:has(.ch-becoming.is-on .gallery-ui.is-current) {
   touch-action: none;
 }
-.is-gl .ch-becoming.is-on:active {
-  cursor: grabbing;
-}
-@media (max-width: 720px) {
-  .gallery-caption {
-    bottom: 128px;
-    max-width: 86vw;
+@media (max-width: 720px), (max-aspect-ratio: 85/100) {
+  .gallery-caption,
+  .is-left .gallery-caption,
+  .is-right .gallery-caption {
+    left: 7vw;
+    right: 7vw;
+    width: auto;
+    top: auto;
+    bottom: 96px;
+    translate: none;
+    gap: 14px;
   }
-  .gallery-open {
-    left: 3.4vw;
-    right: auto;
-    bottom: 74px;
-  }
-  .is-gl .becoming-scrim {
-    background: linear-gradient(180deg, #070605f0 0%, #070605b0 48%, transparent 78%);
+  .gallery-alt {
+    font-size: 22px;
   }
   .gallery-hint {
-    width: 70vw;
-    justify-content: center;
-    text-align: center;
+    display: none;
   }
 }
 .dj-a {
