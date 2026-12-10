@@ -25,6 +25,14 @@ export interface WorldSet {
   update(c: SetContext): void
   /** Hold something to the camera after it is placed (footage that fills the frame). */
   follow?(camera: THREE.PerspectiveCamera, aspect: number): void
+  /** How far the pointer sways the camera (world units); close-ups sway less. */
+  parallax?: number
+  /** Strings the visitor can play: swipe across them. */
+  strings?: {
+    count: number
+    end(i: number, a: THREE.Vector3, b: THREE.Vector3): void
+    pluck(i: number, at: number, velocity: number): void
+  }
   /** The world is no longer shown (stop decoding video). */
   pause?(): void
 }

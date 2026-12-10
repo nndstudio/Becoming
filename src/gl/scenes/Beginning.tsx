@@ -27,18 +27,21 @@ import { stage } from '../store'
 import type { SceneProps } from '../Stage'
 import { frameOf, makeShot, useRestQuaternion } from './common'
 import { chapel } from '../sets/Chapel'
-import { bedroom } from '../sets/Bedroom'
+import { guitars } from '../sets/Guitars'
 import { footage } from '../sets/Footage'
-import { concert } from '../sets/Concert'
 import { veil } from '../sets/kit'
 import type { WorldSet } from '../sets/types'
 
 const base = makeShot({ pos: [0.3, 0.1, 6], arrive: [-1.2, 0.4, 2.6], depart: [1.4, -0.2, 2.4], parallax: 0.3 })
 
 /** Which set stages each environment. */
-const STAGED = [0, 1, 0, 2, 3, 1] as const
-/** How visible the six strings are in each environment. */
-const STRINGS = [0, 1, 0.9, 0, 0, 0.8]
+// Redesign 2026-12-10: the bedroom and the first stage are now close-ups of
+// the artist's guitars (sets/Guitars.ts): the Martin-style acoustic, and the
+// deep-red curly-maple Strat. The earlier Bedroom and Concert sets are kept,
+// unstaged.
+const STAGED = [0, 2, 0, 1, 2, 2] as const
+/** How visible the six strings drawn over the frame are (now none: the guitars' own strings are played). */
+const STRINGS = [0, 0, 0, 0, 0, 0]
 
 // Open strings, low E to high E (Hz). The first six strings.
 const TUNING = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
@@ -52,7 +55,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
   const set = useMemo(() => {
     // The ocean is real footage since 2026-12-10 (gl/sets/Footage.ts); the designed shore (sets/Shore.ts) is kept, unstaged.
     const ocean = ENVIRONMENTS.find((e) => e.type === 'shore')!
-    const worlds: WorldSet[] = [chapel(), bedroom(), footage(ocean.video, { fog: '#0d1822' }), concert()]
+    const worlds: WorldSet[] = [chapel(), footage(ocean.video, { fog: '#0d1822' }), guitars()]
     const group = new THREE.Group()
     worlds.forEach((w) => {
       w.group.visible = false
@@ -95,7 +98,9 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
     }
   }, [scene, fog])
 
-  const mem = useMemo(() => ({ py: 0, t: 0 }), [])
+  const mem = useMemo(() => ({ px: 0, py: 0, t: 0 }), [])
+  const sa = useMemo(() => new THREE.Vector3(), [])
+  const sb = useMemo(() => new THREE.Vector3(), [])
   const ndc = useMemo(() => new THREE.Vector3(), [])
   const live: Shot = useMemo(() => ({ ...base, pos: new THREE.Vector3(), target: new THREE.Vector3() }), [])
   const fwd = useMemo(() => new THREE.Vector3(), [])
@@ -152,6 +157,7 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
     look0.tgt.set(damp(look0.tgt.x, v.target.x, k, dt), damp(look0.tgt.y, v.target.y, k, dt), damp(look0.tgt.z, v.target.z, k, dt))
     shot.pos.copy(look0.cam)
     shot.target.copy(look0.tgt)
+    shot.parallax = world.parallax ?? base.parallax
     placeCamera(camera, shot, ph.enter, ph.exit, look, reduced)
     world.follow?.(camera as THREE.PerspectiveCamera, f.aspect)
 
@@ -208,6 +214,37 @@ export function Beginning({ index, camera, reduced }: SceneProps) {
       stage.pluck = null
       stage.awakeUntil = performance.now() + 6000
     }
+    // The guitar's own strings: crossing one on screen plucks it.
+    const play = look0.shown === env && look0.dip < 0.2 ? world.strings : undefined
+    if (play && ph.enter >= 1) {
+      for (let i = 0; i < play.count; i++) {
+        play.end(i, sa, sb)
+        sa.project(camera)
+        sb.project(camera)
+        const ex = sb.x - sa.x
+        const ey = sb.y - sa.y
+        const side = (px: number, py: number) => ex * (py - sa.y) - ey * (px - sa.x)
+        const t = ((x - sa.x) * ex + (y - sa.y) * ey) / (ex * ex + ey * ey || 1)
+        if (stage.pointer.active && mem.t > 0 && t > 0.02 && t < 0.98 && side(mem.px, mem.py) * side(x, y) < 0) {
+          const speed = Math.hypot(x - mem.px, y - mem.py) / Math.max(dt, 1 / 120)
+          const velocity = THREE.MathUtils.clamp(speed / 6, 0.15, 1)
+          play.pluck(i, t, velocity)
+          audio.pluck(TUNING[i], velocity, THREE.MathUtils.clamp(t * 0.5, 0.05, 0.5))
+          stage.awakeUntil = performance.now() + 6000
+        }
+      }
+      if (stage.pluck) {
+        for (let i = 0; i < play.count; i++) {
+          window.setTimeout(() => {
+            play.pluck(i, 0.3, 0.6)
+            audio.pluck(TUNING[i], 0.6, 0.3)
+          }, i * 45)
+        }
+        stage.pluck = null
+        stage.awakeUntil = performance.now() + 6000
+      }
+    }
+    mem.px = x
     mem.py = y
     mem.t += dt
   })

@@ -27,6 +27,9 @@ const LiveArt = lazy(() => import('./gl/LiveArt'))
 
 type Mode = 'gl' | 'editorial'
 
+/** The worlds where the guitar's strings can be played. */
+const STRUNG = ['six-years-old', 'first-stage', 'boy-within']
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 function palette(c: Chapter): CSSProperties {
@@ -73,45 +76,142 @@ function useAudioState() {
   return audio
 }
 
+/**
+ * Where the visitor is: one hairline across the foot of the screen that fills
+ * as the story goes on, and the chapter's name. Nothing else; the menu holds
+ * every chapter. (Redesign, 2026-12-10: the artist found the controls cluttered.)
+ */
 function ChapterReel() {
   const d = useDirector()
   const c = CHAPTERS[d.to]
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : 1
+  const progress = (d.to + (d.to === CHAPTER_INDEX.beginning ? sub : 1)) / CHAPTERS.length
   return (
-    <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Chapters">
+    <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
       <p className="reel-now" aria-hidden="true">
-        <span className="reel-count">
-          {pad(d.to + 1)} <span>/ {pad(CHAPTERS.length)}</span>
-        </span>
+        <span className="reel-count">{pad(d.to + 1)}</span>
         <span className="reel-title" key={c.id}>
           {c.nav}
         </span>
       </p>
-      <ol>
-        {CHAPTERS.map((ch, i) => (
-          <li key={ch.id}>
-            <button
-              className={i === d.to ? 'is-current' : i < d.to ? 'is-past' : undefined}
-              aria-current={i === d.to ? 'step' : undefined}
-              onClick={(e) => go(i, { origin: originOf(e.currentTarget) })}
-            >
-              <span className="reel-tick" aria-hidden="true" />
-              <span className="reel-label">
-                <span aria-hidden="true">{pad(i + 1)} </span>
-                {ch.nav}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <span className="reel-line" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </span>
       <div className="reel-step">
         <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} disabled={d.to === 0} aria-label="Previous chapter">
-          ↑
+          <span aria-hidden="true">↑</span>
         </button>
         <button onClick={() => next({ origin: { x: 0.8, y: 0.3 } })} disabled={d.to === CHAPTERS.length - 1} aria-label="Next chapter">
-          ↓
+          <span aria-hidden="true">↓</span>
         </button>
       </div>
     </nav>
+  )
+}
+
+/**
+ * The one menu: every chapter as a large title, the six worlds of Chapter II
+ * beneath it, and the quiet controls (music, playback, motion, edition) at
+ * its foot. A modal dialog: Escape closes it, focus returns where it was.
+ */
+function Menu({
+  onClose,
+  gl,
+  motion,
+  setMotion,
+  toggleEdition,
+  canEdition,
+  openDj,
+  openMusic,
+}: {
+  onClose: () => void
+  gl: boolean
+  motion: boolean
+  setMotion: (f: (m: boolean) => boolean) => void
+  toggleEdition: () => void
+  canEdition: boolean
+  openDj: () => void
+  openMusic: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const d = useDirector()
+  useLayoutEffect(() => {
+    const el = ref.current!
+    const back = document.activeElement as HTMLElement | null
+    el.showModal()
+    return () => {
+      el.close()
+      back?.focus?.()
+    }
+  }, [])
+  const goTo = (i: number, beat?: number) => (e: React.MouseEvent) => {
+    const origin = originOf(e.currentTarget)
+    onClose()
+    if (!gl) return document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+    if (i === d.to && beat !== undefined) setBeat(beat)
+    else go(i, { origin, beat })
+  }
+  return (
+    <dialog ref={ref} className="menu" aria-label="Menu" onCancel={(e) => (e.preventDefault(), onClose())} onClick={(e) => e.target === ref.current && onClose()}>
+      <div className="menu-inner">
+        <button className="menu-close" onClick={onClose}>
+          Close
+        </button>
+        <ol className="menu-chapters">
+          {CHAPTERS.map((ch, i) => (
+            <li key={ch.id} style={{ ['--i' as string]: i }}>
+              <button onClick={goTo(i)} aria-current={i === d.to ? 'step' : undefined}>
+                <span className="menu-n">{pad(i + 1)}</span>
+                <span className="menu-t">{ch.nav}</span>
+              </button>
+              {i === CHAPTER_INDEX.beginning && (
+                <ol className="menu-worlds">
+                  {ENVIRONMENTS.map((e, k) => (
+                    <li key={e.id}>
+                      <button onClick={goTo(i, ENVIRONMENT_STARTS[k])}>{e.name}</button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="menu-foot">
+          <a
+            href="#gallery"
+            onClick={(e) => {
+              e.preventDefault()
+              onClose()
+              if (!gl) return document.querySelector('.collection')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+              if (director.to === CHAPTER_INDEX.becoming) setBeat(Math.max(1, director.beat))
+              else go(CHAPTER_INDEX.becoming, { beat: 1 })
+            }}
+          >
+            The collection
+          </a>
+          <button data-sound-control="" onClick={() => (onClose(), openDj())}>
+            NN DJ
+          </button>
+          <button data-sound-control="" onClick={() => (onClose(), openMusic())}>
+            About the music
+          </button>
+          {gl && (
+            <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
+              {d.paused ? 'Resume the story' : 'Pause the story'}
+            </button>
+          )}
+          <button onClick={() => setMotion((m) => !m)} aria-pressed={!motion}>
+            Motion {motion ? 'on' : 'off'}
+          </button>
+          {canEdition && (
+            <button onClick={() => (onClose(), toggleEdition())} aria-pressed={!gl}>
+              {gl ? 'Editorial edition' : 'Exhibition'}
+            </button>
+          )}
+          <p className="menu-credit">Music by Niels Nielsen · Soundtrack reference: {CHAPTER_II.soundtrack.artist} — {CHAPTER_II.soundtrack.track}</p>
+        </div>
+      </div>
+    </dialog>
   )
 }
 
@@ -287,6 +387,7 @@ function App() {
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
   const [soundOpen, setSoundOpen] = useState(false)
   const [djOpen, setDjOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [ready, setReady] = useState(!caps.webgl)
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -483,61 +584,46 @@ function App() {
           <Mark />
           <span>Niels Nielsen / BECOMING</span>
         </a>
-        <div>
-          <a
-            className="gallery-link"
-            href="#gallery"
-            onClick={(e) => {
-              e.preventDefault()
-              if (!gl) return document.querySelector('.collection')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
-              if (director.to === CHAPTER_INDEX.becoming) setBeat(Math.max(1, director.beat))
-              else go(CHAPTER_INDEX.becoming, { beat: 1 })
-            }}
-          >
-            Gallery
-          </a>
-          <button data-sound-control="" onClick={() => (sound.enabled ? sound.disable() : void sound.enable())} aria-pressed={sound.enabled} title="Turn the music and the scene sounds on or off">
-            Sound {sound.enabled ? 'on' : 'off'}
-          </button>
-          <button data-sound-control="" className="sound-more" onClick={() => setSoundOpen((o) => !o)} aria-expanded={soundOpen} aria-label="About the music">
-            ♪
-          </button>
+        <div className="masthead-controls">
           <button
             data-sound-control=""
-            className="dj-link"
-            onClick={() => {
-              setSoundOpen(false)
-              setDjOpen((o) => !o)
-            }}
-            aria-expanded={djOpen}
-            title="NN DJ player: all music created by Niels Nielsen"
-            aria-label="NN DJ player"
+            className={`sound-switch${sound.enabled && !sound.blocked ? ' is-on' : ''}`}
+            onClick={() => (sound.enabled ? (sound.blocked ? sound.retry() : sound.disable()) : void sound.enable())}
+            aria-pressed={sound.enabled && !sound.blocked}
+            aria-label="Sound"
           >
-            NN DJ
+            <span className="bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="sound-word">{sound.enabled && !sound.blocked ? 'Sound' : sound.blocked ? 'Tap for sound' : 'Sound off'}</span>
           </button>
-          {gl && (
-            <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused} title="Hold or resume what plays by itself: the opening and the paced reading">
-              {d.paused ? 'Play' : 'Pause'}
-            </button>
-          )}
-          <button onClick={() => setMotion((m) => !m)} aria-pressed={!motion}>
-            Motion {motion ? 'on' : 'off'}
+          <button className="menu-open" onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-haspopup="dialog">
+            <span className="menu-word">Menu</span>
+            <span className="burger" aria-hidden="true">
+              <i />
+              <i />
+            </span>
           </button>
-          {caps.webgl && (
-            <button onClick={toggleEdition} aria-pressed={!gl} title="Switch between the exhibition and the editorial edition">
-              {gl ? 'Editorial edition' : 'Exhibition'}
-            </button>
-          )}
         </div>
       </header>
 
       {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
       {djOpen && <DjPlayer onClose={() => setDjOpen(false)} />}
 
-      {(!sound.enabled || sound.blocked) && !sound.declined && (
-        <button data-sound-control="" className="sound-invite" onClick={() => (sound.enabled ? sound.retry() : void sound.enable())}>
-          <span aria-hidden="true">♪</span> {sound.blocked ? 'Tap to start the music' : 'Turn on sound: this story has a soundtrack'}
-        </button>
+      {menuOpen && (
+        <Menu
+          onClose={() => setMenuOpen(false)}
+          gl={gl}
+          motion={motion}
+          setMotion={setMotion}
+          toggleEdition={toggleEdition}
+          canEdition={caps.webgl}
+          openDj={() => (setSoundOpen(false), setDjOpen(true))}
+          openMusic={() => (setDjOpen(false), setSoundOpen(true))}
+        />
       )}
 
       {gl && <ChapterReel />}
@@ -656,7 +742,8 @@ function App() {
           const here = !gl || env === k
           return (
             <article key={e.id} id={e.id} className={`env env-${e.type}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`${e.id}-title`}>
-              <header className={`env-head${here && (!gl || step > 0) ? ' is-current' : ''}`} data-movement={beats.filter((b) => b > 0).join(' ')}>
+              {/* The world's title stands with its first beat only; then the words have the screen to themselves. */}
+              <header className={`env-head${here && (!gl || (step > 0 && step === beats[0])) ? ' is-current' : ''}`} data-movement={beats.filter((b) => b > 0).slice(0, 1).join(' ')}>
                 <p className="eyeline env-label" data-wipe="">
                   {pad(k + 1)}
                   {e.name !== e.title && ` / ${e.name}`}
@@ -690,31 +777,10 @@ function App() {
             </article>
           )
         })}
-        {gl && (
-          <nav className="movements-nav" aria-label="The Beginning: environments and playback">
-            {ENVIRONMENTS.map((e, k) => (
-              <button key={e.id} aria-current={env === k ? 'step' : undefined} onClick={() => setBeat(ENVIRONMENT_STARTS[k])}>
-                <span aria-hidden="true">{pad(k + 1)}</span> <span className="env-name">{e.name}</span>
-              </button>
-            ))}
-            <span className="passage-count" aria-live="polite">
-              <span className="sr-only">Passage </span>
-              {step + 1}
-              <span aria-hidden="true"> / </span>
-              <span className="sr-only"> of </span>
-              {CHAPTER_II_STEPS.length}
-            </span>
-            <button className="passage-play" onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
-              {d.paused ? 'Play' : 'Pause'}
-            </button>
-          </nav>
-        )}
-        <p className="ch2-sound" data-wipe="">
-          Soundtrack reference · {CHAPTER_II.soundtrack.artist} — {CHAPTER_II.soundtrack.track}
-        </p>
-        {gl && d.to === CHAPTER_INDEX.beginning && [1, 2, 4, 5].includes(env) && (
-          <button className="pluck ch2-strum gl-only" data-wipe="" onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}>
-            Strum the strings
+        {gl && d.to === CHAPTER_INDEX.beginning && STRUNG.includes(ENVIRONMENTS[env].id) && (
+          <button className="strum-cue gl-only" key={env} onClick={() => (stage.pluck = { u: 0.3, velocity: 0.6 })}>
+            <span aria-hidden="true" className="strum-line" />
+            Swipe across the strings
           </button>
         )}
       </section>
