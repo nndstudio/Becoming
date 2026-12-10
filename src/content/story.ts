@@ -276,9 +276,9 @@ export const WORKS = [
 ] as const
 
 export const SPOTIFY = {
-  title: 'Kazukii on Spotify',
+  title: 'Niels Nielsen on Spotify',
   src: 'https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO33Sjvj',
-  note: 'Kazukii’s music, streamed by Spotify. It plays independently: streaming audio cannot be analysed, so it does not drive the exhibition.',
+  note: 'The music of Niels Nielsen, streamed by Spotify. It plays independently: streaming audio cannot be analysed, so it does not drive the exhibition.',
 }
 
 export const STUDIO_URL = 'https://nnart.co'

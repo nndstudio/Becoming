@@ -127,8 +127,8 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
           {a.source
             ? `Playing ${a.source}, the artist’s own music. Each scene has its track, crossfading as the film moves on.`
             : a.enabled
-              ? 'This scene’s Kazukii track has not been supplied yet. The strings sound when you touch them.'
-              : 'Turn sound on for Kazukii’s music: each scene has its own track (the opening’s is here; the others are still to come).'}
+              ? 'This scene’s track by Niels Nielsen has not been supplied yet. The strings sound when you touch them.'
+              : 'Turn sound on for the music of Niels Nielsen: each scene has its own track.'}
         </p>
         <button className="sound-toggle" aria-pressed={a.enabled} onClick={() => (a.enabled ? a.disable() : void a.enable())}>
           Sound {a.enabled ? 'on' : 'off'}
@@ -150,7 +150,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
         )}
       </section>
       <section>
-        <h3>Kazukii on Spotify</h3>
+        <h3>{SPOTIFY.title}</h3>
         <p>{SPOTIFY.note}</p>
         <iframe
           title={SPOTIFY.title}

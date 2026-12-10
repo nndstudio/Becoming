@@ -285,7 +285,7 @@ function placementOf(id: ArtworkId): Treatment {
 // ---------------------------------------------------------------------------
 // Scenes: one per chapter, in the director's order.
 
-/** A scene's music: a Kazukii track, played only when supplied and cleared by the artist. */
+/** A scene's music: a track by Niels Nielsen, played only when supplied and cleared by the artist. */
 export interface MusicSlot extends MediaSlot {
   artist: string
   title: string
@@ -297,12 +297,13 @@ export interface MusicSlot extends MediaSlot {
   gain: number
 }
 
-const KAZUKII = 'Kazukii'
+/** Every track is credited to the artist by name (the artist's request, 2026-12-10: Niels Nielsen everywhere, never Kazukii). */
+const ARTIST = 'Niels Nielsen'
 /** The artist's own track, the only one supplied so far (2026-12-09). */
 const RYTHM_CORE_TRAP: MusicSlot = {
   src: 'audio/kazukii-rythm-core-trap.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'Rythm core trap',
   from: 0,
   loop: true,
@@ -313,7 +314,7 @@ const RYTHM_CORE_TRAP: MusicSlot = {
 const MIDDLE_EASTERN_MIX: MusicSlot = {
   src: 'audio/kazukii-middle-eastern-mix.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'Middle Eastern mix (take 1)',
   from: 0,
   loop: true,
@@ -324,7 +325,7 @@ const MIDDLE_EASTERN_MIX: MusicSlot = {
 const DEEP_MOTION: MusicSlot = {
   src: 'audio/kazukii-deep-motion.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'Deep Motion',
   from: 0,
   loop: true,
@@ -335,7 +336,7 @@ const DEEP_MOTION: MusicSlot = {
 const DYSTOPIAN_SOUNDTRACK: MusicSlot = {
   src: 'audio/kazukii-dystopian-soundtrack.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'Dystopian Soundtrack',
   from: 0,
   loop: true,
@@ -346,7 +347,7 @@ const DYSTOPIAN_SOUNDTRACK: MusicSlot = {
 const MIXDOWN_FINAL: MusicSlot = {
   src: 'audio/kazukii-mixdown-final.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'mixdown – final',
   from: 0,
   loop: true,
@@ -357,7 +358,7 @@ const MIXDOWN_FINAL: MusicSlot = {
 const DJ_SET: MusicSlot = {
   src: 'audio/kazukii-dj-set.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'DJ Set',
   from: 0,
   loop: true,
@@ -368,7 +369,7 @@ const DJ_SET: MusicSlot = {
 const FUTURE_VISIONS: MusicSlot = {
   src: 'audio/kazukii-future-visions.mp4',
   status: 'ready',
-  artist: KAZUKII,
+  artist: ARTIST,
   title: 'Future Visions',
   from: 0,
   loop: true,
@@ -383,11 +384,11 @@ const FAITH: MusicSlot = { ...MIXDOWN_FINAL, note: 'Faith sections: the artist a
  */
 export const TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, FUTURE_VISIONS, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 /**
- * Stopgap at the artist's request (2026-12-10): until each scene's own Kazukii
+ * Stopgap at the artist's request (2026-12-10): until each scene's own
  * track is supplied, Rythm core trap plays through the scene (the opening has
  * its own mellow track since 2026-12-10). Swap in the real track when it arrives.
  */
-const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: Rythm core trap plays until the artist supplies this scene's own Kazukii track.` })
+const carryOn = (scene: string): MusicSlot => ({ ...RYTHM_CORE_TRAP, note: `Stopgap for ${scene}: Rythm core trap plays until the artist supplies this scene's own track.` })
 
 export interface SceneRecord {
   id: ChapterId

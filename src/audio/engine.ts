@@ -7,7 +7,7 @@
  *                                         └─▶ levels (read every frame by scenes)
  *
  * Sources:
- * - Scene music (content/manifest.ts SCENES[].music): a Kazukii track per
+ * - Scene music (content/manifest.ts SCENES[].music): a track by Niels Nielsen per
  *   scene, supplied and cleared by the artist. Moving to another scene
  *   crossfades to its track (or to silence, if it has none yet). The
  *   opening's track follows the opening's clock, so pausing holds it.

@@ -81,6 +81,11 @@ Principles:
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
    navigation and a complete non-WebGL edition are features, not fallbacks.
 
+**Credit (the artist's request, 2026-12-10):** all music is credited to
+**Niels Nielsen** everywhere on the site, never "Kazukii" (the name in older
+notes and file names below). The Spotify player shows Spotify's own artist
+name, which the site cannot change.
+
 ## Architecture
 
 ```
