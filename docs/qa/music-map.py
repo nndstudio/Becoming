@@ -9,7 +9,9 @@ NumPy only. Decodes with ffmpeg to mono 22.05 kHz, then
   tempo  autocorrelation of the spectral-flux onset envelope (70-180 BPM,
          with the catalogue's stated BPM used as a prior when given);
   phase  the offset of the beat grid that best fits the onsets;
-  beatStrength  the autocorrelation at the beat (0..1): how clear the pulse is.
+  beatStrength  the autocorrelation at the beat (0..1): how clear the pulse is;
+  head / tail  where the sound begins (−30 dB of its loud level) and where it
+         last stands within 20 dB of it (the engine's handover, 2026-12-11).
 The engine snaps a visitor's pluck to the beat only where the pulse is clear.
 Writes src/content/music-map.json. Run from the repository root:
   python3 -I docs/qa/music-map.py
@@ -129,7 +131,17 @@ def main():
         if not prior and bpm < 90:
             bpm *= 2  # the search's half-time answer; the pulse is double it
         offset = phase_of(env, bpm)
-        out[name] = {'key': NAMES[root], 'root': root, 'mode': mode, 'keyConfidence': round(r, 3), 'bpm': round(float(bpm), 2), 'offset': round(float(offset), 3), 'beatStrength': round(strength, 3), 'seconds': round(len(x) / SR, 2)}
+        # Where the sound begins and where the song, still sounding, starts
+        # to fade (50 ms RMS against its loud level, the 95th percentile):
+        # the engine starts a song at `head` and hands over before `tail`.
+        w = SR // 20
+        rms = np.sqrt(np.mean(x[: len(x) // w * w].reshape(-1, w) ** 2, axis=1) + 1e-12)
+        ref = np.percentile(rms, 95)
+        above = np.nonzero(rms > ref * 10 ** (-30 / 20))[0]
+        loud = np.nonzero(rms > ref * 10 ** (-20 / 20))[0]
+        head = max(0.0, above[0] * w / SR - 0.05) if len(above) else 0.0
+        tail = (loud[-1] + 1) * w / SR if len(loud) else len(x) / SR
+        out[name] = {'head': round(float(head), 2), 'tail': round(float(tail), 2), 'key': NAMES[root], 'root': root, 'mode': mode, 'keyConfidence': round(r, 3), 'bpm': round(float(bpm), 2), 'offset': round(float(offset), 3), 'beatStrength': round(strength, 3), 'seconds': round(len(x) / SR, 2)}
         print(name, out[name], file=sys.stderr)
     with open('src/content/music-map.json', 'w') as f:
         json.dump(out, f, indent=2)

@@ -1,5 +1,7 @@
 {
   "kazukii-i-tried.mp3": {
+    "head": 0.0,
+    "tail": 194.96,
     "key": "G",
     "root": 7,
     "mode": "major",
@@ -10,6 +12,8 @@
     "seconds": 196.44
   },
   "kazukii-haunted.mp3": {
+    "head": 7.8,
+    "tail": 116.7,
     "key": "D",
     "root": 2,
     "mode": "minor",
@@ -20,6 +24,8 @@
     "seconds": 134.0
   },
   "kazukii-restless.mp3": {
+    "head": 1.85,
+    "tail": 146.43,
     "key": "C",
     "root": 0,
     "mode": "major",
@@ -30,6 +36,8 @@
     "seconds": 157.5
   },
   "kjg-shattered-promise.mp3": {
+    "head": 0.1,
+    "tail": 283.22,
     "key": "A",
     "root": 9,
     "mode": "minor",
@@ -40,6 +48,8 @@
     "seconds": 290.36
   },
   "oneheart-through-the-fields.mp3": {
+    "head": 0.0,
+    "tail": 111.5,
     "key": "A#",
     "root": 10,
     "mode": "minor",
@@ -50,6 +60,8 @@
     "seconds": 111.51
   },
   "cloudnone-bubbly.mp3": {
+    "head": 0.0,
+    "tail": 118.0,
     "key": "F",
     "root": 5,
     "mode": "major",
@@ -60,6 +72,8 @@
     "seconds": 118.04
   },
   "cloudnone-another-night.mp3": {
+    "head": 0.0,
+    "tail": 59.97,
     "key": "A",
     "root": 9,
     "mode": "major",
@@ -70,6 +84,8 @@
     "seconds": 60.0
   },
   "kazukii-future-visions.mp4": {
+    "head": 0.0,
+    "tail": 116.35,
     "key": "A",
     "root": 9,
     "mode": "minor",
@@ -80,6 +96,8 @@
     "seconds": 116.38
   },
   "kazukii-drifting.mp3": {
+    "head": 0.15,
+    "tail": 220.5,
     "key": "A#",
     "root": 10,
     "mode": "minor",
@@ -90,6 +108,8 @@
     "seconds": 225.75
   },
   "niels-indie-grooves.mp4": {
+    "head": 0.0,
+    "tail": 271.28,
     "key": "C",
     "root": 0,
     "mode": "major",
@@ -100,6 +120,8 @@
     "seconds": 278.1
   },
   "cloudnone-calm-roads.mp3": {
+    "head": 0.0,
+    "tail": 90.91,
     "key": "F",
     "root": 5,
     "mode": "minor",
@@ -110,6 +132,8 @@
     "seconds": 90.94
   },
   "cloudnone-sevilla.mp3": {
+    "head": 0.0,
+    "tail": 205.31,
     "key": "G#",
     "root": 8,
     "mode": "major",
@@ -120,6 +144,8 @@
     "seconds": 206.02
   },
   "cloudnone-just-a-memory.mp3": {
+    "head": 0.0,
+    "tail": 74.97,
     "key": "A#",
     "root": 10,
     "mode": "major",
@@ -130,6 +156,8 @@
     "seconds": 74.97
   },
   "cloudnone-feel-something.mp3": {
+    "head": 0.0,
+    "tail": 142.14,
     "key": "A#",
     "root": 10,
     "mode": "minor",
@@ -140,6 +168,8 @@
     "seconds": 142.15
   },
   "pigdan-our-future.mp3": {
+    "head": 0.4,
+    "tail": 274.88,
     "key": "A",
     "root": 9,
     "mode": "minor",
@@ -150,6 +180,8 @@
     "seconds": 288.0
   },
   "kazukii-want-me-to.mp3": {
+    "head": 0.25,
+    "tail": 226.75,
     "key": "A",
     "root": 9,
     "mode": "major",

@@ -41,6 +41,37 @@ const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
 /** Seconds over which one song hands over to the next. */
 const XF = 7
+/**
+ * How songs blend (the artist, 2026-12-11: "make sure all of the songs blend
+ * together across the entire site"), as a DJ mixes: an equal-power
+ * crossfade (no dip in loudness halfway), and a bass swap, so two kick drums
+ * and two basslines never sound together: the incoming song enters with its
+ * low end cut, and halfway through the low end passes from the outgoing song
+ * to the incoming one. Each song starts where its sound begins and hands over
+ * before its own fade into silence (`head`, `tail` in music-map.json).
+ */
+const OPEN = 12 // Hz: a song's high-pass at rest (inaudible)
+const CUT = 320 // Hz: the low end held back through the swap
+type Edges = { head?: number; tail?: number }
+const edgesOf = (m: MusicSlot): Edges => (MUSIC_MAP as Record<string, Edges>)[m.src?.split('/').pop() ?? ''] ?? {}
+/** An equal-power fade of `p` from its value now to `to` over `dur` seconds. */
+function powerFade(p: AudioParam, to: number, now: number, dur: number) {
+  const from = p.value
+  const n = 64
+  const curve = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1)
+    // Rising: sin; falling: cos (both of the quarter turn), between the two levels.
+    curve[i] = to > from ? from + (to - from) * Math.sin((x * Math.PI) / 2) : to + (from - to) * Math.cos((x * Math.PI) / 2)
+  }
+  p.cancelScheduledValues(now)
+  p.setValueAtTime(from, now)
+  try {
+    p.setValueCurveAtTime(curve, now + 0.001, dur)
+  } catch {
+    p.linearRampToValueAtTime(to, now + dur)
+  }
+}
 
 export interface Levels {
   /** Overall loudness, 0..1 (smoothed RMS). */
@@ -66,7 +97,7 @@ class AudioEngine {
   private cues: Partial<Record<ChapterId, number>> = {}
   private listeners = new Set<Listener>()
   /** Scene music: one element per track, each with its own fader. */
-  private scenes = new Map<string, { el: HTMLAudioElement; gain: GainNode; music: MusicSlot }>()
+  private scenes = new Map<string, { el: HTMLAudioElement; gain: GainNode; low: BiquadFilterNode; music: MusicSlot }>()
   private sceneSrc: string | null = null
   private sceneIndex = -1
   /** Which of TRACKS is playing in the programme. */
@@ -369,9 +400,13 @@ class AudioEngine {
     this.handing = true
     if (out) {
       const now = this.ctx.currentTime
-      out.gain.gain.cancelScheduledValues(now)
-      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
-      out.gain.gain.linearRampToValueAtTime(0, now + XF)
+      powerFade(out.gain.gain, 0, now, XF)
+      // The outgoing song gives up its low end halfway through.
+      const f = out.low.frequency
+      f.cancelScheduledValues(now)
+      f.setValueAtTime(f.value, now)
+      f.setValueAtTime(f.value, now + XF * 0.4)
+      f.exponentialRampToValueAtTime(CUT, now + XF * 0.55)
       const el = out.el
       window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
     }
@@ -390,13 +425,19 @@ class AudioEngine {
       el.preload = 'none' // only the song playing loads (phones); play() sets 'auto'
       const gain = this.ctx.createGain()
       gain.gain.value = 0
-      this.ctx.createMediaElementSource(el).connect(gain)
+      const low = this.ctx.createBiquadFilter()
+      low.type = 'highpass'
+      low.frequency.value = OPEN
+      low.Q.value = 0.7
+      this.ctx.createMediaElementSource(el).connect(low)
+      low.connect(gain)
       gain.connect(this.music ?? this.bus)
-      s = { el, gain, music }
+      s = { el, gain, low, music }
       this.scenes.set(src, s)
-      // Near its end a song hands over to the next; 'ended' is the safety net.
+      // Before its own fade into silence a song hands over to the next; 'ended' is the safety net.
+      const end = edgesOf(music).tail
       el.addEventListener('timeupdate', () => {
-        if (this.sceneSrc === src && !this.handing && el.duration && el.currentTime > el.duration - XF) this.next()
+        if (this.sceneSrc === src && !this.handing && el.duration && el.currentTime > Math.min(el.duration, end ?? Infinity) - XF) this.next()
       })
       el.addEventListener('ended', () => this.sceneSrc === src && this.next())
     }
@@ -413,11 +454,19 @@ class AudioEngine {
     this.sceneSrc = BASE + music.src
     const now = this.ctx.currentTime
     s.el.preload = 'auto'
-    if (how === 'next') s.el.currentTime = 0
-    else if (how === 'start') s.el.currentTime = CHAPTERS[this.sceneIndex]?.id === 'film' ? 0 : music.from
-    s.gain.gain.cancelScheduledValues(now)
-    s.gain.gain.setValueAtTime(s.gain.gain.value, now)
-    s.gain.gain.linearRampToValueAtTime(music.gain, now + fade)
+    const head = edgesOf(music).head ?? 0
+    if (how === 'next') s.el.currentTime = head
+    else if (how === 'start') s.el.currentTime = CHAPTERS[this.sceneIndex]?.id === 'film' ? 0 : Math.max(music.from, head)
+    powerFade(s.gain.gain, music.gain, now, fade)
+    // Handed over to, a song enters with its low end held back and takes it
+    // up halfway (the bass swap); otherwise it sounds whole at once.
+    const f = s.low.frequency
+    f.cancelScheduledValues(now)
+    if (fade >= XF) {
+      f.setValueAtTime(CUT, now)
+      f.setValueAtTime(CUT, now + fade * 0.45)
+      f.exponentialRampToValueAtTime(OPEN, now + fade * 0.6)
+    } else f.setValueAtTime(OPEN, now)
     if (!director.paused) this.start(s.el)
     this.source = `${music.artist} — ${music.title}`
     this.notify()
@@ -430,9 +479,13 @@ class AudioEngine {
     this.handing = true
     if (out) {
       const now = this.ctx.currentTime
-      out.gain.gain.cancelScheduledValues(now)
-      out.gain.gain.setValueAtTime(out.gain.gain.value, now)
-      out.gain.gain.linearRampToValueAtTime(0, now + XF)
+      powerFade(out.gain.gain, 0, now, XF)
+      // The outgoing song gives up its low end halfway through.
+      const f = out.low.frequency
+      f.cancelScheduledValues(now)
+      f.setValueAtTime(f.value, now)
+      f.setValueAtTime(f.value, now + XF * 0.4)
+      f.exponentialRampToValueAtTime(CUT, now + XF * 0.55)
       const el = out.el
       window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== out && el.pause(), XF * 1000 + 300)
     }

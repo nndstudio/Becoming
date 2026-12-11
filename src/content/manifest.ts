@@ -478,7 +478,8 @@ const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'anoth
  */
 /** The navigator after the opening (the artist, 2026-12-11: "Haunted for the music"). */
 export const NAV_MUSIC = HAUNTED
-export const BREAKING_MUSIC = [SHATTERED_PROMISE, THROUGH_THE_FIELDS, I_TRIED, HAUNTED]
+// In key order (Am → Dm → B♭m → G → Am), 2026-12-11.
+export const BREAKING_MUSIC = [SHATTERED_PROMISE, HAUNTED, THROUGH_THE_FIELDS, I_TRIED]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -507,15 +508,13 @@ const INDIE_GROOVES: MusicSlot = {
  * from the most mellow to the most driving, by measurement.
  */
 /** What plays, in the scenes and the DJ player: only the Kazukii library (the artist, 2026-12-10: "only use these songs for now"). */
-// From the mellow to the driving, neighbours in related keys so each
-// 7-second handover blends (the artist, 2026-12-10: "blend them"):
-// C → G → A♯m → Am → Dm → A → C → Am → F → A♯m, and round to the entrance.
-// Future Visions returns for the gallery (the artist, 2026-12-10: "our future
-// beat mix would be amazing for the gallery section").
-// 2026-12-11: after Drifting (A♯m) the new CloudNone songs: Feel Something (A♯m),
-// JustAMemory (its parallel major), calm roads (Fm, its fifth), Sevilla (A♭, the
-// relative major of Fm), then his Want Me To (A, the same tempo); Our Future (Am) opens the gallery and I believe.
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING, FEEL_SOMETHING, JUST_A_MEMORY, CALM_ROADS, SEVILLA, WANT_ME_TO]
+// Ordered by key (the artist, 2026-12-11: "make sure all of the songs blend
+// together"), each song beside one in the same key, its relative or a fifth
+// away (Camelot wheel, from music-map.json): C 8B → G 9B → C 8B → Am 8A → Dm 7A
+// → Am → Am → F 7B → B♭ 6B → A♭ 4B → Fm 4A → B♭m 3A → B♭m → B♭m, then A 11B →
+// A → round to C. The three leaps that remain (B♭→A♭, B♭m→A, A→C) are
+// bridged by the bass swap (audio/engine.ts).
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, RESTLESS, SHATTERED_PROMISE, HAUNTED, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, JUST_A_MEMORY, SEVILLA, CALM_ROADS, FEEL_SOMETHING, DRIFTING, THROUGH_THE_FIELDS, ANOTHER_NIGHT, WANT_ME_TO]
 /**
  * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
  * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:
@@ -535,8 +534,8 @@ const PULL: MusicSlot = {
 }
 /** The gallery opens on Our Future (the artist: "our future beat mix … for the gallery"; 2026-12-11: "yes switch it"), then the bright, driving songs carry on. */
 export const GALLERY_MUSIC = [OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING]
-/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs. "You Found Me" stays his direction until supplied. */
-export const FAITH_MUSIC = [OUR_FUTURE, I_TRIED, THROUGH_THE_FIELDS]
+/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs, all in neighbouring keys (Am → G → Am, ambient). "You Found Me" stays his direction until supplied. */
+export const FAITH_MUSIC = [OUR_FUTURE, I_TRIED, SHATTERED_PROMISE]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 

@@ -481,6 +481,16 @@ the best interactive sites of 2026. Since then:
   swell and hit on every card, and a rising chord for "I am still here /
   creating / becoming". "Collapse" and "You Found Me" are his direction,
   not yet supplied; nothing stands in for them.
+- **The songs blend** (the artist, 2026-12-11: "make sure all of the songs
+  blend together across the entire site"): every handover (song to song,
+  and arriving in a chapter) is an equal-power crossfade with a bass swap
+  (`powerFade`, a high-pass per song in audio/engine.ts: the incoming song
+  enters without its low end and takes it up halfway as the outgoing gives
+  it up). Songs start where their sound begins and hand over before their
+  own fade into silence (`head`, `tail` from docs/qa/music-map.py; haunted,
+  restless and Our Future had 11–17 s of quiet ending). `TRACKS`,
+  `BREAKING_MUSIC` and `FAITH_MUSIC` run in key order (Camelot
+  neighbours); loudness is matched at about −17 LUFS per slot.
 - **No sea outside the shore** (the artist, 2026-12-10: "the ocean sounds
   are bleeding into the other stories"): only "Somewhere by the ocean" has a
   bed of air, its surf (`ambienceKind`; the other worlds' air read as desert
