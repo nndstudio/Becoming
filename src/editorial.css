@@ -316,6 +316,11 @@
   font-size: clamp(56px, 7.4vw, 150px);
   line-height: 0.84;
 }
+.is-editorial .ch-awakening h2.awakening-title {
+  font-family: var(--f-identity);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
 .is-editorial .ch-awakening .awakening-title .dot {
   display: block;
 }
