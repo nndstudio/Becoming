@@ -21,6 +21,109 @@ const OPEN = CHAPTER_III.opening
 const pad = (n: number) => String(n).padStart(2, '0')
 const wordsOf = (t: string) => t.split(/\s+/).length
 
+/**
+ * The phrase at the heart of each paragraph (the artist, 2026-12-11: "More
+ * impact on words, phrasing and how it's styled so each phrase and sentence
+ * comes to life"): exact substrings of his text, lit in gold italic as they
+ * arrive. Styling only: every word stays his, in order.
+ */
+const EMPHASIS: Record<number, string[]> = {
+  0: ['a single medium'],
+  1: ['listen', 'see', 'understand'],
+  2: ['creative curiosity'],
+  3: ['how it made someone feel', 'remarkably intuitive'],
+  4: ['empathy, curiosity, observation'],
+  5: ['a human being'],
+  6: ['increasingly important'],
+  7: ['fifteen years'],
+  8: ['entirely different creative challenge'],
+  9: ['personality', 'audience', 'language'],
+  10: ['what made each experience unique'],
+  11: ['another dimension'],
+  12: ['things that mattered'],
+  13: ['designing with humanity in mind'],
+  14: ['more than a technical requirement'],
+  15: ['a responsibility'],
+  16: ['invisible architecture'],
+  22: ['greater than themselves'],
+  23: ['order to complexity'],
+  24: ['evolve alongside the people'],
+  25: ['musical'],
+  26: ['rhythm'],
+  27: ['composition'],
+  28: ['movement'],
+  29: ['atmosphere, personality and emotion'],
+  30: ['began to disappear'],
+  31: ['designing interfaces'],
+  32: ['exploring experiences'],
+  33: ['combined with imagination'],
+  34: ['understood'],
+  35: ['embraced'],
+  36: ['the desire to explore'],
+  37: ['beyond the familiar'],
+  38: ['a work of art'],
+  39: ['stop'],
+  44: ['did not disappear'],
+  45: ['a part of myself'],
+  46: ['my imagination remained alive'],
+  47: ['BECOMING'],
+  55: ['exist together'],
+  56: ['no client brief'],
+  57: ['No corporate identity'],
+  58: ['someone else’s expectations'],
+  59: ['deeply personal'],
+  60: ['a single, living expression'],
+  61: ['what I can do'],
+  62: ['who I am'],
+  63: ['still fascinated'],
+}
+
+/**
+ * A paragraph that comes to life: each sentence on its own line, its words
+ * arriving one after another out of a blur, the heart of it lit as it lands.
+ * The words are spans in reading order, so it reads as one sentence aloud.
+ */
+function Phrase({ i, at = 0 }: { i: number; at?: number }) {
+  const text = CHAPTER_III.paragraphs[i]
+  const marks = EMPHASIS[i] ?? []
+  // Mark the emphasised ranges, first occurrence of each.
+  const ranges: [number, number][] = []
+  for (const m of marks) {
+    const k = text.indexOf(m)
+    if (k >= 0) ranges.push([k, k + m.length])
+  }
+  const sentences = text.match(/[^.!?]+[.!?]+["’”]?\s*|[^.!?]+$/g) ?? [text]
+  let pos = 0
+  let w = 0
+  return (
+    <>
+      {sentences.map((sentence, si) => {
+        const start = pos
+        pos += sentence.length
+        // Words, keeping the spaces, each knowing whether it falls inside a mark.
+        const parts = sentence.split(/(\s+)/)
+        let off = start
+        return (
+          <span key={si} className="dz-s" style={{ '--s': si } as CSSProperties}>
+            {parts.map((part, pi) => {
+              const here = off
+              off += part.length
+              if (!part.trim()) return part
+              const em = ranges.some(([a, b]) => here >= a && here < b)
+              const n = w++
+              return (
+                <span key={pi} className={`dz-w${em ? ' is-em' : ''}`} style={{ '--w': n + at } as CSSProperties}>
+                  {part}
+                </span>
+              )
+            })}
+          </span>
+        )
+      })}
+    </>
+  )
+}
+
 interface Props {
   section: { 'data-chapter': string; className: string; inert: boolean | undefined; style: CSSProperties; id: string }
   gl: boolean
@@ -105,9 +208,11 @@ export function DesignChapter({ section, gl, beat }: Props) {
                 <div key={j} className={`${cls('dz-passage', b)}${list ? ' is-list' : ''}`} data-movement={b} inert={inert(b)}>
                   {ps.map((i, n) => {
                     const text = CHAPTER_III.paragraphs[i]
+                    const len = wordsOf(text)
+                    const before = ps.slice(0, n).reduce((k, q) => k + wordsOf(CHAPTER_III.paragraphs[q]), 0)
                     return (
-                      <p key={i} data-split="" className={wordsOf(text) <= 9 ? 'is-statement' : undefined} style={list ? ({ '--i': n } as CSSProperties) : undefined}>
-                        {text}
+                      <p key={i} className={`dz-p ${len <= 9 ? 'is-statement' : len > 30 ? 'is-long' : 'is-mid'}`} style={{ '--i': n, '--p': n } as CSSProperties}>
+                        <Phrase i={i} at={list ? n * 6 : before} />
                       </p>
                     )
                   })}
@@ -297,48 +402,69 @@ function Directory(p: ExhibitProps) {
     tabRefs.current[n]?.focus()
   }
   const g = groups[k]
+  const live = g.orgs.filter((o) => o.url).length
   return (
     <div {...p} data-own-keys="">
-      <h3 data-split="">The work, by industry</h3>
+      <h3 className="dz-dir-title" aria-label="The work, by industry">
+        <span className="dz-dir-title-a" aria-hidden="true">
+          The work,
+        </span>{' '}
+        <em className="dz-dir-title-b" aria-hidden="true">
+          by industry
+        </em>
+      </h3>
       <div className="dz-dir" data-wipe="">
         <div className="dz-dir-nav" role="tablist" aria-label="Industries" aria-orientation="vertical" onKeyDown={onKey}>
           {groups.map((x, n) => (
-            <button key={x.id} ref={(el) => void (tabRefs.current[n] = el)} role="tab" id={`${id}-t${n}`} aria-selected={k === n} aria-controls={`${id}-p`} tabIndex={k === n ? 0 : -1} onClick={() => setK(n)}>
-              {x.label}
+            <button key={x.id} ref={(el) => void (tabRefs.current[n] = el)} role="tab" id={`${id}-t${n}`} aria-selected={k === n} aria-controls={`${id}-p`} tabIndex={k === n ? 0 : -1} onClick={() => setK(n)} style={{ '--i': n } as CSSProperties}>
+              <span className="dz-dir-n" aria-hidden="true">
+                {pad(n + 1)}
+              </span>
+              <span className="dz-dir-l">{x.label}</span>
+              <span className="dz-dir-c" aria-label={`${x.orgs.length} organizations`}>
+                {x.orgs.length}
+              </span>
             </button>
           ))}
         </div>
-        <div className="dz-dir-panel" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-t${k}`} key={g.id}>
+        <div className="dz-dir-panel" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-t${k}`} key={g.id} data-own-scroll="">
+          <p className="dz-dir-head" aria-hidden="true">
+            <span className="dz-dir-ghost">{g.label}</span>
+            <span className="dz-dir-meta">
+              {pad(k + 1)} / {pad(groups.length)} · {g.orgs.length} {g.orgs.length === 1 ? 'organization' : 'organizations'}
+              {live > 0 && ` · ${live} live`}
+            </span>
+          </p>
           <ul>
             {g.orgs.map((o, i) => (
               <li key={o.name} style={{ '--i': i } as CSSProperties}>
+                <span className="dz-dir-i" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
                 {o.url ? (
                   <a href={o.url} {...ext} aria-label={`${o.name}: current website${NEW_TAB}`}>
-                    {o.name} <span aria-hidden="true">↗</span>
+                    <span className="dz-dir-name">{o.name}</span> <span className="dz-dir-arrow" aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <span className="dz-hist">{o.name}</span>
+                  <span className="dz-hist">
+                    <span className="dz-dir-name">{o.name}</span>
+                  </span>
                 )}
                 <small>{o.url ? 'Current website' : o.status}</small>
               </li>
             ))}
           </ul>
           <p className="dz-cases">
-            Case studies on NNdesign.co:{' '}
-            {CHAPTER_III.caseStudies.map((c, i) => (
-              <span key={c.id}>
-                {i > 0 && ' · '}
-                <a href={c.url} {...ext} aria-label={`${c.name}, ${c.title}: case study${NEW_TAB}`}>
-                  {c.name}
-                </a>
-              </span>
+            <span className="dz-k">Case studies on NNdesign.co</span>
+            {CHAPTER_III.caseStudies.map((c) => (
+              <a key={c.id} href={c.url} {...ext} aria-label={`${c.name}, ${c.title}: case study${NEW_TAB}`}>
+                {c.name} <span aria-hidden="true">↗</span>
+              </a>
             ))}
           </p>
         </div>
+        <p className="dz-disclosure">{CHAPTER_III.disclosure}</p>
       </div>
-      <p className="dz-disclosure" data-wipe="">
-        {CHAPTER_III.disclosure}
-      </p>
     </div>
   )
 }
