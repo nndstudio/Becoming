@@ -1,0 +1,626 @@
+/* ==========================================================================
+   The editorial edition, rebuilt (the artist, 2026-12-11: "the editorial
+   edition of the website sucks now … it needs to be seriously high quality
+   editorial styling using parallax scrolls, scroll triggers and high quality
+   and finished"). Scoped to .is-editorial; the exhibition (.is-gl) is
+   untouched. Motion comes from editorial.ts (data-ed, --ed-p, --ed-read);
+   with reduced motion (.still) every element simply stands, finished.
+   ========================================================================== */
+
+/* ---------- Structure: spreads ------------------------------------------ */
+/* A scene of a long chapter is a spread: a sticky panel (its card and its
+   works) on one side, the passages passing on the other. */
+.is-editorial [data-ed-spread] {
+  --ed-col: minmax(0, 34rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ed-col);
+  column-gap: clamp(28px, 6vw, 120px);
+  align-items: start;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--ed-gut) 0 0;
+  border: 0;
+}
+.is-editorial [data-ed-spread] > * {
+  grid-column: 2;
+}
+.is-editorial [data-ed-spread] > .ed-panel {
+  grid-column: 1;
+  grid-row: 1 / span 80;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  align-self: start;
+}
+.is-editorial [data-ed-spread] > :nth-child(2 of :not(.ed-panel, .ed-sr, [hidden])) {
+  margin-top: 30svh;
+}
+.is-editorial [data-ed-spread] > :last-child {
+  margin-bottom: 30svh;
+}
+.is-editorial .ed-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Scroll triggers ---------------------------------------------- */
+.is-editorial.motion [data-ed] {
+  transition:
+    opacity 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) calc(var(--ed-i, 0) * 90ms),
+    translate 1.3s cubic-bezier(0.2, 0.7, 0.1, 1) calc(var(--ed-i, 0) * 90ms),
+    clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--ed-i, 0) * 90ms);
+}
+.is-editorial.motion [data-ed=''] {
+  opacity: 0;
+  translate: 0 22px;
+}
+/* Headlines rise out of a mask. */
+.is-editorial.motion [data-ed-k='line'] {
+  clip-path: inset(-0.2em -1em -0.2em -1em);
+}
+/* (The mask starts part open: a fully closed one has no area, and is never seen entering.) */
+.is-editorial.motion [data-ed=''][data-ed-k='line'] {
+  opacity: 0;
+  translate: 0 0.7em;
+  clip-path: inset(-0.2em -1em 55% -1em);
+}
+/* Works open from their centre, settling into place (never distorted). */
+.is-editorial.motion [data-ed-k='work'] {
+  clip-path: inset(0 0 0 0);
+}
+.is-editorial.motion [data-ed=''][data-ed-k='work'] {
+  opacity: 1;
+  translate: 0 60px;
+  clip-path: inset(14% 10% 14% 10%);
+}
+/* Scripture: the gold rule draws, then the verse appears. */
+.is-editorial.motion [data-ed-k='rule'] {
+  border-left-color: transparent !important;
+  background: linear-gradient(var(--ed-gold), var(--ed-gold)) 0 0 / 1px 100% no-repeat;
+  transition: opacity 1.2s ease 0.5s, translate 1.3s cubic-bezier(0.2, 0.7, 0.1, 1) 0.4s, background-size 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.is-editorial.motion .brk-scripture[data-ed-k='rule'] {
+  background: none;
+}
+.is-editorial.motion [data-ed=''][data-ed-k='rule'] {
+  opacity: 0;
+  translate: 12px 0;
+  background-size: 1px 0%;
+}
+
+/* ---------- Parallax ----------------------------------------------------- */
+.is-editorial.motion [data-ed-par] {
+  transform: translate3d(0, calc(var(--ed-p, 0) * var(--ed-s, 0px)), 0);
+  will-change: transform;
+}
+
+/* ---------- The page ----------------------------------------------------- */
+.is-editorial {
+  --ed-gut: clamp(20px, 5.2vw, 96px);
+  --ed-gold: #cdb98a;
+  background: #0a0a09;
+  color: #eee9dc;
+}
+/* The masthead floats over every chapter in difference, never a bar. */
+.is-editorial .masthead {
+  position: fixed;
+  background: none;
+  color: #f1ece0;
+  mix-blend-mode: difference;
+  padding: 20px var(--ed-gut);
+}
+/* Reading progress: a gold hairline at the top of the page. */
+.is-editorial::before {
+  content: '';
+  position: fixed;
+  z-index: 31;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--ed-gold);
+  transform-origin: 0 50%;
+  scale: var(--ed-read, 0) 1;
+  pointer-events: none;
+}
+.is-editorial .chapter {
+  position: relative;
+  --ed-bg: var(--bg);
+  --ed-ink: var(--ink);
+  --ed-acc: var(--accent);
+  min-height: 100svh;
+  padding: 0 var(--ed-gut);
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+  display: block;
+  overflow-x: clip;
+}
+/* The light chapters stay light; Chapter II goes from sand to a warm night. */
+.is-editorial .ch-beginning {
+  --ed-bg: #140e09;
+  --ed-ink: #efe3cf;
+  --ed-acc: #d08a4e;
+}
+.is-editorial .ch-awakening,
+.is-editorial .ch-prologue,
+.is-editorial .ch-film,
+.is-editorial .ch-becoming {
+  --ed-bg: #0a0a09;
+  --ed-ink: #eee9dc;
+}
+
+/* ---------- The panel ---------------------------------------------------- */
+.is-editorial .ed-panel {
+  display: grid;
+  align-content: end;
+  padding: 12svh 0 9svh var(--ed-gut);
+  isolation: isolate;
+}
+.is-editorial .ed-panel-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+/* The work whole (never cropped), held in the panel's light. */
+.is-editorial .ed-panel-art figure {
+  position: absolute;
+  inset: 9svh 0 9svh var(--ed-gut);
+  margin: 0;
+  opacity: 0;
+  scale: 1.04;
+  transition: opacity 1.4s ease, scale 2.4s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.is-editorial .ed-panel-art figure[data-shown] {
+  opacity: 1;
+  scale: 1;
+}
+.is-editorial .ed-panel-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+}
+/* A scrim from the foot of the panel for the scene's card. */
+.is-editorial [data-ed-art] .ed-panel-art::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0 0;
+  background: linear-gradient(to top, var(--ed-bg) 12%, color-mix(in srgb, var(--ed-bg) 70%, transparent) 50%, transparent);
+  pointer-events: none;
+}
+.is-editorial .ed-panel-card {
+  position: relative;
+  margin: 0;
+  max-width: 40rem;
+}
+
+/* ---------- Openings: every chapter's first screen, composed ------------- */
+.is-editorial .ch2-head,
+.is-editorial .fth-head,
+.is-editorial .ch5-head,
+.is-editorial .ch3-head,
+.is-editorial .becoming-intro {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16svh 0 12svh;
+  margin: 0;
+}
+.is-editorial .ch2-head h2,
+.is-editorial .fth-head h2,
+.is-editorial .ch5-head h2 {
+  font-size: clamp(72px, 15.5vw, 280px);
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  margin: 0.08em 0 0.14em -0.04em;
+}
+.is-editorial .ch2-subtitle,
+.is-editorial .fth-subtitle,
+.is-editorial .ch5-subtitle {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 40px);
+  max-width: 28ch;
+  margin: 0;
+}
+
+/* The opening film: three of his Arizona paintings in depth, BECOMING across them. */
+.is-editorial .ch-film {
+  padding-top: 14svh;
+  padding-bottom: 10svh;
+}
+.is-editorial .film-cards {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2vw;
+  position: relative;
+}
+.is-editorial .film-card {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.is-editorial .film-card:nth-child(3) {
+  position: relative;
+  z-index: 2;
+  margin: 4svh 0 -0.42em -0.04em;
+  opacity: 1;
+  font-family: var(--f-identity);
+  font-size: clamp(64px, 16.4vw, 300px);
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  mix-blend-mode: difference;
+  color: #f1ece0;
+  pointer-events: none;
+}
+.is-editorial .film-arizona {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2vw;
+  max-width: none;
+  margin: 0 0 16svh;
+  padding: 0;
+  list-style: none;
+}
+.is-editorial .film-arizona li:nth-child(1) { grid-column: 1 / 5; margin-top: 10svh; }
+.is-editorial .film-arizona li:nth-child(2) { grid-column: 5 / 10; margin-top: 30svh; }
+.is-editorial .film-arizona li:nth-child(3) { grid-column: 9 / 13; grid-row: 1; margin-top: 0; z-index: 1; }
+.is-editorial .film-arizona img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 40px 80px -40px #000;
+}
+
+/* The Awakening: the colour portrait large, BE / COMING. across its edge. */
+.is-editorial .ch-awakening {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2vw;
+  align-content: center;
+  padding-block: 12svh;
+}
+.is-editorial .ch-awakening .art {
+  grid-column: 1 / 8;
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+.is-editorial .ch-awakening .art img {
+  width: 100%;
+  height: auto;
+  max-height: 84svh;
+  object-fit: contain;
+}
+.is-editorial .ch-awakening .eyeline {
+  grid-column: 8 / -1;
+  grid-row: 1;
+  align-self: end;
+  padding-left: 2vw;
+}
+.is-editorial .ch-awakening .awakening-title {
+  grid-column: 8 / -1;
+  grid-row: 2;
+  z-index: 1;
+  margin: 0 0 0 2vw;
+  font-size: clamp(56px, 7.4vw, 150px);
+  line-height: 0.84;
+}
+.is-editorial .ch-awakening .awakening-title .dot {
+  display: block;
+}
+.is-editorial .ch-awakening .intro {
+  grid-column: 8 / -1;
+  padding-left: 2vw;
+  grid-row: 3;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(22px, 2.2vw, 38px);
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* The prologue: the sentence fills the screen. */
+.is-editorial .ch-prologue {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 18svh;
+}
+.is-editorial .prologue-title {
+  font-size: clamp(64px, 11.5vw, 220px);
+  line-height: 0.86;
+  margin: 0.2em 0 0.4em;
+}
+.is-editorial .prologue-copy {
+  align-self: flex-end;
+  max-width: 30ch;
+  font-family: var(--f-story);
+  font-size: clamp(20px, 1.8vw, 30px);
+  line-height: 1.35;
+}
+
+/* I create, I listen, I explore: the work and its words as a spread. */
+.is-editorial .ch-create,
+.is-editorial .ch-listen,
+.is-editorial .ch-explore {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2vw;
+  row-gap: 18svh;
+  align-items: center;
+  padding-block: 16svh;
+}
+.is-editorial .ch-create > .art,
+.is-editorial .ch-listen > .art,
+.is-editorial .ch-explore > .art {
+  grid-column: 1 / 8;
+  margin: 0;
+}
+.is-editorial .ch-create > .art img,
+.is-editorial .ch-listen > .art img,
+.is-editorial .ch-explore > .art img {
+  width: 100%;
+  height: auto;
+  max-height: 86svh;
+  object-fit: contain;
+  object-position: left center;
+  box-shadow: none;
+}
+.is-editorial .story-copy {
+  grid-column: 8 / -1;
+}
+.is-editorial .story-copy h2 {
+  font-size: clamp(64px, 9vw, 180px);
+  line-height: 0.84;
+  margin: 0.1em 0 0.3em -0.04em;
+}
+.is-editorial .story-text {
+  font-family: var(--f-story);
+  font-size: clamp(19px, 1.6vw, 26px);
+  line-height: 1.4;
+  max-width: 30ch;
+}
+/* The second work mirrors the first. */
+.is-editorial .ch-create > .art ~ .art,
+.is-editorial .ch-listen > .art ~ .art,
+.is-editorial .ch-explore > .art ~ .art {
+  grid-column: 6 / -1;
+  grid-row: 2;
+}
+.is-editorial .story-second {
+  grid-column: 1 / 6;
+  grid-row: 2;
+}
+.is-editorial .story-second h3 {
+  font-family: var(--f-chapter);
+  font-size: clamp(40px, 5vw, 90px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  margin: 0.2em 0 0;
+}
+
+/* ---------- The passages ------------------------------------------------- */
+.is-editorial .passage p,
+.is-editorial .fth-passage p,
+.is-editorial .brk-passage p,
+.is-editorial .dz-passage p {
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.66;
+  margin: 0 0 1em;
+  max-width: 34rem;
+}
+.is-editorial .passage,
+.is-editorial .fth-passage,
+.is-editorial .brk-passage {
+  margin: 0 0 3.2em;
+}
+.is-editorial .env-line p {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(26px, 2.4vw, 42px);
+  line-height: 1.18;
+}
+/* Scripture: set apart, a gold rule and the verse in Bodoni italic. */
+.is-editorial .fth-scripture,
+.is-editorial .brk-scripture blockquote {
+  margin: 5em 0;
+  padding: 0 0 0 1.4em;
+  border-left: 1px solid var(--ed-gold);
+}
+.is-editorial .fth-scripture p,
+.is-editorial .brk-scripture blockquote p {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(24px, 2.1vw, 36px);
+  line-height: 1.28;
+}
+.is-editorial .fth-scripture cite,
+.is-editorial .brk-scripture cite {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ed-gold);
+}
+
+/* ---------- Still becoming: the collection in three moving columns ------- */
+.is-editorial .bay {
+  padding: 10svh 0 6svh;
+}
+.is-editorial .bay-title {
+  font-family: var(--f-chapter);
+  font-size: clamp(56px, 9vw, 170px);
+  line-height: 0.86;
+  text-transform: uppercase;
+  margin: 0;
+}
+.is-editorial .collection {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 20svh;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7vw 3vw;
+  align-items: start;
+}
+.is-editorial .collection li:nth-child(3n + 2) {
+  translate: 0 9vw;
+}
+.is-editorial .collection img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 899px) {
+  .is-editorial .collection { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-editorial .collection li:nth-child(n) { translate: none; }
+  .is-editorial .ch-awakening,
+  .is-editorial .ch-create,
+  .is-editorial .ch-listen,
+  .is-editorial .ch-explore {
+    display: block;
+  }
+  .is-editorial .ch-awakening .awakening-title { margin: 0.2em 0 0.3em; }
+  .is-editorial .ch-awakening .eyeline { margin-top: 5svh; }
+  .is-editorial .ch-awakening .intro { padding: 0; }
+  .is-editorial .story-copy,
+  .is-editorial .story-second { margin: 6svh 0 12svh; }
+  .is-editorial .film-arizona li:nth-child(n) { grid-column: span 6; margin-top: 0; grid-row: auto; }
+  .is-editorial .film-arizona li:nth-child(3) { grid-column: 4 / -1; margin-top: -10svh; }
+}
+
+/* ---------- What makes it his ---------------------------------------------- */
+/* The string down the page: Chapter II's strings, bending with the speed of
+   reading and ringing out (editorial.ts). */
+.is-editorial .ed-string {
+  position: fixed;
+  z-index: 29;
+  top: 0;
+  left: calc(var(--ed-gut) / 2 - 80px);
+  width: 160px;
+  height: 100svh;
+  overflow: visible;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.is-editorial .ed-string path {
+  fill: none;
+  stroke: var(--ed-gold);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+/* His mark rides the reading line, a third of a turn per chapter. */
+.is-editorial .ed-mark {
+  position: fixed;
+  z-index: 32;
+  top: -9px;
+  left: calc(var(--ed-read, 0) * 100% - 11px);
+  width: 22px;
+  color: var(--ed-gold);
+  rotate: var(--ed-turn, 0deg);
+  transition: rotate 1.4s cubic-bezier(0.65, 0, 0.2, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(242, 169, 59, 0.6));
+}
+/* Ink between chapters: each chapter's colour spreads down from its top as it
+   comes in, as the drop does between chapters in the exhibition. */
+.is-editorial.motion .chapter:not(.ch-film) {
+  background: transparent;
+  isolation: isolate;
+}
+.is-editorial.motion .chapter:not(.ch-film)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ed-bg);
+  clip-path: ellipse(calc(20% + var(--ed-e, 1) * 140%) calc(var(--ed-e, 1) * 170svh) at 50% 0);
+  pointer-events: none;
+}
+.is-editorial.motion .chapter[data-ed-inked]::after {
+  clip-path: none;
+}
+@media (max-width: 899px) {
+  .is-editorial .ed-string { display: none; }
+}
+
+/* Chapter II's worlds: their number large in the panel, outlined. */
+.is-editorial .env-num {
+  display: block;
+  font-family: var(--f-story);
+  font-size: clamp(120px, 16vw, 300px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ed-acc);
+  margin-bottom: 0.12em;
+}
+.is-editorial .env .ed-panel-card .env-label {
+  color: var(--ed-acc);
+}
+.is-editorial .env .ed-panel-card .env-title {
+  font-family: var(--f-chapter);
+  font-size: clamp(44px, 5.4vw, 104px);
+  line-height: 0.88;
+  text-transform: uppercase;
+  margin: 0.2em 0 0;
+  max-width: 10ch;
+}
+
+/* ---------- Phones: the panel stands above its passages ------------------ */
+@media (max-width: 899px) {
+  .is-editorial [data-ed-spread] {
+    display: block;
+    padding: 0;
+  }
+  .is-editorial [data-ed-spread] > .ed-panel {
+    position: relative;
+    height: auto;
+    padding: 14svh 0 6svh;
+  }
+  /* On a phone the works stand whole above the scene's card, one after another. */
+  .is-editorial .ed-panel-art {
+    position: relative;
+    inset: auto;
+    display: grid;
+    gap: 4svh;
+    margin-bottom: 4svh;
+  }
+  .is-editorial .ed-panel-art figure {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    scale: 1;
+  }
+  .is-editorial .ed-panel-art img {
+    position: static;
+    height: auto;
+    max-height: 70svh;
+  }
+  .is-editorial [data-ed-art] .ed-panel-art::after {
+    display: none;
+  }
+  .is-editorial [data-ed-spread] > :nth-child(2 of :not(.ed-panel, .ed-sr, [hidden])) {
+    margin-top: 0;
+  }
+  .is-editorial.motion .collection [data-ed-par],
+  .is-editorial.motion .ed-panel-art [data-ed-par] {
+    transform: none;
+  }
+}
+
+
+.is-editorial.still .ed-panel-art figure {
+  transition: none;
+}

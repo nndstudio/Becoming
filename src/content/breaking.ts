@@ -117,5 +117,8 @@ export function artOf(step: BreakingStep): ArtworkId | null {
   return art
 }
 
+/** A scene's works, in order (the editorial edition's spreads). */
+export const sceneArt = (k: number): ArtworkId[] => SCENE_ART[k].map((a) => a.art)
+
 /** Every work the chapter hangs, in order of appearance. */
 export const BREAKING_ART: ArtworkId[] = [...new Set(SCENE_ART.flat().map((a) => a.art))]

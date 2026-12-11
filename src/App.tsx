@@ -12,7 +12,8 @@ import { audio } from './audio/engine'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
-import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER } from './content/breaking'
+import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
+import { startEditorial } from './editorial'
 import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
@@ -36,6 +37,7 @@ import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
+import './editorial.css'
 import markUrl from './assets/brand/nn-mark.webp'
 
 /** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
@@ -835,6 +837,12 @@ function App() {
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
+  // The editorial edition's spreads, scroll triggers and parallax (editorial.ts).
+  useEffect(() => {
+    if (gl || !root.current) return
+    return startEditorial(root.current, motion)
+  }, [gl, motion])
+
   return (
     <main
       ref={root}
@@ -1215,6 +1223,12 @@ function App() {
                   </p>
                 )}
               </header>
+              {!gl &&
+                sceneArt(k).map((art) => (
+                  <figure key={art} className="art editorial-only">
+                    <img src={ART_BASE + ARTWORKS[art].file} alt={`Artwork by Niels Nielsen. ${ARTWORKS[art].alt}`} loading="lazy" />
+                  </figure>
+                ))}
               {s.passages.map((ps, j) => {
                 const b = card + 1 + j
                 const now = !gl || breakingBeat === b

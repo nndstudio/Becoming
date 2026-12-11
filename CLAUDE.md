@@ -538,6 +538,24 @@ the best interactive sites of 2026. Since then:
   stillness, gone at the first gesture, and retired after three gestures
   (localStorage `becoming.moved`).
 
+- **The editorial edition, rebuilt** (the artist, 2026-12-11: "the editorial
+  edition of the website sucks now … seriously high quality editorial
+  styling using parallax scrolls, scroll triggers and high quality and
+  finished"; benchmarked on 2025's award-winning editorial sites, then made
+  his own): `src/editorial.css` and `src/editorial.ts`, only on
+  `.is-editorial`. Every chapter opens on a composed full screen. Each scene
+  of Chapter II, I believe and The Breaking is a spread: a sticky panel (its
+  card, and its works whole, crossfading as the passages reach them; The
+  Breaking's works now stand in the document too, `sceneArt`) beside the
+  passages. Elements enter by kind (headlines rise out of a mask, works open
+  from their centre, scripture draws its gold rule, passages settle), works
+  and titles move in parallax, the gallery runs in three columns at
+  different speeds. His own: a gold string down the page's margin that bends
+  with the speed of reading and rings out; his mark riding the reading line,
+  a third of a turn per chapter; each chapter's colour spreading down like
+  ink as it comes in. The masthead floats in difference. Reduced motion:
+  the same layout, nothing hidden or moving. The exhibition is untouched.
+
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
 CloudNone"); "Kazukii" (the artist's release name) appears only in the DJ
