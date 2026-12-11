@@ -4118,6 +4118,13 @@
 .is-gl [data-story] .story-second:not(.is-current) {
   visibility: hidden;
 }
+/* I believe: the words that leave stay visible while they fade upward
+   (useChapterText's 'ascend' exit, 1.4 s), then hide (the artist,
+   2026-12-11: "they need to linger longer"). */
+.is-gl .ch-believe .story-copy:not(.is-current),
+.is-gl .ch-believe .story-second:not(.is-current) {
+  transition: visibility 0s linear 1.9s;
+}
 
 /* I create: the words low on the left, under a shade of night blue. */
 .is-gl .ch-create {

@@ -108,7 +108,7 @@ function enter(r: Run, delay: number) {
   const o = { delay, overwrite: true as const }
   switch (r.mode) {
     case 'ascend':
-      return gsap.fromTo(t, { yPercent: 115 }, { yPercent: 0, duration: 2.1, stagger: 0.22, ease: 'power2.out', ...o })
+      return gsap.fromTo(t, { yPercent: 115, autoAlpha: 1 }, { yPercent: 0, duration: 2.1, stagger: 0.22, ease: 'power2.out', ...o })
     case 'tremor':
       gsap.fromTo(t, { yPercent: 115 }, { yPercent: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out', ...o })
       return gsap.fromTo(t, { x: 0 }, { keyframes: { x: [0, 7, -6, 4, -3, 1.5, 0] }, duration: 0.9, stagger: 0.09, ease: 'none', delay: delay + 0.25 })
@@ -149,6 +149,9 @@ function exit(r: Run) {
       return gsap.to(t, { scaleY: 0, transformOrigin: '50% 0%', duration: 0.45, stagger: 0.02, ...o })
     case 'stamp':
       return gsap.to(t, { autoAlpha: 0, scale: 0.9, duration: 0.4, ...o })
+    case 'ascend':
+      // I believe: the words leave as slowly as they rose, fading upward.
+      return gsap.to(t, { yPercent: -40, autoAlpha: 0, duration: 1.4, stagger: 0.12, ease: 'power2.in', overwrite: true })
     case 'wave':
     case 'letters':
       return gsap.to(t, { yPercent: -120, duration: 0.55, stagger: 0.008, ...o })

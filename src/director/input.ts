@@ -11,6 +11,14 @@ const WHEEL_THRESHOLD = 60 // accumulated pixels before a wheel gesture counts
 const QUIET_AFTER_MOVE = 650 // ms of ignored wheel input after a transition ends
 const MOMENTUM_GAP = 320 // ms: wheel events closer than this still belong to the last gesture
 const SWIPE = 48
+/**
+ * Seconds a chapter's words are held after they arrive, against the wheel
+ * and swipes only (keys and buttons are deliberate and always move). The
+ * artist, 2026-12-11, of I believe: "the words … disappear way to fast.
+ * they need to linger longer": a flick of a trackpad no longer carries the
+ * visitor past them before they have finished rising.
+ */
+const LINGER: Partial<Record<string, number>> = { believe: 4.5 }
 
 /** While true (the navigator is open), gestures and keys do not move the film. */
 export const inputHold = { on: false }
@@ -26,11 +34,14 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   const gesture = () => opts.onUserGesture?.()
 
   const settled = () => {
-    quietUntil = performance.now() + QUIET_AFTER_MOVE
+    const hold = (LINGER[CHAPTERS[director.to]?.id] ?? 0) * (director.reduced ? 0.5 : 1) * 1000
+    quietUntil = performance.now() + Math.max(QUIET_AFTER_MOVE, hold)
     acc = 0
     const id = hashOf(director.to, director.beat)
     if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id)
   }
+  // A deep link lands without an arrival: its words linger too.
+  quietUntil = performance.now() + (LINGER[CHAPTERS[director.to]?.id] ?? 0) * 1000
   const offArrive = on('arrive', settled)
   const offBeat = on('beat', settled)
 
@@ -79,6 +90,7 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
     const own = (e.target as Element | null)?.closest?.('[data-own-scroll]')
     if (own && own.scrollHeight > own.clientHeight + 2) return
     if (glideOwns()) return // the gallery's own drag (glide.ts)
+    if (performance.now() < quietUntil) return // the words are still lingering
     const t = e.changedTouches[0]
     const dy = touchY - t.clientY
     const dx = touchX - t.clientX
