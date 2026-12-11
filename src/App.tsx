@@ -885,7 +885,9 @@ function App() {
       {gl && <ChapterReel still={!motion} />}
       {gl && (
         <Guide
-          active={d.to !== 0 && !menuOpen && !creditsOpen && !navOpen && !studio && !viewing && !soundOpen && !djOpen}
+          active={(d.to !== 0 || entered || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
+          atNav={navOpen}
+          atFilm={d.to === 0}
           motion={motion}
           soundOn={sound.enabled && !sound.blocked}
           place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : undefined}

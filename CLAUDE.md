@@ -344,6 +344,15 @@ the best interactive sites of 2026. Since then:
   (localStorage `becoming.seen`, 44 px targets) and The navigation. It says
   nothing of its own (names and hints from the content only) and no AI
   service is behind it. Resting 14 s on a passage, it offers the hint once.
+  It appears on the opening film once the visitor is in, and over the
+  navigation (`atNav`: in its free corner above the HUD, z 29, the HUD's own
+  styling untouched; its panel gives the ring's instructions; Escape closes
+  only the guide). Made more visible at the artist's word ("make it more
+  visible … a bit bigger"): 72 px (60 on phones, 50 over the navigation on
+  phones, clear of Enter), a halo breathing out of it, "GUIDE" beside it on
+  wide screens, and once per browser "I'm your guide. Tap me any time."
+  (`becoming.guide`; never over the navigation). A plain background before
+  the color-mix one for iOS before 16.2.
 - **The chapter cards, the drop as the way between chapters, the journey
   and the opening mark** (the artist, 2026-12-11: "do all 4"):
   `ChapterCard.tsx`: on a move to another chapter the guide's drop leaves

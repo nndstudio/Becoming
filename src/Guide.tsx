@@ -36,9 +36,13 @@ type Props = {
   /** The world or scene within the chapter, where it has one. */
   place?: string
   openNav: () => void
+  /** Over the navigation: the guide speaks of the ring, not of a chapter. */
+  atNav?: boolean
+  /** On the opening film (phones lift it clear of Skip film). */
+  atFilm?: boolean
 }
 
-export function Guide({ active, motion, soundOn, place, openNav }: Props) {
+export function Guide({ active, motion, soundOn, place, openNav, atNav = false, atFilm = false }: Props) {
   const [open, setOpen] = useState(false)
   const [offer, setOffer] = useState(false)
   const [seen, setSeen] = useState(loadSeen)
@@ -50,6 +54,9 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
   const to = director.to
   const beat = director.beat
   const c = CHAPTERS[to]
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+  // The navigation's own instructions, in words (its foot line: scroll ▸ rotate, click ▸ lock, ↵ ▸ enter).
+  const hint = atNav ? (touch ? 'Turn the ring, tap a chapter to lock it, then Enter.' : 'Scroll to turn the ring, click a chapter to lock it, then Enter. Keys 1–9 jump.') : c.interaction
   const beats = c.beats ?? 1
   const unseen = CHAPTERS.map((_, i) => i).filter((i) => i > 0 && !seen.has(i))
   const nextNew = unseen.find((i) => i > to) ?? unseen[0]
@@ -115,10 +122,31 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
     return () => (cancelAnimationFrame(raf), removeEventListener('pointermove', move), offBeat(), offArrive())
   }, [active, motion])
 
+  // The first time it appears in this browser, it introduces itself once.
+  const [hello, setHello] = useState(false)
+  useEffect(() => {
+    if (!active || atNav) return // over the navigation it would cover Enter
+    try {
+      if (localStorage.getItem('becoming.guide')) return
+    } catch {
+      return
+    }
+    const t = window.setTimeout(() => {
+      setHello(true)
+      try {
+        localStorage.setItem('becoming.guide', '1')
+      } catch {
+        /* private mode */
+      }
+    }, 2500)
+    const off = window.setTimeout(() => setHello(false), 11000)
+    return () => (clearTimeout(t), clearTimeout(off), setHello(false))
+  }, [active, atNav])
+
   // Resting on a passage: offer the chapter's hint, once per passage.
   useEffect(() => {
     setOffer(false)
-    if (!active || open || !c.interaction) return
+    if (!active || open || !hint) return
     let t = 0
     const arm = () => {
       clearTimeout(t)
@@ -129,18 +157,19 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
     const evs = ['wheel', 'keydown', 'touchstart'] as const
     evs.forEach((e) => addEventListener(e, arm, { passive: true }))
     return () => (clearTimeout(t), evs.forEach((e) => removeEventListener(e, arm)))
-  }, [active, open, to, beat, c.interaction])
+  }, [active, open, to, beat, hint])
 
   // Escape closes and returns to the drop; the panel closes when the guide hides.
   useEffect(() => {
     if (!open) return
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      e.stopPropagation() // the navigation's Escape begins the story; here it only closes the guide
       setOpen(false)
       body.current?.focus()
     }
-    addEventListener('keydown', key)
-    return () => removeEventListener('keydown', key)
+    addEventListener('keydown', key, true)
+    return () => removeEventListener('keydown', key, true)
   }, [open])
   useEffect(() => {
     if (!active) setOpen(false)
@@ -150,6 +179,7 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
   const toggle = () => {
     hum()
     setOffer(false)
+    setHello(false)
     setOpen((o) => !o)
   }
   const goTo = (i: number) => {
@@ -157,33 +187,36 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
     go(i)
   }
 
-  const style = { '--g': c.palette.accent } as CSSProperties
+  const style = { '--g': atNav ? '#f2a93b' : c.palette.accent } as CSSProperties
   const where = beats > 1 ? `Passage ${beat + 1} of ${beats}` : null
   const following = CHAPTERS[to + 1]
 
   return (
-    <div className={`guide${active ? ' is-on' : ''}${open ? ' is-open' : ''}${motion ? '' : ' is-still'}`} style={style} data-own-keys="" aria-hidden={active ? undefined : true} inert={active ? undefined : true}>
+    <div className={`guide${atNav ? ' is-nav' : atFilm ? ' is-film' : ''}${active ? ' is-on' : ''}${open ? ' is-open' : ''}${motion ? '' : ' is-still'}`} style={style} data-own-keys="" aria-hidden={active ? undefined : true} inert={active ? undefined : true}>
+      {hello && !open && !offer && (
+        <button className="guide-offer" onClick={toggle} tabIndex={-1} aria-hidden="true">
+          I’m your guide. Tap me any time.
+        </button>
+      )}
       {offer && !open && (
         <button className="guide-offer" onClick={toggle} tabIndex={-1} aria-hidden="true">
-          {c.interaction}
+          {hint}
         </button>
       )}
       {open && (
         <div className="guide-panel" ref={panel} id={id} role="region" aria-label="Guide">
-          <p className="guide-where">
-            <span>{String(to).padStart(2, '0')}</span> {c.nav}
-          </p>
-          {place && <p className="guide-place">{place}</p>}
-          {where && <p className="guide-step">{where}</p>}
-          {c.interaction && <p className="guide-hint">{c.interaction}</p>}
-          <div className="guide-row">
+          <p className="guide-where">{atNav ? 'The navigation' : <><span>{String(to).padStart(2, '0')}</span> {c.nav}</>}</p>
+          {!atNav && place && <p className="guide-place">{place}</p>}
+          {!atNav && where && <p className="guide-step">{where}</p>}
+          {hint && <p className="guide-hint">{hint}</p>}
+          {!atNav && <div className="guide-row">
             <button onClick={() => prev()} disabled={to === 0 && beat === 0}>
               <span aria-hidden="true">↑</span> Back
             </button>
             <button onClick={() => next()} disabled={to === CHAPTERS.length - 1 && beat >= beats - 1}>
               Next <span aria-hidden="true">↓</span>
             </button>
-          </div>
+          </div>}
           {nextNew !== undefined && (
             <button className="guide-new" onClick={() => goTo(nextNew)}>
               Somewhere new: {CHAPTERS[nextNew].nav} <span aria-hidden="true">→</span>
@@ -234,12 +267,17 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
               {making ? 'Making your journey…' : 'Keep your journey ↓'}
             </button>
           )}
-          <button className="guide-nav" onClick={() => (setOpen(false), openNav())}>
-            The navigation
-          </button>
+          {!atNav && (
+            <button className="guide-nav" onClick={() => (setOpen(false), openNav())}>
+              The navigation
+            </button>
+          )}
         </div>
       )}
       <button ref={body} className="guide-drop" onClick={toggle} onPointerEnter={hum} aria-expanded={open} aria-controls={open ? id : undefined} aria-label={open ? 'Close the guide' : 'Guide'}>
+        <span className="guide-label" aria-hidden="true">
+          Guide
+        </span>
         <span className="guide-ink" aria-hidden="true">
           <i className="guide-eye" />
           <i className="guide-eye" />
