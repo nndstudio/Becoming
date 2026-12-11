@@ -23,7 +23,7 @@ import { audio } from './audio/engine'
 import { director, go, on } from './director/director'
 import { inputHold } from './director/input'
 import markUrl from './assets/brand/nn-mark.webp'
-import signatureUrl from './assets/brand/nnart-logo.webp'
+import emblemUrl from './assets/brand/nndesign-emblem.webp'
 import { STUDIO_URL } from './content/story'
 import { NNDESIGN_URL } from './content/design'
 
@@ -539,7 +539,8 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       <nav className="nav-brands" aria-label="Niels Nielsen's sites">
         {[
           { url: STUDIO_URL, logo: markUrl, site: 'nnart.co', name: 'Niels Art Studio', k: 5, cls: 'is-mark' },
-          { url: NNDESIGN_URL, logo: signatureUrl, site: 'nndesign.co', name: 'NN Design, Perfect Pixel Design', k: 7, cls: 'is-sig' },
+          // NNdesign's emblem (the artist's file, 2026-12-11), with the glitch it has on nndesign.co.
+          { url: NNDESIGN_URL, logo: emblemUrl, site: 'nndesign.co', name: 'NN Design', k: 7, cls: 'is-emb' },
         ].map((b) => (
           <a
             key={b.site}
@@ -551,7 +552,15 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
             onPointerEnter={(e) => e.pointerType === 'mouse' && audio.navNote(b.k, 0.6)}
             onFocus={() => audio.navNote(b.k, 0.5)}
           >
-            <span className="nav-brand-logo" aria-hidden="true" style={{ ['--logo' as string]: `url(${b.logo})` }} />
+            <span className="nav-brand-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${b.logo})` }}>
+              <span className="nav-brand-logo" />
+              {b.cls === 'is-emb' && (
+                <>
+                  <span className="nav-brand-ghost is-a" />
+                  <span className="nav-brand-ghost is-b" />
+                </>
+              )}
+            </span>
             <span className="nav-brand-site" aria-hidden="true">
               {b.site}
             </span>
