@@ -403,6 +403,24 @@ the best interactive sites of 2026. Since then:
   Reduced motion: still, drawn whole. The guide's colour follows the story
   (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
   light).
+- **Chapter III in black and gold** (the artist, 2026-12-11: "black
+  background with gold fine lines … very very bold"): every scene of the
+  design world (`gl/sets/Design.ts`) is black ground with its forms drawn as
+  bright gold lines (a final grade by luminance; no area glows, washes or
+  spots; the pigment as fwidth contours, the tokens outlined), and the
+  chapter's coloured accents in App.css (`.dz-*`) are gold. The design
+  system's own token palette (SystemDemo) keeps its colours, since the audit
+  measures them. The convergence's work keeps its own colours.
+- **His sites by their logos on the navigation** (the artist, 2026-12-11:
+  "add my logo's maybe down bottom left of the navigation page and also on
+  hover add a hover tone"): `.nav-brands` in Navigator.tsx, bottom left
+  (above the audio readout on wide screens; a 24 px row under the scrubber
+  on phones): his mark → nnart.co, his signature (Perfect Pixel Design, also
+  his own upload on NNdesign.co) → nndesign.co, new tabs. Hover or focus
+  plays its own note (`audio.navNote` 5 and 7), lights it gold with a glow
+  and passes a light over it. The HUD's own styling is untouched. NNdesign's
+  emblem is only on the site builder's `images.remixer.ai/ai/` copy, so it
+  is not used until the artist supplies the file.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub

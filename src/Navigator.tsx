@@ -22,6 +22,10 @@ import MUSIC_MAP from './content/music-map.json'
 import { audio } from './audio/engine'
 import { director, go, on } from './director/director'
 import { inputHold } from './director/input'
+import markUrl from './assets/brand/nn-mark.webp'
+import signatureUrl from './assets/brand/nnart-logo.webp'
+import { STUDIO_URL } from './content/story'
+import { NNDESIGN_URL } from './content/design'
 
 const N = CHAPTERS.length
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -507,6 +511,31 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           <canvas ref={spectrum} />
         </div>
       )}
+
+      {/* His sites, by their logos (the artist, 2026-12-11: "add my logo's maybe down bottom left of the
+          navigation page and also on hover add a hover tone"): each plays its own note and lights in gold. */}
+      <nav className="nav-brands" aria-label="Niels Nielsen's sites">
+        {[
+          { url: STUDIO_URL, logo: markUrl, site: 'nnart.co', name: 'Niels Art Studio', k: 5, cls: 'is-mark' },
+          { url: NNDESIGN_URL, logo: signatureUrl, site: 'nndesign.co', name: 'NN Design, Perfect Pixel Design', k: 7, cls: 'is-sig' },
+        ].map((b) => (
+          <a
+            key={b.site}
+            className={`nav-brand ${b.cls}`}
+            href={b.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${b.name}, ${b.site} (opens in a new tab)`}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && audio.navNote(b.k, 0.6)}
+            onFocus={() => audio.navNote(b.k, 0.5)}
+          >
+            <span className="nav-brand-logo" aria-hidden="true" style={{ ['--logo' as string]: `url(${b.logo})` }} />
+            <span className="nav-brand-site" aria-hidden="true">
+              {b.site}
+            </span>
+          </a>
+        ))}
+      </nav>
 
       <div className="nav-foot" aria-hidden="true">
         <div className="nav-scrub">

@@ -64,11 +64,11 @@ float strings(vec2 q, float t, float amp) {
 vec3 pigment(vec2 q, float t) {
   vec2 w = q * 1.6 + vec2(fbm(q * 1.4 + t * 0.05), fbm(q * 1.4 - t * 0.04 + 7.0)) * 1.6;
   float n = fbm(w + t * 0.03);
-  vec3 a = vec3(0.04, 0.05, 0.16), b = vec3(0.85, 0.06, 0.45), c = vec3(0.95, 0.62, 0.18);
-  vec3 col = mix(a, b, smoothstep(0.34, 0.52, n));
-  col = mix(col, c, smoothstep(0.55, 0.7, n) * 0.75);
-  col = mix(col, vec3(0.1, 0.2, 0.75), smoothstep(0.3, 0.2, n) * 0.6);
-  return col * (0.7 + 0.5 * smoothstep(0.25, 0.65, n));
+  // Black and gold (the artist, 2026-12-11): the pigment drawn as its contours, fine gold lines.
+  // Line width measured in pixels (fwidth), so every contour stays a fine line.
+  float v = n * 9.0;
+  float iso = 1.0 - smoothstep(0.6, 1.6, abs(fract(v) - 0.5) / max(fwidth(v), 1e-4));
+  return vec3(0.95, 0.85, 0.65) * iso * (0.45 + 0.55 * smoothstep(0.3, 0.7, n));
 }
 
 vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
@@ -92,10 +92,10 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
   } else if (k < 1.5) {
     // 1 The automotive years: a studio floor, a horizon, light streaks.
     float hz = -0.08 + 0.02 * at;
-    vec3 sky = mix(vec3(0.02, 0.022, 0.028), vec3(0.09, 0.1, 0.12), smoothstep(0.5, hz, q.y));
+    vec3 sky = vec3(0.0); // black ground: the horizon and the streaks are the light
     col = sky;
     float hl = exp(-abs(q.y - hz) * 60.0);
-    col += vec3(0.75, 0.82, 0.95) * hl * 0.55;
+    col += vec3(0.75, 0.82, 0.95) * exp(-abs(q.y - hz) * 400.0) * 0.9;
     if (q.y < hz) {
       // The floor: perspective lines and a glossy reflection.
       float d = (hz - q.y);
@@ -103,7 +103,7 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
       float lines = line(fract(f.x * 0.25) - 0.5, 0.02 * d * 6.0) * 0.25;
       float rows = line(fract(f.y * 0.25 - t * 0.6) - 0.5, 0.04) * 0.18 * smoothstep(0.0, 0.3, d);
       col += vec3(0.6, 0.66, 0.78) * (lines + rows) * smoothstep(0.6, 0.0, d);
-      col += vec3(0.75, 0.82, 0.95) * exp(-d * 9.0) * 0.25;
+
     }
     // Streaks of light passing at speed, long and precise.
     for (int i = 0; i < 5; i++) {
@@ -115,33 +115,33 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
       vec3 c = i == 2 ? vec3(1.0, 0.25, 0.2) : vec3(0.85, 0.9, 1.0);
       col += c * s * 0.9;
       // and its reflection in the floor
-      col += c * smoothstep(len, 0.0, x - q.x) * step(q.x, x) * exp(-abs(q.y - (2.0 * hz - y)) * 300.0) * 0.18;
+      col += c * smoothstep(len, 0.0, x - q.x) * step(q.x, x) * exp(-abs(q.y - (2.0 * hz - y)) * 900.0) * 0.4;
     }
   } else if (k < 2.5) {
     // 2 Culture, fashion and expression: bold fields, diagonals, halftone.
     vec2 r = mat2(0.866, -0.5, 0.5, 0.866) * q;
     float band = floor(r.x * 3.0 + t * 0.06 + fbm(r * 1.3 + t * 0.04) * 0.9);
     float hb = h21(vec2(band, 3.0));
-    vec3 c1 = vec3(0.93, 0.08, 0.42), c2 = vec3(1.0, 0.45, 0.05), c3 = vec3(0.12, 0.22, 0.95), c4 = vec3(0.05, 0.05, 0.06);
-    col = hb < 0.25 ? c1 : hb < 0.5 ? c2 : hb < 0.75 ? c3 : c4;
-    // Halftone dots, larger towards the band edges.
+    // Black and gold: the fields' edges as fine lines, their halftone as fine dots.
+    float fx = r.x * 3.0 + t * 0.06 + fbm(r * 1.3 + t * 0.04) * 0.9;
+    float e = abs(fract(fx) - 0.5);
+    col = vec3(0.95, 0.85, 0.65) * line(e - 0.5, 0.012) * 1.2;
     vec2 cell = fract(r * 42.0) - 0.5;
-    float e = abs(fract(r.x * 3.0 + t * 0.06 + fbm(r * 1.3 + t * 0.04) * 0.9) - 0.5);
-    float dot1 = 1.0 - smoothstep(0.18 + e * 0.5, 0.22 + e * 0.5, length(cell));
-    col = mix(col, col * 0.35, dot1 * 0.55);
+    float dot1 = 1.0 - smoothstep(0.05, 0.08, length(cell));
+    col += vec3(0.8, 0.68, 0.45) * dot1 * smoothstep(0.25, 0.5, e) * (hb < 0.5 ? 0.55 : 0.25);
     // The automotive precision dissolving: a few grid lines fading as the scene goes on.
     col += vec3(0.9) * grid(q, 0.25, 0.0018) * 0.25 * (1.0 - at);
     col *= 0.62 + 0.25 * lv;
   } else if (k < 3.5) {
     // 3 Designing for humanity: calm, clear, human.
-    col = mix(vec3(0.03, 0.06, 0.08), vec3(0.06, 0.12, 0.14), smoothstep(-0.6, 0.6, q.y + q.x * 0.3));
+    col = vec3(0.0);
     // A baseline grid, quiet.
     col += vec3(0.5, 0.75, 0.8) * line(fract(q.y / 0.04) - 0.5, 0.025) * 0.05;
     // A soft pool of light where the attention rests, breathing.
     vec2 c = vec2(uPortrait > 0.5 ? 0.0 : 0.28 * uAspect, uPortrait > 0.5 ? 0.22 : 0.02);
     float br = 0.5 + 0.5 * sin(t * 0.5);
     float d = length(q - c);
-    col += vec3(0.95, 0.85, 0.7) * exp(-d * d * 7.0) * (0.22 + 0.05 * br);
+
     // A focus ring: the accessible state, drawn as light.
     col += vec3(0.55, 0.85, 1.0) * line(d - (0.22 + 0.01 * br), 0.003) * 0.55;
     col += vec3(0.55, 0.85, 1.0) * line(d - (0.235 + 0.01 * br), 0.0015) * 0.25;
@@ -160,7 +160,7 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
     // The corners of the corridor, drawn as light.
     col += vec3(0.8, 0.7, 0.5) * line(a.y * wide - a.x, 0.004) * fade * 0.35;
     // Depth haze towards the vanishing point.
-    col = mix(col, vec3(0.07, 0.06, 0.045), smoothstep(5.0, 16.0, z) * 0.8);
+    col *= 1.0 - smoothstep(5.0, 16.0, z) * 0.9;
     // Tokens suspended in the dark: small squares, swatches and units that
     // settle into the grid's cells as the scene goes on.
     for (int i = 0; i < 18; i++) {
@@ -173,12 +173,11 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
       vec2 c = mix(home + drift, snap, smoothstep(0.2, 0.9, at));
       float sz = 0.008 + 0.012 * h21(vec2(fi, 3.0));
       vec2 d = abs(q - c) - sz;
-      float box = 1.0 - smoothstep(0.0, fwidth(d.x) * 1.5, max(d.x, d.y));
+      float box = line(max(d.x, d.y), 0.0018); // outlined: fine gold lines
       float hue = h21(vec2(fi, 4.0));
       vec3 tc = hue < 0.33 ? vec3(0.8, 0.7, 0.5) : hue < 0.66 ? vec3(0.93, 0.08, 0.5) : vec3(0.92, 0.92, 0.95);
       col = mix(col, tc, box * 0.9 * (1.0 - uQuiet * 0.85));
     }
-    col += vec3(0.8, 0.7, 0.5) * exp(-length(q) * 5.0) * 0.12;
   } else if (k < 5.5) {
     // 5 The convergence: grid lines become strings become waveform become ink.
     float s1 = smoothstep(0.0, 0.3, at), s2 = smoothstep(0.3, 0.6, at), s3 = smoothstep(0.55, 0.9, at);
@@ -205,17 +204,15 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
   } else {
     // 6 Beyond the interface: a floor of light under the gateway, answering the pointer.
     vec2 pp = uPointer * vec2(uAspect * 0.5, 0.5);
-    col = mix(vec3(0.01, 0.012, 0.018), vec3(0.03, 0.04, 0.07), smoothstep(-0.5, 0.5, q.y));
+    col = vec3(0.0);
     float hz = uPortrait > 0.5 ? -0.34 : -0.18;
     if (q.y < hz) {
       float d = hz - q.y;
       vec2 f = vec2((q.x - pp.x * 0.3) / d, 1.0 / d + t * 0.15);
       float g = grid(f, 0.5, 0.03 / max(d, 0.05) * d);
-      col += vec3(0.8, 0.7, 0.5) * g * smoothstep(0.55, 0.02, d) * 0.6;
+      col += vec3(0.8, 0.7, 0.5) * g * smoothstep(0.55, 0.02, d) * smoothstep(0.0, 0.07, d) * 0.6; // no moiré at the horizon
     }
-    col += vec3(0.8, 0.7, 0.5) * exp(-abs(q.y - hz) * 40.0) * 0.25;
-    float spot = exp(-dot(q - pp, q - pp) * 6.0);
-    col += vec3(0.95, 0.92, 1.0) * spot * 0.1;
+    col += vec3(0.8, 0.7, 0.5) * exp(-abs(q.y - hz) * 500.0) * 0.9;
   }
   return col;
 }
@@ -237,6 +234,19 @@ void main() {
     float n = fbm(q * 2.4 + 3.0) * 0.6 + (1.0 - uv.y) * 0.25 + 0.15 * uv.x;
     float m = smoothstep(n - 0.08, n + 0.08, uMix * 1.25 - 0.1);
     col = mix(a, col, m);
+  }
+  // Black and gold, his identity, across every scene (the artist, 2026-12-11:
+  // "I want it to be all black and gold across the scenes to match my
+  // identity"): each world keeps its forms and motion; its colours become a
+  // ramp from black through bronze and his gold (#cdb98a) to a pale gold
+  // (linear values). The convergence's work is drawn apart and keeps its own colours.
+  {
+    float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    // A black ground; only the fine lines (and the light along them) are gold.
+    // Bold (the artist: "very very bold"): every line at full gold, the brightest near white gold.
+    vec3 g = vec3(0.78, 0.55, 0.2) * smoothstep(0.035, 0.2, L);
+    g = mix(g, vec3(1.0, 0.86, 0.55), smoothstep(0.25, 0.7, L));
+    col = g;
   }
   // The words' side is kept quieter: the left on wide screens, the lower part on tall ones.
   float side = uPortrait > 0.5 ? smoothstep(0.66, 0.15, uv.y) : smoothstep(0.66, 0.0, uv.x);
