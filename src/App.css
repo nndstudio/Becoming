@@ -6804,3 +6804,35 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+
+/* The edition switch in the top bar, both ways: Editorial from the exhibition,
+   Exhibition from the editorial edition. Plain to see on every screen. */
+.masthead .masthead-controls button.edition-switch {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #cdb98a;
+  border-radius: 999px;
+  background: rgba(10, 10, 9, 0.6);
+  color: #cdb98a;
+  font: 500 11px/1 var(--f-ui);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.3s, color 0.3s;
+}
+.masthead .masthead-controls button.edition-switch:hover,
+.masthead .masthead-controls button.edition-switch:focus-visible {
+  background: #cdb98a;
+  color: #0a0a09;
+}
+@media (max-width: 420px) {
+  .masthead .masthead-controls button.edition-switch {
+    padding: 0 12px;
+    letter-spacing: 0.14em;
+  }
+  .masthead .masthead-controls {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+}

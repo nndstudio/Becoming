@@ -12,7 +12,7 @@
  * it. If the visitor rests on a passage, it offers the chapter's hint once.
  * Reduced motion: still, no eye travel, no breathing.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { CHAPTERS } from './content/story'
 import { director, go, next, on, prev } from './director/director'
 import { audio } from './audio/engine'
@@ -328,4 +328,24 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
       </button>
     </div>
   )
+}
+
+/**
+ * The guide in the editorial edition. Where the reader is comes from editorial.ts ('ed-where' on the page's root)
+ * and is held here, so a new passage re-renders only the guide, never the page.
+ */
+export function EditorialGuide({ root, active, motion, soundOn, moves }: { root: RefObject<HTMLElement | null>; active: boolean; motion: boolean; soundOn: boolean; moves: Omit<Editorial, 'to' | 'step'> }) {
+  const [at, setAt] = useState<{ to: number; place?: string; step?: string }>({ to: 0 })
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const on = (e: Event) => {
+      const w = (e as CustomEvent<{ chapter: string; place?: string; k?: number; n?: number }>).detail
+      const to = Math.max(0, CHAPTERS.findIndex((c) => c.id === w.chapter))
+      setAt({ to, place: w.place, step: w.k !== undefined && w.n ? `Passage ${w.k + 1} of ${w.n}` : undefined })
+    }
+    el.addEventListener('ed-where', on)
+    return () => el.removeEventListener('ed-where', on)
+  }, [root])
+  return <Guide active={active} motion={motion} soundOn={soundOn} place={at.place} openNav={() => undefined} editorial={{ ...moves, to: at.to, step: at.step }} />
 }

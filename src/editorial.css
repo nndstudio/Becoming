@@ -176,8 +176,7 @@
    from the other side. */
 .is-editorial.motion .chapter [data-ed-read] {
   opacity: calc(1 - var(--ed-f, 0) * 0.9);
-  transform: translate3d(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -64vw), 0, 0);
-  will-change: transform, opacity;
+  transform: translate(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -64vw), 0);
 }
 /* A short statement crosses the whole page as one line, at the speed of the scroll. */
 @media (min-width: 900px) {
@@ -189,7 +188,7 @@
     margin-right: 0;
     white-space: nowrap;
     opacity: calc(1 - var(--ed-f, 0) * 0.5);
-    transform: translate3d(calc(-50% - var(--ed-x, 0) * var(--ed-dir, 1) * (var(--ed-t, 0px) / 2 + 16vw)), 0, 0);
+    transform: translate(calc(-50% - var(--ed-x, 0) * var(--ed-dir, 1) * (var(--ed-t, 0px) / 2 + 16vw)), 0);
   }
   .is-editorial.motion .chapter [data-ed-read='x'] p {
     font-size: clamp(48px, 6.6vw, 150px);
@@ -331,9 +330,10 @@
 }
 
 /* ---------- Parallax ----------------------------------------------------- */
+/* A plain 2D move, and no will-change: a layer held for every parallax
+   element (the gallery alone has 69) is more than a phone keeps. */
 .is-editorial.motion [data-ed-par] {
-  transform: translate3d(0, calc(var(--ed-p, 0) * var(--ed-s, 0px)), 0);
-  will-change: transform;
+  transform: translate(0, calc(var(--ed-p, 0) * var(--ed-s, 0px)));
 }
 
 /* ---------- The page ----------------------------------------------------- */
@@ -389,6 +389,11 @@
 }
 
 /* ---------- The panel: the scene's stage --------------------------------- */
+/* Only the scenes near the screen draw their works (editorial.ts data-ed-near):
+   a phone reloads a page that holds every full-screen work at once. */
+.is-editorial [data-ed-spread]:not([data-ed-near]) > .ed-panel > .ed-panel-art {
+  display: none;
+}
 .is-editorial .ed-panel-art {
   position: absolute;
   inset: 0;
@@ -410,7 +415,7 @@
   inset: -80px 0;
   width: 100%;
   height: calc(100% + 160px);
-  transform: translate3d(0, calc((0.5 - var(--ed-prog, 0.5)) * 140px), 0) scale(calc(1.1 - var(--ed-prog, 0) * 0.1));
+  transform: translate(0, calc((0.5 - var(--ed-prog, 0.5)) * 140px)) scale(calc(1.1 - var(--ed-prog, 0) * 0.1));
   max-width: none;
   max-height: none;
   object-fit: cover;
@@ -818,7 +823,7 @@
   }
   /* On a phone the glide is gentle: a passage never leaves the screen while it can be read. */
   .is-editorial.motion .chapter [data-ed-read] {
-    transform: translate3d(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -26vw), 0, 0);
+    transform: translate(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -26vw), 0);
   }
   .is-editorial [data-ed-spread] > header {
     padding: 12svh 0 8svh;
@@ -830,40 +835,14 @@
   .is-editorial.motion .collection [data-ed-par] {
     transform: none;
   }
+  /* No chapter-long ink mask on a phone (a mask the height of a chapter is a lot to hold). */
+  .is-editorial.motion .chapter:not(.ch-film)::after {
+    clip-path: none;
+  }
 }
 
 .is-editorial.still .ed-panel-art figure {
   transition: none;
-}
-
-/* Back to the exhibition: always in the top bar, plain to see. */
-.is-editorial .masthead .to-exhibition {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--ed-gold);
-  border-radius: 999px;
-  background: rgba(10, 10, 9, 0.6);
-  color: var(--ed-gold);
-  font: 500 11px/1 var(--f-ui);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.3s, color 0.3s;
-}
-.is-editorial .masthead .to-exhibition:hover,
-.is-editorial .masthead .to-exhibition:focus-visible {
-  background: var(--ed-gold);
-  color: #0a0a09;
-}
-@media (max-width: 420px) {
-  .is-editorial .masthead .to-exhibition {
-    padding: 0 12px;
-    letter-spacing: 0.14em;
-  }
-  .is-editorial .masthead-controls {
-    flex-wrap: nowrap;
-    gap: 10px;
-  }
 }
 
 /* His grid, drawn in gold hairlines behind the design chapter, as in his opening. */

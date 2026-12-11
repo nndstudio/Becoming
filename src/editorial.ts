@@ -74,7 +74,7 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
         c.dataset.k = String(k)
         if (k === 0) c.dataset.shown = ''
         const img = c.querySelector('img')
-        if (img) img.loading = 'eager'
+        if (img) img.decoding = 'async'
         art.append(c)
         f.hidden = true
       })
@@ -184,6 +184,17 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     root.dispatchEvent(new CustomEvent('ed-where', { detail }))
   }
 
+  // Memory (phones reload a page that holds too much): only the scenes near the screen keep their works drawn.
+  const nearSpread = new IntersectionObserver(
+    (es) => es.forEach((e) => (e.target as HTMLElement).toggleAttribute('data-ed-near', e.isIntersecting)),
+    { rootMargin: '120% 0px' },
+  )
+  root.querySelectorAll<HTMLElement>('[data-ed-spread]').forEach((a) => nearSpread.observe(a))
+  off.push(() => {
+    nearSpread.disconnect()
+    root.querySelectorAll('[data-ed-near]').forEach((a) => a.removeAttribute('data-ed-near'))
+  })
+
   // A spread with several works shows the one its passages have reached (with reduced motion too: it changes, it does not move).
   const multi = [...root.querySelectorAll<HTMLElement>('[data-ed-art]')].filter((a) => Number(a.dataset.edArt) > 1)
   const spreads = [...root.querySelectorAll<HTMLElement>('[data-ed-spread]')]
@@ -206,6 +217,11 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
       let bd = Infinity
       rd.items.forEach((c, k) => {
         const e = c.getBoundingClientRect()
+        if (e.bottom < -vh * 0.5 || e.top > vh * 1.5) {
+          // Far from the screen: no transform at all (nothing to hold in memory).
+          if (c.style.getPropertyValue('--ed-q')) for (const v of ['--ed-q', '--ed-f', '--ed-x', '--ed-t']) c.style.removeProperty(v)
+          return
+        }
         const mid = e.top + e.height / 2
         // A passage holds still in the middle of the screen while it is read (the still zone grows with a tall
         // passage, so it stays put as it crosses the centre); before and after, it glides in and out from the side.

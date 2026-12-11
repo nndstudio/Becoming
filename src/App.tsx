@@ -24,7 +24,7 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
-import { Guide } from './Guide'
+import { EditorialGuide, Guide } from './Guide'
 import { ChapterCard } from './ChapterCard'
 import { keepJourney } from './journey'
 import { toneOf, WORLD_TONE } from './content/tone'
@@ -860,19 +860,7 @@ function App() {
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
-  // The guide in the editorial edition: where the reader is (editorial.ts), and moving by passage or chapter.
-  const [edAt, setEdAt] = useState<{ to: number; place?: string; step?: string }>({ to: 0 })
-  useEffect(() => {
-    const el = root.current
-    if (gl || !el) return
-    const at = (e: Event) => {
-      const w = (e as CustomEvent<{ chapter: string; place?: string; k?: number; n?: number }>).detail
-      const to = Math.max(0, CHAPTERS.findIndex((c) => c.id === w.chapter))
-      setEdAt({ to, place: w.place, step: w.k !== undefined && w.n ? `Passage ${w.k + 1} of ${w.n}` : undefined })
-    }
-    el.addEventListener('ed-where', at)
-    return () => el.removeEventListener('ed-where', at)
-  }, [gl])
+  // The guide in the editorial edition moves by passage or chapter (where the reader is lives in EditorialGuide).
   const edGuide = useMemo(() => {
     const behavior: ScrollBehavior = motion ? 'smooth' : 'auto'
     // The passages and chapters in order; Back and Next bring the one before or after the middle of the screen to it.
@@ -959,8 +947,14 @@ function App() {
         </a>
         <div className="masthead-controls">
           {!gl && (caps.webgl || forcedOff) && (
-            <button className="to-exhibition" onClick={toExhibition}>
+            <button className="edition-switch" onClick={toExhibition}>
               Exhibition<span className="sr-only">: return to the immersive edition</span>
+            </button>
+          )}
+          {/* And the other way, in plain sight (the artist, 2026-12-11, on his phone: "editorial button isn't showing"). */}
+          {gl && caps.webgl && (
+            <button className="edition-switch" onClick={toggleEdition}>
+              Editorial<span className="sr-only"> edition: the whole story to read and scroll</span>
             </button>
           )}
           <button
@@ -1033,14 +1027,7 @@ function App() {
         />
       )}
       {!gl && (
-        <Guide
-          active={!menuOpen && !creditsOpen && !studio && !soundOpen && !djOpen}
-          motion={motion}
-          soundOn={sound.enabled && !sound.blocked}
-          place={edAt.place}
-          openNav={() => undefined}
-          editorial={{ ...edGuide, to: edAt.to, step: edAt.step }}
-        />
+        <EditorialGuide root={root} active={!menuOpen && !creditsOpen && !studio && !soundOpen && !djOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} moves={edGuide} />
       )}
       {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (

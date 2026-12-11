@@ -577,7 +577,16 @@ the best interactive sites of 2026. Since then:
   ink as it comes in. The masthead stands on a fall of shade (nothing reads
   through it) and carries an **Exhibition** switch (the artist: "make it
   easy … to switch back"), which opens the exhibition at the chapter being
-  read (with `?gl=off`, reloads without it). Reduced motion:
+  read (with `?gl=off`, reloads without it); the exhibition's top bar
+  carries **Editorial** the same way (the artist, on his phone: "editorial
+  button isn't showing"; the Menu's switch sat below a phone's fold).
+  **Phones reload a page that holds too much** (the artist: "everytime I
+  scroll it restarts the website"): only the spreads near the screen draw
+  their works (`data-ed-near`; the clones load lazily, never eager), the
+  passages and parallax layers move by plain 2D transforms with no
+  will-change and only near the screen, no chapter-long ink mask on phones,
+  and the guide's place is held in `EditorialGuide`, so a new passage
+  re-renders the guide, not the page. Reduced motion:
   the same layout, nothing hidden or moving. The exhibition is untouched.
 
 - **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
