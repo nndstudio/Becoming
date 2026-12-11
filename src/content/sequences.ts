@@ -102,6 +102,16 @@ const OWN: Partial<Record<ArtworkId, readonly [Act, Act]>> = {
   n35: ['rise', 'depth'], // the red sun burns
   n36: ['depth', 'heartbeat'], // the sepia lion
   n49: ['wind', 'depth'], // Lion of Juda: the mane on the wind
+  n50: ['ignite', 'depth'], // the crown of thorns in gold
+  n51: ['glitter', 'depth'], // the seal
+  n52: ['wind', 'tide'], // the airship
+  n53: ['heartbeat', 'wind'], // Breath in Life: the lungs breathe
+  n54: ['wind', 'echo'], // the geisha and the swallows
+  n55: ['mosaic', 'depth'], // the Polynesian poster
+  n56: ['tide', 'paint'], // the storm and the ship
+  n57: ['ripple', 'vortex'], // Volume #3, marbled
+  n58: ['slats', 'wind'], // the fox masks
+  n59: ['tide', 'wind'], // the whale in her hair
   n37: ['vortex', 'ripple'], // the tentacles, the wave
   color: ['wind', 'tide'],
   ink: ['tide', 'echo'],

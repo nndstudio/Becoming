@@ -22,6 +22,9 @@ const FOCUS: Focus = {
   n38: [0.5, 0.4, 1.05, 1.4],
   n36: [0.5, 0.42, 1.05, 1.5],
   king: [0.62, 0.46, 1, 1.7],
+  n50: [0.5, 0.5, 1, 1.1], // treated (TREAT)
+  n22: [0.5, 0.36, 1.05, 1.2], // the gold crucifix
+  n51: [0.5, 0.5, 1, 1],
   // Treated works (TREAT): only the shade under the words is read here.
   n07: [0.5, 0.5, 1, 1],
   n04: [0.5, 0.5, 1, 1.6],
@@ -43,6 +46,8 @@ const TREAT: Treats = {
   n21: { mode: 'night', x: 0.44, y: 0.3, size: 1.3, sizeTall: 1 }, // The Resurrection: the halo and the raised hand
   n04: { mode: 'wash', x: 0.38, y: 0.45, size: 1.25, sizeTall: 0.78 }, // the watercolour Jesus: his face
   n49: { mode: 'gold', x: 0.43, y: 0.42, size: 1.15, sizeTall: 0.62 }, // Lion of Juda: the head
+  n50: { mode: 'night', x: 0.48, y: 0.42, size: 1.05, sizeTall: 0.56 }, // the crown of thorns in gold: his face clear of the words
+  n51: { mode: 'night', x: 0.5, y: 0.4, size: 1.2, sizeTall: 0.95 }, // the seal: the star and its glowing letters
   n34: { mode: 'gold', x: 0.55, y: 0.42, size: 1.15, sizeTall: 0.62 }, // the dove over his face
 }
 

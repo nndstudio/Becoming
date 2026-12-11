@@ -23,7 +23,7 @@ export interface CollectedWork extends Artwork {
   original?: boolean
 }
 
-/** 37 works for the collection wall in "Still becoming", in the site's own order. */
+/** The works for the collection wall (37 from nnart.co, then his uploads) in "Still becoming", in the site's own order. */
 export const COLLECTION = {
   n01: { id: 'n01', file: 'collection/n01.webp', width: 427, height: 640, alt: "A skull in deep shadow with a cross burning in a flame above it, on a dark engraved panel", crop: [0, 0, 1, 1], source: 'slot.01' },
   n02: { id: 'n02', file: 'collection/n02.webp', width: 427, height: 640, alt: "Praying hands holding a rosary, in red, orange and gold, inside an ornate poster frame with a crown", crop: [0, 0, 1, 1], source: 'slot.02' },
@@ -46,7 +46,7 @@ export const COLLECTION = {
   n19: { id: 'n19', file: 'collection/n19.webp', width: 427, height: 640, alt: "A roaring lion in purple and gold with a Star of David, on yellow", crop: [0, 0, 1, 1], source: 'slot.24' },
   n20: { id: 'n20', file: 'collection/n20.webp', width: 640, height: 640, alt: "Anniversary illustration of a woman with sugar-skull make-up and roses, with a winged 25th", crop: [0, 0, 1, 1], source: 'slot.25' },
   n21: { id: 'n21', file: 'collection/n21.webp', width: 427, height: 640, alt: "Dark painting of the risen Christ in robes and light, with the words The Resurrection beneath", crop: [0, 0, 1, 1], source: 'slot.26' },
-  n22: { id: 'n22', file: 'collection/n22.webp', width: 640, height: 427, alt: "A golden crucifix glowing in darkness, the cross marked INRI, with small crosses around it", crop: [0, 0, 1, 1], source: 'slot.27' },
+  n22: { id: 'n22', file: 'collection/n22.webp', width: 1536, height: 1024, alt: "A golden crucifix glowing in darkness, the cross marked INRI, with small crosses around it", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11 (replaces the 640 px web copy)', original: true },
   n23: { id: 'n23', file: 'collection/n23.webp', width: 640, height: 427, alt: "Six gilded panels of women from scripture: Ruth, Esther, Mary, Song of Solomon, Deborah, the woman at the well", crop: [0, 0, 1, 1], source: 'slot.30' },
   n24: { id: 'n24', file: 'collection/n24.webp', width: 512, height: 640, alt: "Four dark gilded panels: Wolves in sheep's clothing, Angel of light, Test the spirits, Narrow gate", crop: [0, 0, 1, 1], source: 'slot.31' },
   n25: { id: 'n25', file: 'collection/n25.webp', width: 2560, height: 1707, alt: "Black-and-white illustration of an anatomical heart among dense flowers and leaves", crop: [0, 0, 1, 1], source: 'slot.35' },
@@ -77,6 +77,16 @@ export const COLLECTION = {
   n48: { id: 'n48', file: 'collection/n48.webp', width: 1024, height: 1536, alt: "A dark figure with raised hands before pale wings of light, a red star of light at his heart", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-10', original: true },
   // Supplied by the artist, 2026-12-11, with his works of Jesus for Chapter IV, I believe.
   n49: { id: 'n49', file: 'collection/n49.webp', width: 1800, height: 1200, alt: "Black ink drawing of a lion in profile, its mane streaming back into splashes of ink, on worn cream paper, lettered LION OF JUDA", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n50: { id: 'n50', file: 'collection/n50.webp', width: 1536, height: 1024, alt: "Head of Jesus with eyes closed under a crown of thorns lit gold, blood running over cracked skin, his hair and beard dissolving into gold and grey splatter on black", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n51: { id: 'n51', file: 'collection/n51.webp', width: 1024, height: 1536, alt: "A dark wax seal pressed with a gold Star of David, Hebrew letters glowing at its centre and a ring of Hebrew lettering with branches and a lion around it, on black, lettered Artwork © Niels Nielsen", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n52: { id: 'n52', file: 'collection/n52.webp', width: 1800, height: 1232, alt: "Grey drawing of a patched, weathered airship hanging in a pale sky, small figures on its decks, signed Niels C. Nielsen Jr., Pixel Artist", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n53: { id: 'n53', file: 'collection/n53.webp', width: 1800, height: 1800, alt: "Lungs drawn as a bare branching tree blooming into pink, white and blue flowers, three butterflies above, on black, lettered Breath in Life and inhale…peace exhale.love", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n54: { id: 'n54', file: 'collection/n54.webp', width: 1286, height: 1800, alt: "A geisha looking back over her shoulder, red flowers in her black hair and on her pale kimono, two swallows flying out from her and lotus flowers behind, in pink, slate blue and white, edged in bright pink", crop: [0, 0, 1, 1], cutout: true, source: 'artist upload, 2026-12-11', original: true },
+  n55: { id: 'n55', file: 'collection/n55.webp', width: 1800, height: 1350, alt: "A purple poster of intricate Polynesian-style ornament: a carved face in a pink sun above a shield, the ground filled with swirling patterns", crop: [0.33, 0.165, 0.682, 0.815], source: 'artist upload, 2026-12-11', original: true },
+  n56: { id: 'n56', file: 'collection/n56.webp', width: 800, height: 960, alt: "Watercolour of a woman in profile, her eyes masked by a gold-chained red cloth, her head becoming a dark storm in which a sailing ship rides the waves, ink splattered across cream paper", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n57: { id: 'n57', file: 'collection/n57.webp', width: 640, height: 960, alt: "A marbled pour of navy, sky blue and white paint with cells of orange and red, lettered Volume #3, signed Niels Nielsen", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n58: { id: 'n58', file: 'collection/n58.webp', width: 1800, height: 1001, alt: "A pattern of white fox masks with red markings among red spider lilies, open black fans and blue waves, with tasselled cords, on a dark plum ground", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  n59: { id: 'n59', file: 'collection/n59.webp', width: 1344, height: 1800, alt: "A white whale carrying snowy mountains and clouds across a red sun, swimming through a woman's long hair that flows in bands of pink, orange, teal and cream over fine blue wave patterns; her face looks out at the foot", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
 } as const satisfies Record<string, CollectedWork>
 
 /** The artist's Arizona desert paintings, hung through the opening titles. Paintings, not footage. */

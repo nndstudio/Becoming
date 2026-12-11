@@ -605,7 +605,8 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['design'] },
   design: {
     id: 'design',
-    music: PULL,
+    // "Pull" is coming; until then one of his new songs (the artist, 2026-12-11: "use the new songs I've sent you for now").
+    music: PULL.status === 'ready' ? PULL : SEVILLA,
     works: DESIGN_ART,
     video: noFootage('Seven scenes designed in code (gl/sets/Design.ts): strings, pigment and grids; no employer or government design files.'),
     ambience: synth('None: the music carries the chapter.'),

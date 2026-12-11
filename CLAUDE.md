@@ -283,8 +283,9 @@ the best interactive sites of 2026. Since then:
   through, tokens settling into it; grid lines becoming strings, a waveform,
   ink; the convergence reconstructs Colorful Nirvana fragment by fragment out
   of the moving world (the world shader drawn again with `MASK`). Music:
-  Kazukii "Pull" is his direction, not supplied (`PULL`, missing), so the
-  programme carries on; "Kazukii" is not shown. NNdesign.co is in the Menu,
+  Kazukii "Pull" is his direction, coming (`PULL`, missing); until it is
+  supplied the chapter plays CloudNone's "Sevilla (Demo 01)" (the artist,
+  2026-12-11: "use the new songs I've sent you for now"); "Kazukii" is not shown. NNdesign.co is in the Menu,
   the gallery's closing links and the credits. Never add employer or
   government screens or files. The six case-study links were checked on
   NNdesign.co (2026-12-11; nndesign.co and its builder's hosts are on the
@@ -371,6 +372,15 @@ the best interactive sites of 2026. Since then:
   1.7 s so the mark is drawn whole. Credits on keepsake and journey images
   read "Artwork by Niels Nielsen, shown unaltered. Music credited to its
   artists." (guest songs are not his).
+- **His uploads of 2026-12-11 in the gallery** (n50–n59, `COLLECTION`,
+  each with a life recipe and acts): the crown of thorns in gold, the seal,
+  the airship, Breath in Life, the geisha (a cut-out), the Polynesian
+  poster (shown by `crop` without the wall it was photographed on), the
+  ship in the storm, Volume #3, the fox masks, the whale in her hair.
+  Wolves in sheep's clothing was already n33 (the same file). **Held:** a
+  pencil drawing of Jesus with the crown of thorns signed "J Barrera 2017"
+  (another artist's signature), until the artist says whose it is and that
+  it may be shown.
 - **I believe lingers** (the artist: "the words … disappear way to fast"):
   a wheel or swipe is held 4.5 s after its words arrive (`LINGER` in
   director/input.ts; keys and buttons always move), and the leaving words
@@ -405,8 +415,8 @@ the best interactive sites of 2026. Since then:
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;
   scripture in the King James Version as he quotes it; the handoff's last
-  reference was cut off at "Hebrews 13:" and reads Hebrews 13:8, the verse
-  he quotes: to confirm with him). `content/faith.ts` makes 94 beats: the
+  reference was cut off at "Hebrews 13:" and reads Hebrews 13:8, confirmed
+  by the artist, 2026-12-11). `content/faith.ts` makes 94 beats: the
   title, then per section a card (his number drawn in light, the name, his
   heading) and his passages; a passage ending in a citation is set as
   scripture, runs of short lines as a litany; paced by `faithTime`, slow,
@@ -430,7 +440,12 @@ the best interactive sites of 2026. Since then:
   grain), 'wash' (its colours bleeding over paper) or 'gold' (ink as gold
   lines on black, a light passing along them). Colour and light only:
   nothing displaced, faces and lettering keep their drawing. This replaces
-  the hang mode (works whole beside the words), which he rejected. INRI (approved by
+  the hang mode (works whole beside the words), which he rejected. His
+  uploads of 2026-12-11 stand at the scripture: his seal with the Star of
+  David (n51, treated) at 1 John 4:19, his crown of thorns in gold (n50,
+  treated; his file had a transparency checkerboard baked into its pixels,
+  set to black around the splatter) at Psalm 34:18, and his own full-size
+  gold crucifix (n22, replacing the web copy) at 2 Corinthians 12:9. INRI (approved by
   name) stands at Romans 5:8. The watercolour Jesus he sent was a photo of a
   screen; the web copy (n04) stays until the original file. Jesus is King
   gathers out of fragments for the declaration. "You Found Me" (Kazukii)
