@@ -264,11 +264,12 @@ the best interactive sites of 2026. Since then:
   creating / becoming". "Collapse" and "You Found Me" are his direction,
   not yet supplied; nothing stands in for them.
 - **No sea outside the shore** (the artist, 2026-12-10: "the ocean sounds
-  are bleeding into the other stories"): only Chapter II's worlds have a bed
-  of air (`ambienceKind`); everywhere else, the opening included, it is
-  'none' (the old gallery hush read as distant surf; the opening's desert
-  birds went too: "the first track is playing but also the ocean sounds and
-  birds"), and App follows the story at once, not only on rendered frames.
+  are bleeding into the other stories"): only "Somewhere by the ocean" has a
+  bed of air, its surf (`ambienceKind`; the other worlds' air read as desert
+  wind over the songs) and the desert opening its desert, over the Sedona
+  cold open only ("on desert scene is fine"); everywhere else it is 'none'
+  (the old gallery hush read as distant surf: "the first track is playing
+  but also the ocean sounds and birds"), and App follows the story at once, not only on rendered frames.
 - **Phones start every song** (the artist heard only the air on his phone):
   iOS lets an audio element start only from a tap, or once a tap has
   started it, and songs now change without one. The tap that turns sound on

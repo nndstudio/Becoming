@@ -9,6 +9,7 @@
 export type AmbienceKind = 'none' | 'gallery' | 'desert' | 'chapel' | 'bedroom' | 'shore' | 'stage' | 'dusk'
 
 const FADE = 2.2
+const FADE_OUT = 4
 
 interface Bed {
   out: GainNode
@@ -42,14 +43,16 @@ export class Ambience {
     const old = this.beds.get(this.current)
     if (old) {
       old.out.gain.cancelScheduledValues(now)
-      old.out.gain.setTargetAtTime(0, now, FADE / 3)
+      // Out slowly, so the air melts into the music (the artist, 2026-12-10:
+      // "make sure it fades out to the music for each section").
+      old.out.gain.setTargetAtTime(0, now, FADE_OUT / 3)
       const was = this.current
       window.setTimeout(() => {
         if (this.current !== was) {
           this.beds.get(was)?.stop()
           this.beds.delete(was)
         }
-      }, FADE * 2500)
+      }, FADE_OUT * 2500)
     }
     this.current = kind
     if (kind === 'none') return

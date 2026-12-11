@@ -27,7 +27,8 @@
  * browsers require). The Spotify embed is separate and is never analysed.
  */
 import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
-import { CHAPTER_II_STEPS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
+import { film } from '../film/film'
+import { CHAPTER_II_STEPS, ENVIRONMENTS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
 import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
 import { phrase } from './phrase'
@@ -919,7 +920,14 @@ class AudioEngine {
   /** The air of the world on screen. */
   ambienceKind(): AmbienceKind {
     const id = CHAPTERS[director.to]?.id
-    if (id === 'beginning') return (['chapel', 'bedroom', 'chapel', 'shore', 'stage', 'dusk'] as const)[CHAPTER_II_STEPS[director.beat]?.env ?? 0]
+    // The desert belongs to the desert opening alone (the artist, 2026-12-10:
+    // "on desert scene is fine"), over the Sedona cold open.
+    if (id === 'film') return film.seconds() < 5.6 ? 'desert' : 'none'
+    // Only the ocean world (real beach footage) keeps a bed: its surf. The
+    // other worlds' air read as desert wind over the songs (the artist,
+    // 2026-12-10: "the sound of the desert is still playing over the songs
+    // where the guitars are").
+    if (id === 'beginning' && ENVIRONMENTS[CHAPTER_II_STEPS[director.beat]?.env ?? 0]?.id === 'by-the-ocean') return 'shore'
     // Everywhere else, the opening included, no bed of air: a steady noise
     // read as the sea from the shore (the artist, 2026-12-10: "the ocean
     // sounds are bleeding into the other stories"; then, of the opening,
