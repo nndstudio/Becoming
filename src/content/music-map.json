@@ -190,5 +190,29 @@
     "offset": 0.299,
     "beatStrength": 0.389,
     "seconds": 233.05
+  },
+  "kazukii-time-we-lost.mp3": {
+    "head": 0.2,
+    "tail": 235.34,
+    "key": "A#",
+    "root": 10,
+    "mode": "minor",
+    "keyConfidence": 0.495,
+    "bpm": 133.4,
+    "offset": 0.029,
+    "beatStrength": 0.266,
+    "seconds": 240.02
+  },
+  "kazukii-collapse.mp3": {
+    "head": 1.2,
+    "tail": 207.66,
+    "key": "F",
+    "root": 5,
+    "mode": "major",
+    "keyConfidence": 0.811,
+    "bpm": 129.85,
+    "offset": 0.25,
+    "beatStrength": 0.343,
+    "seconds": 212.77
   }
 }

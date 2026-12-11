@@ -48,6 +48,8 @@ TRACKS = {
     'cloudnone-feel-something.mp3': None,
     'pigdan-our-future.mp3': 143,  # Beatport tag (Bedrock Records, 2026-12-04; A minor)
     'kazukii-want-me-to.mp3': None,  # Kazukii, 2026 (bandcamp tag); tempo measured
+    'kazukii-time-we-lost.mp3': None,  # Kazukii, 2017
+    'kazukii-collapse.mp3': None,  # Kazukii, 2026: his direction for Chapter V
 }
 
 

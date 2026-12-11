@@ -316,7 +316,7 @@ the best interactive sites of 2026. Since then:
   its marker pulses; click locks (readout: name and the chapter's own song,
   key, tempo, length from music-map.json); Enter or a second click goes in.
   Scroll, swipe and arrows turn the lock; 1–9 jump; Escape begins at the
-  Awakening. haunted plays under it (`NAV_MUSIC`, `audio.playSong`); the
+  Awakening. his Time We Lost plays under it (`NAV_MUSIC`, `audio.playSong`; the artist, 2026-12-11: "use collapse or time we lost for the main navigation music page"; haunted before); the
   film's gestures are held (`inputHold`). The site's top bar stays above it.
 - **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
   `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
@@ -483,8 +483,11 @@ the best interactive sites of 2026. Since then:
   the music per scene (`audio.setShade`), and adds a synthesised heartbeat
   (slowing to near silence in "the weight of being strong"), a low drone, a
   swell and hit on every card, and a rising chord for "I am still here /
-  creating / becoming". "Collapse" and "You Found Me" are his direction,
-  not yet supplied; nothing stands in for them.
+  creating / becoming". Collapse (his direction) opens it, supplied
+  2026-12-11; "You Found Me" is coming, nothing stands in for it.
+- **Want Me To, Time We Lost, Collapse** (his Kazukii songs, supplied
+  2026-12-11, credited to Niels Nielsen): in `TRACKS` by key; Time We Lost
+  is the navigation's music, Collapse opens The Breaking.
 - **The songs blend** (the artist, 2026-12-11: "make sure all of the songs
   blend together across the entire site"): every handover (song to song,
   and arriving in a chapter) is an equal-power crossfade with a bass swap
@@ -535,8 +538,8 @@ the fields", CloudNone "Bubbly" and "another night in bed alone" (manifest
 `GUEST`), credited to their own artists, never to Niels Nielsen. Placed by
 measurement (the artist: "decide which should flow well into the new
 story … add the rest on the other scenes and blend them"): Chapter V opens
-on Shattered Promise and keeps to the darkest, slowest four
-(`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
+on his Collapse (his direction, supplied 2026-12-11; Shattered Promise
+before) and keeps to it and the darkest, slowest four (`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
 bed alone; `TRACKS` runs mellow to driving with neighbours in related keys
 so each crossfade blends. **The gallery opens on Our Future** (Pig&Dan, "Our Future (Beat
 Free Mix)", Bedrock Records; the artist: "our future beat mix would be

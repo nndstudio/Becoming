@@ -442,6 +442,8 @@ const HAUNTED = KAZUKII({ file: 'kazukii-haunted.mp3', title: 'haunted', artist:
 const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.617, note: 'Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.' })
 const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
 const WANT_ME_TO = KAZUKII({ file: 'kazukii-want-me-to.mp3', title: 'Want Me To', artist: 'Niels Nielsen', dj: 'Kazukii', gain: 0.741, note: 'Supplied by the artist 2026-12-11 (2026), 3:53; A major, about 141 BPM. Measured −14.4 LUFS, peak −0.2 dBFS; −2.6 dB.' })
+const TIME_WE_LOST = KAZUKII({ file: 'kazukii-time-we-lost.mp3', title: 'Time We Lost', artist: 'Niels Nielsen', dj: 'Kazukii', gain: 0.507, note: 'Supplied by the artist 2026-12-11 (2017), 4:00; A♯ minor, about 133 BPM. Measured −11.1 LUFS, peak +0.4 dBFS; −5.9 dB. The navigation\'s music (the artist: "use collapse or time we lost for the main navigation music page").' })
+const COLLAPSE = KAZUKII({ file: 'kazukii-collapse.mp3', title: 'Collapse', artist: 'Niels Nielsen', dj: 'Kazukii', gain: 0.462, note: 'Supplied by the artist 2026-12-11 (2026), 3:33; F major, about 130 BPM. Measured −10.3 LUFS, peak +1.4 dBFS (as released); −6.7 dB. His direction for Chapter V: it opens The Breaking.' })
 /**
  * Tracks by other artists (the artist supplied them, 2026-12-10, and
  * confirmed permission to stream them on the site). Credited to their own
@@ -477,9 +479,9 @@ const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'anoth
  * weak pulse, opening on Shattered Promise.
  */
 /** The navigator after the opening (the artist, 2026-12-11: "Haunted for the music"). */
-export const NAV_MUSIC = HAUNTED
-// In key order (Am → Dm → B♭m → G → Am), 2026-12-11.
-export const BREAKING_MUSIC = [SHATTERED_PROMISE, HAUNTED, THROUGH_THE_FIELDS, I_TRIED]
+export const NAV_MUSIC = TIME_WE_LOST
+// Collapse first (his direction), then in key order: F → Dm (its relative) → Am → G → B♭m, 2026-12-11.
+export const BREAKING_MUSIC = [COLLAPSE, HAUNTED, SHATTERED_PROMISE, I_TRIED, THROUGH_THE_FIELDS]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -511,10 +513,10 @@ const INDIE_GROOVES: MusicSlot = {
 // Ordered by key (the artist, 2026-12-11: "make sure all of the songs blend
 // together"), each song beside one in the same key, its relative or a fifth
 // away (Camelot wheel, from music-map.json): C 8B → G 9B → C 8B → Am 8A → Dm 7A
-// → Am → Am → F 7B → B♭ 6B → A♭ 4B → Fm 4A → B♭m 3A → B♭m → B♭m, then A 11B →
+// → Am → Am → F 7B → F 7B (Collapse) → B♭ 6B → A♭ 4B → Fm 4A → B♭m 3A → B♭m → B♭m (Time We Lost) → B♭m, then A 11B →
 // A → round to C. The three leaps that remain (B♭→A♭, B♭m→A, A→C) are
 // bridged by the bass swap (audio/engine.ts).
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, RESTLESS, SHATTERED_PROMISE, HAUNTED, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, JUST_A_MEMORY, SEVILLA, CALM_ROADS, FEEL_SOMETHING, DRIFTING, THROUGH_THE_FIELDS, ANOTHER_NIGHT, WANT_ME_TO]
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, RESTLESS, SHATTERED_PROMISE, HAUNTED, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, COLLAPSE, JUST_A_MEMORY, SEVILLA, CALM_ROADS, FEEL_SOMETHING, DRIFTING, TIME_WE_LOST, THROUGH_THE_FIELDS, ANOTHER_NIGHT, WANT_ME_TO]
 /**
  * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
  * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:
@@ -618,8 +620,8 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   believe: { id: 'believe', music: OUR_FUTURE, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
   breaking: {
     id: 'breaking',
-    // Chapter V's music: the mellow songs by measurement (BREAKING_MUSIC); Collapse and You Found Me remain the artist's direction.
-    music: { ...SHATTERED_PROMISE, note: 'Chapter V opens on Shattered Promise and keeps to the mellow songs (BREAKING_MUSIC). Collapse and You Found Me (Kazukii) remain the artist’s direction, not yet supplied. ' + SHATTERED_PROMISE.note },
+    // Chapter V's music: Collapse, his direction (supplied 2026-12-11), then the mellow songs (BREAKING_MUSIC).
+    music: { ...COLLAPSE, note: 'Chapter V opens on Collapse (his direction, supplied 2026-12-11) and keeps to the mellow songs (BREAKING_MUSIC). You Found Me (Kazukii) remains the artist’s direction, not yet supplied. ' + COLLAPSE.note },
     works: BREAKING_ART,
     video: noFootage('Eight scenes designed in code (gl/sets/Breaking.ts): symbolic, never documentary.'),
     ambience: synth('Sparse: the music steps back in the treatment and the quiet presence, and holds a silence before the light.'),
