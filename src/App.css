@@ -971,6 +971,246 @@
   margin: 0 0 1.6em;
 }
 
+/* ---------- IV I believe: eleven scenes ---------------------------------
+   (the artist's handoff, 2026-12-11). The words stand on the dark side of
+   the frame (the left on wide screens, the foot on tall ones); his faith
+   works and the world of light are on the stage (gl/scenes/Faith.tsx).
+   Each section opens on its card: a monumental number drawn in light, its
+   name, his heading. Scripture is set apart in gold. */
+
+.is-gl .fth-head,
+.is-gl .fth,
+.is-gl .fth > *,
+.is-gl .ch-believe [data-movement] {
+  visibility: hidden;
+  transition: visibility 0s linear 1.9s;
+}
+.is-gl .chapter.is-on .fth-head.is-current,
+.is-gl .chapter.is-on .fth.is-current,
+.is-gl .chapter.is-on .fth.is-current > .is-current {
+  visibility: visible;
+  transition: none;
+}
+.ch-believe {
+  --fth-left: 6.2vw;
+  --fth-width: min(700px, 42vw);
+  --fth-gold: #f2d58a;
+}
+.is-gl .fth {
+  position: absolute;
+  inset: 0;
+}
+.is-gl .fth > * {
+  position: absolute;
+  margin: 0;
+  left: var(--fth-left);
+  width: var(--fth-width);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.is-gl .fth-head {
+  left: var(--fth-left);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--fth-width);
+}
+.fth-head,
+.fth-card,
+.fth-passage {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 18px rgba(0, 0, 0, 0.6), 0 10px 60px rgba(0, 0, 0, 0.75);
+}
+.fth-head h2 {
+  font-family: var(--f-story);
+  font-optical-sizing: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(58px, 8vw, 156px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  margin: 14px 0 22px;
+  white-space: nowrap;
+  color: var(--fth-gold);
+  text-shadow: 0 0 40px rgba(242, 169, 59, 0.35), 0 4px 30px rgba(0, 0, 0, 0.7);
+}
+.fth-subtitle {
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin: 0 0 26px;
+}
+.fth-intro {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(20px, 1.7vw, 30px);
+  line-height: 1.32;
+  margin: 0 0 26px;
+  max-width: 26ch;
+}
+.fth-note {
+  font-size: var(--t-label);
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+  margin: 0;
+}
+
+/* The card: the number drawn in light, the name, his heading. */
+.fth-number {
+  margin: 0 0 4px;
+  font-family: var(--f-story);
+  font-optical-sizing: none;
+  font-weight: 700;
+  font-size: clamp(110px, 13vw, 240px);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fth-gold);
+  text-shadow: 0 0 34px rgba(242, 169, 59, 0.45);
+}
+.fth-title {
+  margin: 0 0 18px;
+  font-family: var(--f-ui);
+  font-weight: 700;
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--fth-gold);
+}
+.fth-heading {
+  margin: 0;
+  font-family: var(--f-story);
+  font-optical-sizing: none;
+  font-weight: 600;
+  font-style: italic;
+  font-size: clamp(36px, 4vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+/* The passages: one at a time, unhurried. */
+.fth-passage p {
+  margin: 0 0 0.9em;
+  font-family: var(--f-ui);
+  font-weight: 500;
+  font-size: clamp(20px, 1.6vw, 28px);
+  line-height: 1.5;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.fth-passage p:last-child {
+  margin-bottom: 0;
+}
+.fth-passage p.is-statement {
+  font-family: var(--f-story);
+  font-size: clamp(26px, 2.5vw, 46px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+/* Short lines in a row (Prayers for healing. … My faith.): each its own line, large. */
+.fth-passage.is-litany p {
+  margin: 0 0 0.12em;
+  font-family: var(--f-story);
+  font-weight: 700;
+  font-size: clamp(34px, 3.8vw, 72px);
+  line-height: 1.06;
+}
+/* The declaration's close: Jesus Christ. My Savior. My hope. My foundation. My faith. */
+.fth-11 .fth-passage.is-litany p {
+  color: var(--fth-gold);
+  font-size: clamp(40px, 5vw, 96px);
+  text-shadow: 0 0 40px rgba(242, 169, 59, 0.4), 0 4px 30px rgba(0, 0, 0, 0.7);
+}
+.fth-11 .fth-passage.is-litany p:first-child {
+  color: #fff6dd;
+}
+
+/* Scripture (King James Version, as he quotes it): set apart, in gold, on a hairline of light. */
+.fth-scripture {
+  padding-left: 26px;
+  border-left: 1px solid var(--fth-gold);
+  box-shadow: -8px 0 24px -16px var(--fth-gold);
+}
+.fth-scripture p {
+  margin: 0 0 0.5em;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(24px, 2.3vw, 42px);
+  line-height: 1.24;
+  color: #fff3d6;
+  text-shadow: 0 0 30px rgba(242, 169, 59, 0.3), 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+.fth-scripture cite {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--f-ui);
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--t-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fth-gold);
+}
+
+@media (max-aspect-ratio: 85/100) {
+  .ch-believe {
+    --fth-left: 7vw;
+    --fth-width: 86vw;
+  }
+  .is-gl .fth-head,
+  .is-gl .fth > * {
+    top: auto;
+    bottom: 13vh;
+    transform: none;
+  }
+  .fth-head h2 {
+    font-size: clamp(48px, 15vw, 92px);
+  }
+  .fth-number {
+    font-size: clamp(90px, 28vw, 150px);
+  }
+  .fth-heading {
+    font-size: clamp(30px, 8.6vw, 46px);
+  }
+  .fth-passage p {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.42;
+    margin-bottom: 0.7em;
+  }
+  .fth-passage p.is-statement {
+    font-size: clamp(21px, 5.8vw, 30px);
+  }
+  .fth-passage.is-litany p {
+    font-size: clamp(28px, 8.6vw, 44px);
+  }
+  .fth-11 .fth-passage.is-litany p {
+    font-size: clamp(34px, 10.5vw, 56px);
+  }
+  .fth-scripture {
+    padding-left: 18px;
+  }
+  .fth-scripture p {
+    font-size: clamp(21px, 5.8vw, 28px);
+  }
+}
+
+/* The editorial edition: every section in order, the whole text, each with its work. */
+.is-editorial .ch-believe .fth {
+  margin: 0 0 12vh;
+}
+.is-editorial .fth-card {
+  margin: 0 0 4vh;
+}
+.is-editorial .fth-passage {
+  max-width: 40ch;
+  margin: 0 0 1.6em;
+}
+.is-editorial .fth .art img {
+  max-width: min(520px, 100%);
+  height: auto;
+}
+
 /* ---------- III Beyond the Interface: his life in design ----------------
    Seven scenes (content/design.ts). The words stand on the quiet side (the
    left on wide screens, the foot on tall ones); the exhibits take the stage.

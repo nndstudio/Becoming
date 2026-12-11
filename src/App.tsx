@@ -10,6 +10,8 @@ import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { breakingSound } from './audio/breaking'
+import { FaithChapter } from './FaithChapter'
+import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER } from './content/breaking'
 import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
@@ -244,7 +246,7 @@ function useAudioState() {
 function ChapterReel({ still }: { still: boolean }) {
   const d = useDirector()
   const c = CHAPTERS[d.to]
-  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : 1
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : d.to === CHAPTER_INDEX.believe ? (d.beat + 1) / FAITH_STEPS.length : 1
   const progress = (d.to + sub) / CHAPTERS.length
   return (
     <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
@@ -612,6 +614,9 @@ function App() {
   /** Chapter V: which beat and scene is in view. */
   const breakingBeat = d.to === CHAPTER_INDEX.breaking ? d.beat : 0
   const brk = BREAKING_STEPS[breakingBeat]
+  /** Chapter IV, I believe: which beat and scene is in view. */
+  const faithBeat = d.to === CHAPTER_INDEX.believe ? d.beat : 0
+  const fth = FAITH_STEPS[faithBeat]
   const opening = useOpeningMovement(gl && d.to === 0)
   useLayoutEffect(() => setHost(root.current), [])
 
@@ -714,6 +719,14 @@ function App() {
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
+  // I believe reads itself the same way, slowly; its last beat stays.
+  useEffect(() => {
+    if (!gl || d.to !== CHAPTER_INDEX.believe || d.busy || d.paused) return
+    if (d.beat >= FAITH_STEPS.length - 1) return
+    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.believe && setBeat(director.beat + 1), faithTime(FAITH_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
+
   // Beyond the Interface reads itself the same way; the design system, the
   // directory and the gateway wait for the visitor (designTime null).
   useEffect(() => {
@@ -800,7 +813,9 @@ function App() {
       ? 'color'
       : d.to === CHAPTER_INDEX.breaking
         ? artOf(brk)
-        : WORKS.some((w) => CHAPTER_INDEX[w.chapter] === d.to)
+        : d.to === CHAPTER_INDEX.believe
+          ? faithArtOf(fth)
+          : WORKS.some((w) => CHAPTER_INDEX[w.chapter] === d.to)
           ? `${d.to}-${d.beat >= 1 ? 1 : 0}`
           : null
   // The guide takes the colour of the story on screen (content/tone.ts).
@@ -810,7 +825,9 @@ function App() {
       ? WORLD_TONE[env]
       : d.to === CHAPTER_INDEX.breaking
         ? toneOf(artOf(brk))
-        : d.to === CHAPTER_INDEX.awakening
+        : d.to === CHAPTER_INDEX.believe
+          ? (toneOf(faithArtOf(fth)) ?? '#f2a93b')
+          : d.to === CHAPTER_INDEX.awakening
           ? toneOf('color')
           : storyWork
             ? toneOf(SECOND[storyWork.chapter] && d.beat >= 1 ? SECOND[storyWork.chapter]!.art : storyWork.art)
@@ -928,7 +945,7 @@ function App() {
           atFilm={d.to === 0}
           motion={motion}
           soundOn={sound.enabled && !sound.blocked}
-          place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : undefined}
+          place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : d.to === CHAPTER_INDEX.believe && fth.kind !== 'title' ? CHAPTER_IV.sections[fth.scene - 1].title : undefined}
           openNav={() => setNavOpen(true)}
         />
       )}
@@ -1079,6 +1096,10 @@ function App() {
           <Fragment key={w.chapter}>
           {/* Chapter III's design chapter, Beyond the Interface, before I believe (content/design.ts) */}
           {w.chapter === 'believe' && <DesignChapter section={sectionProps(CHAPTER_INDEX.design)} gl={gl} beat={designBeat} />}
+          {/* Chapter IV, I believe: his handoff, eleven scenes (content/faith.ts, FaithChapter.tsx) */}
+          {w.chapter === 'believe' ? (
+            <FaithChapter section={sectionProps(i)} gl={gl} beat={faithBeat} />
+          ) : (
           <section {...sectionProps(i)} data-rect={w.chapter} data-story={beat}>
             <figure className="art editorial-only">
               <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
@@ -1141,6 +1162,7 @@ function App() {
               </div>
             )}
           </section>
+          )}
           </Fragment>
         )
       })}

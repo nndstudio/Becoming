@@ -403,6 +403,29 @@ the best interactive sites of 2026. Since then:
   Reduced motion: still, drawn whole. The guide's colour follows the story
   (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
   light).
+- **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
+  I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
+  `content/chapter-04.json` (eleven sections, every line once, in order;
+  scripture in the King James Version as he quotes it; the handoff's last
+  reference was cut off at "Hebrews 13:" and reads Hebrews 13:8, the verse
+  he quotes: to confirm with him). `content/faith.ts` makes 94 beats: the
+  title, then per section a card (his number drawn in light, the name, his
+  heading) and his passages; a passage ending in a citation is set as
+  scripture, runs of short lines as a litany; paced by `faithTime`, slow,
+  with the I believe wheel hold (`LINGER`). `FaithChapter.tsx` is the
+  document (replaces the Phase 01 story layout for this chapter; the WORKS
+  copy is kept, unrendered). The stage (`gl/scenes/Faith.tsx`, sharing
+  `scenes/told.tsx` with The Breaking): the title and every card stand in a
+  world of light designed in code (`gl/sets/Faith.ts`: a column of light,
+  six strings, a cross of light, falling light, a blue silent night, wings,
+  a beating heart, rising embers, pigment into light, an endless dawn,
+  unbroken rings, a sunrise), then one of his faith works covers the frame
+  under the words, alive; his works of Jesus throughout (the artist: "you
+  can also use the jesus artwork as well"). His small web copies (The
+  Descent, the watercolour Jesus, The Resurrection) hang whole in the
+  light, never above their own size (`FOCUS` zoom 0). Jesus is King
+  gathers out of fragments for the declaration. "You Found Me" (Kazukii)
+  is his direction, not supplied; the programme plays on.
 - **Chapter III in black and gold** (the artist, 2026-12-11: "black
   background with gold fine lines … very very bold"): every scene of the
   design world (`gl/sets/Design.ts`) is black ground with its forms drawn as
@@ -533,7 +556,8 @@ src/
     Depth.tsx              Foreground bokeh + mid dust for gallery chapters;
                            parallax with the camera, never over a work's rect
     scenes/*.tsx           Film, Awakening, Prologue, Beginning, Create, Listen,
-                           Explore, Believe, Becoming — each its own THREE.Scene
+                           Explore, Believe, Becoming — each its own THREE.Scene (Faith and
+                           Breaking share scenes/told.tsx)
                            and camera, its own composition and interaction
     shaders/               life.frag (every living work; recipes in
                            content/life.ts, shared clock in kit LIFE_U), wall.frag (palette room, window, horizon, shaft, spot,

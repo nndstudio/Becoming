@@ -10,6 +10,7 @@
 
 import chapterII from './chapter-02.json'
 import { BREAKING_STEPS } from './breaking'
+import { FAITH_STEPS } from './faith'
 import { DESIGN_STEPS } from './design'
 import { ARIZONA, COLLECTION } from './collection'
 
@@ -218,8 +219,9 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'believe',
     nav: 'I believe',
     palette: { bg: '#0c0705', wallTop: '#2a1a10', wallBottom: '#0c0705', ink: '#f4db9e', accent: '#f2a93b' },
-    interaction: 'Stay a while',
-    beats: 2, // Jesus is King, then the lion
+    interaction: 'Scroll for the next passage',
+    // IV (the artist's handoff, 2026-12-11): eleven scenes, his complete text in passages (content/faith.ts).
+    beats: FAITH_STEPS.length,
   },
   {
     id: 'breaking',
