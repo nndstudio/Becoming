@@ -75,6 +75,9 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
     if (!touching) return
     touching = false
     if (inputHold.on) return
+    // A panel that scrolls on its own (the design system) keeps its swipes.
+    const own = (e.target as Element | null)?.closest?.('[data-own-scroll]')
+    if (own && own.scrollHeight > own.clientHeight + 2) return
     if (glideOwns()) return // the gallery's own drag (glide.ts)
     const t = e.changedTouches[0]
     const dy = touchY - t.clientY

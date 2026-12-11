@@ -183,7 +183,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     id: 'beginning',
     nav: 'The Beginning',
-    palette: { bg: '#cbb795', wallTop: '#f1e5cc', wallBottom: '#cdb48d', ink: '#2b2016', accent: '#b0532a' },
+    palette: { bg: '#cbb795', wallTop: '#f1e5cc', wallBottom: '#cdb48d', ink: '#2b2016', accent: '#9a4521' }, // accent deepened from #b0532a to 3.3:1 on its ground (WCAG 1.4.11)
     interaction: 'Scroll for the next passage',
     beats: 26, // six environments, the complete text in passages (content/manifest.ts CHAPTER_II_STEPS)
   },

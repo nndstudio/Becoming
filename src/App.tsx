@@ -1168,7 +1168,7 @@ function App() {
               Return to the beginning ↑
             </a>
             <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
-              His design work, NNdesign.co ↗
+              His design work, NNdesign.co ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>

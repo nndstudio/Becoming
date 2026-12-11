@@ -319,6 +319,20 @@ the best interactive sites of 2026. Since then:
   Scroll, swipe and arrows turn the lock; 1–9 jump; Escape begins at the
   Awakening. haunted plays under it (`NAV_MUSIC`, `audio.playSong`); the
   film's gestures are held (`inputHold`). The site's top bar stays above it.
+- **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
+  `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
+  states … accessibility / wcag / AA / AAA … show that the site passes … as
+  proof"): Foundations (pick a token: contrast on ink and paper), Components
+  (click or focus any part: role, name, size against 24/44 px, text
+  contrast, measured from the live element), States (a component held in
+  each state; focus ring contrast and width), Responsive (a page reflowing
+  in a frame from 320 to 1280 px), Accessibility (an audit of the page run
+  live in the visitor's browser: 1.1.1, 1.3.1, 1.4.3, 1.4.6, 1.4.11,
+  1.4.10, 2.1.1, 2.4.2, 3.1.1, 2.4.4, 3.2.5, 4.1.2, 2.5.8, 2.5.5; what a
+  browser cannot measure is listed apart as reviewed, never counted). Claim
+  only what it measures. Fixes it found: The Beginning's accent #b0532a →
+  #9a4521 (3.3:1), the gallery's NNdesign link announces its new tab, the
+  frame's controls have 44 px hit areas.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub
