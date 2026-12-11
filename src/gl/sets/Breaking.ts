@@ -6,8 +6,10 @@
  * through an organic ink edge. Every environment moves on its own clock,
  * independent of scrolling; reduced motion holds it still.
  *
- *   0 The life before        open desert sky, cloud, light travelling over
- *                            the mesas; as the passages go on it slows and cools
+ *   0 The life before        nightfall over the desert: a storm moving in, the
+ *                            last ember on the horizon, the mesas black against
+ *                            it, light swelling softly in the cloud; it slows and
+ *                            darkens as the passages go on
  *   1 The treatment          a quiet, cold room: overhead light, a translucent
  *                            line with liquid moving through it, reflections;
  *                            at the end the line becomes fine branching threads
@@ -63,23 +65,30 @@ vec3 world(float id, vec2 uv, vec2 q, float t, float at) {
   vec3 c = vec3(0.0);
   float sky = uv.y;
   if (id < 0.5) {
-    // 0 — the life before: open sky, cloud, light over the mesas; slows and cools as it goes.
-    float pace = mix(1.0, 0.2, at);
-    vec3 top = mix(vec3(0.33, 0.55, 0.78), vec3(0.22, 0.29, 0.38), at);
-    vec3 low = mix(vec3(0.98, 0.78, 0.55), vec3(0.55, 0.55, 0.6), at);
-    c = mix(low, top, smoothstep(0.2, 0.95, sky));
-    float cl = fbm(vec2(q.x * 1.4 - t * 0.012 * pace, q.y * 3.0) + 3.0);
-    c = mix(c, vec3(1.0, 0.96, 0.9) * mix(1.0, 0.7, at), smoothstep(0.5, 0.78, cl) * smoothstep(0.35, 0.8, sky) * 0.8);
-    vec2 sun = vec2(-0.35 * uAspect + 0.15 * sin(t * 0.01), 0.62);
-    c += vec3(1.0, 0.8, 0.5) * 0.35 * exp(-length(q - (sun - vec2(0.0, 0.5))) * 3.0) * (1.0 - at * 0.8);
+    // 0 — the life before, as it ends (the artist, 2026-12-11: "dark / black with some imagery
+    // behind it that reflects the emotion"): nightfall over the desert, a storm moving in, the
+    // last ember of the day on the horizon, the mesas black against it, and light swelling
+    // softly inside the cloud far away (slow swells, never a flash). Slows and darkens as it goes.
+    float pace = mix(1.0, 0.35, at);
+    c = mix(vec3(0.035, 0.018, 0.016), vec3(0.004, 0.004, 0.007), smoothstep(0.1, 0.6, sky));
+    c += vec3(0.6, 0.15, 0.05) * exp(-abs(sky - 0.2) * 34.0) * (0.36 - at * 0.24);
+    float cl = fbm(vec2(q.x * 1.1 - t * 0.011 * pace, q.y * 2.2 + t * 0.003) + 3.0);
+    float body = smoothstep(0.4, 0.74, cl) * smoothstep(0.24, 0.66, sky);
+    c = mix(c, vec3(0.018, 0.018, 0.024), body * 0.92);
+    // Cloud edges catch the ember from below.
+    float edge = smoothstep(0.52, 0.6, cl) * (1.0 - smoothstep(0.6, 0.72, cl));
+    c += vec3(0.42, 0.12, 0.05) * edge * smoothstep(0.5, 0.24, sky) * 0.16 * (1.0 - at * 0.6);
+    float swell = pow(max(0.0, sin(t * 0.19) * sin(t * 0.11 + 1.7)), 6.0);
+    vec2 lp = vec2(0.45 * uAspect * sin(floor(t * 0.19 / 3.14159) * 2.4), 0.14);
+    c += vec3(0.42, 0.48, 0.62) * 0.2 * swell * exp(-length((q - lp) * vec2(0.8, 1.6)) * 2.5) * (0.3 + body);
     for (int k = 0; k < 3; k++) {
       float fk = float(k);
-      float x = q.x + t * 0.006 * pace * (fk + 1.0) + fk * 3.7;
+      float x = q.x + t * 0.004 * pace * (fk + 1.0) + fk * 3.7;
       float hgt = mesas(x * (1.0 + fk * 0.6), fk * 7.0) * (1.0 - fk * 0.25);
-      vec3 rock = mix(vec3(0.55, 0.22, 0.12), vec3(0.42, 0.3, 0.42), fk / 2.0);
-      rock = mix(rock, vec3(0.2, 0.22, 0.28), at * 0.7);
-      float light = 0.75 + 0.35 * sin(x * 3.0 - t * 0.05 * pace);
-      c = mix(c, rock * light, smoothstep(0.004, 0.0, sky - hgt * (0.9 - fk * 0.1)));
+      vec3 rock = vec3(0.01, 0.009, 0.011) + vec3(0.05, 0.016, 0.008) * (1.0 - fk / 2.0) * (1.0 - at * 0.7);
+      float rim = smoothstep(0.012, 0.0, abs(sky - hgt * (0.9 - fk * 0.1))) * (1.0 - fk * 0.4);
+      c = mix(c, rock, smoothstep(0.004, 0.0, sky - hgt * (0.9 - fk * 0.1)));
+      c += vec3(0.5, 0.16, 0.06) * rim * 0.12 * (1.0 - at * 0.6);
     }
   } else if (id < 1.5) {
     // 1 — the treatment: a quiet cold room, an overhead light, a translucent line with liquid moving through it.

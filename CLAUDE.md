@@ -368,6 +368,15 @@ the best interactive sites of 2026. Since then:
   a wheel or swipe is held 4.5 s after its words arrive (`LINGER` in
   director/input.ts; keys and buttons always move), and the leaving words
   fade upward over 1.4 s, visible until they have gone.
+- **The Breaking opens in the dark** (the artist, 2026-12-11: "it needs to
+  be dark / black with some imagery behind it that reflects the emotion.
+  Using light colors for that beginning section isn't good"): scene 0's world
+  (`gl/sets/Breaking.ts`) is nightfall over the desert, a storm moving in,
+  the last ember on the horizon, black mesas, light swelling softly in the
+  cloud (never a flash); his bright road painting (n41) stands under a dusk
+  over the whole frame (`DUSK` in scenes/Breaking.tsx; the work unaltered
+  beneath). The navigation and the design chapter's styling stay as they are
+  (the artist: "I love that").
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub

@@ -44,6 +44,8 @@ const FOCUS: Partial<Record<ArtworkId, [x: number, y: number, zoom: number, shad
   n43: [0.5, 0.38, 1.1, 1],
   n38: [0.5, 0.42, 1, 1.2],
 }
+/** Works that stand in a dusk over the whole frame (0..1). */
+const DUSK: Partial<Record<ArtworkId, number>> = { n41: 0.86 }
 const BLANK = (() => {
   const t = new THREE.DataTexture(new Uint8Array([5, 5, 6, 255]), 1, 1)
   t.needsUpdate = true
@@ -63,7 +65,7 @@ export function Breaking({ index, camera, reduced }: SceneProps) {
       group.add(m.group)
       return m
     })
-    const shadeU = { uPortrait: { value: 0 }, uAmount: { value: 0 }, uReach: { value: 0.6 } }
+    const shadeU = { uPortrait: { value: 0 }, uAmount: { value: 0 }, uReach: { value: 0.6 }, uDusk: { value: 0 } }
     const shade = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.ShaderMaterial({
@@ -72,10 +74,13 @@ export function Breaking({ index, camera, reduced }: SceneProps) {
         depthTest: false,
         depthWrite: false,
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform float uPortrait, uAmount, uReach; varying vec2 vUv;
+        fragmentShader: `uniform float uPortrait, uAmount, uReach, uDusk; varying vec2 vUv;
 void main(){
   float side = mix(1.0 - smoothstep(0.0, uReach, vUv.x), 1.0 - smoothstep(0.0, uReach, vUv.y), uPortrait);
   float a = min(0.94, (0.8 * side * side * (3.0 - 2.0 * side) + 0.12) * uAmount);
+  // Dusk: the whole frame in shadow, deepest at the edges (the opening scene).
+  float vig = smoothstep(0.25, 0.85, length(vUv - 0.5) * 1.4);
+  a = max(a, min(0.9, uDusk * (0.62 + 0.35 * vig)));
   gl_FragColor = vec4(0.02, 0.02, 0.024, a);
 }`,
       }),
@@ -234,7 +239,12 @@ void main(){
     const bright = (FOCUS[st.shown!]?.[3] ?? 1) > 1.4
     set.shadeU.uReach.value = damp(set.shadeU.uReach.value, bright ? (f.portrait ? 0.98 : 0.82) : 0.6, 2, dt)
     set.shadeU.uAmount.value = damp(set.shadeU.uAmount.value, full && step.kind !== 'title' ? (FOCUS[st.shown!]?.[3] ?? 1) : 0, 1.2, dt)
-    set.shade.visible = set.shadeU.uAmount.value > 0.002
+    // The opening scene's bright work (the road under a summer sky) stands in
+    // the dark of the storm (the artist, 2026-12-11: "dark / black … Using
+    // light colors for that beginning section isn't good"): a dusk over the
+    // whole frame, the work itself unaltered beneath it.
+    set.shadeU.uDusk.value = damp(set.shadeU.uDusk.value, full && st.shown && DUSK[st.shown] ? DUSK[st.shown]! : 0, 1.2, dt)
+    set.shade.visible = set.shadeU.uAmount.value > 0.002 || set.shadeU.uDusk.value > 0.002
     if (import.meta.env.DEV) (window as unknown as { __breaking: typeof set }).__breaking = set
   })
 
