@@ -65,7 +65,7 @@ const PARALLAX: [string, number][] = [
 export function startEditorial(root: HTMLElement, motion: boolean): () => void {
   const off: (() => void)[] = []
 
-  // Spreads: wrap each scene's sticky panel (its card and its works) so it can stay while the passages pass.
+  // Spreads: each scene's works (or its number) fill the screen behind it, held while its words pass over them.
   for (const a of root.querySelectorAll<HTMLElement>('.env, .fth, .brk')) {
     if (a.querySelector(':scope > .ed-panel')) continue
     const panel = document.createElement('div')
@@ -87,39 +87,49 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
       panel.append(art)
       a.dataset.edArt = String(figs.length)
     }
-    const head = a.querySelector<HTMLElement>(':scope > header')
-    if (head) {
-      const card = head.cloneNode(true) as HTMLElement
-      card.classList.add('ed-panel-card')
-      card.removeAttribute('data-movement')
-      card.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'))
-      card.setAttribute('aria-hidden', 'true')
-      head.classList.add('ed-sr')
-      panel.append(card)
-    }
+    // The scene's own header stays where it is: its first screen, over the work.
     a.prepend(panel)
     a.dataset.edSpread = ''
     off.push(() => {
       panel.remove()
       figs.forEach((f) => (f.hidden = false))
-      head?.classList.remove('ed-sr')
       delete a.dataset.edSpread
       delete a.dataset.edArt
     })
   }
 
-  // Chapter II's worlds have no works: their number stands in the panel.
-  root.querySelectorAll<HTMLElement>('.env .ed-panel-card').forEach((c, k) => {
+  // Chapter II's worlds have no works: their number fills the stage, outlined, in the world's light.
+  root.querySelectorAll<HTMLElement>('.env > .ed-panel').forEach((p, k) => {
     const n = document.createElement('span')
-    n.className = 'env-num'
+    n.className = 'ed-panel-num'
+    n.setAttribute('aria-hidden', 'true')
     n.textContent = String(k + 1).padStart(2, '0')
-    c.prepend(n)
+    p.append(n)
   })
+
+  // The passages use the whole page: statements and scripture across the middle, the rest from one side, then the other.
+  const placed: HTMLElement[] = []
+  for (const a of root.querySelectorAll<HTMLElement>('.env, .fth, .brk, .dz')) {
+    let side = 0
+    for (const c of a.querySelectorAll<HTMLElement>(':scope > .passage, :scope > .fth-passage, :scope > .brk-passage, :scope > .dz-passage')) {
+      const centre = c.matches('.env-line, .fth-scripture, .is-alone') || (c.textContent || '').trim().length < 90
+      c.dataset.edAt = centre ? 'c' : side++ % 2 ? 'r' : 'l'
+      placed.push(c)
+    }
+  }
+  off.push(() => placed.forEach((c) => delete c.dataset.edAt))
 
   // A spread with several works shows the one its passages have reached (with reduced motion too: it changes, it does not move).
   const multi = [...root.querySelectorAll<HTMLElement>('[data-ed-art]')].filter((a) => Number(a.dataset.edArt) > 1)
+  const spreads = [...root.querySelectorAll<HTMLElement>('[data-ed-spread]')]
   const pick = () => {
     const vh = innerHeight
+    // The work stands bright under the scene's title, and steps back as the passages come over it.
+    for (const a of spreads) {
+      const r = a.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > vh) continue
+      a.style.setProperty('--ed-dim', Math.max(0, Math.min(1, -r.top / (vh * 0.55))).toFixed(3))
+    }
     for (const a of multi) {
       const r = a.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh) continue
@@ -133,6 +143,7 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     let t = 0
     const ask = () => (t ||= requestAnimationFrame(() => ((t = 0), pick())))
     addEventListener('scroll', ask, { passive: true })
+    ask()
     off.push(() => (removeEventListener('scroll', ask), cancelAnimationFrame(t)))
     return () => off.forEach((f) => f())
   }

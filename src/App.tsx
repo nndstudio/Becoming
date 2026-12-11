@@ -784,10 +784,33 @@ function App() {
   useChapterText(root, gl, motion)
   useFilmTitles(root, gl, ready && entered)
 
+  // Either way, the visitor arrives at the chapter they were in.
   const toggleEdition = () => {
     if (!caps.webgl) return
+    if (gl) readAt.current = d.to
     setMode((m) => (m === 'gl' ? 'editorial' : 'gl'))
     setNotice(undefined)
+  }
+
+  // From the editorial edition back to the exhibition, at the chapter being read (the artist, 2026-12-11: "make it easy … to switch back").
+  const forcedOff = /[?&]gl=(off|0)\b/.test(location.search)
+  const toExhibition = () => {
+    const mid = innerHeight / 2
+    const at = [...document.querySelectorAll<HTMLElement>('section.chapter')].findIndex((c) => {
+      const r = c.getBoundingClientRect()
+      return r.top <= mid && r.bottom > mid
+    })
+    if (!caps.webgl) {
+      location.href = location.pathname + (at > 0 ? `#${CHAPTERS[at].id}` : '')
+      return
+    }
+    setMode('gl')
+    setNotice(undefined)
+    scrollTo(0, 0)
+    if (at > 0) {
+      history.replaceState(null, '', `#${CHAPTERS[at].id}`)
+      go(at, { instant: true })
+    }
   }
 
   const visible = (i: number) => !gl || i === d.to || (d.busy && i === d.from)
@@ -836,6 +859,15 @@ function App() {
             ? toneOf(SECOND[storyWork.chapter] && d.beat >= 1 ? SECOND[storyWork.chapter]!.art : storyWork.art)
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
+
+  const readAt = useRef<number | null>(null)
+  useEffect(() => {
+    if (gl || readAt.current === null) return
+    const id = CHAPTERS[readAt.current].id
+    readAt.current = null
+    const t = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
+    return () => cancelAnimationFrame(t)
+  }, [gl])
 
   // The editorial edition's spreads, scroll triggers and parallax (editorial.ts).
   useEffect(() => {
@@ -894,6 +926,11 @@ function App() {
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div className="masthead-controls">
+          {!gl && (caps.webgl || forcedOff) && (
+            <button className="to-exhibition" onClick={toExhibition}>
+              Exhibition<span className="sr-only">: return to the immersive edition</span>
+            </button>
+          )}
           <button
             data-sound-control=""
             className={`sound-switch${sound.enabled && !sound.blocked ? ' is-on' : ''}`}
