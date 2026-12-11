@@ -33,7 +33,6 @@ import MUSIC_MAP from '../content/music-map.json'
 import { phrase } from './phrase'
 import { DUET, NAV_VOICE, VOICE, keyName, type DuetKind } from '../content/recordings'
 import { director } from '../director/director'
-import { film } from '../film/film'
 
 const BASE = ART_BASE.replace(/artwork\/$/, '')
 /** Standard tuning, low E to high E (Hz): the strings with no song under them. */
@@ -112,6 +111,8 @@ class AudioEngine {
   private shade = 1
   /** A chapter's own programme (Chapter V: the mellow songs), or null for all of TRACKS. */
   private within: number[] | null = null
+  /** Song elements a tap has started once, so phones let them play later. */
+  private unlocked = new WeakSet<HTMLAudioElement>()
   /** The song the current section asks for (its src), to notice arriving in a new one. */
   private wanted: string | undefined = undefined
 
@@ -215,6 +216,7 @@ class AudioEngine {
     if (this.track) void this.track.play().catch(() => {})
     this.sceneSrc = null
     this.followScene(director.to)
+    this.unlock()
     this.notify()
     return resumed.catch(() => {})
   }
@@ -223,8 +225,29 @@ class AudioEngine {
   retry() {
     if (!this.enabled || !this.ctx) return
     void this.ctx.resume()
+    this.unlock()
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (s && !director.paused && !this.djOn) this.start(s.el)
+  }
+
+  /**
+   * Phones (iOS above all) let an audio element start only from a tap, or
+   * once a tap has started it. Every song changes later without one (a new
+   * section, a song's end), so within the tap that turns sound on, every
+   * song's element is started silently (its fader is at 0) and held at once.
+   */
+  private unlock() {
+    if (!this.ctx) return
+    for (const m of TRACKS) {
+      const s = this.slot(m)
+      if (!s || this.unlocked.has(s.el) || this.sceneSrc === BASE + m.src) continue
+      this.unlocked.add(s.el)
+      const el = s.el
+      void el.play().then(
+        () => this.sceneSrc !== BASE + m.src && el.pause(),
+        () => this.unlocked.delete(el),
+      )
+    }
   }
 
   private start(el: HTMLAudioElement) {
@@ -308,7 +331,7 @@ class AudioEngine {
       const el = new Audio()
       el.src = src
       el.loop = false
-      el.preload = 'auto'
+      el.preload = 'none' // only the song playing loads (phones); play() sets 'auto'
       const gain = this.ctx.createGain()
       gain.gain.value = 0
       this.ctx.createMediaElementSource(el).connect(gain)
@@ -333,6 +356,7 @@ class AudioEngine {
     this.prog = k % TRACKS.length
     this.sceneSrc = BASE + music.src
     const now = this.ctx.currentTime
+    s.el.preload = 'auto'
     if (how === 'next') s.el.currentTime = 0
     else if (how === 'start') s.el.currentTime = CHAPTERS[this.sceneIndex]?.id === 'film' ? 0 : music.from
     s.gain.gain.cancelScheduledValues(now)
@@ -895,11 +919,12 @@ class AudioEngine {
   /** The air of the world on screen. */
   ambienceKind(): AmbienceKind {
     const id = CHAPTERS[director.to]?.id
-    if (id === 'film') return film.seconds() < 5.6 ? 'desert' : 'gallery'
     if (id === 'beginning') return (['chapel', 'bedroom', 'chapel', 'shore', 'stage', 'dusk'] as const)[CHAPTER_II_STEPS[director.beat]?.env ?? 0]
-    // Everywhere else, no bed of air: a steady noise read as the sea from
-    // the shore (the artist, 2026-12-10: "the ocean sounds are bleeding into
-    // the other stories"). The surf belongs to "Somewhere by the ocean" alone.
+    // Everywhere else, the opening included, no bed of air: a steady noise
+    // read as the sea from the shore (the artist, 2026-12-10: "the ocean
+    // sounds are bleeding into the other stories"; then, of the opening,
+    // "the first track is playing but also the ocean sounds and birds").
+    // The opening is his track alone.
     return 'none'
   }
   followAmbience() {

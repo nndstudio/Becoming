@@ -265,9 +265,15 @@ the best interactive sites of 2026. Since then:
   not yet supplied; nothing stands in for them.
 - **No sea outside the shore** (the artist, 2026-12-10: "the ocean sounds
   are bleeding into the other stories"): only Chapter II's worlds have a bed
-  of air (`ambienceKind`); everywhere else it is 'none' (the old gallery hush
-  read as distant surf), and App follows the story at once, not only on
-  rendered frames.
+  of air (`ambienceKind`); everywhere else, the opening included, it is
+  'none' (the old gallery hush read as distant surf; the opening's desert
+  birds went too: "the first track is playing but also the ocean sounds and
+  birds"), and App follows the story at once, not only on rendered frames.
+- **Phones start every song** (the artist heard only the air on his phone):
+  iOS lets an audio element start only from a tap, or once a tap has
+  started it, and songs now change without one. The tap that turns sound on
+  starts every song's element silently and holds it (`audio.unlock`); only
+  the song playing loads (`preload` 'none' until played).
 - **One piece of help text** (the artist: "so the user knows to scroll …
   without ruining the experience"): `ScrollHint.tsx`, "Scroll to continue" /
   "Swipe up to continue" above the progress string, after 4.5 s of
