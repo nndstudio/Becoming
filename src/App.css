@@ -1570,6 +1570,43 @@
   margin: -10px 0 22px;
 }
 
+/* His own screens of the work, as he published them on NNdesign.co: framed
+   on the stage beside the words, never cropped. */
+.dz-work {
+  margin: 0 0 22px;
+}
+.is-gl .dz-work {
+  position: absolute;
+  left: calc(100% + 5vw);
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: min(46vw, calc(100vw - var(--dz-left) - var(--dz-width) - 10vw));
+}
+.dz-work-frames {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.dz-work img {
+  display: block;
+  min-width: 0;
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  object-position: top;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(241, 236, 224, 0.14), 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.dz-work figcaption {
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.66;
+}
+
 /* The comparison, reconstructed as a concept. */
 .dz-compare {
   margin: 0;
@@ -2206,6 +2243,15 @@
     width: var(--dz-width);
     top: auto;
     bottom: 10vh;
+  }
+  .is-gl .dz-work {
+    position: static;
+    transform: none;
+    width: 100%;
+    margin: 0 0 16px;
+  }
+  .dz-work img {
+    max-height: 26vh;
   }
   .is-gl .dz-compare {
     position: static;
@@ -4712,4 +4758,54 @@
   margin-top: 6px;
   font-size: clamp(12px, 0.95vw, 15px);
   opacity: 0.85;
+}
+
+/* The artist's logo from nnart.co, linking back to the studio. */
+.studio-logo {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.studio-logo-mark {
+  display: block;
+  width: 96px;
+  aspect-ratio: 640 / 601;
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  transition: opacity 0.3s;
+}
+.studio-logo-site {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+.studio-logo:hover .studio-logo-mark {
+  opacity: 0.75;
+}
+.studio-logo:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+.studio-logo.is-menu {
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+}
+.studio-logo.is-menu .studio-logo-mark {
+  width: 40px;
+}
+.studio-logo.is-menu .studio-logo-site {
+  margin: 0;
+}
+.studio-logo.is-outro {
+  margin: 0 0 22px;
+}
+.studio-logo.is-credits {
+  margin: 18px 0 8px;
 }

@@ -180,6 +180,16 @@ function Case({ study, ...p }: ExhibitProps & { study: CaseStudy }) {
       <p className="dz-case-about" data-wipe="">
         {study.about}
       </p>
+      {study.work && (
+        <figure className={`dz-work dz-work-${study.work.length}`} data-wipe="">
+          <div className="dz-work-frames">
+            {study.work.map((w) => (
+              <img key={w.src} src={`${import.meta.env.BASE_URL}${w.src}`} width={w.w} height={w.h} alt={w.alt} loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <figcaption>{study.workNote}</figcaption>
+        </figure>
+      )}
       {study.id === 'mazda' && <Comparison />}
       {study.id === 'cdc' && (
         <p className="dz-note" data-wipe="">

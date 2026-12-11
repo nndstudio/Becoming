@@ -31,6 +31,9 @@ export interface CaseStudy {
   industry: string
   url: string
   about: string
+  /** His own screens of this work, as he published them on NNdesign.co. */
+  work?: { src: string; w: number; h: number; alt: string }[]
+  workNote?: string
 }
 export interface Org {
   name: string

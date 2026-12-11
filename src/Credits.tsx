@@ -11,6 +11,7 @@
  * hovered or focused, and is a plain scrolling list with reduced motion.
  */
 import { NNDESIGN_URL } from './content/design'
+import { StudioLogo } from './StudioLogo'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
 import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
@@ -45,6 +46,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p className="credits-note">
             Every work shown is the artist’s own, from his files and nnart.co. Each comes alive from its own pixels; the originals are never altered.
           </p>
+          <StudioLogo className="is-credits" />
 
           <h3>Music</h3>
           {TRACKS.map((t) => (

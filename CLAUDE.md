@@ -286,8 +286,22 @@ the best interactive sites of 2026. Since then:
   Kazukii "Pull" is his direction, not supplied (`PULL`, missing), so the
   programme carries on; "Kazukii" is not shown. NNdesign.co is in the Menu,
   the gallery's closing links and the credits. Never add employer or
-  government screens or files; the links were given by him and could not be
-  checked from the build sandbox (their hosts are not on its network).
+  government screens or files. The six case-study links were checked on
+  NNdesign.co (2026-12-11; nndesign.co and its builder's hosts are on the
+  Becoming environment's network); the organizations' own sites were not.
+  **His screens of the work** (the artist, 2026-12-11: "grab screenshots from
+  all of the websites I've worked on"): only his own uploads on NNdesign.co,
+  shown whole beside the case (`work` in chapter-03.json, `public/design/`):
+  Lexus Performance Racing (Monterey Peninsula) and the APS Energy Estimator.
+  Not used: the builder's generated images there (`images.remixer.ai/ai/…`:
+  Mazda, Bhive, the Lexus hero), CDC's internal dashboards (staff names,
+  internal systems), and screenshots of the organizations' current sites,
+  which are not his deliverables.
+- **His art studio's logo** (the artist, 2026-12-11: "add my logo from the
+  website and have it link back to it"): the nnart.co logo (Niels Nielsen,
+  Perfect Pixel Design; `assets/brand/nnart-logo.webp`, a mask in
+  currentColor), linking to nnart.co in a new tab (`StudioLogo.tsx`): the
+  Menu's foot, the gallery's closing words and the credits.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub

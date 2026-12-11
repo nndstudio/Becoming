@@ -393,7 +393,16 @@
    "title": "Automotive Digital Experience",
    "industry": "Automotive",
    "url": "https://nndesign.co/project/lexus",
-   "about": "Automotive digital experience."
+   "about": "Automotive digital experience.",
+   "work": [
+    {
+     "src": "design/lexus-monterey.webp",
+     "w": 1800,
+     "h": 766,
+     "alt": "A Lexus Performance Racing page for the Monterey Peninsula raceway: the circuit drawn in white with its turns named, beside its length, turns and elevation change."
+    }
+   ],
+   "workNote": "His design, from his portfolio at NNdesign.co."
   },
   {
    "id": "mazda",
@@ -417,7 +426,22 @@
    "title": "Customer Experience",
    "industry": "Energy",
    "url": "https://nndesign.co/project/aps",
-   "about": "Responsive customer-facing digital experiences, reusable content patterns and energy-related tools."
+   "about": "Responsive customer-facing digital experiences, reusable content patterns and energy-related tools.",
+   "work": [
+    {
+     "src": "design/aps-estimator-usage.webp",
+     "w": 1400,
+     "h": 1581,
+     "alt": "The APS Energy Estimator, Usage tab: choices of home, season and plan, an appliance table and the estimated usage as a chart."
+    },
+    {
+     "src": "design/aps-estimator-demand.webp",
+     "w": 1400,
+     "h": 1766,
+     "alt": "The APS Energy Estimator, Demand tab: the same steps with cooling and heating devices and the estimated demand."
+    }
+   ],
+   "workNote": "His design, from his portfolio at NNdesign.co."
   },
   {
    "id": "cool-events",

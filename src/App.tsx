@@ -20,6 +20,7 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
+import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
 import { PAGES, Watercolour, type PageId } from './Watercolour'
@@ -377,9 +378,7 @@ function Menu({
           <a className="menu-link" href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
             NN Design ↗<span className="sr-only"> (opens in a new tab)</span>
           </a>
-          <a className="menu-link" href={STUDIO_URL} target="_blank" rel="noopener noreferrer">
-            The art studio ↗<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <StudioLogo className="is-menu" />
           <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
       </div>
@@ -1147,12 +1146,10 @@ function App() {
           </p>
           <h2 data-split="">Still becoming.</h2>
           <p data-split="">The first movement of an unfinished life.</p>
+          <StudioLogo className="is-outro" />
           <div className="outro-links" data-wipe="">
             <a href="#film" onClick={(e) => (gl ? (e.preventDefault(), go(0)) : undefined)}>
               Return to the beginning ↑
-            </a>
-            <a href={STUDIO_URL} target="_blank" rel="noreferrer">
-              Visit the art studio ↗
             </a>
             <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
               His design work, NNdesign.co ↗
