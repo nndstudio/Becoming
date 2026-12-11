@@ -45,6 +45,7 @@ TRACKS = {
     'cloudnone-just-a-memory.mp3': None,
     'cloudnone-feel-something.mp3': None,
     'pigdan-our-future.mp3': 143,  # Beatport tag (Bedrock Records, 2026-12-04; A minor)
+    'kazukii-want-me-to.mp3': None,  # Kazukii, 2026 (bandcamp tag); tempo measured
 }
 
 

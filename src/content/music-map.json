@@ -148,5 +148,15 @@
     "offset": 0.049,
     "beatStrength": 0.04,
     "seconds": 288.0
+  },
+  "kazukii-want-me-to.mp3": {
+    "key": "A",
+    "root": 9,
+    "mode": "major",
+    "keyConfidence": 0.646,
+    "bpm": 140.66,
+    "offset": 0.299,
+    "beatStrength": 0.389,
+    "seconds": 233.05
   }
 }

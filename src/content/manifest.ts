@@ -441,6 +441,7 @@ const I_TRIED = KAZUKII({ file: 'kazukii-i-tried.mp3', title: 'I Tried', artist:
 const HAUNTED = KAZUKII({ file: 'kazukii-haunted.mp3', title: 'haunted', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.537, note: 'Monstercat single (2023-09-19), electronica, 99 BPM, 2:14. Measured −11.6 LUFS, peak −0.1 dBFS; −5.4 dB.' })
 const RESTLESS = KAZUKII({ file: 'kazukii-restless.mp3', title: 'restless', artist: 'Niels Nielsen with Øneheart', dj: 'Kazukii & Øneheart', gain: 0.617, note: 'Monstercat (2023-12-15), electronica, 143 BPM, 2:38. Measured −12.8 LUFS, peak +0.3 dBFS; −4.2 dB.' })
 const DRIFTING = KAZUKII({ file: 'kazukii-drifting.mp3', title: 'Drifting', artist: 'Niels Nielsen with Direct and CloudNone', dj: 'Direct, Kazukii & CloudNone', gain: 0.359, note: 'Single via DistroKid (2024-06-21), house, 132 BPM, 3:46. Measured −8.1 LUFS, peak +2.5 dBFS (as released); −8.9 dB.' })
+const WANT_ME_TO = KAZUKII({ file: 'kazukii-want-me-to.mp3', title: 'Want Me To', artist: 'Niels Nielsen', dj: 'Kazukii', gain: 0.741, note: 'Supplied by the artist 2026-12-11 (2026), 3:53; A major, about 141 BPM. Measured −14.4 LUFS, peak −0.2 dBFS; −2.6 dB.' })
 /**
  * Tracks by other artists (the artist supplied them, 2026-12-10, and
  * confirmed permission to stream them on the site). Credited to their own
@@ -513,8 +514,8 @@ const INDIE_GROOVES: MusicSlot = {
 // beat mix would be amazing for the gallery section").
 // 2026-12-11: after Drifting (A♯m) the new CloudNone songs: Feel Something (A♯m),
 // JustAMemory (its parallel major), calm roads (Fm, its fifth), Sevilla (A♭, the
-// relative major of Fm); Our Future (Am) opens the gallery and I believe.
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING, FEEL_SOMETHING, JUST_A_MEMORY, CALM_ROADS, SEVILLA]
+// relative major of Fm), then his Want Me To (A, the same tempo); Our Future (Am) opens the gallery and I believe.
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING, FEEL_SOMETHING, JUST_A_MEMORY, CALM_ROADS, SEVILLA, WANT_ME_TO]
 /**
  * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
  * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:

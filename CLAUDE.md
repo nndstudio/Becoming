@@ -532,7 +532,8 @@ keeps to `GALLERY_MUSIC` (Our Future, Future Visions, Bubbly, Drifting)
 while the visitor is there. I believe opens on it too and keeps to
 `FAITH_MUSIC` (Our Future, I Tried, through the fields). CloudNone's
 "Feel Something", "JustAMemory", "calm roads" and "Sevilla (Demo 01)"
-(supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`.
+(supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`, then his own "Want Me To" (Kazukii, 2026;
+supplied 2026-12-11), credited to Niels Nielsen, "Kazukii" in its DJ line.
 
 ## Architecture
 
