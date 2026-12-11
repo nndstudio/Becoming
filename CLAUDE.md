@@ -250,6 +250,37 @@ the best interactive sites of 2026. Since then:
   `gl/scenes/Breaking.tsx`), revealed through an ink or fragment veil
   across the frame (`SCENE_ART`). Add no medical detail, dates or events he did not write.
   INRI stays held back (King is shown in the quiet presence) until he says yes.
+- **Chapter III — Beyond the Interface** (the artist's handoff,
+  2026-12-11): his life in design, inside Chapter III (The Creative Soul),
+  chapter id `design`, after I explore and before I believe; the artistic
+  and musical chapters are untouched. Text verbatim in
+  `content/chapter-03.json` (68 paragraphs, every line once, in order), with
+  his case studies, directory, disclosure and gateway exactly as he gave
+  them; `content/design.ts` makes 64 beats over seven scenes (signature card,
+  passages, exhibits), paced by `designTime` (the design system, directory
+  and gateway wait for the visitor). `DesignChapter.tsx` is the document:
+  each signature statement has its own choreography; the brands are
+  monumental outlined Anton lit one by one, each linking to the
+  organization's current site; case studies link to NNdesign.co; Mazda has a
+  conceptual reconstruction of the comparison interaction (abstract
+  vehicles, relative bars, labelled: not Mazda's interface or data); the
+  disciplines turn as a helix in depth (a receding plane on phones, flat with
+  reduced motion); an original design system to touch (tokens that assemble,
+  ARIA tabs, buttons, a validated input, switches, a responsive grid; labelled
+  as made for BECOMING, not a client's); the directory by industry (tabs,
+  historical projects without links); NN DESIGN. as a dimensional link.
+  Every external link opens in a new tab. The world is designed in code
+  (`gl/sets/Design.ts`, `gl/scenes/Design.tsx`): strings, pigment and grid
+  drawing together; an automotive studio floor with light streaks; bold
+  colour fields; a calm human light; a corridor of the grid travelled
+  through, tokens settling into it; grid lines becoming strings, a waveform,
+  ink; the convergence reconstructs Colorful Nirvana fragment by fragment out
+  of the moving world (the world shader drawn again with `MASK`). Music:
+  Kazukii "Pull" is his direction, not supplied (`PULL`, missing), so the
+  programme carries on; "Kazukii" is not shown. NNdesign.co is in the Menu,
+  the gallery's closing links and the credits. Never add employer or
+  government screens or files; the links were given by him and could not be
+  checked from the build sandbox (their hosts are not on its network).
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub
@@ -467,7 +498,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#breaking-<1–58>`, `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#design-<1–64>`, `#breaking-<1–58>`, `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

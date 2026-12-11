@@ -24,6 +24,7 @@ import chapterII from './chapter-02.json'
 import { ARTWORKS, ARIZONA_IDS, CHAPTERS, COLLECTION_IDS, type ArtworkId, type ChapterId } from './story'
 import { PALETTES } from './palettes'
 import { BREAKING_ART } from './breaking'
+import { DESIGN_ART } from './design'
 
 export type Status = 'ready' | 'proposed' | 'missing' | 'reference' | 'withheld'
 
@@ -503,6 +504,23 @@ const INDIE_GROOVES: MusicSlot = {
 // Future Visions returns for the gallery (the artist, 2026-12-10: "our future
 // beat mix would be amazing for the gallery section").
 export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, FUTURE_VISIONS, BUBBLY, DRIFTING]
+/**
+ * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
+ * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:
+ * the programme carries on from the song before it.
+ */
+const PULL: MusicSlot = {
+  src: null,
+  mobile: null,
+  poster: null,
+  status: 'missing',
+  artist: ARTIST,
+  title: 'Pull',
+  from: 0,
+  loop: true,
+  gain: 1,
+  note: 'Creative direction for Beyond the Interface (the artist, 2026-12-11). Plays only when the file is supplied and the rights confirmed.',
+}
 /** The gallery opens on Future Visions, then the bright, driving songs carry on. */
 export const GALLERY_MUSIC = [FUTURE_VISIONS, BUBBLY, DRIFTING]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
@@ -571,7 +589,18 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   create: { id: 'create', music: BUBBLY, works: ['color', 'nirvana'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Orbit around the work by drag.', typography: 'Editorial copy beside the work.', transition: T, preload: ['listen'] },
   listen: { id: 'listen', music: ANOTHER_NIGHT, works: ['ink'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest.', typography: 'Editorial copy beside the work.', transition: T, preload: ['explore'] },
-  explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['believe'] },
+  explore: { id: 'explore', music: DRIFTING, works: ['ornament'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'Rest; the light moves, not the camera.', typography: 'Editorial copy beside the work.', transition: T, preload: ['design'] },
+  design: {
+    id: 'design',
+    music: PULL,
+    works: DESIGN_ART,
+    video: noFootage('Seven scenes designed in code (gl/sets/Design.ts): strings, pigment and grids; no employer or government design files.'),
+    ambience: synth('None: the music carries the chapter.'),
+    camera: 'Rest; the environments move: light along the automotive floor, a corridor of the design system travelled through, grids becoming strings becoming ink.',
+    typography: 'His signature typography per scene; the brands as monumental Anton; the interface demonstrations in Space Grotesk; NN DESIGN. in Archivo Black.',
+    transition: T,
+    preload: ['believe'],
+  },
   believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
   breaking: {
     id: 'breaking',

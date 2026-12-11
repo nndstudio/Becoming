@@ -1,0 +1,639 @@
+{
+ "id": "creative-soul",
+ "roman": "III",
+ "title": "The Creative Soul",
+ "subtitle": "Beyond the Interface",
+ "tagline": "The intersection of imagination, technology and humanity.",
+ "author": "Niels Nielsen",
+ "soundtrack": {
+  "artist": "Kazukii",
+  "track": "Pull",
+  "status": "direction",
+  "note": "Creative direction; plays only when the artist supplies the file and confirms the rights."
+ },
+ "note": "Handed over by the artist, 2026-12-11: the complete narrative, verbatim; the projects, links and disclosure as he gave them.",
+ "paragraphs": [
+  "Creativity has never existed within a single medium for me.",
+  "Music taught me to listen. Art taught me to see. Design taught me to understand.",
+  "My journey into UX/UI design became another extension of the creative curiosity that had been with me since childhood.",
+  "I became fascinated by the relationship between people and technology. Not simply how something looked, but how it made someone feel. How they understood it. How they navigated it. How something complicated could become something remarkably intuitive.",
+  "I discovered that designing a meaningful experience required more than an understanding of typography, color and composition. It required empathy, curiosity, observation and the willingness to question what already existed.",
+  "Behind every interface was a human being.",
+  "That realization became increasingly important throughout my career.",
+  "Over fifteen years of designing digital experiences, I have had opportunities to contribute to projects spanning automotive, fashion, entertainment, healthcare, insurance, energy, enterprise technology and federal government.",
+  "From the visual sophistication of automotive brands such as Lexus, Audi, Mazda, Lamborghini and Aston Martin to the expressive identities of fashion brands such as Volcom, GUESS and True Religion, every project presented an entirely different creative challenge.",
+  "Each brand had its own personality. Its own audience. Its own language.",
+  "I learned that design was not about imposing my own identity upon everything I created. It was about understanding what made each experience unique and finding a meaningful way to express it.",
+  "Working within healthcare, insurance and public services introduced another dimension to my understanding of design.",
+  "The experience was no longer simply about visual expression. It was about helping people navigate information, understand complex systems and accomplish things that mattered in their everyday lives.",
+  "My work involving organizations such as Kaiser Permanente, Allstate, Arizona Public Service, the Centers for Disease Control and Prevention, and the Substance Abuse and Mental Health Services Administration reinforced the importance of designing with humanity in mind.",
+  "Accessibility became more than a technical requirement.",
+  "It became a responsibility.",
+  "The longer I worked within this profession, the more I became fascinated by the invisible architecture behind digital experiences.",
+  "Design systems.",
+  "Typography.",
+  "Patterns.",
+  "Components.",
+  "Interactions.",
+  "The relationships between individual elements and the ways they could work together to create something greater than themselves.",
+  "There was something fascinating about bringing order to complexity.",
+  "Developing reusable components, exploring responsive behavior, establishing visual standards and creating systems that could evolve alongside the people and organizations using them.",
+  "To me, there was an almost musical quality to it.",
+  "A design system had rhythm.",
+  "An interface had composition.",
+  "An interaction had movement.",
+  "A digital experience could possess atmosphere, personality and emotion.",
+  "The boundaries between my artistic, musical and professional identities began to disappear.",
+  "I was no longer simply designing interfaces.",
+  "I was exploring experiences.",
+  "Throughout my career, I have continued to question conventional approaches. I have challenged myself to think beyond established patterns and to explore what technology could become when combined with imagination.",
+  "Not every idea was understood.",
+  "Not every creative direction was embraced.",
+  "But the desire to explore remained an essential part of who I was.",
+  "I have always been fascinated by what exists beyond the familiar. Beyond the conventional layout. Beyond the predictable interaction. Beyond the boundaries of what we have been taught a website should be.",
+  "I wanted to understand what would happen if a digital experience could become something closer to a work of art.",
+  "Something that could make a person stop.",
+  "Look.",
+  "Listen.",
+  "Feel.",
+  "Remember.",
+  "Even when illness began to change my physical abilities, that creative instinct did not disappear.",
+  "Returning to my profession after treatment became more than an attempt to reclaim financial independence. It was an opportunity to reconnect with a part of myself that I feared I might lose.",
+  "Despite the pain and exhaustion, my imagination remained alive.",
+  "And now, through BECOMING, I find myself bringing together everything I have spent my life exploring.",
+  "Art.",
+  "Music.",
+  "Typography.",
+  "Human experience.",
+  "Technology.",
+  "Movement.",
+  "Faith.",
+  "For perhaps the first time, all these creative disciplines have the opportunity to exist together without the limitations of a conventional professional project.",
+  "There is no client brief defining the boundaries of my imagination.",
+  "No corporate identity determining what I can express.",
+  "No requirement to create something that conforms to someone else’s expectations.",
+  "BECOMING is an opportunity to create something deeply personal.",
+  "To explore what happens when a lifetime of creative experience becomes a single, living expression.",
+  "Not simply to demonstrate what I can do.",
+  "But to communicate something about who I am.",
+  "After all these years, I am still fascinated by the possibilities.",
+  "Still questioning.",
+  "Still experimenting.",
+  "Still discovering.",
+  "Still becoming."
+ ],
+ "scenes": [
+  {
+   "id": "three-languages",
+   "title": "Three Creative Languages",
+   "signature": [
+    "MUSIC TAUGHT ME TO LISTEN.",
+    "ART TAUGHT ME TO SEE.",
+    "DESIGN TAUGHT ME TO UNDERSTAND."
+   ],
+   "passages": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ],
+    [
+     4
+    ],
+    [
+     5,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "automotive",
+   "title": "The Automotive Years",
+   "signature": [
+    "PRECISION.",
+    "MOVEMENT.",
+    "EXPERIENCE."
+   ],
+   "passages": [
+    [
+     7
+    ],
+    [
+     8
+    ],
+    [
+     9
+    ]
+   ],
+   "exhibits": [
+    "brands:automotive",
+    "case:lexus",
+    "case:mazda"
+   ]
+  },
+  {
+   "id": "culture",
+   "title": "Culture, Fashion and Expression",
+   "signature": [
+    "EACH BRAND HAD ITS OWN PERSONALITY."
+   ],
+   "passages": [
+    [
+     10
+    ]
+   ],
+   "exhibits": [
+    "brands:fashion",
+    "brands:culture",
+    "case:cool-events"
+   ]
+  },
+  {
+   "id": "humanity",
+   "title": "Designing for Humanity",
+   "signature": [
+    "BEHIND EVERY INTERFACE",
+    "IS A HUMAN BEING."
+   ],
+   "passages": [
+    [
+     11
+    ],
+    [
+     12
+    ],
+    [
+     13
+    ],
+    [
+     14,
+     15
+    ]
+   ],
+   "exhibits": [
+    "brands:humanity",
+    "case:cdc",
+    "case:alpha-omega",
+    "case:aps"
+   ]
+  },
+  {
+   "id": "architecture",
+   "title": "The Invisible Architecture",
+   "signature": [
+    "ORDER WITHIN COMPLEXITY.",
+    "A SYSTEM HAS RHYTHM.",
+    "AN INTERFACE HAS COMPOSITION.",
+    "AN INTERACTION HAS MOVEMENT."
+   ],
+   "passages": [
+    [
+     16
+    ],
+    [
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    [
+     22
+    ],
+    [
+     23
+    ],
+    [
+     24
+    ],
+    [
+     25
+    ],
+    [
+     26,
+     27,
+     28
+    ],
+    [
+     29
+    ]
+   ],
+   "exhibits": [
+    "disciplines",
+    "system"
+   ]
+  },
+  {
+   "id": "convergence",
+   "title": "The Convergence",
+   "signature": [
+    "THREE CREATIVE LANGUAGES.",
+    "ONE IMAGINATION."
+   ],
+   "passages": [
+    [
+     30
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     33
+    ],
+    [
+     34,
+     35
+    ],
+    [
+     36
+    ],
+    [
+     37
+    ],
+    [
+     38
+    ],
+    [
+     39,
+     40,
+     41,
+     42,
+     43
+    ]
+   ]
+  },
+  {
+   "id": "beyond",
+   "title": "Beyond the Interface",
+   "signature": [
+    "BEYOND",
+    "THE INTERFACE."
+   ],
+   "passages": [
+    [
+     44
+    ],
+    [
+     45
+    ],
+    [
+     46
+    ],
+    [
+     47
+    ],
+    [
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54
+    ],
+    [
+     55
+    ],
+    [
+     56,
+     57,
+     58
+    ],
+    [
+     59
+    ],
+    [
+     60
+    ],
+    [
+     61,
+     62
+    ],
+    [
+     63
+    ],
+    [
+     64,
+     65,
+     66,
+     67
+    ]
+   ],
+   "exhibits": [
+    "directory",
+    "gateway"
+   ]
+  }
+ ],
+ "disciplines": [
+  "15 years of design experience",
+  "UX/UI and product design",
+  "Design system architecture",
+  "Enterprise digital platforms",
+  "Interactive prototyping",
+  "Responsive interface design",
+  "Digital accessibility",
+  "WCAG and Section 508",
+  "U.S. Web Design System — USWDS",
+  "Design tokens and reusable component libraries",
+  "Figma, Storybook, Sketch and Adobe Creative Cloud",
+  "Design and engineering collaboration",
+  "AI-assisted creative exploration",
+  "Experimental motion design and immersive digital experiences"
+ ],
+ "caseStudies": [
+  {
+   "id": "cdc",
+   "name": "CDC",
+   "title": "Maintenance Facilities Platform",
+   "industry": "Federal government",
+   "url": "https://nndesign.co/project/cdc",
+   "about": "Designing complex enterprise experiences: organizing information within functional, accessible digital platforms."
+  },
+  {
+   "id": "lexus",
+   "name": "Lexus",
+   "title": "Automotive Digital Experience",
+   "industry": "Automotive",
+   "url": "https://nndesign.co/project/lexus",
+   "about": "Automotive digital experience."
+  },
+  {
+   "id": "mazda",
+   "name": "Mazda",
+   "title": "Automotive Digital Experience",
+   "industry": "Automotive",
+   "url": "https://nndesign.co/project/mazda",
+   "about": "An interactive vehicle comparison experience: visual sophistication, interaction design and complex product information."
+  },
+  {
+   "id": "alpha-omega",
+   "name": "Alpha Omega / SAMHSA",
+   "title": "Federal Design Systems",
+   "industry": "Federal government",
+   "url": "https://nndesign.co/project/alpha-omega",
+   "about": "Federal design systems: reusable components, accessibility, responsive behavior, design standards and USWDS."
+  },
+  {
+   "id": "aps",
+   "name": "Arizona Public Service",
+   "title": "Customer Experience",
+   "industry": "Energy",
+   "url": "https://nndesign.co/project/aps",
+   "about": "Responsive customer-facing digital experiences, reusable content patterns and energy-related tools."
+  },
+  {
+   "id": "cool-events",
+   "name": "Cool Events",
+   "title": "Salesforce Lightning Experiences",
+   "industry": "Events",
+   "url": "https://nndesign.co/project/bhive",
+   "about": "Digital event experiences designed around Salesforce Lightning and multiple branded environments."
+  }
+ ],
+ "directory": [
+  {
+   "id": "automotive",
+   "label": "Automotive",
+   "orgs": [
+    {
+     "name": "Lexus",
+     "url": "https://www.lexus.com/",
+     "status": "current"
+    },
+    {
+     "name": "Mazda",
+     "url": "https://www.mazdausa.com/",
+     "status": "current"
+    },
+    {
+     "name": "Audi",
+     "url": "https://www.audi.com/",
+     "status": "current"
+    },
+    {
+     "name": "Aston Martin",
+     "url": "https://www.astonmartin.com/",
+     "status": "current"
+    },
+    {
+     "name": "Lamborghini",
+     "url": "https://www.lamborghini.com/en-en",
+     "status": "current"
+    },
+    {
+     "name": "Harley-Davidson",
+     "url": "https://www.harley-davidson.com/us/en/index.html",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "fashion",
+   "label": "Fashion, Apparel and Retail",
+   "orgs": [
+    {
+     "name": "Volcom",
+     "url": "https://www.volcom.com/",
+     "status": "current"
+    },
+    {
+     "name": "GUESS",
+     "url": "https://www.guess.com/",
+     "status": "current"
+    },
+    {
+     "name": "True Religion",
+     "url": "https://www.truereligion.com/",
+     "status": "current"
+    },
+    {
+     "name": "JCPenney",
+     "url": "https://www.jcpenney.com/",
+     "status": "current"
+    },
+    {
+     "name": "Kohl’s",
+     "url": "https://www.kohls.com/",
+     "status": "current"
+    },
+    {
+     "name": "Macy’s",
+     "url": "https://www.macys.com/",
+     "status": "current"
+    },
+    {
+     "name": "Buckle",
+     "url": "https://www.buckle.com/",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "label": "Healthcare and Insurance",
+   "orgs": [
+    {
+     "name": "Kaiser Permanente",
+     "url": "https://www.kp.org/",
+     "status": "current"
+    },
+    {
+     "name": "Allstate",
+     "url": "https://www.allstate.com/",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "public",
+   "label": "Federal Government and Public Services",
+   "orgs": [
+    {
+     "name": "SAMHSA",
+     "url": "https://www.samhsa.gov/",
+     "status": "current"
+    },
+    {
+     "name": "SAMHSA Technical Assistance and Training Directory",
+     "url": "https://www.samhsa.gov/technical-assistance",
+     "status": "current"
+    },
+    {
+     "name": "Centers for Disease Control and Prevention",
+     "url": "https://www.cdc.gov/",
+     "status": "current"
+    },
+    {
+     "name": "Arizona Public Service",
+     "url": "https://www.aps.com/",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "entertainment",
+   "label": "Entertainment and Lifestyle",
+   "orgs": [
+    {
+     "name": "Discovery Channel",
+     "url": "https://www.discovery.com/",
+     "status": "current"
+    },
+    {
+     "name": "Maker’s Mark",
+     "url": "https://www.makersmark.com/en-us/",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "technology",
+   "label": "Technology, Enterprise and Additional Projects",
+   "orgs": [
+    {
+     "name": "Google",
+     "url": "https://www.google.com/",
+     "status": "current"
+    },
+    {
+     "name": "1WorldSync",
+     "url": "https://www.1worldsync.com/",
+     "status": "current"
+    },
+    {
+     "name": "Hass Avocado Board",
+     "url": "https://hassavocadoboard.com/",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "agencies",
+   "label": "Agencies and Professional Organizations",
+   "orgs": [
+    {
+     "name": "Alpha Omega",
+     "url": "https://www.alphaomega.org/",
+     "status": "current"
+    },
+    {
+     "name": "GALLEGOS United / formerly Grupo Gallegos",
+     "url": "https://gallegosunited.com/about",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "historical",
+   "label": "Historical Projects and Employers",
+   "orgs": [
+    {
+     "name": "SeKON",
+     "url": null,
+     "status": "Historical employer"
+    },
+    {
+     "name": "Blabwire",
+     "url": null,
+     "status": "Historical project"
+    },
+    {
+     "name": "ZapTravel",
+     "url": null,
+     "status": "Historical project"
+    }
+   ]
+  }
+ ],
+ "disclosure": "These organizations represent professional projects and collaborations throughout my design career. External links lead to current organization websites, which may have evolved since my involvement. Individual project contributions are documented where available.",
+ "gateway": {
+  "statement": "Fifteen years of exploring the relationship between imagination, technology and human experience.",
+  "primary": {
+   "label": "Explore my professional work",
+   "url": "https://nndesign.co/"
+  },
+  "secondary": {
+   "label": "View my complete project archive",
+   "url": "https://nndesign.co/work"
+  }
+ },
+ "brandMoments": {
+  "automotive": [
+   "Lexus",
+   "Mazda",
+   "Audi",
+   "Aston Martin",
+   "Lamborghini",
+   "Harley-Davidson"
+  ],
+  "fashion": [
+   "Volcom",
+   "GUESS",
+   "True Religion",
+   "JCPenney",
+   "Kohl’s",
+   "Macy’s",
+   "Buckle"
+  ],
+  "culture": [
+   "Discovery Channel",
+   "Maker’s Mark"
+  ],
+  "humanity": [
+   "Kaiser Permanente",
+   "Allstate",
+   "APS",
+   "CDC",
+   "SAMHSA"
+  ]
+ }
+}

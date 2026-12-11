@@ -41,6 +41,15 @@ const PLACES: Record<string, [heading: Mode, body: Mode]> = {
   explore: ['scan', 'scan'],
   believe: ['ascend', 'ascend'],
   becoming: ['stamp', 'rise'],
+  // Chapter III — Beyond the Interface, by scene (data-place)
+  design: ['letters', 'rise'],
+  'three-languages': ['letters', 'light'],
+  automotive: ['scan', 'scan'],
+  culture: ['strobe', 'wave'],
+  humanity: ['light', 'rise'],
+  architecture: ['grow', 'scan'],
+  convergence: ['converge', 'converge'],
+  beyond: ['stamp', 'rise'],
   // Chapter V — The Breaking, by scene (data-place)
   breaking: ['letters', 'rise'],
   'life-before': ['light', 'light'],

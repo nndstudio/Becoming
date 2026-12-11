@@ -10,6 +10,7 @@
  * A modal dialog over the string: the roll moves slowly upward, holds while
  * hovered or focused, and is a plain scrolling list with reduced motion.
  */
+import { NNDESIGN_URL } from './content/design'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
 import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
@@ -68,8 +69,18 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
             </>
           )}
 
+          <h3>Design</h3>
+          <p>
+            Niels Nielsen · his professional work:{' '}
+            <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
+              NNdesign.co ↗
+            </a>
+          </p>
+          <p className="credits-note">Beyond the Interface names organizations from his career; their links lead to their current websites, which may have evolved since his involvement.</p>
+
           <h3>Designed in code</h3>
           <p>Chapter II’s world: six strings of light, the field of strings, the dust</p>
+          <p>Beyond the Interface: its seven environments, and an original design system made to show the craft (not a client’s)</p>
           <p>The opening’s film print: letterbox, grain and slate</p>
           <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
           <p>The works’ melodies, read from where the light sits in each work, played in the song’s key</p>

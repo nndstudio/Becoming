@@ -20,6 +20,8 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
+import { DesignChapter } from './DesignChapter'
+import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
 import { PAGES, Watercolour, type PageId } from './Watercolour'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
@@ -235,7 +237,7 @@ function useAudioState() {
 function ChapterReel({ still }: { still: boolean }) {
   const d = useDirector()
   const c = CHAPTERS[d.to]
-  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : 1
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : 1
   const progress = (d.to + sub) / CHAPTERS.length
   return (
     <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
@@ -371,6 +373,13 @@ function Menu({
           )}
           <button onClick={() => (onClose(), openStudio())}>Paint in watercolour</button>
           <button onClick={() => (onClose(), openCredits())}>Credits</button>
+          {/* His professional work, a permanent destination (the artist, 2026-12-11). */}
+          <a className="menu-link" href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
+            NN Design ↗<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a className="menu-link" href={STUDIO_URL} target="_blank" rel="noopener noreferrer">
+            The art studio ↗<span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <p className="menu-credit">Music by Niels Nielsen</p>
         </div>
       </div>
@@ -580,6 +589,8 @@ function App() {
   /** Chapter II: which passage (beat) and which environment is in view. */
   const step = d.to === CHAPTER_INDEX.beginning ? d.beat : 0
   const env = CHAPTER_II_STEPS[step].env
+  /** Chapter III's design chapter: which beat is in view. */
+  const designBeat = d.to === CHAPTER_INDEX.design ? d.beat : 0
   /** Chapter V: which beat and scene is in view. */
   const breakingBeat = d.to === CHAPTER_INDEX.breaking ? d.beat : 0
   const brk = BREAKING_STEPS[breakingBeat]
@@ -675,6 +686,17 @@ function App() {
     if (!gl || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
     if (d.beat >= BREAKING_STEPS.length - 1) return
     const id = window.setTimeout(() => director.to === CHAPTER_INDEX.breaking && setBeat(director.beat + 1), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
+
+  // Beyond the Interface reads itself the same way; the design system, the
+  // directory and the gateway wait for the visitor (designTime null).
+  useEffect(() => {
+    if (!gl || d.to !== CHAPTER_INDEX.design || d.busy || d.paused) return
+    if (d.beat >= DESIGN_STEPS.length - 1) return
+    const t = designTime(DESIGN_STEPS[d.beat])
+    if (t === null) return
+    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.design && setBeat(director.beat + 1), t * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
@@ -971,7 +993,10 @@ function App() {
         const beat = d.to === i ? d.beat : 0
         const showing = second && beat >= 1 ? second.art : w.art
         return (
-          <section {...sectionProps(i)} key={w.chapter} data-rect={w.chapter} data-story={beat}>
+          <Fragment key={w.chapter}>
+          {/* Chapter III's design chapter, Beyond the Interface, before I believe (content/design.ts) */}
+          {w.chapter === 'believe' && <DesignChapter section={sectionProps(CHAPTER_INDEX.design)} gl={gl} beat={designBeat} />}
+          <section {...sectionProps(i)} data-rect={w.chapter} data-story={beat}>
             <figure className="art editorial-only">
               <img src={ART_BASE + art.file} alt={`${w.label} — artwork by Niels Nielsen. ${art.alt}`} loading="lazy" />
             </figure>
@@ -1033,6 +1058,7 @@ function App() {
               </div>
             )}
           </section>
+          </Fragment>
         )
       })}
 
@@ -1127,6 +1153,9 @@ function App() {
             </a>
             <a href={STUDIO_URL} target="_blank" rel="noreferrer">
               Visit the art studio ↗
+            </a>
+            <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
+              His design work, NNdesign.co ↗
             </a>
           </div>
         </div>

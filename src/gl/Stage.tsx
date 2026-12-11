@@ -14,6 +14,7 @@ import { Prologue } from './scenes/Prologue'
 import { Beginning } from './scenes/Beginning'
 import { Story } from './scenes/Story'
 import { Breaking } from './scenes/Breaking'
+import { Design } from './scenes/Design'
 import { Gallery } from './scenes/Gallery'
 import { Depth } from './Depth'
 
@@ -36,12 +37,13 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   create: Story,
   listen: Story,
   explore: Story,
+  design: Design,
   believe: Story,
   breaking: Breaking,
   becoming: Gallery,
 }
 
-const NO_DEPTH = new Set(['film', 'beginning', 'breaking', 'becoming'])
+const NO_DEPTH = new Set(['film', 'beginning', 'design', 'breaking', 'becoming'])
 
 /** Scenes register here; the compositor renders whichever the director needs. */
 const registry: ({ scene: THREE.Scene; camera: THREE.PerspectiveCamera } | undefined)[] = []

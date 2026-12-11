@@ -10,6 +10,7 @@
 
 import chapterII from './chapter-02.json'
 import { BREAKING_STEPS } from './breaking'
+import { DESIGN_STEPS } from './design'
 import { ARIZONA, COLLECTION } from './collection'
 
 export const ART_BASE = import.meta.env.BASE_URL + 'artwork/'
@@ -150,7 +151,7 @@ export interface Palette {
  * section in App.tsx.
  */
 export interface Chapter {
-  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'believe' | 'breaking' | 'becoming'
+  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'design' | 'believe' | 'breaking' | 'becoming'
   /** Short name for the chapter navigation. */
   nav: string
   palette: Palette
@@ -204,6 +205,14 @@ export const CHAPTERS: readonly Chapter[] = [
     nav: 'I explore',
     palette: { bg: '#c7d38a', wallTop: '#e5ecb2', wallBottom: '#c2cf84', ink: '#1d2412', accent: '#b3261e' },
     interaction: 'Move the light across the wall',
+  },
+  {
+    id: 'design',
+    nav: 'Beyond the Interface',
+    // Chapter III (the artist's handoff, 2026-12-11): his life in design, seven scenes (content/design.ts).
+    palette: { bg: '#07080c', wallTop: '#10131c', wallBottom: '#07080c', ink: '#eef0f4', accent: '#3d6bff' },
+    interaction: 'Scroll for the next passage',
+    beats: DESIGN_STEPS.length,
   },
   {
     id: 'believe',
