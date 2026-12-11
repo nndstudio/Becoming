@@ -21,6 +21,7 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
+import { Guide } from './Guide'
 import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
@@ -864,6 +865,15 @@ function App() {
 
       {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} />}
+      {gl && (
+        <Guide
+          active={d.to !== 0 && !menuOpen && !creditsOpen && !navOpen && !studio && !viewing && !soundOpen && !djOpen}
+          motion={motion}
+          soundOn={sound.enabled && !sound.blocked}
+          place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : undefined}
+          openNav={() => setNavOpen(true)}
+        />
+      )}
       {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (
         <p className="sr-only" aria-live="polite">

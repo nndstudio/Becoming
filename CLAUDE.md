@@ -333,6 +333,21 @@ the best interactive sites of 2026. Since then:
   only what it measures. Fixes it found: The Beginning's accent #b0532a →
   #9a4521 (3.3:1), the gallery's NNdesign link announces its new tab, the
   frame's controls have 44 px hit areas.
+- **The guide** (`Guide.tsx`; the artist, 2026-12-11: "a little interesting
+  bot helper that helps guides the user through the stories … very unique
+  and very intuitive"): a drop of living ink at the frame's lower right, in
+  the chapter's accent, breathing with the music; its eyes follow the
+  pointer, look up as a passage arrives, and blink; it hums the chapter's
+  note (`audio.navNote`) when touched. Opened: the chapter and its world or
+  scene, the passage, the chapter's own hint (`interaction`), Back / Next,
+  "Somewhere new" (the next chapter not yet seen), a trail of chapters seen
+  (localStorage `becoming.seen`, 44 px targets) and The navigation. It says
+  nothing of its own (names and hints from the content only) and no AI
+  service is behind it. Resting 14 s on a passage, it offers the hint once.
+- **I believe lingers** (the artist: "the words … disappear way to fast"):
+  a wheel or swipe is held 4.5 s after its words arrive (`LINGER` in
+  director/input.ts; keys and buttons always move), and the leaving words
+  fade upward over 1.4 s, visible until they have gone.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub
