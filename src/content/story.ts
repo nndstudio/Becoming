@@ -210,7 +210,7 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'design',
     nav: 'Beyond the Interface',
     // Chapter III (the artist's handoff, 2026-12-11): his life in design, seven scenes (content/design.ts).
-    palette: { bg: '#07080c', wallTop: '#10131c', wallBottom: '#07080c', ink: '#eef0f4', accent: '#3d6bff' },
+    palette: { bg: '#0b0b0a', wallTop: '#151412', wallBottom: '#0b0b0a', ink: '#f1ece0', accent: '#cdb98a' },
     interaction: 'Scroll for the next passage',
     beats: DESIGN_STEPS.length,
   },

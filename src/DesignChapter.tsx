@@ -16,6 +16,7 @@ import { caseOf, CHAPTER_III, DESIGN_SCENE_STARTS, DESIGN_STEPS, exhibitBeat, or
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 const NEW_TAB = ' (opens in a new tab)'
+const OPEN = CHAPTER_III.opening
 const pad = (n: number) => String(n).padStart(2, '0')
 const wordsOf = (t: string) => t.split(/\s+/).length
 
@@ -43,16 +44,38 @@ export function DesignChapter({ section, gl, beat }: Props) {
 
   return (
     <section {...section} ref={ref} onPointerMove={gl ? onMove : undefined} aria-labelledby="ch3-title" data-scene={gl ? sceneId : undefined}>
+      {/* The opening, as the artist drew it (his mock-up, 2026-12-11). */}
       <header className={cls('ch3-head', 0)} data-movement="0">
-        <p className="eyeline" data-wipe="">
-          Chapter {CHAPTER_III.roman} · {CHAPTER_III.title}
+        <p className="ch3-crumb" data-wipe="">
+          {OPEN.crumb.map((c, j) => (
+            <span key={j}>
+              {j > 0 && <span aria-hidden="true"> / </span>}
+              {c}
+            </span>
+          ))}
         </p>
-        <h2 id="ch3-title" data-split="">
-          {CHAPTER_III.subtitle}
+        <h2 id="ch3-title" className="ch3-words" aria-label={`${OPEN.words.join(' ')} ${CHAPTER_III.subtitle}`}>
+          {OPEN.words.map((w, j) => (
+            <span key={w} className="ch3-word" style={{ '--i': j } as CSSProperties}>
+              <span className="ch3-word-in">{w}</span>
+            </span>
+          ))}
         </h2>
-        <p className="ch3-tagline" data-wipe="">
-          {CHAPTER_III.tagline}
-        </p>
+        <dl className="ch3-stats">
+          {OPEN.stats.map((st, j) => (
+            <div key={st.label} style={{ '--i': j } as CSSProperties}>
+              <dt>{st.value}</dt>
+              <dd>{st.label}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="ch3-line">{OPEN.line}</p>
+        <a className="ch3-link" href={OPEN.link.url} {...ext} tabIndex={gl && beat !== 0 ? -1 : undefined}>
+          <span className="ch3-link-name">{OPEN.link.label}</span>
+          <span className="ch3-link-arrow" aria-hidden="true">↗</span>
+          <span className="ch3-link-cap">{OPEN.link.caption}</span>
+          <span className="sr-only">{NEW_TAB}</span>
+        </a>
       </header>
 
       {CHAPTER_III.scenes.map((s, k) => {

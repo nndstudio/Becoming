@@ -118,6 +118,8 @@ void main(){
     u.uPortrait.value = f.portrait ? 1 : 0
     // The tokens step back while an exhibit holds the stage.
     u.uQuiet.value = damp(u.uQuiet.value, step.kind === 'disciplines' || step.kind === 'system' ? 1 : 0, 2, dt)
+    // The opening is calm; the first world rises out of it on the first card.
+    u.uCalm.value = damp(u.uCalm.value, step.kind === 'title' ? 1 : 0, step.kind === 'title' ? 3 : 0.9, dt)
     const p = u.uPointer.value
     p.x = damp(p.x, reduced ? 0 : stage.pointer.x, 3, dt)
     p.y = damp(p.y, reduced ? 0 : stage.pointer.y, 3, dt)

@@ -44,6 +44,7 @@ export const CHAPTER_III = chapterIII as {
   title: string
   subtitle: string
   tagline: string
+  opening: { crumb: string[]; words: string[]; stats: { value: string; label: string }[]; line: string; link: { label: string; caption: string; url: string } }
   author: string
   soundtrack: { artist: string; track: string; status: string; note: string }
   note: string
@@ -115,7 +116,7 @@ const words = (t: string) => t.split(/\s+/).length
 export function designTime(step: DesignStep): number | null {
   switch (step.kind) {
     case 'title':
-      return 8
+      return 12
     case 'card':
       return 7
     case 'brands':

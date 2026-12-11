@@ -4,6 +4,35 @@
  "title": "The Creative Soul",
  "subtitle": "Beyond the Interface",
  "tagline": "The intersection of imagination, technology and humanity.",
+ "opening": {
+  "note": "The artist's vision for the chapter's opening (his mock-up, 2026-12-11), carried as he drew it.",
+  "crumb": [
+   "BECOMING",
+   "CHAPTER III",
+   "BEYOND THE INTERFACE"
+  ],
+  "words": [
+   "ART.",
+   "MUSIC.",
+   "DESIGN."
+  ],
+  "stats": [
+   {
+    "value": "15+",
+    "label": "Years of design"
+   },
+   {
+    "value": "20+",
+    "label": "Brands and organizations"
+   }
+  ],
+  "line": "Three creative languages. One imagination.",
+  "link": {
+   "label": "NNDESIGN.CO",
+   "caption": "Explore my professional world",
+   "url": "https://nndesign.co/"
+  }
+ },
  "author": "Niels Nielsen",
  "soundtrack": {
   "artist": "Kazukii",

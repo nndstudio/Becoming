@@ -32,7 +32,7 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }
 const fragment = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
-uniform float uTime, uAspect, uA, uB, uMix, uAt, uLevel, uPortrait, uOpen, uQuiet;
+uniform float uTime, uAspect, uA, uB, uMix, uAt, uLevel, uPortrait, uOpen, uQuiet, uCalm;
 uniform vec2 uPointer;
 
 const float PI = 3.14159265;
@@ -84,10 +84,10 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
     float wB = max(0.0, 1.0 - wA - wC);
     vec3 music = vec3(0.02, 0.025, 0.04) + vec3(0.95, 0.86, 0.7) * strings(q, t, 0.012 + lv * 0.05) * 0.9;
     vec3 art = pigment(q, t);
-    vec3 design = vec3(0.015, 0.02, 0.035) + vec3(0.3, 0.45, 1.0) * (grid(q + vec2(0.0, t * 0.01), 0.08, 0.0016) * 0.35 + grid(q, 0.4, 0.0026) * 0.6);
+    vec3 design = vec3(0.015, 0.02, 0.035) + vec3(0.8, 0.7, 0.5) * (grid(q + vec2(0.0, t * 0.01), 0.08, 0.0) * 0.18 + grid(q, 0.4, 0.0) * 0.26);
     col = music * wA + art * wB + design * wC;
     // As they join, every language runs through the others.
-    col += join * (vec3(0.95, 0.86, 0.7) * strings(q, t, 0.01 + lv * 0.04) * 0.25 * (1.0 - wA) + vec3(0.3, 0.45, 1.0) * grid(q, 0.4, 0.002) * 0.12 * (1.0 - wC));
+    col += join * (vec3(0.95, 0.86, 0.7) * strings(q, t, 0.01 + lv * 0.04) * 0.25 * (1.0 - wA) + vec3(0.8, 0.7, 0.5) * grid(q, 0.4, 0.002) * 0.12 * (1.0 - wC));
     col *= 0.85;
   } else if (k < 1.5) {
     // 1 The automotive years: a studio floor, a horizon, light streaks.
@@ -156,11 +156,11 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
     vec2 wall = vec2((horiz ? q.x : q.y * wide) / dd * 0.22 + 0.25, z + t * 0.9);
     float g = grid(wall, 0.5, 0.0);
     float fade = smoothstep(9.0, 1.5, z);
-    col = vec3(0.01, 0.012, 0.02) + vec3(0.24, 0.42, 1.0) * g * fade * 0.6;
+    col = vec3(0.01, 0.012, 0.02) + vec3(0.8, 0.7, 0.5) * g * fade * 0.6;
     // The corners of the corridor, drawn as light.
-    col += vec3(0.24, 0.42, 1.0) * line(a.y * wide - a.x, 0.004) * fade * 0.35;
+    col += vec3(0.8, 0.7, 0.5) * line(a.y * wide - a.x, 0.004) * fade * 0.35;
     // Depth haze towards the vanishing point.
-    col = mix(col, vec3(0.04, 0.06, 0.14), smoothstep(5.0, 16.0, z) * 0.8);
+    col = mix(col, vec3(0.07, 0.06, 0.045), smoothstep(5.0, 16.0, z) * 0.8);
     // Tokens suspended in the dark: small squares, swatches and units that
     // settle into the grid's cells as the scene goes on.
     for (int i = 0; i < 18; i++) {
@@ -175,10 +175,10 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
       vec2 d = abs(q - c) - sz;
       float box = 1.0 - smoothstep(0.0, fwidth(d.x) * 1.5, max(d.x, d.y));
       float hue = h21(vec2(fi, 4.0));
-      vec3 tc = hue < 0.33 ? vec3(0.24, 0.42, 1.0) : hue < 0.66 ? vec3(0.93, 0.08, 0.5) : vec3(0.92, 0.92, 0.95);
+      vec3 tc = hue < 0.33 ? vec3(0.8, 0.7, 0.5) : hue < 0.66 ? vec3(0.93, 0.08, 0.5) : vec3(0.92, 0.92, 0.95);
       col = mix(col, tc, box * 0.9 * (1.0 - uQuiet * 0.85));
     }
-    col += vec3(0.24, 0.42, 1.0) * exp(-length(q) * 5.0) * 0.12;
+    col += vec3(0.8, 0.7, 0.5) * exp(-length(q) * 5.0) * 0.12;
   } else if (k < 5.5) {
     // 5 The convergence: grid lines become strings become waveform become ink.
     float s1 = smoothstep(0.0, 0.3, at), s2 = smoothstep(0.3, 0.6, at), s3 = smoothstep(0.55, 0.9, at);
@@ -188,8 +188,8 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
     g.y += sin(q.x * 12.0 - t * 2.0) * wob * sin((q.x * 0.5 + 0.5) * PI);
     float gl = grid(g, 0.12, 0.0018);
     float vert = line(abs(fract(q.x / 0.12 + 0.5) - 0.5) * 0.12, 0.0018) * (1.0 - s1);
-    vec3 c = vec3(0.01, 0.012, 0.02) + vec3(0.3, 0.45, 1.0) * mix(gl, max(gl - vert * 0.0, 0.0), s1) * (1.0 - s2) * 0.5;
-    c += vec3(0.3, 0.45, 1.0) * vert * 0.3;
+    vec3 c = vec3(0.01, 0.012, 0.02) + vec3(0.8, 0.7, 0.5) * mix(gl, max(gl - vert * 0.0, 0.0), s1) * (1.0 - s2) * 0.5;
+    c += vec3(0.8, 0.7, 0.5) * vert * 0.3;
     // Strings.
     c += vec3(0.95, 0.86, 0.7) * strings(q, t, 0.015 + lv * 0.05) * s1 * (1.0 - s3) * 0.8;
     // One waveform, gathering the strings.
@@ -211,9 +211,9 @@ vec3 world(float k, vec2 uv, vec2 q, float t, float at) {
       float d = hz - q.y;
       vec2 f = vec2((q.x - pp.x * 0.3) / d, 1.0 / d + t * 0.15);
       float g = grid(f, 0.5, 0.03 / max(d, 0.05) * d);
-      col += vec3(0.24, 0.42, 1.0) * g * smoothstep(0.55, 0.02, d) * 0.6;
+      col += vec3(0.8, 0.7, 0.5) * g * smoothstep(0.55, 0.02, d) * 0.6;
     }
-    col += vec3(0.24, 0.42, 1.0) * exp(-abs(q.y - hz) * 40.0) * 0.25;
+    col += vec3(0.8, 0.7, 0.5) * exp(-abs(q.y - hz) * 40.0) * 0.25;
     float spot = exp(-dot(q - pp, q - pp) * 6.0);
     col += vec3(0.95, 0.92, 1.0) * spot * 0.1;
   }
@@ -241,6 +241,14 @@ void main() {
   // The words' side is kept quieter: the left on wide screens, the lower part on tall ones.
   float side = uPortrait > 0.5 ? smoothstep(0.66, 0.15, uv.y) : smoothstep(0.66, 0.0, uv.x);
   col *= 1.0 - side * 0.5;
+  // The opening (the artist's mock-up): black and still, a faint drawn grid
+  // and one warm light, before the first world rises out of it.
+  if (uCalm > 0.001) {
+    // (linear values: #0b0b0a on screen)
+    vec3 calm = vec3(0.0034, 0.0034, 0.003) + vec3(0.8, 0.7, 0.5) * exp(-length(q - vec2(0.45 * uAspect - 0.2, 0.05)) * 2.2) * 0.012;
+    calm += vec3(0.95, 0.9, 0.8) * grid(q + vec2(t * 0.004, 0.0), 0.125, 0.0012) * 0.006;
+    col = mix(col, calm, uCalm);
+  }
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
@@ -251,6 +259,7 @@ export function designWorld() {
   const u = {
     uOpen: { value: 0 },
     uQuiet: { value: 0 },
+    uCalm: { value: 1 },
     uTime: { value: 0 },
     uAspect: { value: 1 },
     uA: { value: 0 },

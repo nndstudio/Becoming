@@ -269,6 +269,13 @@ the best interactive sites of 2026. Since then:
   ARIA tabs, buttons, a validated input, switches, a responsive grid; labelled
   as made for BECOMING, not a client's); the directory by industry (tabs,
   historical projects without links); NN DESIGN. as a dimensional link.
+  The opening is the artist's own mock-up (2026-12-11, "My vision for this
+  section"; `opening` in chapter-03.json): BECOMING / CHAPTER III / BEYOND
+  THE INTERFACE, ART. MUSIC. DESIGN. in Archivo Black on a drawn grid
+  (DESIGN. in gold), his figures 15+ years of design and 20+ brands and
+  organizations, "Three creative languages. One imagination." and
+  NNDESIGN.CO, on a calm black world (`uCalm`); the chapter's accent is his
+  gold (#cdb98a) on cream. The tagline is no longer shown there.
   Every external link opens in a new tab. The world is designed in code
   (`gl/sets/Design.ts`, `gl/scenes/Design.tsx`): strings, pigment and grid
   drawing together; an automotive studio floor with light streaks; bold
