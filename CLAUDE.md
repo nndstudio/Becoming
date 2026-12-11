@@ -419,7 +419,12 @@ the best interactive sites of 2026. Since then:
   takes the paint's own colours, embossed by a hairline shadow), a light in
   the work's tone passing through it every 9 s; never in the design chapter
   or over the navigation. The chapter cards draw the mark above the number.
-  Reduced motion: still, drawn whole. The guide's colour follows the story
+  Reduced motion: still, drawn whole. NNdesign's glitch is on the mark too
+  (the artist, 2026-12-11, "yes" to it on the top bar's mark and the opening
+  mark): cyan and pink ghosts (`.mk-ghost`, typography.css; keyframes
+  nav-glitch-a/b in App.css) tear through the masthead's mark every 7 s
+  (fast on hover) and the opening mark as its drawing completes, then every
+  3.2 s while the stage loads; none with reduced motion. The guide's colour follows the story
   (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
   light).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /

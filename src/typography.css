@@ -830,6 +830,30 @@ body {
   rotate: none;
   transition: none;
 }
+/* The NNdesign glitch on his mark (the artist, 2026-12-11, asked whether he
+   wanted nndesign.co's glitch on the top bar's mark and the opening mark:
+   "yes"): cyan and pink ghosts in screen blend tear through it in slices
+   (keyframes nav-glitch-a/b, App.css). In the masthead every 7 s, off the
+   light's beat, fast on hover; in the opening, as the drawing completes and
+   then every 3.2 s while the stage loads. */
+.nn-mark.mk-ghost {
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.mk-ghost.is-a { background: #00e5ff; }
+.mk-ghost.is-b { background: #ff2e97; }
+.brand-mark .mk-ghost.is-a { animation: nav-glitch-a 7s steps(1, end) 1.2s infinite; }
+.brand-mark .mk-ghost.is-b { animation: nav-glitch-b 7s steps(1, end) 1.2s infinite; }
+.masthead > a:hover .mk-ghost,
+.masthead > a:focus-visible .mk-ghost { animation-duration: 1.1s; animation-delay: 0s; }
+.curtain-mark .mk-ghost.is-a { animation: nav-glitch-a 3.2s steps(1, end) -1.2s infinite; }
+.curtain-mark .mk-ghost.is-b { animation: nav-glitch-b 3.2s steps(1, end) -1.2s infinite; }
+.still .mk-ghost {
+  display: none;
+}
 .still .bm-light,
 .still .seal-light {
   display: none;

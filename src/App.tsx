@@ -850,6 +850,9 @@ function App() {
           <Mark className="cm-base" />
           <Mark className="cm-draw" />
           <Mark className="cm-light" />
+          {/* The NNdesign glitch (the artist, 2026-12-11: "yes"): cyan and pink ghosts tear through it. */}
+          <Mark className="mk-ghost is-a" />
+          <Mark className="mk-ghost is-b" />
         </span>
         <span>Niels Nielsen / BECOMING</span>
         <i className="curtain-line" />
@@ -877,6 +880,8 @@ function App() {
           <span className="brand-mark" style={{ ['--turn' as string]: `${d.to * 120}deg` }}>
             <Mark />
             <Mark className="bm-light" />
+            <Mark className="mk-ghost is-a" />
+            <Mark className="mk-ghost is-b" />
           </span>
           <span>Niels Nielsen / BECOMING</span>
         </a>
