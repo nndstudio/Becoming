@@ -22,7 +22,7 @@ import MUSIC_MAP from './content/music-map.json'
 import { audio } from './audio/engine'
 import { director, go, on } from './director/director'
 import { inputHold } from './director/input'
-import markUrl from './assets/brand/nn-mark.webp'
+import sigUrl from './assets/brand/nnart-logo.webp'
 import emblemUrl from './assets/brand/nndesign-emblem.webp'
 import { STUDIO_URL } from './content/story'
 import { NNDESIGN_URL } from './content/design'
@@ -538,7 +538,8 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           navigation page and also on hover add a hover tone"): each plays its own note and lights in gold. */}
       <nav className="nav-brands" aria-label="Niels Nielsen's sites">
         {[
-          { url: STUDIO_URL, logo: markUrl, site: 'nnart.co', name: 'Niels Art Studio', k: 5, cls: 'is-mark' },
+          // nnart.co's own logo, his signature (Perfect Pixel Design), as on nnart.co.
+          { url: STUDIO_URL, logo: sigUrl, site: 'nnart.co', name: 'Niels Art Studio', k: 5, cls: 'is-sig' },
           // NNdesign's emblem (the artist's file, 2026-12-11), with the glitch it has on nndesign.co.
           { url: NNDESIGN_URL, logo: emblemUrl, site: 'nndesign.co', name: 'NN Design', k: 7, cls: 'is-emb' },
         ].map((b) => (
@@ -554,13 +555,8 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           >
             <span className="nav-brand-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${b.logo})` }}>
               <span className="nav-brand-logo" />
-              {/* The studio mark turns a third and leaves rings of its own shape. */}
-              {b.cls === 'is-mark' && (
-                <>
-                  <span className="nav-brand-echo is-1" />
-                  <span className="nav-brand-echo is-2" />
-                </>
-              )}
+              {/* The signature is written again in gold ink. */}
+              {b.cls === 'is-sig' && <span className="nav-brand-ink" />}
               {b.cls === 'is-emb' && (
                 <>
                   <span className="nav-brand-ghost is-a" />
