@@ -469,6 +469,8 @@ const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'anoth
  * the new story"): by measurement the darkest and slowest, minor keys and a
  * weak pulse, opening on Shattered Promise.
  */
+/** The navigator after the opening (the artist, 2026-12-11: "Haunted for the music"). */
+export const NAV_MUSIC = HAUNTED
 export const BREAKING_MUSIC = [SHATTERED_PROMISE, THROUGH_THE_FIELDS, I_TRIED, HAUNTED]
 
 /**

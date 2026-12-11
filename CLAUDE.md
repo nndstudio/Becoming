@@ -304,6 +304,21 @@ the best interactive sites of 2026. Since then:
   Perfect Pixel Design; `assets/brand/nnart-logo.webp`, a mask in
   currentColor), linking to nnart.co in a new tab (`StudioLogo.tsx`): the
   Menu's foot, the gallery's closing words and the credits.
+- **The navigation** (`Navigator.tsx`; the artist, 2026-12-11: "a sacred
+  geometry interface using only typography … a very very intense hud UI";
+  "as user hover over each section, have a note play and the marker has
+  pulse on it as well"): the opening ends in it (director `onAutoAdvance`;
+  "Skip film" opens it too), and the Menu has "The navigation". With
+  reduced motion it opens over the Awakening. A HUD in type and hairlines
+  only, gold on black: Metatron's cube from the Fruit of Life, a hexagram, a
+  dial, a ring of his words, the chapters as markers on the outer ring
+  (numbers only on phones). Hover or focus plays the chapter's note
+  (`audio.navNote`: the playing song's pentatonic scale, on its beat) and
+  its marker pulses; click locks (readout: name and the chapter's own song,
+  key, tempo, length from music-map.json); Enter or a second click goes in.
+  Scroll, swipe and arrows turn the lock; 1–9 jump; Escape begins at the
+  Awakening. haunted plays under it (`NAV_MUSIC`, `audio.playSong`); the
+  film's gestures are held (`inputHold`). The site's top bar stays above it.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub

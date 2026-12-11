@@ -2,7 +2,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useR
 import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type ArtworkId, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
-import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
+import { director, getVersion, go, next, on, onAutoAdvance, prev, setBeat, setPaused, subscribe } from './director/director'
 import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
@@ -16,6 +16,7 @@ import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
 import { Intro } from './Intro'
+import { Navigator } from './Navigator'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
@@ -279,6 +280,7 @@ function Menu({
   openMusic,
   openCredits,
   openStudio,
+  openNav,
 }: {
   onClose: () => void
   gl: boolean
@@ -290,6 +292,7 @@ function Menu({
   openMusic: () => void
   openCredits: () => void
   openStudio: () => void
+  openNav?: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const d = useDirector()
@@ -338,6 +341,7 @@ function Menu({
           ))}
         </ol>
         <div className="menu-foot">
+          {openNav && <button onClick={() => (onClose(), openNav())}>The navigation</button>}
           <a
             href="#gallery"
             onClick={(e) => {
@@ -557,6 +561,9 @@ function App() {
   const [djOpen, setDjOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [creditsOpen, setCreditsOpen] = useState(false)
+  /** The navigation (Navigator.tsx): after the opening, and from the Menu. */
+  const [navOpen, setNavOpen] = useState(false)
+  const closeNav = useCallback(() => setNavOpen(false), [])
   /** The watercolour studio, open on a drawing (or closed). */
   const [studio, setStudio] = useState<PageId | null>(null)
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
@@ -607,12 +614,19 @@ function App() {
   }, [])
 
   // Where the film starts: a deep link, the awakening (reduced motion), or the film.
+  // Reduced motion has no opening, so the navigation opens over the Awakening.
   useEffect(() => {
     const target = initialChapter()
     if (target) go(target.index, { instant: true, beat: target.beat })
-    else if (!motion || !gl) go(CHAPTER_INDEX.awakening, { instant: true })
+    else if (!motion || !gl) {
+      go(CHAPTER_INDEX.awakening, { instant: true })
+      if (gl) setNavOpen(true)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The opening ends in the navigation, not straight in the Awakening.
+  useEffect(() => (gl ? onAutoAdvance((i) => (i === 0 ? (setNavOpen(true), true) : false)) : undefined), [gl])
 
   // Gestures drive the director only in the exhibition edition.
   useEffect(() => {
@@ -842,13 +856,15 @@ function App() {
           openMusic={() => (setDjOpen(false), setSoundOpen(true))}
           openCredits={() => setCreditsOpen(true)}
           openStudio={() => setStudio(PAGES[0])}
+          openNav={gl ? () => setNavOpen(true) : undefined}
         />
       )}
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
       {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
 
+      {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} />}
-      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen} where={`${d.to}-${d.beat}`} />}
+      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (
         <p className="sr-only" aria-live="polite">
           {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}
@@ -860,7 +876,7 @@ function App() {
         {gl && <Intro active={d.to === 0} motion={motion} entered={entered} onEnter={() => setEntered(true)} />}
         <h1 className="sr-only">Niels Nielsen — BECOMING. An interactive autobiography.</h1>
         {gl && (
-          <button className="film-skip" onClick={() => next({ origin: { x: 0.5, y: 0.5 } })}>
+          <button className="film-skip" onClick={() => setNavOpen(true)}>
             Skip film <span aria-hidden="true">→</span>
           </button>
         )}

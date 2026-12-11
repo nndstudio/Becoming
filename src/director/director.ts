@@ -143,11 +143,7 @@ function settle() {
   }
   const seconds = autoDurations.get(director.to)
   if (seconds && seconds > 0) {
-    auto = gsap.delayedCall(seconds, () => {
-      auto = null
-      if (director.to === CHAPTERS.length - 1) return
-      next()
-    })
+    auto = gsap.delayedCall(seconds, advance)
     if (director.paused) auto.pause()
   }
 }
@@ -182,6 +178,25 @@ export function prev(opts?: GoOptions) {
   if (!director.busy && director.beat > 0) return setBeat(director.beat - 1)
   go(director.to - 1, { ...opts, beat: 'last' })
 }
+/**
+ * What happens when a chapter's auto-advance falls due (the opening's end):
+ * a handler that returns true has taken it (the navigator, Navigator.tsx);
+ * otherwise the film moves on to the next chapter.
+ */
+let autoHandler: ((index: number) => boolean) | null = null
+export function onAutoAdvance(fn: (index: number) => boolean) {
+  autoHandler = fn
+  return () => {
+    if (autoHandler === fn) autoHandler = null
+  }
+}
+function advance() {
+  auto = null
+  if (autoHandler?.(director.to)) return
+  if (director.to === CHAPTERS.length - 1) return
+  next()
+}
+
 export const goTo = (id: ChapterId, opts?: GoOptions) => go(CHAPTERS.findIndex((c) => c.id === id), opts)
 
 /**
@@ -192,7 +207,7 @@ export function setAutoAdvance(index: number, seconds: number) {
   autoDurations.set(index, seconds)
   if (director.to === index && !director.busy) {
     auto?.kill()
-    auto = seconds > 0 ? gsap.delayedCall(seconds, () => next()) : null
+    auto = seconds > 0 ? gsap.delayedCall(seconds, advance) : null
     if (director.paused) auto?.pause()
   }
 }

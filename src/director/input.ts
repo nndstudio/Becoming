@@ -12,6 +12,9 @@ const QUIET_AFTER_MOVE = 650 // ms of ignored wheel input after a transition end
 const MOMENTUM_GAP = 320 // ms: wheel events closer than this still belong to the last gesture
 const SWIPE = 48
 
+/** While true (the navigator is open), gestures and keys do not move the film. */
+export const inputHold = { on: false }
+
 function isInteractive(el: EventTarget | null) {
   return el instanceof HTMLElement && !!el.closest('input, textarea, select, iframe, [contenteditable], [data-own-keys]')
 }
@@ -32,7 +35,7 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   const offBeat = on('beat', settled)
 
   const onWheel = (e: WheelEvent) => {
-    if (isInteractive(e.target)) return
+    if (inputHold.on || isInteractive(e.target)) return
     e.preventDefault()
     const now = performance.now()
     // The gallery glides with the wheel, continuously (director/glide.ts).
@@ -71,6 +74,7 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   const onTouchEnd = (e: TouchEvent) => {
     if (!touching) return
     touching = false
+    if (inputHold.on) return
     if (glideOwns()) return // the gallery's own drag (glide.ts)
     const t = e.changedTouches[0]
     const dy = touchY - t.clientY
@@ -83,7 +87,7 @@ export function bindInput(root: HTMLElement, opts: { onUserGesture?: () => void 
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || isInteractive(e.target)) return
+    if (inputHold.on || e.altKey || e.ctrlKey || e.metaKey || isInteractive(e.target)) return
     const onButton = e.target instanceof HTMLElement && !!e.target.closest('button, a')
     if (glideOwns() && ['ArrowDown', 'ArrowRight', 'PageDown', 'ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
       nudge(['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) ? 1 : -1)

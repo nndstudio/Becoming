@@ -307,6 +307,48 @@ class AudioEngine {
     else this.play(Math.max(0, k), 'start')
   }
 
+  /**
+   * The navigator (Navigator.tsx): the programme hands over to `music` now,
+   * unless it is the song playing. The chapter chosen there hands over to
+   * its own song as usual (followScene).
+   */
+  playSong(music: MusicSlot) {
+    const k = TRACKS.findIndex((t) => t.src === music.src)
+    if (k < 0 || this.djOn || !this.ctx || !this.bus || !this.enabled) return
+    const cur = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (cur?.music.src === music.src) {
+      if (cur.el.paused && !director.paused) this.start(cur.el)
+      return
+    }
+    if (cur) this.handTo(k)
+    else this.play(k, 'start')
+  }
+
+  /**
+   * A chapter's note in the navigator (the artist, 2026-12-11: "as user hover
+   * over each section, have a note play"): chapter k's degree of the playing
+   * song's pentatonic scale, rising round the ring from its root, as a chime
+   * placed on the next sixteenth when that is a breath away. With no song, D minor.
+   */
+  navNote(k: number, velocity = 0.5) {
+    const ctx = this.ctx
+    if (!ctx || !this.enabled) return
+    const song = this.songNow()
+    const root = song ? song.root : 2
+    const scale = !song || song.mode === 'minor' ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]
+    const degree = scale[k % 5] + 12 * Math.floor(k / 5)
+    // The root between D4 and C#5.
+    const f = 293.66 * Math.pow(2, ((root - 2 + 12) % 12) / 12) * Math.pow(2, degree / 12)
+    let wait = 0
+    if (song && song.beatStrength >= 0.3) {
+      const grid = 60 / song.bpm / 4
+      const into = (song.t - song.offset) / grid
+      const next = (Math.ceil(into) - into) * grid
+      if (next < 0.07) wait = next
+    }
+    this.chime(f, velocity, ctx.currentTime + wait)
+  }
+
   /** The song playing fades out while song k fades in from its start point, both sounding through the crossfade. */
   private handTo(k: number) {
     if (!this.ctx) return
