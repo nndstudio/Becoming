@@ -101,6 +101,7 @@ const OWN: Partial<Record<ArtworkId, readonly [Act, Act]>> = {
   n34: ['echo', 'wind'], // the dove's wings, the crown
   n35: ['rise', 'depth'], // the red sun burns
   n36: ['depth', 'heartbeat'], // the sepia lion
+  n49: ['wind', 'depth'], // Lion of Juda: the mane on the wind
   n37: ['vortex', 'ripple'], // the tentacles, the wave
   color: ['wind', 'tide'],
   ink: ['tide', 'echo'],

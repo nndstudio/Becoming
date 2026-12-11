@@ -58,8 +58,6 @@ jobs:
         run: |
           npm ci
           npm run build -- --base /
-          # Held back by the artist's Phase 01 decision: never published.
-          rm -f dist/artwork/inri.webp
           test -f dist/index.html && test -f dist/.htaccess
 
       - name: Upload to DreamHost

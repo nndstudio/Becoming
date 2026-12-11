@@ -52,9 +52,7 @@ Principles:
    keeps the original's framing, holds faces and sacred symbols still, is
    labelled as generated motion, and lives in `content/motion.ts` (a slot
    plays only when a real file is supplied; prompts in docs/LIVING-MEDIA.md).
-   Never claim a clip exists before the file does. `inri.webp` (and its site copy, nnart
-   `slot.06`) is deliberately not displayed (Phase 01 decision) — add it only
-   with the artist's approval. Works come from the artist's files or the
+   Never claim a clip exists before the file does. `inri.webp` (his crucifixion with the sign INRI), held back from Phase 01, is shown since the artist approved it by name (2026-12-11: "INRI is fine"; "I created it"): Chapter IV, at Romans 5:8. Works come from the artist's files or the
    artist's own site, nnart.co; never the site builder's generated mock-ups
    (`images.remixer.ai/ai/…`). Never invent titles: alt text describes.
 5. **The story is the artist's.** Copy in `src/content/story.ts` is approved
@@ -220,7 +218,7 @@ the best interactive sites of 2026. Since then:
   `.github/workflows/deploy-dreamhost.yml` builds with
   `VITE_SITE_URL=https://becomingnn.com` (canonical and share-card tags from
   `shareCard()` in vite.config.ts; `SHARE_URL` follows it), removes
-  inri.webp and mirrors `dist/` over SFTP on every push to this branch or
+  nothing (INRI is approved since 2026-12-11) and mirrors `dist/` over SFTP on every push to this branch or
   by hand. Secrets DH_HOST, DH_USER, DH_PASSWORD, DH_PATH are set by the
   artist in GitHub; never in the repo or chat. Sign-in is by a deploy key
   (`DH_SSH_KEY`, made on the artist's Mac; its public half in
@@ -249,7 +247,7 @@ the best interactive sites of 2026. Since then:
   side (deeper and wider on a bright work: `FOCUS` in
   `gl/scenes/Breaking.tsx`), revealed through an ink or fragment veil
   across the frame (`SCENE_ART`). Add no medical detail, dates or events he did not write.
-  INRI stays held back (King is shown in the quiet presence) until he says yes.
+  Jesus is King is shown in the quiet presence; INRI, approved since, hangs in Chapter IV.
 - **Chapter III — Beyond the Interface** (the artist's handoff,
   2026-12-11): his life in design, inside Chapter III (The Creative Soul),
   chapter id `design`, after I explore and before I believe; the artistic
@@ -423,7 +421,11 @@ the best interactive sites of 2026. Since then:
   under the words, alive; his works of Jesus throughout (the artist: "you
   can also use the jesus artwork as well"). His small web copies (The
   Descent, the watercolour Jesus, The Resurrection) hang whole in the
-  light, never above their own size (`FOCUS` zoom 0). Jesus is King
+  light, never above their own size (`FOCUS` zoom 0), as do his works on
+  paper supplied the same day (the Lion of Juda, n49, and his own file of
+  the dove and crown, n34, replacing the 640 px web copy). INRI (approved by
+  name) stands at Romans 5:8. The watercolour Jesus he sent was a photo of a
+  screen; the web copy (n04) stays until the original file. Jesus is King
   gathers out of fragments for the declaration. "You Found Me" (Kazukii)
   is his direction, not supplied; the programme plays on.
 - **Chapter III in black and gold** (the artist, 2026-12-11: "black

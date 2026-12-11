@@ -87,8 +87,16 @@ const CORE_ARTWORKS = {
     alt: 'Poster of a woman in profile, eyes closed, her hair a cloud of orange, yellow, green and red paint that drips below her, with flocks of folded-paper birds in every colour flying across the black ground',
     crop: [0, 0, 1, 1],
   },
-  // inri.webp is retained in /public/artwork but intentionally NOT displayed,
-  // matching the Phase 01 decision. Add it here only with author approval.
+  // Held back from Phase 01 until the artist approved it by name (2026-12-11:
+  // "INRI is fine"); hung in Chapter IV, I believe (content/faith.ts).
+  inri: {
+    id: 'inri',
+    file: 'inri.webp',
+    width: 1536,
+    height: 1024,
+    alt: 'Graffiti-style painting of Jesus on the cross in gold, red and black, a glowing halo over the crown of thorns beneath the sign INRI, the wall around him sprayed with crowns, crosses and the words Save, Jesus, Eternal, Holy and Redeem',
+    crop: [0, 0, 1, 1],
+  },
 } as const satisfies Record<string, Artwork>
 
 /** Every work the stage can hang: the four story works, the collection, the Arizona paintings. */

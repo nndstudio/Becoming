@@ -100,7 +100,7 @@ if (import.meta.env.DEV) {
  */
 const SECTION_ART: { art: ArtworkId; from?: string }[][] = [
   [{ art: 'n32' }], // 01 The Foundation: his sepia drawing of the crucifixion among roses
-  [{ art: 'n29' }, { art: 'n07', from: 'The cross represents' }], // 02: Christ on a cream cross; then The Descent
+  [{ art: 'n29' }, { art: 'n07', from: 'The cross represents' }, { art: 'inri', from: 'But God commendeth' }], // 02: Christ on a cream cross; The Descent; INRI at Romans 5:8
   [{ art: 'n43' }], // 03 Grace: open hands before white rays
   [{ art: 'n47' }], // 04 When heaven seems silent: bent to the ground, wings of light rising behind
   [{ art: 'n48' }], // 05 Strength within weakness: raised hands before wings of light
@@ -108,8 +108,8 @@ const SECTION_ART: { art: ArtworkId; from?: string }[][] = [
   [{ art: 'n27' }], // 07 Forgiveness: Peace, love, hope
   [{ art: 'n35' }, { art: 'n04', from: 'I am contemplating what that image' }], // 08: Christ before a red sun; then his watercolour of Jesus
   [{ art: 'n38' }, { art: 'n21', from: 'Jesus said unto her' }], // 09: POST TENEBRAS LUX; then The Resurrection
-  [{ art: 'n36' }], // 10 Nothing can separate me: the lion with the Star of David
-  [{ art: 'king' }], // 11 The declaration: Jesus is King
+  [{ art: 'n49' }, { art: 'n36', from: 'Days when my body reminds' }], // 10: Lion of Juda; then the lion with the Star of David
+  [{ art: 'n34' }, { art: 'king', from: 'And when everything around me changes' }], // 11: the dove (the Holy Spirit) and the crown; then Jesus is King
 ]
 
 export function faithArtOf(step: FaithStep): ArtworkId | null {

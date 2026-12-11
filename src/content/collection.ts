@@ -8,8 +8,8 @@
  *
  * Not included: room mock-ups and generated backgrounds from the site, the
  * site copy of "Jesus is King" (already in the exhibition), and the INRI
- * crucifixion (identical to inri.webp; held back by the Phase 01 decision
- * until the artist approves it by name).
+ * crucifixion (identical to inri.webp, hung in Chapter IV since the artist
+ * approved it by name, 2026-12-11).
  *
  * Regenerate the list with docs/qa/nnart-import.md.
  */
@@ -58,7 +58,8 @@ export const COLLECTION = {
   n31: { id: 'n31', file: 'collection/n31.webp', width: 948, height: 1280, alt: "Pin-up style portrait of a woman with dark hair, jewels and tattoos, titled Delilah", crop: [0, 0, 1, 1], source: 'slot.41' },
   n32: { id: 'n32', file: 'collection/n32.webp', width: 1362, height: 1800, alt: "Sepia line drawing of the crucifixion surrounded by swirling patterns, roses and a star", crop: [0, 0, 1, 1], source: 'slot.42', original: true },
   n33: { id: 'n33', file: 'collection/n33.webp', width: 640, height: 960, alt: "A snarling wolf in an orange baroque frame on black, under the words Watch out for wolves in sheep's clothing", crop: [0, 0, 1, 1], source: 'banner.background' },
-  n34: { id: 'n34', file: 'collection/n34.jpg', width: 640, height: 427, alt: "Black-and-white engraving of a dove and a crown above a bearded face among scrolling ornament", crop: [0, 0, 1, 1], source: 'hero.background' },
+  // The artist's own file, 2026-12-11, replacing the site's 640 px web copy (same work, same framing).
+  n34: { id: 'n34', file: 'collection/n34.webp', width: 1800, height: 1200, alt: "Black-and-white engraving of a dove with open wings and a crown above the face of Jesus, eyes closed, wearing the crown of thorns, before a cross among clouds and scrolling ornament", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
   n35: { id: 'n35', file: 'collection/n35.jpg', width: 1800, height: 1200, alt: "Weathered painting of Christ with a crown of thorns before a red sun, with Jesus is King in script", crop: [0, 0, 1, 1], source: 'hero.statue', original: true },
   n36: { id: 'n36', file: 'collection/n36.webp', width: 1350, height: 1800, alt: "Sepia drawing of a lion facing forward, wearing a Star of David pendant, in an arched frame", crop: [0, 0, 1, 1], source: 'services.poster', original: true },
   n37: { id: 'n37', file: 'collection/n37.jpg', width: 640, height: 308, alt: "Line drawing of a sailing ship on a blue wave surrounded by octopus tentacles", crop: [0, 0, 1, 1], source: 'desert.road' },
@@ -74,6 +75,8 @@ export const COLLECTION = {
   n46: { id: 'n46', file: 'collection/n46.webp', width: 1024, height: 1024, alt: "A figure in darkness, red veins of light branching from his heart through his body", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-10', original: true },
   n47: { id: 'n47', file: 'collection/n47.webp', width: 1024, height: 1536, alt: "Charcoal drawing of a crouched, cracked figure bent towards the ground, pale wings of light rising behind him, a red light at his heart", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-10', original: true },
   n48: { id: 'n48', file: 'collection/n48.webp', width: 1024, height: 1536, alt: "A dark figure with raised hands before pale wings of light, a red star of light at his heart", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-10', original: true },
+  // Supplied by the artist, 2026-12-11, with his works of Jesus for Chapter IV, I believe.
+  n49: { id: 'n49', file: 'collection/n49.webp', width: 1800, height: 1200, alt: "Black ink drawing of a lion in profile, its mane streaming back into splashes of ink, on worn cream paper, lettered LION OF JUDA", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
 } as const satisfies Record<string, CollectedWork>
 
 /** The artist's Arizona desert paintings, hung through the opening titles. Paintings, not footage. */

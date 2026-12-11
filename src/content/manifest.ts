@@ -656,7 +656,8 @@ export const sceneMusic = (index: number, beat = 0) => {
   return music?.src && music.status === 'ready' ? music : null
 }
 
-export const WITHHELD = [{ file: 'inri.webp', note: 'Phase 01 decision; also nnart slot.06. Shown only when the artist approves it by name.', status: 'withheld' as Status }]
+// inri.webp was held back from Phase 01 until the artist approved it by name (2026-12-11: "INRI is fine").
+export const WITHHELD: { file: string; note: string; status: Status }[] = []
 
 /** Images a scene needs, for warming the cache ahead of a transition. */
 export function imagesOf(id: ChapterId) {

@@ -25,6 +25,10 @@ const FOCUS: Focus = {
   n07: [0.5, 0.5, 0, 0],
   n04: [0.5, 0.5, 0, 0],
   n21: [0.5, 0.5, 0, 0],
+  // His works on paper hang whole in the light, the lion's face and the dove clear of the words.
+  n49: [0.5, 0.5, 0, 0],
+  n34: [0.5, 0.5, 0, 0],
+  inri: [0.43, 0.34, 1.4, 1.3], // closer, so his face stands clear of the words
 }
 
 export const Faith = makeTold({

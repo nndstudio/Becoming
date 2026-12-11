@@ -215,10 +215,10 @@ void main(){
         const ar = (a.width * (a.crop[2] - a.crop[0])) / (a.height * (a.crop[3] - a.crop[1]))
         const natH = a.height * (a.crop[3] - a.crop[1])
         let hPx = Math.min(natH, f.height * (f.portrait ? 0.3 : 0.74))
-        hPx = Math.min(hPx, (f.width * (f.portrait ? 0.84 : 0.36)) / ar)
+        hPx = Math.min(hPx, (f.width * (f.portrait ? 0.84 : 0.46)) / ar)
         const settle = reduced ? 1 : 1 + (1 - st.open) * 0.04
         const unit = vh / f.height
-        const cx = f.portrait ? 0.5 : 0.72
+        const cx = f.portrait ? 0.5 : Math.max(0.72, 0.975 - (hPx * ar) / f.width / 2)
         const cy = f.portrait ? 0.24 : 0.5
         const m = set.mounts[showing]
         ;(m.uniforms.uCrop.value as THREE.Vector4).set(a.crop[0], a.crop[1], a.crop[2], a.crop[3])
