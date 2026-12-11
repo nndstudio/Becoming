@@ -39,6 +39,12 @@ TRACKS = {
     'kazukii-future-visions.mp4': None,  # the artist's own (2021): no catalogue tempo
     'kazukii-drifting.mp3': 132,
     'niels-indie-grooves.mp4': None,  # the artist's own recording (2026-12-10): no catalogue tempo
+    # CloudNone, LOST TAPES (supplied 2026-12-11): no catalogue tempo in the tags.
+    'cloudnone-calm-roads.mp3': None,
+    'cloudnone-sevilla.mp3': None,
+    'cloudnone-just-a-memory.mp3': None,
+    'cloudnone-feel-something.mp3': None,
+    'pigdan-our-future.mp3': 143,  # Beatport tag (Bedrock Records, 2026-12-04; A minor)
 }
 
 

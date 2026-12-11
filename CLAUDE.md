@@ -419,11 +419,18 @@ the best interactive sites of 2026. Since then:
   a beating heart, rising embers, pigment into light, an endless dawn,
   unbroken rings, a sunrise), then one of his faith works covers the frame
   under the words, alive; his works of Jesus throughout (the artist: "you
-  can also use the jesus artwork as well"). His small web copies (The
-  Descent, the watercolour Jesus, The Resurrection) hang whole in the
-  light, never above their own size (`FOCUS` zoom 0), as do his works on
-  paper supplied the same day (the Lion of Juda, n49, and his own file of
-  the dove and crown, n34, replacing the 640 px web copy). INRI (approved by
+  can also use the jesus artwork as well"). **Treated works** (the artist:
+  "use those images as backgrounds and give them treatments … I don't just
+  want square images next to the stories, that looks horrible"): The
+  Descent, the watercolour Jesus, The Resurrection, the Lion of Juda (n49)
+  and his own file of the dove and crown (n34) fill the frame through
+  `gl/scenes/treat.ts` (`TREAT` in scenes/Faith.tsx): the work larger than
+  the screen where needed, its edges dissolving into a softened wash of its
+  own pixels, and a treatment of light: 'night' (blooming lights, slow rays,
+  grain), 'wash' (its colours bleeding over paper) or 'gold' (ink as gold
+  lines on black, a light passing along them). Colour and light only:
+  nothing displaced, faces and lettering keep their drawing. This replaces
+  the hang mode (works whole beside the words), which he rejected. INRI (approved by
   name) stands at Romans 5:8. The watercolour Jesus he sent was a photo of a
   screen; the web copy (n04) stays until the original file. Jesus is King
   gathers out of fragments for the declaration. "You Found Me" (Kazukii)
@@ -502,11 +509,15 @@ story … add the rest on the other scenes and blend them"): Chapter V opens
 on Shattered Promise and keeps to the darkest, slowest four
 (`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
 bed alone; `TRACKS` runs mellow to driving with neighbours in related keys
-so each crossfade blends. **The gallery opens on Future Visions** (his own,
-2021; the artist: "our future beat mix would be amazing for the gallery
-section"): back in `TRACKS`, the gallery's scene music, and on arrival the
-programme crossfades to it and keeps to `GALLERY_MUSIC` (Future Visions,
-Bubbly, Drifting) while the visitor is there.
+so each crossfade blends. **The gallery opens on Our Future** (Pig&Dan, "Our Future (Beat
+Free Mix)", Bedrock Records; the artist: "our future beat mix would be
+amazing for the gallery section", 2026-12-11: "yes switch it"): the
+gallery's scene music, and on arrival the programme crossfades to it and
+keeps to `GALLERY_MUSIC` (Our Future, Future Visions, Bubbly, Drifting)
+while the visitor is there. I believe opens on it too and keeps to
+`FAITH_MUSIC` (Our Future, I Tried, through the fields). CloudNone's
+"Feel Something", "JustAMemory", "calm roads" and "Sevilla (Demo 01)"
+(supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`.
 
 ## Architecture
 

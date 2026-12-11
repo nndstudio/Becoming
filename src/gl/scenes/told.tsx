@@ -19,6 +19,7 @@ import { createMount, damp, look, visibleHeight } from '../kit'
 import type { SceneProps } from '../Stage'
 import { frameOf, useDeferredTextures } from './common'
 import { workVeil } from '../sets/Breaking'
+import { createTreated, modeOf, type Treats } from './treat'
 
 const D = 6
 const DRIFT = 48 // seconds for one pass across a work (then back)
@@ -27,10 +28,8 @@ const DRIFT = 48 // seconds for one pass across a work (then back)
  * How each work fills the frame: where its heart is (image space, y down;
  * the drift centres on it), how close the view comes (1 = cover; paintings
  * of land and sky stay wide so their brushwork is not magnified), and how
- * deep the shade under the words is on a bright work. A zoom of 0 hangs
- * the work whole in its world instead, never above its own size in CSS
- * pixels (for the small web copies, which covering would magnify), with no
- * shade: the words stand on the world beside it and its light falls on it.
+ * deep the shade under the words is on a bright work. A treated work
+ * (`treat`, scenes/treat.ts) is drawn by its treatment instead.
  */
 export type Focus = Partial<Record<ArtworkId, [x: number, y: number, zoom: number, shade: number]>>
 
@@ -66,6 +65,8 @@ export interface ToldConfig<S extends ToldStep> {
   /** Works that stand in a dusk over the whole frame (0..1). */
   dusk?: Partial<Record<ArtworkId, number>>
   world: () => ToldWorld
+  /** Works drawn whole-frame with a treatment of light (scenes/treat.ts). */
+  treat?: Treats
   /** The scene in which a work gathers out of fragments. */
   shardsScene: number
   /** The veil's colour (the chapter's darkness). */
@@ -79,7 +80,7 @@ const BLANK = (() => {
 })()
 
 export function makeTold<S extends ToldStep>(cfg: ToldConfig<S>) {
-  const { steps, artOf, art: ART, focus: FOCUS, dusk: DUSK = {} } = cfg
+  const { steps, artOf, art: ART, focus: FOCUS, dusk: DUSK = {}, treat: TREAT = {} } = cfg
   return function Told({ index, camera, reduced }: SceneProps) {
     const set = useMemo(() => {
       const group = new THREE.Group()
@@ -116,18 +117,22 @@ void main(){
       )
       shade.renderOrder = 30
       veil.mesh.renderOrder = 40
-      group.add(world.mesh, shade, veil.mesh)
-      return { group, world, veil, shade, shadeU, mounts, loaded: ART.map(() => false) }
+      const treated = createTreated()
+      treated.mesh.renderOrder = 20
+      group.add(world.mesh, treated.mesh, shade, veil.mesh)
+      return { group, world, veil, shade, shadeU, mounts, treated, tex: ART.map(() => null as THREE.Texture | null), loaded: ART.map(() => false) }
     }, [])
 
     const textures = useDeferredTextures(
       ART,
       (i, t) => {
         set.mounts[i].setTexture(t)
+        set.tex[i] = t
         set.loaded[i] = true
       },
       (i) => {
         set.mounts[i].setTexture(BLANK)
+        set.tex[i] = null
         set.loaded[i] = false
       },
     )
@@ -209,25 +214,35 @@ void main(){
       set.mounts.forEach((m) => (m.group.visible = false))
       const showing = st.shown ? ART.indexOf(st.shown) : -1
       const full = showing >= 0 && set.loaded[showing]
-      const hung = full && (FOCUS[st.shown!]?.[2] ?? 1) === 0
-      if (hung) {
+      const tr = full ? TREAT[st.shown!] : undefined
+      set.treated.mesh.visible = false
+      if (tr) {
+        // A treated work: the whole frame, its heart away from the words.
         const a = ARTWORKS[st.shown!]
         const ar = (a.width * (a.crop[2] - a.crop[0])) / (a.height * (a.crop[3] - a.crop[1]))
-        const natH = a.height * (a.crop[3] - a.crop[1])
-        let hPx = Math.min(natH, f.height * (f.portrait ? 0.3 : 0.74))
-        hPx = Math.min(hPx, (f.width * (f.portrait ? 0.84 : 0.46)) / ar)
-        const settle = reduced ? 1 : 1 + (1 - st.open) * 0.04
-        const unit = vh / f.height
-        const cx = f.portrait ? 0.5 : Math.max(0.72, 0.975 - (hPx * ar) / f.width / 2)
-        const cy = f.portrait ? 0.24 : 0.5
-        const m = set.mounts[showing]
-        ;(m.uniforms.uCrop.value as THREE.Vector4).set(a.crop[0], a.crop[1], a.crop[2], a.crop[3])
+        const breathe = reduced ? 1 : 1 + 0.035 * (0.5 - 0.5 * Math.cos((time / 23) * Math.PI))
+        const h = (f.portrait ? (tr.sizeTall ?? tr.size * 0.8) : tr.size) * breathe * (1 + (reduced ? 0 : (1 - st.open) * 0.05))
+        const w = (h * ar) / f.aspect
+        const hx = f.portrait ? 0.5 : 0.64
+        const hy = f.portrait ? 0.3 : 0.46
+        const phase = reduced ? 0.5 : 0.5 - 0.5 * Math.cos((time / DRIFT) * Math.PI)
+        const x0 = hx - tr.x * w - (reduced ? 0 : look.x * 0.006)
+        const y0 = hy - tr.y * h + (phase - 0.5) * 0.03 + (reduced ? 0 : look.y * 0.006)
+        const T = set.treated
+        T.u.uMap.value = set.tex[showing]
+        ;(T.u.uCrop.value as THREE.Vector4).set(a.crop[0], a.crop[1], a.crop[2], a.crop[3])
+        T.u.uRect.value.set(x0, y0, w, h)
+        T.u.uHeart.value.set(hx, hy)
+        T.u.uMode.value = modeOf(tr)
+        T.u.uTime.value = reduced ? 20 : time
+        T.u.uAspect.value = f.aspect
+        T.u.uOpen.value = st.open
         c.copy(camera.position).addScaledVector(fwd, D)
-        c.x += (cx - 0.5) * vw
-        c.y += (0.5 - cy) * vh
-        m.update(camera, c, hPx * ar * unit * settle, hPx * unit * settle)
-        m.group.visible = true
-        u.uArt.value.set(cx, 1 - cy)
+        T.mesh.position.copy(c)
+        T.mesh.quaternion.copy(camera.quaternion)
+        T.mesh.scale.set(vw * 1.002, vh * 1.002, 1)
+        T.mesh.visible = !!T.u.uMap.value
+        u.uArt.value.set(hx, 1 - hy)
       } else if (full) {
         // The work is the room: it covers the frame, alive, and drifts slowly
         // from one part of it to another. Its subject stands on the side away
@@ -282,7 +297,7 @@ void main(){
       // A bright work takes a deeper, wider shade so the words read over it.
       const bright = (FOCUS[st.shown!]?.[3] ?? 1) > 1.4
       set.shadeU.uReach.value = damp(set.shadeU.uReach.value, bright ? (f.portrait ? 0.98 : 0.82) : 0.6, 2, dt)
-      set.shadeU.uAmount.value = damp(set.shadeU.uAmount.value, full && !hung && step.kind !== 'title' ? (FOCUS[st.shown!]?.[3] ?? 1) : 0, 1.2, dt)
+      set.shadeU.uAmount.value = damp(set.shadeU.uAmount.value, full && step.kind !== 'title' ? (FOCUS[st.shown!]?.[3] ?? 1) : 0, 1.2, dt)
       set.shadeU.uDusk.value = damp(set.shadeU.uDusk.value, full && st.shown && DUSK[st.shown] ? DUSK[st.shown]! : 0, 1.2, dt)
       set.shade.visible = set.shadeU.uAmount.value > 0.002 || set.shadeU.uDusk.value > 0.002
       if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)[`__${cfg.key}`] = set

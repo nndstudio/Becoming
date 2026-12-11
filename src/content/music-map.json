@@ -98,5 +98,55 @@
     "offset": 0.136,
     "beatStrength": 0.446,
     "seconds": 278.1
+  },
+  "cloudnone-calm-roads.mp3": {
+    "key": "F",
+    "root": 5,
+    "mode": "minor",
+    "keyConfidence": 0.69,
+    "bpm": 128.15,
+    "offset": 0.386,
+    "beatStrength": 0.672,
+    "seconds": 90.94
+  },
+  "cloudnone-sevilla.mp3": {
+    "key": "G#",
+    "root": 8,
+    "mode": "major",
+    "keyConfidence": 0.821,
+    "bpm": 140.76,
+    "offset": 0.386,
+    "beatStrength": 0.332,
+    "seconds": 206.02
+  },
+  "cloudnone-just-a-memory.mp3": {
+    "key": "A#",
+    "root": 10,
+    "mode": "major",
+    "keyConfidence": 0.842,
+    "bpm": 128.28,
+    "offset": 0.354,
+    "beatStrength": 0.496,
+    "seconds": 74.97
+  },
+  "cloudnone-feel-something.mp3": {
+    "key": "A#",
+    "root": 10,
+    "mode": "minor",
+    "keyConfidence": 0.573,
+    "bpm": 129.76,
+    "offset": 0.2,
+    "beatStrength": 0.364,
+    "seconds": 142.15
+  },
+  "pigdan-our-future.mp3": {
+    "key": "A",
+    "root": 9,
+    "mode": "minor",
+    "keyConfidence": 0.551,
+    "bpm": 169.85,
+    "offset": 0.049,
+    "beatStrength": 0.04,
+    "seconds": 288.0
   }
 }

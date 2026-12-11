@@ -3,7 +3,7 @@ import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, C
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, onAutoAdvance, prev, setBeat, setPaused, subscribe } from './director/director'
-import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, FAITH_MUSIC, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
@@ -752,6 +752,7 @@ function App() {
   const inGallery = d.to === CHAPTER_INDEX.becoming
   useEffect(() => {
     if (inGallery) audio.keepTo(GALLERY_MUSIC)
+    else if (d.to === CHAPTER_INDEX.believe) audio.keepTo(FAITH_MUSIC)
     else if (d.to !== CHAPTER_INDEX.breaking) audio.keepTo(null)
   }, [inGallery, d.to])
 

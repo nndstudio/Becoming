@@ -461,6 +461,12 @@ const GUEST = (o: { file: string; title: string; artist: string; gain: number; n
 const SHATTERED_PROMISE = GUEST({ file: 'kjg-shattered-promise.mp3', title: 'Shattered Promise', artist: 'Kenneth James Gibson', gain: 0.741, note: 'Kompakt, Pop Ambient 2027 (2026-12-04), ambient, 4:50; A minor, almost no beat, a slow build. Measured −14.4 LUFS, peak −1.0 dBFS; −2.6 dB.' })
 const THROUGH_THE_FIELDS = GUEST({ file: 'oneheart-through-the-fields.mp3', title: 'through the fields', artist: 'Øneheart', gain: 0.767, note: 'find yourself (2026-05-22), ambient, 1:52; A♯ minor, 90 BPM, the darkest of the library. Measured −14.7 LUFS, peak −0.1 dBFS; −2.3 dB.' })
 const BUBBLY = GUEST({ file: 'cloudnone-bubbly.mp3', title: 'Bubbly', artist: 'CloudNone', gain: 0.351, note: 'Dream Running, LOST TAPES (2025-11-07), electronica, 1:58; F major, 130 BPM, the brightest of the library, building. Measured −7.9 LUFS, peak +1.2 dBFS; −9.1 dB.' })
+// Supplied 2026-12-11, permission to stream confirmed by the artist ("Yes I do").
+const CALM_ROADS = GUEST({ file: 'cloudnone-calm-roads.mp3', title: 'calm roads', artist: 'CloudNone', gain: 0.331, note: 'LOST TAPES (2025-11-07), electronica, 1:31; F minor, 128 BPM, a clear pulse. Measured −7.4 LUFS, peak +0.2 dBFS; −9.6 dB.' })
+const SEVILLA = GUEST({ file: 'cloudnone-sevilla.mp3', title: 'Sevilla (Demo 01)', artist: 'CloudNone', gain: 0.407, note: 'LOST TAPES (2025-11-07), electronica, 3:26; G♯ major, about 141 BPM. Measured −9.2 LUFS, peak +0.1 dBFS; −7.8 dB.' })
+const JUST_A_MEMORY = GUEST({ file: 'cloudnone-just-a-memory.mp3', title: 'JustAMemory', artist: 'CloudNone', gain: 0.299, note: 'LOST TAPES (2025-11-07), electronica, 1:15; A♯ major, 128 BPM. Measured −6.5 LUFS, peak +0.3 dBFS; −10.5 dB.' })
+const FEEL_SOMETHING = GUEST({ file: 'cloudnone-feel-something.mp3', title: 'Feel Something', artist: 'CloudNone', gain: 0.288, note: 'LOST TAPES (2025-11-07), UK garage / bassline, 2:22; A♯ minor, 130 BPM. Measured −6.2 LUFS, peak +0.6 dBFS; −10.8 dB.' })
+const OUR_FUTURE = GUEST({ file: 'pigdan-our-future.mp3', title: 'Our Future (Beat Free Mix)', artist: 'Pig&Dan', gain: 0.495, note: 'Bedrock Records, Quattro IV - Soundscape (2026-12-04), 4:48; A minor, beat free (tagged 143 BPM). Measured −10.9 LUFS, peak −0.2 dBFS; −6.1 dB. The artist meant this track by "our future beat mix" (2026-12-11: "yes switch it").' })
 const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'another night in bed alone', artist: 'CloudNone', gain: 0.302, note: 'Dream Running, LOST TAPES (2025-11-07), electronica, 1:00; A major, 126 BPM, warm and level. Measured −6.6 LUFS, peak +0.4 dBFS; −10.4 dB.' })
 
 /**
@@ -505,7 +511,10 @@ const INDIE_GROOVES: MusicSlot = {
 // C → G → A♯m → Am → Dm → A → C → Am → F → A♯m, and round to the entrance.
 // Future Visions returns for the gallery (the artist, 2026-12-10: "our future
 // beat mix would be amazing for the gallery section").
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, FUTURE_VISIONS, BUBBLY, DRIFTING]
+// 2026-12-11: after Drifting (A♯m) the new CloudNone songs: Feel Something (A♯m),
+// JustAMemory (its parallel major), calm roads (Fm, its fifth), Sevilla (A♭, the
+// relative major of Fm); Our Future (Am) opens the gallery and I believe.
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, THROUGH_THE_FIELDS, SHATTERED_PROMISE, HAUNTED, ANOTHER_NIGHT, RESTLESS, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING, FEEL_SOMETHING, JUST_A_MEMORY, CALM_ROADS, SEVILLA]
 /**
  * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
  * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:
@@ -523,8 +532,10 @@ const PULL: MusicSlot = {
   gain: 1,
   note: 'Creative direction for Beyond the Interface (the artist, 2026-12-11). Plays only when the file is supplied and the rights confirmed.',
 }
-/** The gallery opens on Future Visions, then the bright, driving songs carry on. */
-export const GALLERY_MUSIC = [FUTURE_VISIONS, BUBBLY, DRIFTING]
+/** The gallery opens on Our Future (the artist: "our future beat mix … for the gallery"; 2026-12-11: "yes switch it"), then the bright, driving songs carry on. */
+export const GALLERY_MUSIC = [OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING]
+/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs. "You Found Me" stays his direction until supplied. */
+export const FAITH_MUSIC = [OUR_FUTURE, I_TRIED, THROUGH_THE_FIELDS]
 /** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
@@ -603,7 +614,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['believe'],
   },
-  believe: { id: 'believe', music: I_TRIED, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
+  believe: { id: 'believe', music: OUR_FUTURE, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
   breaking: {
     id: 'breaking',
     // Chapter V's music: the mellow songs by measurement (BREAKING_MUSIC); Collapse and You Found Me remain the artist's direction.
@@ -618,7 +629,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
   },
   becoming: {
     id: 'becoming',
-    music: FUTURE_VISIONS,
+    music: OUR_FUTURE,
     works: ['color', 'ink', 'ornament', 'king', ...COLLECTION_IDS],
     video: noFootage('None planned.'),
     ambience: synth('A gallery hush.'),
