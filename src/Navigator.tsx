@@ -75,6 +75,7 @@ function layoutOf(w: number, h: number): Layout {
 export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; motion: boolean; soundOn: boolean; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const spectrum = useRef<HTMLCanvasElement>(null)
+  const exhale = useRef<SVGCircleElement>(null)
   const [size, setSize] = useState(() => ({ w: innerWidth, h: innerHeight }))
   const [sel, setSel] = useState(() => (director.to > 0 ? director.to : 1))
   const [pulse, setPulse] = useState<{ k: number; n: number } | null>(null)
@@ -236,13 +237,32 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   }, [open, sel, lock])
 
   // The music, live: the spectrum, and the figure's glow breathing with it.
+  // The whole page breathes (the artist, 2026-12-11: "make the entire page
+  // 'Breath'"): one breath every 16 beats of the playing song (about seven
+  // seconds), on its beat grid, else every seven seconds; in over two fifths,
+  // out over the rest. --br (0..1) swells the layers at their own depths and
+  // the light at the centre; out, a ring of light leaves the core.
   useEffect(() => {
     if (!open) return
     let raf = 0
+    const t0 = performance.now()
+    const ease = (x: number) => x * x * (3 - 2 * x)
     const draw = () => {
       raf = requestAnimationFrame(draw)
       const lv = audio.levels
       root.current?.style.setProperty('--lvl', (motion ? Math.min(1, lv.rms * 3) : 0).toFixed(3))
+      if (motion) {
+        const b = audio.beats()
+        const phase = b !== null ? (((b / 16) % 1) + 1) % 1 : ((performance.now() - t0) / 7000) % 1
+        const br = phase < 0.4 ? ease(phase / 0.4) : 1 - ease((phase - 0.4) / 0.6)
+        root.current?.style.setProperty('--br', Math.min(1, br + Math.min(0.12, lv.rms * 0.3)).toFixed(4))
+        const ring = exhale.current
+        if (ring) {
+          const out = phase < 0.4 ? 0 : (phase - 0.4) / 0.6
+          ring.setAttribute('r', String(L.K * (60 + out * 420)))
+          ring.style.opacity = String(phase < 0.4 ? 0 : Math.sin(out * Math.PI) * 0.55 * (1 - out * 0.5))
+        }
+      }
       const c = spectrum.current
       if (!c) return
       const g = c.getContext('2d')
@@ -262,7 +282,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [open, motion])
+  }, [open, motion, L.K])
 
   if (!open) return null
 
@@ -316,6 +336,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
         {ch.nav.toUpperCase()}
       </div>
       <div className="nav-ruler" aria-hidden="true" />
+      <div className="nav-breath" aria-hidden="true" />
 
       <svg className="nav-figure" width={L.w} height={L.h} aria-hidden="true">
         <defs>
@@ -329,6 +350,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           <path id="nav-words" d={`M${-R2 + 12 * K} 0a${R2 - 12 * K} ${R2 - 12 * K} 0 1 1 ${2 * (R2 - 12 * K)} 0a${R2 - 12 * K} ${R2 - 12 * K} 0 1 1 ${-2 * (R2 - 12 * K)} 0`} />
         </defs>
         <g transform={`translate(${cx} ${cy})`}>
+          {motion && <circle ref={exhale} r={0} className="nav-exhale" filter="url(#nav-glow)" />}
           <g className="nav-in nav-geo">
             {centres.map(([x, y], i) => (
               <circle key={i} cx={x} cy={y} r={r0} className={i < 7 ? 'is-seed' : ''} />

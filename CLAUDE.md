@@ -317,7 +317,14 @@ the best interactive sites of 2026. Since then:
   key, tempo, length from music-map.json); Enter or a second click goes in.
   Scroll, swipe and arrows turn the lock; 1–9 jump; Escape begins at the
   Awakening. his Time We Lost plays under it (`NAV_MUSIC`, `audio.playSong`; the artist, 2026-12-11: "use collapse or time we lost for the main navigation music page"; haunted before); the
-  film's gestures are held (`inputHold`). The site's top bar stays above it.
+  film's gestures are held (`inputHold`). The site's top bar stays above it. **It breathes** (the artist, 2026-12-11: "make the entire page 'Breath'
+  something very very cool"): one breath every 16 beats of the song playing
+  (about 7 s; `audio.beats()`), else every 7 s; `--br` swells each layer at
+  its own depth (`scale`, composed with their turning: the seed geometry
+  most, then the word ring, the rings, the dial, the ghost word), the gold
+  light at the centre grows (`.nav-breath`), the field of points draws back,
+  and as it breathes out a ring of light (`.nav-exhale`) leaves the core.
+  Added on top: the HUD's styling is unchanged. Still with reduced motion.
 - **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
   `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
   states … accessibility / wcag / AA / AAA … show that the site passes … as

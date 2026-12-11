@@ -380,6 +380,13 @@ class AudioEngine {
     this.chime(f, velocity, ctx.currentTime + wait)
   }
 
+  /** The playing song's place on its beat grid, in beats (for the navigation's breath), or null with no song or no pulse. */
+  beats(): number | null {
+    const s = this.songNow()
+    if (!s || s.beatStrength < 0.2) return null
+    return ((s.t - s.offset) * s.bpm) / 60
+  }
+
   /**
    * The playing song's beat, for the chapter cards (ChapterCard.tsx):
    * seconds per beat and seconds until the next one, or null with no song
