@@ -481,7 +481,11 @@ the best interactive sites of 2026. Since then:
   The emblem carries nndesign.co's own effect (the artist: "want the same
   animation on this website"): cyan #00e5ff and pink #ff2e97 ghosts in
   screen blend tearing in clip-path slices every 5.5 s (fast on hover, with
-  a shake), floating 4 s and glowing 3 s. Reduced motion: still. The HUD's
+  a shake), floating 4 s and glowing 3 s. His Niels Art Studio mark has its
+  own (the artist: "create an animation for that one also"): a gold light
+  travelling round it (`--nm-a`), a third of a turn every 9 s (its own
+  three-fold symmetry, round in three) sending out two gold rings of its
+  own shape, and a full turn on hover. Reduced motion: still. The HUD's
   own styling is untouched.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;

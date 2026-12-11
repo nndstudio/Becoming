@@ -554,6 +554,13 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           >
             <span className="nav-brand-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${b.logo})` }}>
               <span className="nav-brand-logo" />
+              {/* The studio mark turns a third and leaves rings of its own shape. */}
+              {b.cls === 'is-mark' && (
+                <>
+                  <span className="nav-brand-echo is-1" />
+                  <span className="nav-brand-echo is-2" />
+                </>
+              )}
               {b.cls === 'is-emb' && (
                 <>
                   <span className="nav-brand-ghost is-a" />
