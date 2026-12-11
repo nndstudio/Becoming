@@ -729,3 +729,113 @@ body {
   animation: none;
   opacity: 1;
 }
+
+/* ---------- His mark through the site (the artist, 2026-12-11) -------------- */
+/* The masthead: a light travels round the mark every few seconds, and the mark
+   turns a third of a turn (its own symmetry) with each chapter. */
+.brand-mark {
+  display: inline-grid;
+  flex: none;
+  rotate: var(--turn, 0deg);
+  transition: rotate 1.6s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.brand-mark .nn-mark {
+  grid-area: 1 / 1;
+}
+.masthead > a:hover .brand-mark {
+  rotate: calc(var(--turn, 0deg) + 120deg);
+}
+.bm-light,
+.seal-imprint,
+.seal-light,
+.seal-shadow {
+  -webkit-mask:
+    var(--mark) center / contain no-repeat,
+    var(--cm-cone, linear-gradient(#000, #000));
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--mark) center / contain no-repeat,
+    var(--cm-cone, linear-gradient(#000, #000));
+  mask-composite: intersect;
+}
+.bm-light {
+  --cm-cone: conic-gradient(from var(--cm-a), transparent 0 280deg, #000 350deg, transparent 360deg);
+  background: #ffd98a;
+  filter: drop-shadow(0 0 4px #f2a93b);
+  animation: bm-orbit 6s cubic-bezier(0.6, 0, 0.3, 1) 2s infinite;
+  opacity: 0;
+}
+@keyframes bm-orbit {
+  0% { --cm-a: 0deg; opacity: 1; }
+  24% { --cm-a: 360deg; opacity: 1; }
+  25%, 100% { --cm-a: 360deg; opacity: 0; }
+}
+
+/* The seal: his mark pressed into the work on screen. Drawn by a sweep of
+   light, it is blended into the paint (overlay: it lightens the light and
+   deepens the dark of the colours beneath, so it takes the work's own
+   colours), with a hairline of shadow as if embossed; now and then a light
+   in the work's tone passes through it. */
+.seal {
+  position: fixed;
+  z-index: 1;
+  top: 96px;
+  right: 3.4vw;
+  display: grid;
+  width: clamp(60px, 6.2vw, 104px);
+  aspect-ratio: 507 / 458;
+  pointer-events: none;
+  /* The whole seal is blended into the paint (a fixed element is its own
+     group, so the blend belongs to it, not to its layers). */
+  mix-blend-mode: overlay;
+}
+.seal .nn-mark {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.seal-imprint {
+  --cm-cone: conic-gradient(#000 var(--cm-a), transparent 0);
+  background: #fff;
+  opacity: 0.8;
+  animation: cm-sweep 1.8s cubic-bezier(0.65, 0, 0.25, 1) 1s both;
+}
+.seal-shadow {
+  --cm-cone: conic-gradient(#000 var(--cm-a), transparent 0);
+  background: #000;
+  opacity: 0.55;
+  translate: 2px 2px;
+  animation: cm-sweep 1.8s cubic-bezier(0.65, 0, 0.25, 1) 1s both;
+}
+.seal-light {
+  --cm-cone: conic-gradient(from var(--cm-a), transparent 0 270deg, #000 350deg, transparent 360deg);
+  background: var(--tone, #f2a93b);
+  filter: drop-shadow(0 0 8px var(--tone, #f2a93b));
+  opacity: 0;
+  animation: seal-orbit 9s cubic-bezier(0.6, 0, 0.3, 1) 1s infinite;
+}
+@keyframes seal-orbit {
+  0% { --cm-a: 0deg; opacity: 1; }
+  20% { --cm-a: 360deg; opacity: 1; }
+  21%, 100% { --cm-a: 360deg; opacity: 0; }
+}
+@media (max-width: 760px) {
+  .seal {
+    top: 74px;
+    right: 16px;
+    width: 52px;
+  }
+}
+.still .brand-mark,
+.still .masthead > a:hover .brand-mark {
+  rotate: none;
+  transition: none;
+}
+.still .bm-light,
+.still .seal-light {
+  display: none;
+}
+.still .seal-imprint,
+.still .seal-shadow {
+  animation: none;
+  --cm-a: 360deg;
+}

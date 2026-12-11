@@ -791,6 +791,18 @@ function App() {
     )
 
   const current = CHAPTERS[d.to]
+  // His mark as a seal pressed into the work on screen (the artist,
+  // 2026-12-11: "make my logo animated through the entire website … so it
+  // actually integrates into my art"): the Awakening, the story chapters and
+  // The Breaking's works, never the design chapter or the navigation.
+  const sealArt =
+    d.to === CHAPTER_INDEX.awakening
+      ? 'color'
+      : d.to === CHAPTER_INDEX.breaking
+        ? artOf(brk)
+        : WORKS.some((w) => CHAPTER_INDEX[w.chapter] === d.to)
+          ? `${d.to}-${d.beat >= 1 ? 1 : 0}`
+          : null
   // The guide takes the colour of the story on screen (content/tone.ts).
   const storyWork = WORKS.find((w) => CHAPTER_INDEX[w.chapter] === d.to)
   const guideTone =
@@ -842,7 +854,12 @@ function App() {
 
       <header className="masthead">
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
-          <Mark />
+          {/* His mark, alive: a light travels round it, and it turns a third
+              of a turn (its own symmetry) with every chapter. */}
+          <span className="brand-mark" style={{ ['--turn' as string]: `${d.to * 120}deg` }}>
+            <Mark />
+            <Mark className="bm-light" />
+          </span>
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div className="masthead-controls">
@@ -893,6 +910,13 @@ function App() {
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
       {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
 
+      {gl && sealArt && !navOpen && !menuOpen && !viewing && (
+        <span key={`${d.to}-${sealArt}`} className="seal" aria-hidden="true" style={{ ['--tone' as string]: guideTone ?? current.palette.accent }}>
+          <Mark className="seal-shadow" />
+          <Mark className="seal-imprint" />
+          <Mark className="seal-light" />
+        </span>
+      )}
       {gl && <ChapterCard enabled={motion} />}
       {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} />}

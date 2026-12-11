@@ -19,10 +19,12 @@ function shareCard(): Plugin {
         `<meta property="og:url" content="${site}/" />`,
         `<meta property="og:title" content="BECOMING — Niels Nielsen" />`,
         `<meta property="og:description" content="${d}" />`,
-        `<meta property="og:image" content="${site}/artwork/color.jpg" />`,
-        `<meta property="og:image:width" content="960" />`,
-        `<meta property="og:image:height" content="960" />`,
-        `<meta property="og:image:alt" content="The colour portrait by Niels Nielsen" />`,
+        // The artist's mark, not the artwork (the artist, 2026-12-11: "use my logo not the poster art").
+        `<meta property="og:image" content="${site}/share-card.png" />`,
+        `<meta property="og:image:width" content="1200" />`,
+        `<meta property="og:image:height" content="630" />`,
+        `<meta property="og:image:alt" content="The mark of Niels Nielsen, glowing gold on black" />`,
+        `<meta name="twitter:image" content="${site}/share-card.png" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
       ]
       return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`)

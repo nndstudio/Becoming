@@ -15,6 +15,7 @@ import gsap from 'gsap'
 import { CHAPTERS } from './content/story'
 import { director, on } from './director/director'
 import { audio } from './audio/engine'
+import markUrl from './assets/brand/nn-mark.webp'
 
 const LEAD = 0.75 // s: the ink covers the frame before anything lands
 
@@ -44,6 +45,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     const num = el.querySelector<HTMLElement>('.cc-num')!
     const letters = el.querySelectorAll<HTMLElement>('.cc-l')
     const line = el.querySelector<HTMLElement>('.cc-line')!
+    const mark = el.querySelector<HTMLElement>('.cc-mark')!
     const guide = document.querySelector<HTMLElement>('.guide-drop')
 
     // From the guide's drop (or the corner where it lives).
@@ -53,7 +55,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     const R = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) * 1.08
     gsap.set(ink, { left: ox - R, top: oy - R, width: R * 2, height: R * 2, scale: 0 })
     gsap.set(drops, { left: ox, top: oy, x: 0, y: 0, scale: 0, opacity: 1 })
-    gsap.set([num, line], { opacity: 0 })
+    gsap.set([num, line, mark], { opacity: 0 })
     gsap.set(letters, { yPercent: 115, opacity: 0 })
     guide?.classList.add('is-falling')
 
@@ -76,11 +78,12 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     tl.to(ink, { scale: 1, duration: 0.95, ease: 'power3.inOut' }, 0.12)
     tl.fromTo(num, { opacity: 0, scale: 1.5, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, first)
     tl.call(() => audio.navNote(k, 0.45), [], first)
+    tl.to(mark, { opacity: 1, duration: 0.3 }, first - 0.5)
     tl.to(letters, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: Math.min(0.05, step / Math.max(4, letters.length)) }, first + step)
     tl.call(() => audio.tick(0.35), [], first + step)
     tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: step * 0.9, ease: 'power2.inOut' }, first + step * 2)
     // The words go up, the ink draws back into the corner, the drop forms again.
-    tl.to([num, ...letters, line], { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.006 }, out)
+    tl.to([mark, num, ...letters, line], { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.006 }, out)
     tl.to(ink, { scale: 0, duration: 0.85, ease: 'power3.inOut' }, out + 0.15)
     tl.call(
       () => {
@@ -113,6 +116,11 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
         <i key={i} className="cc-drop" style={{ width: 6 + ((i * 5) % 14), height: 6 + ((i * 5) % 14) }} />
       ))}
       <div className="cc-type">
+        {/* His mark, drawn by the sweep of light as the number lands. */}
+        <span className="cc-mark" style={{ ['--mark' as string]: `url(${markUrl})` }}>
+          <span className="nn-mark cm-draw" />
+          <span className="nn-mark cm-light" />
+        </span>
         <span className="cc-num">{String(k).padStart(2, '0')}</span>
         <span className="cc-name">
           {words.map((w, j) => (

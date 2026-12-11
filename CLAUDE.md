@@ -386,6 +386,23 @@ the best interactive sites of 2026. Since then:
   over the whole frame (`DUSK` in scenes/Breaking.tsx; the work unaltered
   beneath). The navigation and the design chapter's styling stay as they are
   (the artist: "I love that").
+- **His mark through the site** (the artist, 2026-12-11: "use my logo not
+  the poster art" for the shared link; "make my logo animated through the
+  entire website … cool effects using my logo so it actually integrates into
+  my art"): the share card is `public/share-card.png` (1200×630, his mark in
+  cream with a gold glow on black, made from nn-mark.webp; `shareCard()` in
+  vite.config.ts). In the masthead (`.brand-mark`, typography.css) a light
+  travels round the mark every 6 s and it turns 120° (its own symmetry) per
+  chapter, and on hover. The seal (`.seal` in App.tsx): on the Awakening,
+  the story chapters and The Breaking's works, his mark is drawn by the
+  sweep of light into the top right of the work and blended into it
+  (overlay on the whole group, since a fixed element blends as one: it
+  takes the paint's own colours, embossed by a hairline shadow), a light in
+  the work's tone passing through it every 9 s; never in the design chapter
+  or over the navigation. The chapter cards draw the mark above the number.
+  Reduced motion: still, drawn whole. The guide's colour follows the story
+  (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
+  light).
 - **The hearts beat** (the artist: "add animations to the heart beat in the
   images"): life recipe effect `beat` (`heart()` in `content/life.ts`;
   life.frag k==7) swells and lights the heart in n42–n48 on a lub-dub
