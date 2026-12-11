@@ -556,6 +556,19 @@ the best interactive sites of 2026. Since then:
   ink as it comes in. The masthead floats in difference. Reduced motion:
   the same layout, nothing hidden or moving. The exhibition is untouched.
 
+- **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
+  on google … give images names, aria labels"): every work's file is named
+  for what it shows (from its alt text, never an invented title) and its
+  maker (`…-niels-nielsen.webp`; J Barrera's drawing `…-j-barrera.webp`).
+  With VITE_SITE_URL the build (vite.config.ts) writes the canonical, robots,
+  Open Graph and Twitter tags, JSON-LD (the site, Niels Nielsen with
+  nnart.co and nndesign.co, BECOMING, and an ImageGallery of every work with
+  its description and maker; held-back works left out), robots.txt and a
+  sitemap with every image. index.html: title, description, author, and a
+  noscript page of his own words. One h1 (the film's); the sweep found no
+  image without alt, no unnamed control, no duplicate id, no skipped
+  heading level (the opening's Sedona photographs are decorative, alt "").
+
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with
 CloudNone"); "Kazukii" (the artist's release name) appears only in the DJ

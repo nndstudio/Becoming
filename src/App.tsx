@@ -1010,9 +1010,10 @@ function App() {
         <p className="eyeline" data-wipe="">
           An interactive autobiography / Niels Nielsen
         </p>
-        <h1 className="awakening-title gl-sr">
+        {/* One h1 for the page (the film's); the Awakening's title is its chapter heading. */}
+        <h2 className="awakening-title gl-sr">
           BE<span className="dot">COMING.</span>
-        </h1>
+        </h2>
         <p className="intro" data-split="">
           A life told through art, sound and faith.
         </p>

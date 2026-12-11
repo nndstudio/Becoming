@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ART = ROOT / 'public' / 'artwork'
-files = {'color': 'color.jpg', 'ink': 'ink.webp', 'ornament': 'ornament.webp', 'king': 'king.webp', 'lion': 'lion.webp', 'nirvana': 'nirvana.webp', 'inri': 'inri.webp'}
+files = {'color': 'vibrant-magenta-cyan-yellow-portrait-flowing-niels-nielsen.jpg', 'ink': 'ink.webp', 'ornament': 'ornamental-heart-shaped-portrait-framed-flowers-niels-nielsen.webp', 'king': 'poster-style-portrait-jesus-crown-thorns-niels-nielsen.webp', 'lion': 'roaring-lion-purple-gold-black-star-niels-nielsen.webp', 'nirvana': 'poster-woman-profile-eyes-closed-hair-niels-nielsen.webp', 'inri': 'graffiti-style-painting-jesus-cross-gold-niels-nielsen.webp'}
 src = (ROOT / 'src' / 'content' / 'collection.ts').read_text()
 for m in re.finditer(r"(\w+): \{ id: '\w+', file: '([^']+)'", src):
     files[m.group(1)] = m.group(2)

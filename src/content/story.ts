@@ -38,7 +38,7 @@ export interface Artwork {
 const CORE_ARTWORKS = {
   color: {
     id: 'color',
-    file: 'color.jpg',
+    file: 'vibrant-magenta-cyan-yellow-portrait-flowing-niels-nielsen.jpg',
     width: 960,
     height: 960,
     alt: 'Vibrant magenta, cyan and yellow portrait with flowing hair',
@@ -48,7 +48,7 @@ const CORE_ARTWORKS = {
     id: 'ink',
     // The flat drawing with its verse, from the artist's own animation
     // (2026-12-10); it replaced the framed-on-a-wall mock-up (ink.webp, kept).
-    file: 'ink-flat.webp',
+    file: 'black-ink-drawing-face-hair-dissolves-niels-nielsen.webp',
     width: 1316,
     height: 650,
     alt: 'Black ink drawing of a face whose hair dissolves into flowing ink, with the words Exodus 14:14, The Lord will fight for you',
@@ -56,7 +56,7 @@ const CORE_ARTWORKS = {
   },
   ornament: {
     id: 'ornament',
-    file: 'ornament.webp',
+    file: 'ornamental-heart-shaped-portrait-framed-flowers-niels-nielsen.webp',
     width: 1536,
     height: 1536,
     alt: 'Ornamental heart-shaped portrait framed by flowers and leaves in red, green and gold',
@@ -64,7 +64,7 @@ const CORE_ARTWORKS = {
   },
   king: {
     id: 'king',
-    file: 'king.webp',
+    file: 'poster-style-portrait-jesus-crown-thorns-niels-nielsen.webp',
     width: 1024,
     height: 1535,
     alt: 'Poster-style portrait of Jesus with a crown of thorns beneath the words Jesus is King',
@@ -72,7 +72,7 @@ const CORE_ARTWORKS = {
   },
   lion: {
     id: 'lion',
-    file: 'lion.webp',
+    file: 'roaring-lion-purple-gold-black-star-niels-nielsen.webp',
     width: 896,
     height: 1374,
     alt: 'A roaring lion in purple, gold and black, a Star of David hanging from a chain at its chest, cut out on a transparent ground',
@@ -81,7 +81,7 @@ const CORE_ARTWORKS = {
   },
   nirvana: {
     id: 'nirvana',
-    file: 'nirvana.webp',
+    file: 'poster-woman-profile-eyes-closed-hair-niels-nielsen.webp',
     width: 1600,
     height: 2400,
     alt: 'Poster of a woman in profile, eyes closed, her hair a cloud of orange, yellow, green and red paint that drips below her, with flocks of folded-paper birds in every colour flying across the black ground',
@@ -91,7 +91,7 @@ const CORE_ARTWORKS = {
   // "INRI is fine"); hung in Chapter IV, I believe (content/faith.ts).
   inri: {
     id: 'inri',
-    file: 'inri.webp',
+    file: 'graffiti-style-painting-jesus-cross-gold-niels-nielsen.webp',
     width: 1536,
     height: 1024,
     alt: 'Graffiti-style painting of Jesus on the cross in gold, red and black, a glowing halo over the crown of thorns beneath the sign INRI, the wall around him sprayed with crowns, crosses and the words Save, Jesus, Eternal, Holy and Redeem',

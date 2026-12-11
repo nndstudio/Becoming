@@ -3,7 +3,7 @@
 import json, math, os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 ART=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','public','artwork')+os.sep
-SRC={'color':('color.jpg',(0,0,1,1)),'ink':('ink.webp',(0.228,0.255,0.772,0.728)),'ornament':('ornament.webp',(0,0,1,1)),'king':('king.webp',(0,0,1,1))}
+SRC={'color':('vibrant-magenta-cyan-yellow-portrait-flowing-niels-nielsen.jpg',(0,0,1,1)),'ink':('ink.webp',(0.228,0.255,0.772,0.728)),'ornament':('ornamental-heart-shaped-portrait-framed-flowers-niels-nielsen.webp',(0,0,1,1)),'king':('poster-style-portrait-jesus-crown-thorns-niels-nielsen.webp',(0,0,1,1))}
 font=ImageFont.load_default()
 rows=[]
 for pre in ['fhd','mbp']:

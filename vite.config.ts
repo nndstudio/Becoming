@@ -1,10 +1,36 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
+import { readFileSync } from 'node:fs'
+
+/** Every work the site shows, read from the content files: its file, size and description (its alt text). */
+function works() {
+  const src = ['src/content/collection.ts', 'src/content/story.ts'].map((f) => readFileSync(f, 'utf8')).join('\n')
+  const out = new Map<string, { file: string; alt: string; w?: number; h?: number; signed?: string }>()
+  // Works held back from the site (HELD_BACK in story.ts) are not offered to search engines either.
+  const held = new Set([...(/HELD_BACK[^=]*= \[([^\]]*)\]/.exec(src)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]))
+  for (const m of src.matchAll(/\b(\w+): \{ id: '\w+', file: '([^']+)'(?:, width: (\d+), height: (\d+))?[^\n]*?alt: "([^"]+)"([^\n]*)/g)) {
+    if (held.has(m[1])) continue
+    const signed = /signed: '([^']+)'/.exec(m[6])?.[1]
+    out.set(m[2], { file: m[2], alt: m[5], w: m[3] ? +m[3] : undefined, h: m[4] ? +m[4] : undefined, signed })
+  }
+  for (const m of src.matchAll(/file: '([^']+)'(?:, width: (\d+), height: (\d+))?[^\n]*?alt: "([^"]+)"([^\n]*)/g)) {
+    if (out.has(m[1]) || [...held].some((id) => src.includes(`${id}: { id: '${id}', file: '${m[1]}'`))) continue
+    const signed = /signed: '([^']+)'/.exec(m[5])?.[1]
+    out.set(m[1], { file: m[1], alt: m[4], w: m[2] ? +m[2] : undefined, h: m[3] ? +m[3] : undefined, signed })
+  }
+  for (const m of src.matchAll(/file: '([^']+)',\s*\n(?:.*\n){0,6}?\s*alt:\s*['"`](.+?)['"`],/g)) if (!out.has(m[1])) out.set(m[1], { file: m[1], alt: m[2] })
+  return [...out.values()]
+}
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
 /**
  * On its own domain (VITE_SITE_URL, e.g. https://becomingnn.com) the page
- * carries its canonical address and a share card: the colour portrait, the
- * artist's own work, as the image a link shows.
+ * carries what search engines and shared links read (the artist, 2026-12-11:
+ * "make sure the site is searchable on google"): its canonical address, a
+ * share card (his mark), structured data (the site, the artist with his two
+ * studios, and every work with its description and maker), robots.txt and a
+ * sitemap listing every image.
  */
 function shareCard(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
@@ -12,22 +38,65 @@ function shareCard(): Plugin {
     name: 'share-card',
     transformIndexHtml(html) {
       if (!site) return html
-      const d = 'BECOMING — an interactive autobiography by Niels Nielsen. A life told through art, sound and faith.'
+      const d = 'BECOMING is the interactive autobiography of Niels Nielsen, artist, musician and designer. A life told through art, sound and faith.'
+      const niels = { '@id': `${site}/#niels` }
+      const ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'BECOMING', description: d, inLanguage: 'en', author: niels, publisher: niels },
+          { '@type': 'Person', '@id': `${site}/#niels`, name: 'Niels Nielsen', jobTitle: ['Artist', 'Musician', 'Designer'], url: `${site}/`, sameAs: ['https://nnart.co/', 'https://nndesign.co/'] },
+          { '@type': 'CreativeWork', '@id': `${site}/#becoming`, name: 'BECOMING', headline: 'BECOMING: an interactive autobiography', description: d, author: niels, creator: niels, inLanguage: 'en', image: `${site}/share-card.png`, url: `${site}/` },
+          {
+            '@type': 'ImageGallery',
+            '@id': `${site}/#collection`,
+            name: 'Still becoming: works by Niels Nielsen',
+            url: `${site}/#gallery`,
+            isPartOf: { '@id': `${site}/#becoming` },
+            image: works().map((w) => ({
+              '@type': 'ImageObject',
+              contentUrl: `${site}/artwork/${w.file}`,
+              description: w.alt,
+              ...(w.w ? { width: w.w, height: w.h } : {}),
+              creator: w.signed ? { '@type': 'Person', name: w.signed.replace(/,.*$/, '') } : niels,
+              creditText: w.signed ? `Signed ${w.signed}` : 'Niels Nielsen',
+              copyrightNotice: w.signed ? undefined : 'Niels Nielsen',
+            })),
+          },
+        ],
+      }
       const tags = [
         `<link rel="canonical" href="${site}/" />`,
+        `<meta name="robots" content="index, follow, max-image-preview:large" />`,
         `<meta property="og:type" content="website" />`,
+        `<meta property="og:site_name" content="BECOMING" />`,
+        `<meta property="og:locale" content="en_US" />`,
         `<meta property="og:url" content="${site}/" />`,
-        `<meta property="og:title" content="BECOMING — Niels Nielsen" />`,
-        `<meta property="og:description" content="${d}" />`,
+        `<meta property="og:title" content="BECOMING: Niels Nielsen, artist, musician and designer" />`,
+        `<meta property="og:description" content="${esc(d)}" />`,
         // The artist's mark, not the artwork (the artist, 2026-12-11: "use my logo not the poster art").
         `<meta property="og:image" content="${site}/share-card.png" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
         `<meta property="og:image:alt" content="The mark of Niels Nielsen, glowing gold on black" />`,
-        `<meta name="twitter:image" content="${site}/share-card.png" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="BECOMING: Niels Nielsen, artist, musician and designer" />`,
+        `<meta name="twitter:description" content="${esc(d)}" />`,
+        `<meta name="twitter:image" content="${site}/share-card.png" />`,
+        `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
       ]
       return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`)
+    },
+    generateBundle() {
+      if (!site) return
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n` })
+      const imgs = works()
+        .map((w) => `    <image:image><image:loc>${esc(`${site}/artwork/${w.file}`)}</image:loc></image:image>`)
+        .join('\n')
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n</urlset>\n`,
+      })
     },
   }
 }

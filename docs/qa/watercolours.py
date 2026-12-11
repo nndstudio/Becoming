@@ -15,9 +15,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'public/artwork'
 WORKS = {
-    'color': 'color.jpg', 'nirvana': 'nirvana.webp', 'ornament': 'ornament.webp', 'lion': 'lion.webp', 'king': 'king.webp',
+    'color': 'vibrant-magenta-cyan-yellow-portrait-flowing-niels-nielsen.jpg', 'nirvana': 'poster-woman-profile-eyes-closed-hair-niels-nielsen.webp', 'ornament': 'ornamental-heart-shaped-portrait-framed-flowers-niels-nielsen.webp', 'lion': 'roaring-lion-purple-gold-black-star-niels-nielsen.webp', 'king': 'poster-style-portrait-jesus-crown-thorns-niels-nielsen.webp',
     **{f'n{n:02d}': None for n in range(1, 38)},
-    'az01': 'arizona/az01.webp', 'az02': 'arizona/az02.webp', 'az03': 'arizona/az03.webp',
+    'az01': 'arizona/painting-empty-road-running-through-red-niels-nielsen.webp', 'az02': 'arizona/painting-red-sandstone-buttes-glowing-desert-niels-nielsen.webp', 'az03': 'arizona/painting-desert-plain-distant-red-buttes-niels-nielsen.webp',
 }
 for k in list(WORKS):
     if WORKS[k] is None:
