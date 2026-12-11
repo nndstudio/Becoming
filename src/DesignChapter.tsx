@@ -61,6 +61,7 @@ export function DesignChapter({ section, gl, beat }: Props) {
             </span>
           ))}
         </h2>
+        <p className="ch3-tagline">{CHAPTER_III.tagline}</p>
         <dl className="ch3-stats">
           {OPEN.stats.map((st, j) => (
             <div key={st.label} style={{ '--i': j } as CSSProperties}>

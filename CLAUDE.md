@@ -275,7 +275,9 @@ the best interactive sites of 2026. Since then:
   (DESIGN. in gold), his figures 15+ years of design and 20+ brands and
   organizations, "Three creative languages. One imagination." and
   NNDESIGN.CO, on a calm black world (`uCalm`); the chapter's accent is his
-  gold (#cdb98a) on cream. The tagline is no longer shown there.
+  gold (#cdb98a) on cream. His tagline ("The intersection of imagination,
+  technology and humanity.", the artist, 2026-12-11: "Please add") stands
+  under the words in gold Bodoni italic. Short screens tighten (max-height 760px).
   Every external link opens in a new tab. The world is designed in code
   (`gl/sets/Design.ts`, `gl/scenes/Design.tsx`): strings, pigment and grid
   drawing together; an automotive studio floor with light streaks; bold
