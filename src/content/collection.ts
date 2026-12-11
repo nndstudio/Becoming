@@ -21,6 +21,8 @@ export interface CollectedWork extends Artwork {
   title?: string
   /** Replaced by the artist's own original file (2026-12-10), not the site's web copy. */
   original?: boolean
+  /** A signature in the work other than his, credited as it reads. */
+  signed?: string
 }
 
 /** The works for the collection wall (37 from nnart.co, then his uploads) in "Still becoming", in the site's own order. */
@@ -87,6 +89,8 @@ export const COLLECTION = {
   n57: { id: 'n57', file: 'collection/n57.webp', width: 640, height: 960, alt: "A marbled pour of navy, sky blue and white paint with cells of orange and red, lettered Volume #3, signed Niels Nielsen", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
   n58: { id: 'n58', file: 'collection/n58.webp', width: 1800, height: 1001, alt: "A pattern of white fox masks with red markings among red spider lilies, open black fans and blue waves, with tasselled cords, on a dark plum ground", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
   n59: { id: 'n59', file: 'collection/n59.webp', width: 1344, height: 1800, alt: "A white whale carrying snowy mountains and clouds across a red sun, swimming through a woman's long hair that flows in bands of pink, orange, teal and cream over fine blue wave patterns; her face looks out at the foot", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true },
+  // Signed "J Barrera 2017" in the work; shown at the artist's word (2026-12-11: "yes it can"), credited as signed (Credits.tsx).
+  n60: { id: 'n60', file: 'collection/n60.webp', width: 749, height: 847, alt: "Graphite drawing of Jesus under a crown of long thorns, tears and drops of blood on his face, his eyes raised, his hair falling in heavy curls, signed J Barrera 2017", crop: [0, 0, 1, 1], source: 'artist upload, 2026-12-11', original: true, signed: 'J Barrera, 2017' },
 } as const satisfies Record<string, CollectedWork>
 
 /** The artist's Arizona desert paintings, hung through the opening titles. Paintings, not footage. */

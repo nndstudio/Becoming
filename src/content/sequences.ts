@@ -112,6 +112,7 @@ const OWN: Partial<Record<ArtworkId, readonly [Act, Act]>> = {
   n57: ['ripple', 'vortex'], // Volume #3, marbled
   n58: ['slats', 'wind'], // the fox masks
   n59: ['tide', 'wind'], // the whale in her hair
+  n60: ['glitter', 'depth'], // the crown of thorns in graphite
   n37: ['vortex', 'ripple'], // the tentacles, the wave
   color: ['wind', 'tide'],
   ink: ['tide', 'echo'],

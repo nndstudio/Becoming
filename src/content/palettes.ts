@@ -70,6 +70,7 @@ export const PALETTES: Record<string, { colors: readonly [string, string]; light
   n57: { colors: ['#083b6e', '#795a70'], light: [-0.001, 0.153] },
   n58: { colors: ['#823645', '#595458'], light: [0.018, 0.007] },
   n59: { colors: ['#ad4346', '#682349'], light: [-0.007, 0.129] },
+  n60: { colors: ['#595a58', '#757574'], light: [-0.023, 0.08] },
   az01: { colors: ['#b9a07d', '#7f512e'], light: [0.023, 0.223] },
   az02: { colors: ['#c27f29', '#4c2508'], light: [-0.047, 0.184] },
   az03: { colors: ['#69480d', '#834c0b'], light: [0.003, 0.153] },

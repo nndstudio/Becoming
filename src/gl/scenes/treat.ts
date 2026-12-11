@@ -13,6 +13,9 @@
  *  - 'gold'   (works in black ink on paper: the Lion of Juda, the dove and
  *    crown): the ink turned to gold lines on black, glowing, a light passing
  *    along the lines (as in Chapter III).
+ *  - 'print'  (drawings in graphite): the drawing as drawn, toned like a warm
+ *    print (umber shadows, cream lights), its paper falling into darkness
+ *    towards the frame's edges, a slow light crossing it.
  *
  * Only colour and light are treated: nothing is displaced, so faces and
  * lettering keep their drawing.
@@ -20,7 +23,7 @@
 import * as THREE from 'three'
 import type { ArtworkId } from '../../content/story'
 
-export type TreatMode = 'night' | 'wash' | 'gold'
+export type TreatMode = 'night' | 'wash' | 'gold' | 'print'
 
 /** A treated work: its mode, its heart in image space (y down), and how tall it stands (1 = the frame's height). */
 export interface Treat {
@@ -34,7 +37,7 @@ export interface Treat {
 
 export type Treats = Partial<Record<ArtworkId, Treat>>
 
-const MODES: Record<TreatMode, number> = { night: 0, wash: 1, gold: 2 }
+const MODES: Record<TreatMode, number> = { night: 0, wash: 1, gold: 2, print: 3 }
 export const modeOf = (t: Treat) => MODES[t.mode]
 
 export function createTreated() {
@@ -112,6 +115,17 @@ void main(){
     c = mix(w * 0.82, p, inside);
     float tooth = vnoise(s * vec2(uAspect, 1.0) * 420.0) * 0.5 + vnoise(s * vec2(uAspect, 1.0) * 90.0) * 0.5;
     c *= 0.94 + 0.08 * tooth;
+  } else if (uMode > 2.5) {
+    // Print: the drawing toned warm, the paper sinking into the dark.
+    float l = luma(art(iuv, 0.0));
+    vec3 tone = mix(vec3(0.05, 0.035, 0.02), vec3(0.93, 0.83, 0.64), smoothstep(0.05, 0.95, l));
+    float wl = luma(art(wuv, 6.0));
+    vec3 w = mix(vec3(0.02, 0.015, 0.01), vec3(0.3, 0.24, 0.16), wl) * 0.5;
+    vec2 d = (s - uHeart) * vec2(uAspect, 1.0);
+    float lit = exp(-dot(d, d) * 2.2);
+    float sweep = exp(-pow((s.x - s.y * 0.3) - fract(uTime * 0.03) * 2.4 + 0.5, 2.0) * 14.0);
+    vec3 p = tone * (0.35 + 0.75 * lit) * (1.0 + 0.18 * sweep);
+    c = pow(mix(w, p, inside), vec3(2.2));
   } else {
     // Gold: the ink becomes gold lines on black.
     float ink = 1.0 - smoothstep(0.25, 0.75, luma(art(iuv, 0.0)));

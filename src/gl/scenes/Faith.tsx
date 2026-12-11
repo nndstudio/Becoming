@@ -25,6 +25,7 @@ const FOCUS: Focus = {
   n50: [0.5, 0.5, 1, 1.1], // treated (TREAT)
   n22: [0.5, 0.36, 1.05, 1.2], // the gold crucifix
   n51: [0.5, 0.5, 1, 1],
+  n60: [0.5, 0.5, 1, 1.5],
   // Treated works (TREAT): only the shade under the words is read here.
   n07: [0.5, 0.5, 1, 1],
   n04: [0.5, 0.5, 1, 1.6],
@@ -48,6 +49,7 @@ const TREAT: Treats = {
   n49: { mode: 'gold', x: 0.43, y: 0.42, size: 1.15, sizeTall: 0.62 }, // Lion of Juda: the head
   n50: { mode: 'night', x: 0.48, y: 0.42, size: 1.05, sizeTall: 0.56 }, // the crown of thorns in gold: his face clear of the words
   n51: { mode: 'night', x: 0.5, y: 0.4, size: 1.2, sizeTall: 0.95 }, // the seal: the star and its glowing letters
+  n60: { mode: 'print', x: 0.5, y: 0.45, size: 1.12, sizeTall: 0.62 }, // the graphite crown of thorns: his face
   n34: { mode: 'gold', x: 0.55, y: 0.42, size: 1.15, sizeTall: 0.62 }, // the dove over his face
 }
 

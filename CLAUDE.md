@@ -377,10 +377,14 @@ the best interactive sites of 2026. Since then:
   the airship, Breath in Life, the geisha (a cut-out), the Polynesian
   poster (shown by `crop` without the wall it was photographed on), the
   ship in the storm, Volume #3, the fox masks, the whale in her hair.
-  Wolves in sheep's clothing was already n33 (the same file). **Held:** a
-  pencil drawing of Jesus with the crown of thorns signed "J Barrera 2017"
-  (another artist's signature), until the artist says whose it is and that
-  it may be shown.
+  Wolves in sheep's clothing was already n33 (the same file). A
+  pencil drawing of Jesus with the crown of thorns signed "J Barrera 2017",
+  shown since the artist's word (2026-12-11: "yes it can") as n60: in the
+  gallery and in I believe at Ephesians 2:8 (treatment 'print': the graphite
+  toned warm, its paper sinking into the dark; 'gold' inverted his face). The
+  credits name it as signed ("signed J Barrera, 2017, shown with
+  permission", `signed` in COLLECTION), since the site otherwise says every
+  work is his.
 - **I believe lingers** (the artist: "the words … disappear way to fast"):
   a wheel or swipe is held 4.5 s after its words arrive (`LINGER` in
   director/input.ts; keys and buttons always move), and the leaving words
@@ -438,7 +442,7 @@ the best interactive sites of 2026. Since then:
   the screen where needed, its edges dissolving into a softened wash of its
   own pixels, and a treatment of light: 'night' (blooming lights, slow rays,
   grain), 'wash' (its colours bleeding over paper) or 'gold' (ink as gold
-  lines on black, a light passing along them). Colour and light only:
+  lines on black, a light passing along them) or 'print' (graphite toned warm). Colour and light only:
   nothing displaced, faces and lettering keep their drawing. This replaces
   the hang mode (works whole beside the words), which he rejected. His
   uploads of 2026-12-11 stand at the scripture: his seal with the Star of

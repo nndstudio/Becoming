@@ -14,6 +14,7 @@ import { NNDESIGN_URL } from './content/design'
 import { StudioLogo } from './StudioLogo'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
+import { COLLECTION } from './content/collection'
 import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
 import { MOTION } from './content/motion'
 import { DUET, VOICE } from './content/recordings'
@@ -44,8 +45,15 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <h3>Story and artwork</h3>
           <p>Niels Nielsen</p>
           <p className="credits-note">
-            Every work shown is the artist’s own, from his files and nnart.co. Each comes alive from its own pixels; the originals are never altered.
+            Every work shown is the artist’s own, from his files and nnart.co, except where noted. Each comes alive from its own pixels; the originals are never altered.
           </p>
+          {Object.values(COLLECTION)
+            .filter((w) => 'signed' in w && w.signed)
+            .map((w) => (
+              <p key={w.id} className="credits-note">
+                {w.alt.split(',')[0]}: signed {'signed' in w ? w.signed : ''}, shown with permission.
+              </p>
+            ))}
           <StudioLogo className="is-credits" />
 
           <h3>Music</h3>

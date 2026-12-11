@@ -101,7 +101,7 @@ if (import.meta.env.DEV) {
 const SECTION_ART: { art: ArtworkId; from?: string }[][] = [
   [{ art: 'n32' }, { art: 'n51', from: 'We love him, because he first loved us' }], // 01 The Foundation: his sepia crucifixion among roses; his seal with the Star of David at 1 John 4:19
   [{ art: 'n29' }, { art: 'n07', from: 'The cross represents' }, { art: 'inri', from: 'But God commendeth' }], // 02: Christ on a cream cross; The Descent; INRI at Romans 5:8
-  [{ art: 'n43' }], // 03 Grace: open hands before white rays
+  [{ art: 'n43' }, { art: 'n60', from: 'For by grace are ye saved' }], // 03 Grace: open hands before white rays; the graphite crown of thorns, in gold, at Ephesians 2:8
   [{ art: 'n47' }, { art: 'n50', from: 'The LORD is nigh unto them' }], // 04 When heaven seems silent: bent to the ground, wings of light rising behind; his crown of thorns in gold at Psalm 34:18
   [{ art: 'n48' }, { art: 'n22', from: 'My grace is sufficient' }], // 05 Strength within weakness: raised hands before wings of light; his gold crucifix at 2 Corinthians 12:9
   [{ art: 'n28' }], // 06 God sees the heart: a heart with an eye, held in open hands
