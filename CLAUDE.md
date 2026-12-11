@@ -344,6 +344,26 @@ the best interactive sites of 2026. Since then:
   (localStorage `becoming.seen`, 44 px targets) and The navigation. It says
   nothing of its own (names and hints from the content only) and no AI
   service is behind it. Resting 14 s on a passage, it offers the hint once.
+- **The chapter cards, the drop as the way between chapters, the journey
+  and the opening mark** (the artist, 2026-12-11: "do all 4"):
+  `ChapterCard.tsx`: on a move to another chapter the guide's drop leaves
+  its corner (`.guide-drop.is-falling`) and spreads across the frame as ink
+  in the next chapter's colours, droplets ahead of it; the chapter's number
+  lands on the playing song's beat (`audio.pulse()` from music-map.json,
+  every other beat for fast songs, 0.6 s with no song) with its note, the
+  name a beat later, a hairline on the next; the ink draws back into the
+  corner and the drop forms again (`is-forming`). Only the chapter names;
+  aria-hidden; never with reduced motion. `journey.ts`: "Keep your journey"
+  (the guide, once two chapters are seen; the gallery's closing links) makes
+  a 4:5 poster: the colour portrait whole and untouched, the chapters as a
+  ring joined in the order seen (`becoming.seen`), notes played, minutes,
+  the song with its own artist, the credit and `SHARE_URL`. The opening mark
+  (`.curtain-mark`, typography.css): his mark drawn round its centre by a
+  sweep of light (a registered `--cm-a` conic mask), the light then
+  travelling round it until the stage is ready; the curtain stays at least
+  1.7 s so the mark is drawn whole. Credits on keepsake and journey images
+  read "Artwork by Niels Nielsen, shown unaltered. Music credited to its
+  artists." (guest songs are not his).
 - **I believe lingers** (the artist: "the words … disappear way to fast"):
   a wheel or swipe is held 4.5 s after its words arrive (`LINGER` in
   director/input.ts; keys and buttons always move), and the leaving words

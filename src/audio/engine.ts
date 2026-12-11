@@ -349,6 +349,19 @@ class AudioEngine {
     this.chime(f, velocity, ctx.currentTime + wait)
   }
 
+  /**
+   * The playing song's beat, for the chapter cards (ChapterCard.tsx):
+   * seconds per beat and seconds until the next one, or null with no song
+   * or no clear pulse.
+   */
+  pulse(): { beat: number; next: number } | null {
+    const s = this.songNow()
+    if (!s || s.beatStrength < 0.3) return null
+    const b = 60 / s.bpm
+    const into = (s.t - s.offset) / b
+    return { beat: b, next: (Math.ceil(into) - into) * b }
+  }
+
   /** The song playing fades out while song k fades in from its start point, both sounding through the crossfade. */
   private handTo(k: number) {
     if (!this.ctx) return

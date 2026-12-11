@@ -16,9 +16,10 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { CHAPTERS } from './content/story'
 import { director, go, next, on, prev } from './director/director'
 import { audio } from './audio/engine'
+import { keepJourney, SEEN_KEY } from './journey'
 
 const IDLE = 14000 // ms of stillness on a passage before the guide offers its hint
-const SEEN = 'becoming.seen'
+const SEEN = SEEN_KEY
 
 const loadSeen = () => {
   try {
@@ -42,6 +43,7 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
   const [offer, setOffer] = useState(false)
   const [seen, setSeen] = useState(loadSeen)
   const [peek, setPeek] = useState<number | null>(null)
+  const [making, setMaking] = useState(false)
   const body = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
@@ -216,6 +218,22 @@ export function Guide({ active, motion, soundOn, place, openNav }: Props) {
           <p className="guide-count" aria-hidden={peek !== null ? true : undefined}>
             {peek !== null ? `${String(peek).padStart(2, '0')} ${CHAPTERS[peek].nav}${seen.has(peek) ? ' · seen' : ''}` : seen.size > 1 ? `${[...seen].filter((i) => i > 0).length} of ${CHAPTERS.length - 1} chapters seen` : 'The story begins'}
           </p>
+          {[...seen].filter((i) => i > 0).length >= 2 && (
+            <button
+              className="guide-nav"
+              disabled={making}
+              onClick={async () => {
+                setMaking(true)
+                try {
+                  await keepJourney()
+                } finally {
+                  setMaking(false)
+                }
+              }}
+            >
+              {making ? 'Making your journey…' : 'Keep your journey ↓'}
+            </button>
+          )}
           <button className="guide-nav" onClick={() => (setOpen(false), openNav())}>
             The navigation
           </button>

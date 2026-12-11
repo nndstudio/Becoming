@@ -22,6 +22,8 @@ import { Keepsake } from './Keepsake'
 import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
 import { Guide } from './Guide'
+import { ChapterCard } from './ChapterCard'
+import { keepJourney } from './journey'
 import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
@@ -34,7 +36,8 @@ import './typography.css'
 import markUrl from './assets/brand/nn-mark.webp'
 
 /** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
-const Mark = () => <span className="nn-mark" aria-hidden="true" style={{ ['--mark' as string]: `url(${markUrl})` }} />
+const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
+const Mark = ({ className = '' }: { className?: string }) => <span className={`nn-mark ${className}`} aria-hidden="true" style={{ ['--mark' as string]: `url(${markUrl})` }} />
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
@@ -570,6 +573,13 @@ function App() {
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
   const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
+  // The opening mark is drawn once in full before the curtain lifts (1.7 s).
+  const [marked, setMarked] = useState(!caps.webgl || !motion0())
+  useEffect(() => {
+    if (marked) return
+    const id = window.setTimeout(() => setMarked(true), 1700)
+    return () => window.clearTimeout(id)
+  }, [marked])
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
   const d = useDirector()
@@ -780,7 +790,7 @@ function App() {
     )
 
   const current = CHAPTERS[d.to]
-  const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready ? 'is-ready' : ''].join(' ')
+  const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
   return (
     <main
@@ -790,9 +800,16 @@ function App() {
       data-env={gl && d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].type : undefined}
       style={gl ? palette(current) : undefined}
     >
+      {/* The opening mark: his mark drawn by a sweep of light, arm by arm,
+          then the light travels round it until the stage is ready. */}
       <div className="curtain" aria-hidden="true">
-        <Mark />
+        <span className="curtain-mark">
+          <Mark className="cm-base" />
+          <Mark className="cm-draw" />
+          <Mark className="cm-light" />
+        </span>
         <span>Niels Nielsen / BECOMING</span>
+        <i className="curtain-line" />
       </div>
 
       {gl && host && (
@@ -863,6 +880,7 @@ function App() {
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
       {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
 
+      {gl && <ChapterCard enabled={motion} />}
       {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} />}
       {gl && (
@@ -1180,6 +1198,11 @@ function App() {
             <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
               His design work, NNdesign.co ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
+            {gl && (
+              <button className="outro-journey" onClick={() => void keepJourney()}>
+                Keep your journey ↓
+              </button>
+            )}
           </div>
         </div>
         {gl ? (

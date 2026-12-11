@@ -653,3 +653,79 @@ body {
     font-size: 10px;
   }
 }
+
+/* ---------- The opening mark (the artist, 2026-12-11) ----------------------- */
+/* His mark is drawn by a sweep of light round its centre, arm by arm; then the
+   light keeps travelling round it until the stage is ready. */
+@property --cm-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.curtain-mark {
+  display: grid;
+  width: 104px;
+  aspect-ratio: 507 / 458;
+}
+.curtain .curtain-mark .nn-mark {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.cm-base {
+  opacity: 0.1;
+}
+.cm-draw,
+.cm-light {
+  -webkit-mask:
+    var(--mark) center / contain no-repeat,
+    var(--cm-cone);
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--mark) center / contain no-repeat,
+    var(--cm-cone);
+  mask-composite: intersect;
+}
+.cm-draw {
+  --cm-cone: conic-gradient(#000 var(--cm-a), transparent 0);
+  animation: cm-sweep 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.15s forwards;
+}
+.cm-light {
+  --cm-cone: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
+  background: #ffd98a;
+  filter: drop-shadow(0 0 6px #f2a93b) drop-shadow(0 0 14px #f2a93b88);
+  animation: cm-sweep 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.15s, cm-sweep 2.4s linear 1.65s infinite;
+}
+@keyframes cm-sweep {
+  from { --cm-a: 0deg; }
+  to { --cm-a: 360deg; }
+}
+.curtain > span:not(.curtain-mark) {
+  opacity: 0;
+  animation: cm-name 0.9s ease 0.9s forwards;
+}
+@keyframes cm-name {
+  from { opacity: 0; letter-spacing: 0.5em; }
+  to { opacity: 1; }
+}
+.curtain-line {
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f2a93b, transparent) 0 0 / 50% 100% no-repeat, #ffffff14;
+  animation: cm-line 1.4s ease-in-out infinite;
+}
+@keyframes cm-line {
+  from { background-position: -100% 0, 0 0; }
+  to { background-position: 200% 0, 0 0; }
+}
+.still .cm-draw {
+  --cm-a: 360deg;
+  animation: none;
+}
+.still .cm-light,
+.still .curtain-line {
+  display: none;
+}
+.still .curtain > span:not(.curtain-mark) {
+  animation: none;
+  opacity: 1;
+}

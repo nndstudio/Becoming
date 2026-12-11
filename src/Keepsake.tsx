@@ -73,7 +73,7 @@ async function render(): Promise<Blob | null> {
   g.fillText(`${notes.length} notes${title ? `, over “${title}” by ${by}` : ''}`, left, ty + 40)
   g.globalAlpha = 0.6
   g.font = "600 16px 'Space Grotesk', Arial, sans-serif"
-  g.fillText('Artwork and music by Niels Nielsen. The artwork is shown unaltered.', left, ty + 82)
+  g.fillText('Artwork by Niels Nielsen, shown unaltered. Music credited to its artists.', left, ty + 82)
   g.fillText(SHARE_URL.replace(/^https?:\/\//, ''), left, ty + 108)
   g.globalAlpha = 1
   return new Promise((ok) => c.toBlob(ok, 'image/png'))
