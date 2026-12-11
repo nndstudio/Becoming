@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type ArtworkId, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
@@ -860,6 +860,38 @@ function App() {
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
+  // The guide in the editorial edition: where the reader is (editorial.ts), and moving by passage or chapter.
+  const [edAt, setEdAt] = useState<{ to: number; place?: string; step?: string }>({ to: 0 })
+  useEffect(() => {
+    const el = root.current
+    if (gl || !el) return
+    const at = (e: Event) => {
+      const w = (e as CustomEvent<{ chapter: string; place?: string; k?: number; n?: number }>).detail
+      const to = Math.max(0, CHAPTERS.findIndex((c) => c.id === w.chapter))
+      setEdAt({ to, place: w.place, step: w.k !== undefined && w.n ? `Passage ${w.k + 1} of ${w.n}` : undefined })
+    }
+    el.addEventListener('ed-where', at)
+    return () => el.removeEventListener('ed-where', at)
+  }, [gl])
+  const edGuide = useMemo(() => {
+    const behavior: ScrollBehavior = motion ? 'smooth' : 'auto'
+    // The passages and chapters in order; Back and Next bring the one before or after the middle of the screen to it.
+    const stops = () => [...document.querySelectorAll<HTMLElement>('section.chapter, [data-ed-read]')]
+    const centre = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect()
+      return el.matches('section') ? r.top : r.top + r.height / 2 - innerHeight / 2
+    }
+    const bring = (el?: HTMLElement) => el && scrollTo({ top: scrollY + centre(el), behavior })
+    return {
+      go: (i: number) => document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior }),
+      next: () => bring(stops().find((el) => centre(el) > 24)),
+      back: () => bring(stops().findLast((el) => centre(el) < -24)),
+      exhibition: caps.webgl || forcedOff ? () => toExhibition() : undefined,
+    }
+    // toExhibition reads the page when called
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [motion, caps.webgl, forcedOff])
+
   const readAt = useRef<number | null>(null)
   useEffect(() => {
     if (gl || readAt.current === null) return
@@ -998,6 +1030,16 @@ function App() {
           soundOn={sound.enabled && !sound.blocked}
           place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : d.to === CHAPTER_INDEX.believe && fth.kind !== 'title' ? CHAPTER_IV.sections[fth.scene - 1].title : undefined}
           openNav={() => setNavOpen(true)}
+        />
+      )}
+      {!gl && (
+        <Guide
+          active={!menuOpen && !creditsOpen && !studio && !soundOpen && !djOpen}
+          motion={motion}
+          soundOn={sound.enabled && !sound.blocked}
+          place={edAt.place}
+          openNav={() => undefined}
+          editorial={{ ...edGuide, to: edAt.to, step: edAt.step }}
         />
       )}
       {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}

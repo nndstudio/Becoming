@@ -108,42 +108,181 @@
   -webkit-text-stroke: 1px var(--ed-gold);
   margin: 0 0 0.1em;
 }
-/* The passages, across the whole page. */
-.is-editorial .chapter [data-ed-at] {
+/* ---------- Reading: one centred column, the passage in focus ---------- */
+/* Every scene's passages stand in one column on the page's centre line, a
+   screen's breath apart. The passage at the centre of the screen is in focus;
+   the others fade with their distance from it and drift behind it (parallax:
+   they move slower than the page as they arrive and leave). */
+.is-editorial .chapter [data-ed-read] {
+  position: relative;
+  z-index: 1;
+  width: min(40rem, 100%);
   max-width: none;
-  width: min(38rem, 44%);
-  margin: 0 0 16svh;
-  text-shadow: 0 1px 22px rgba(0, 0, 0, 0.5);
+  margin: 0 auto 34svh;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 2px 26px rgba(0, 0, 0, 0.55);
 }
-.is-editorial .chapter [data-ed-at='l'] { margin-left: 4%; margin-right: auto; }
-.is-editorial .chapter [data-ed-at='r'] { margin-left: auto; margin-right: 4%; }
-.is-editorial .chapter [data-ed-at='c'] {
-  width: min(62rem, 86%);
-  margin-inline: auto;
+.is-editorial .chapter [data-ed-read] p {
+  max-width: none;
+}
+.is-editorial .chapter [data-ed-read='c'],
+.is-editorial .chapter [data-ed-read='x'] {
+  width: min(52rem, 100%);
   text-align: center;
 }
-.is-editorial .chapter [data-ed-at] p {
-  max-width: none;
+/* Clear of the rails beside the column. */
+@media (min-width: 900px) {
+  .is-editorial [data-ed-spread] > [data-ed-read='c'],
+  .is-editorial.still [data-ed-spread] > [data-ed-read='x'] {
+    width: min(52rem, calc(100% - 2 * 19rem));
+  }
 }
-.is-editorial .chapter [data-ed-at='c']:not(.fth-scripture) p,
-.is-editorial .chapter .dz-passage[data-ed-at='c'] .dz-p {
+.is-editorial .chapter [data-ed-read='c']:not(.fth-scripture, .brk-scripture) p,
+.is-editorial .chapter [data-ed-read='x'] p,
+.is-editorial .chapter .dz-passage[data-ed-read='x'] .dz-p,
+.is-editorial .chapter .dz-passage[data-ed-read='c'] .dz-p {
   font-family: var(--f-story);
   font-style: italic;
-  font-size: clamp(28px, 3.2vw, 60px);
-  line-height: 1.12;
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 62px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.is-editorial .chapter .fth-scripture[data-ed-at='c'] {
+.is-editorial .chapter .fth-scripture[data-ed-read] {
   border: 0;
   padding: 0;
 }
-.is-editorial .chapter .fth-scripture[data-ed-at='c']::before {
+.is-editorial .chapter .brk-scripture[data-ed-read] blockquote {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.is-editorial .chapter .fth-scripture[data-ed-read]::before,
+.is-editorial .chapter .brk-scripture[data-ed-read]::before {
   content: '';
   display: block;
   width: 1px;
   height: 12svh;
   margin: 0 auto 4svh;
+  background: linear-gradient(transparent, var(--ed-gold));
+}
+/* Parallax across the page (the artist, 2026-12-11: "some of the content
+   scrolls across from left to right or vice versa with a clean background"):
+   a passage glides in from one side as it rises, holds still in the middle of
+   the screen while it is read, and glides out the other way; the next comes
+   from the other side. */
+.is-editorial.motion .chapter [data-ed-read] {
+  opacity: calc(1 - var(--ed-f, 0) * 0.9);
+  transform: translate3d(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -64vw), 0, 0);
+  will-change: transform, opacity;
+}
+/* A short statement crosses the whole page as one line, at the speed of the scroll. */
+@media (min-width: 900px) {
+  .is-editorial.motion .chapter [data-ed-read='x'] {
+    left: 50%;
+    width: max-content;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    white-space: nowrap;
+    opacity: calc(1 - var(--ed-f, 0) * 0.5);
+    transform: translate3d(calc(-50% - var(--ed-x, 0) * var(--ed-dir, 1) * (var(--ed-t, 0px) / 2 + 16vw)), 0, 0);
+  }
+  .is-editorial.motion .chapter [data-ed-read='x'] p {
+    font-size: clamp(48px, 6.6vw, 150px);
+    line-height: 1;
+    margin: 0;
+    text-wrap: nowrap;
+  }
+}
+
+/* The rail: the scene, a tick per passage, the passage's number. Held at the
+   screen's middle while the scene is read; it appears as the title leaves. */
+.is-editorial [data-ed-spread] > .ed-rail {
+  position: sticky;
+  top: 50svh;
+  z-index: 2;
+  height: 0;
+  margin: 0 calc(-1 * var(--ed-gut));
+  pointer-events: none;
+  opacity: var(--ed-dim, 1);
+  transition: opacity 0.5s ease;
+}
+.is-editorial.motion [data-ed-wide] > .ed-rail {
+  opacity: calc(var(--ed-dim, 1) * 0.1);
+}
+.is-editorial .ed-rail-l,
+.is-editorial .ed-rail-r {
+  position: absolute;
+  top: 0;
+  translate: 0 -50%;
+}
+.is-editorial .ed-rail-l {
+  left: calc(var(--ed-gut) + 24px);
+  width: calc((100% - 40rem) / 2 - var(--ed-gut) - 72px);
+  max-width: 17rem;
+}
+.is-editorial .ed-rail-label {
+  margin: 0 0 0.9em;
+  font: 500 11px/1.3 var(--f-ui);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ed-gold);
+}
+.is-editorial .ed-rail-title {
+  margin: 0 0 1.6em;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(20px, 1.6vw, 28px);
+  line-height: 1.15;
+  color: var(--ed-ink);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.6);
+}
+.is-editorial .ed-rail-ticks {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.is-editorial .ed-rail-ticks li {
+  width: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ed-ink) 35%, transparent);
+  transition: width 0.5s cubic-bezier(0.2, 0.7, 0.1, 1), background 0.5s;
+}
+.is-editorial .ed-rail-ticks li[data-past] {
+  background: color-mix(in srgb, var(--ed-gold) 60%, transparent);
+}
+.is-editorial .ed-rail-ticks li[data-on] {
+  width: 44px;
   background: var(--ed-gold);
+}
+.is-editorial .ed-rail-r {
+  right: calc(var(--ed-gut) + 24px);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-family: var(--f-story);
+  color: transparent;
+}
+.is-editorial .ed-rail-k {
+  font-size: clamp(64px, 7vw, 140px);
+  line-height: 0.8;
+  -webkit-text-stroke: 1px var(--ed-gold);
+}
+.is-editorial .ed-rail-n {
+  font: 500 12px/1 var(--f-ui);
+  letter-spacing: 0.2em;
+  color: var(--ed-gold);
+}
+/* Where the page is too narrow for both rails beside the column, the number goes. */
+@media (max-width: 1279px) {
+  .is-editorial .ed-rail-r { display: none; }
 }
 
 /* ---------- Scroll triggers ---------------------------------------------- */
@@ -268,9 +407,10 @@
 }
 .is-editorial .ed-panel-art img {
   position: absolute;
-  inset: -40px 0;
+  inset: -80px 0;
   width: 100%;
-  height: calc(100% + 80px);
+  height: calc(100% + 160px);
+  transform: translate3d(0, calc((0.5 - var(--ed-prog, 0.5)) * 140px), 0) scale(calc(1.1 - var(--ed-prog, 0) * 0.1));
   max-width: none;
   max-height: none;
   object-fit: cover;
@@ -284,11 +424,11 @@
   background:
     radial-gradient(ellipse 80% 70% at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.45) 100%),
     var(--ed-bg);
-  opacity: calc(0.4 + var(--ed-dim, 1) * 0.34);
+  opacity: calc(0.4 + var(--ed-dim, 1) * 0.5);
   pointer-events: none;
 }
 .is-editorial.still .ed-panel::after {
-  opacity: 0.66;
+  opacity: 0.84;
 }
 /* Chapter II's worlds: their number fills the stage in the world's light. */
 .is-editorial .env > .ed-panel {
@@ -671,19 +811,21 @@
   .is-editorial .ed-string { display: none; }
 }
 
-/* ---------- Phones: one column over the work -------------------------- */
+/* ---------- Phones: the column over the work ----------------------------- */
 @media (max-width: 899px) {
-  .is-editorial .chapter [data-ed-at],
-  .is-editorial .chapter [data-ed-at='l'],
-  .is-editorial .chapter [data-ed-at='r'] {
-    width: auto;
-    margin: 0 0 16svh;
+  .is-editorial .chapter [data-ed-read] {
+    margin-bottom: 26svh;
   }
-  .is-editorial .chapter [data-ed-at='c'] {
-    width: auto;
+  /* On a phone the glide is gentle: a passage never leaves the screen while it can be read. */
+  .is-editorial.motion .chapter [data-ed-read] {
+    transform: translate3d(calc(var(--ed-q, 0) * var(--ed-dir, 1) * -26vw), 0, 0);
   }
   .is-editorial [data-ed-spread] > header {
     padding: 12svh 0 8svh;
+  }
+  /* On a phone the rail would cross the words: the guide says where the reader is instead. */
+  .is-editorial [data-ed-spread] > .ed-rail {
+    display: none;
   }
   .is-editorial.motion .collection [data-ed-par] {
     transform: none;

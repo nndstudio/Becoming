@@ -25,19 +25,14 @@ const REVEAL = [
   '.ch-prologue > *',
   '.ch2-head > *',
   '.env-head',
-  '.env > .passage',
   '.env-credit',
   '.story-copy > *',
   '.story-second > *',
   '.ch3-head > *',
   '.dz-card',
-  '.dz-passage',
   '.dz-exhibit',
   '.fth-head > *',
-  '.fth-passage',
   '.ch5-head > *',
-  '.brk-passage',
-  '.brk-scripture',
   '.becoming-intro > *',
   '.bay > *',
   '.collection > li',
@@ -54,7 +49,6 @@ const PARALLAX: [string, number][] = [
   ['.ch-create .art img, .ch-listen .art img, .ch-explore .art img', 50],
   ['.ch2-head h2, .fth-head h2, .ch5-head h2', -80],
   ['.ch3-head .ch3-words', -60],
-  ['.ed-panel-art img', 36],
   ['.fth-number, .env-num', -90],
   ['.dz-gate-mark', -60],
   ['.collection > li:nth-child(3n+1) img', 30],
@@ -107,29 +101,145 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     p.append(n)
   })
 
-  // The passages use the whole page: statements and scripture across the middle, the rest from one side, then the other.
-  const placed: HTMLElement[] = []
+  // Reading (the artist, 2026-12-11: "way more organized and using parallax scroll … to scroll through story text more elegantly"):
+  // every scene's passages in one centred column; the passage at the centre of the screen is in focus, the others
+  // fade and drift behind it. Beside a scene with works, a rail: its name and a tick per passage on one side, the
+  // passage's number on the other.
+  type Reader = { a: HTMLElement; items: HTMLElement[]; title: string; ticks: HTMLElement[]; num?: HTMLElement; k: number }
+  const readers: Reader[] = []
   for (const a of root.querySelectorAll<HTMLElement>('.env, .fth, .brk, .dz')) {
-    let side = 0
-    for (const c of a.querySelectorAll<HTMLElement>(':scope > .passage, :scope > .fth-passage, :scope > .brk-passage, :scope > .dz-passage')) {
-      const centre = c.matches('.env-line, .fth-scripture, .is-alone') || (c.textContent || '').trim().length < 90
-      c.dataset.edAt = centre ? 'c' : side++ % 2 ? 'r' : 'l'
-      placed.push(c)
+    const items = [...a.querySelectorAll<HTMLElement>(':scope > .passage, :scope > .fth-passage, :scope > .brk-passage, :scope > .brk-scripture, :scope > .dz-passage')]
+    if (!items.length) continue
+    // A short statement crosses the page as one line (x); scripture and longer statements stand centred (c); the rest are passages (p).
+    // Each enters from the side opposite the one before (--ed-dir).
+    items.forEach((c, k) => {
+      const len = (c.textContent || '').trim().length
+      const scripture = c.matches('.fth-scripture, .brk-scripture')
+      c.dataset.edRead = !scripture && len <= 60 ? 'x' : scripture || c.matches('.env-line, .is-alone') || len < 90 ? 'c' : 'p'
+      c.style.setProperty('--ed-dir', k % 2 ? '-1' : '1')
+    })
+    const head = a.querySelector<HTMLElement>(':scope > header')
+    const label = head?.querySelector('.eyeline, .fth-title')?.textContent?.trim() ?? ''
+    const title = head?.querySelector('.env-title, .brk-title, .fth-heading')?.textContent?.trim() ?? ''
+    const r: Reader = { a, items, title, ticks: [], k: -1 }
+    if (a.dataset.edSpread !== undefined && head) {
+      const rail = document.createElement('div')
+      rail.className = 'ed-rail'
+      rail.setAttribute('aria-hidden', 'true')
+      const l = document.createElement('div')
+      l.className = 'ed-rail-l'
+      const lp = document.createElement('p')
+      lp.className = 'ed-rail-label'
+      lp.textContent = label
+      const tp = document.createElement('p')
+      tp.className = 'ed-rail-title'
+      tp.textContent = title
+      const ol = document.createElement('ol')
+      ol.className = 'ed-rail-ticks'
+      r.ticks = items.map(() => ol.appendChild(document.createElement('li')))
+      l.append(lp, tp, ol)
+      const rr = document.createElement('div')
+      rr.className = 'ed-rail-r'
+      r.num = document.createElement('span')
+      r.num.className = 'ed-rail-k'
+      const n = document.createElement('span')
+      n.className = 'ed-rail-n'
+      n.textContent = `/ ${String(items.length).padStart(2, '0')}`
+      rr.append(r.num, n)
+      rail.append(l, rr)
+      head.after(rail)
+      off.push(() => rail.remove())
     }
+    readers.push(r)
   }
-  off.push(() => placed.forEach((c) => delete c.dataset.edAt))
+  off.push(() =>
+    readers.forEach((r) =>
+      r.items.forEach((c) => {
+        delete c.dataset.edRead
+        delete c.dataset.edNow
+        c.style.removeProperty('--ed-f')
+        c.style.removeProperty('--ed-q')
+        c.style.removeProperty('--ed-x')
+        c.style.removeProperty('--ed-t')
+        c.style.removeProperty('--ed-dir')
+      }),
+    ),
+  )
+  // Where the reader is, for the guide (App listens for 'ed-where').
+  let where = ''
+  const tell = (vh: number) => {
+    const sec = [...root.querySelectorAll<HTMLElement>('section.chapter')].find((c) => {
+      const b = c.getBoundingClientRect()
+      return b.top <= vh / 2 && b.bottom > vh / 2
+    })
+    if (!sec) return
+    const r = readers.find((x) => {
+      const b = x.a.getBoundingClientRect()
+      return b.top <= vh / 2 && b.bottom > vh / 2
+    })
+    const detail = { chapter: sec.dataset.chapter ?? '', place: r?.title || undefined, k: r && r.k >= 0 ? r.k : undefined, n: r?.items.length }
+    const key = JSON.stringify(detail)
+    if (key === where) return
+    where = key
+    root.dispatchEvent(new CustomEvent('ed-where', { detail }))
+  }
 
   // A spread with several works shows the one its passages have reached (with reduced motion too: it changes, it does not move).
   const multi = [...root.querySelectorAll<HTMLElement>('[data-ed-art]')].filter((a) => Number(a.dataset.edArt) > 1)
   const spreads = [...root.querySelectorAll<HTMLElement>('[data-ed-spread]')]
   const pick = () => {
     const vh = innerHeight
-    // The work stands bright under the scene's title, and steps back as the passages come over it.
+    // The work stands bright under the scene's title, and steps back as the passages come over it; it drifts and
+    // settles slowly as the scene is read (--ed-prog).
     for (const a of spreads) {
       const r = a.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh) continue
       a.style.setProperty('--ed-dim', Math.max(0, Math.min(1, -r.top / (vh * 0.55))).toFixed(3))
+      a.style.setProperty('--ed-prog', Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))).toFixed(4))
     }
+    // The passage at the centre is in focus (--ed-f 0), the others fade with their distance from it (--ed-q signed).
+    const narrow = innerWidth < 900
+    for (const rd of readers) {
+      const b = rd.a.getBoundingClientRect()
+      if (b.bottom < -vh || b.top > vh * 2) continue
+      let best = -1
+      let bd = Infinity
+      rd.items.forEach((c, k) => {
+        const e = c.getBoundingClientRect()
+        const mid = e.top + e.height / 2
+        // A passage holds still in the middle of the screen while it is read (the still zone grows with a tall
+        // passage, so it stays put as it crosses the centre); before and after, it glides in and out from the side.
+        const d = mid - vh / 2
+        const still = Math.max(vh * (narrow ? 0.24 : 0.12), e.height / 2 - vh * (narrow ? 0.38 : 0.3))
+        const q = Math.abs(d) <= still ? 0 : (d - Math.sign(d) * still) / vh
+        if (c.dataset.edRead === 'x') {
+          // A line across the page: centred as it passes the middle, wider than the page, so it travels its whole length.
+          c.style.setProperty('--ed-x', Math.max(-1, Math.min(1, d / (vh * 0.55))).toFixed(4))
+          c.style.setProperty('--ed-t', `${Math.max(0, e.width - innerWidth * 0.84).toFixed(0)}px`)
+        }
+        c.style.setProperty('--ed-q', Math.max(-1.5, Math.min(1.5, q)).toFixed(4))
+        c.style.setProperty('--ed-f', Math.min(1, Math.abs(q) * 2.4).toFixed(4))
+        if (Math.abs(d) < bd && e.bottom > 0 && e.top < vh) {
+          bd = Math.abs(d)
+          best = k
+        }
+      })
+      if (best >= 0 && best !== rd.k) {
+        if (rd.k >= 0) delete rd.items[rd.k].dataset.edNow
+        rd.k = best
+        if (best >= 0) rd.items[best].dataset.edNow = ''
+        rd.ticks.forEach((t, k) => {
+          delete t.dataset.on
+          delete t.dataset.past
+          if (k === best) t.dataset.on = ''
+          else if (k < best) t.dataset.past = ''
+        })
+        // A line crossing the page passes over the rails: they step back while it does.
+        rd.a.toggleAttribute('data-ed-wide', rd.items[best]?.dataset.edRead === 'x')
+        if (rd.num) rd.num.textContent = String(Math.max(0, best) + 1).padStart(2, '0')
+      }
+    }
+    tell(vh)
     for (const a of multi) {
       const r = a.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh) continue

@@ -42,9 +42,24 @@ type Props = {
   atFilm?: boolean
   /** The colour of the story on screen (content/tone.ts); else the chapter's accent. */
   tone?: string | null
+  /** In the editorial edition: where the reader is (editorial.ts 'ed-where'), and how to move through the page. */
+  editorial?: Editorial
 }
 
-export function Guide({ active, motion, soundOn, place, openNav, atNav = false, atFilm = false, tone = null }: Props) {
+export type Editorial = {
+  to: number
+  /** "Passage 3 of 7", when a scene is being read. */
+  step?: string
+  go: (i: number) => void
+  back: () => void
+  next: () => void
+  exhibition?: () => void
+}
+
+/** The editorial edition's one instruction: how its reading works. */
+const READ_HINT = 'Scroll to read. Each passage glides in, holds in the middle while you read it, then moves on.'
+
+export function Guide({ active, motion, soundOn, place, openNav, atNav = false, atFilm = false, tone = null, editorial }: Props) {
   const [open, setOpen] = useState(false)
   const [offer, setOffer] = useState(false)
   const [seen, setSeen] = useState(loadSeen)
@@ -53,12 +68,13 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
   const body = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
-  const to = director.to
-  const beat = director.beat
+  const ed = !!editorial
+  const to = editorial ? editorial.to : director.to
+  const beat = editorial ? 0 : director.beat
   const c = CHAPTERS[to]
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
   // The navigation's own instructions, in words (its foot line: scroll ▸ rotate, click ▸ lock, ↵ ▸ enter).
-  const hint = atNav ? (touch ? 'Turn the ring, tap a chapter to lock it, then Enter.' : 'Scroll to turn the ring, click a chapter to lock it, then Enter. Keys 1–9 jump.') : c.interaction
+  const hint = editorial ? READ_HINT : atNav ? (touch ? 'Turn the ring, tap a chapter to lock it, then Enter.' : 'Scroll to turn the ring, click a chapter to lock it, then Enter. Keys 1–9 jump.') : c.interaction
   const beats = c.beats ?? 1
   const unseen = CHAPTERS.map((_, i) => i).filter((i) => i > 0 && !seen.has(i))
   const nextNew = unseen.find((i) => i > to) ?? unseen[0]
@@ -76,9 +92,29 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
         }
         return n
       })
+    if (ed) return
     mark()
     return on('arrive', mark)
-  }, [])
+  }, [ed])
+  useEffect(() => {
+    if (!ed || to === 0) return
+    setSeen((s) => {
+      if (s.has(to)) return s
+      const n = new Set(s).add(to)
+      try {
+        localStorage.setItem(SEEN, JSON.stringify([...n]))
+      } catch {
+        /* private mode */
+      }
+      return n
+    })
+  }, [ed, to])
+  // In the editorial edition the eyes look up at each new passage.
+  const lookUpAt = useRef(0)
+  const step = editorial?.step
+  useEffect(() => {
+    if (step) lookUpAt.current = performance.now() + 1400
+  }, [step])
 
   // Eyes follow the pointer; the drop breathes with the music.
   useEffect(() => {
@@ -96,15 +132,14 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
     let ey = 0
     let lvl = 0
     let raf = 0
-    let lookUp = 0
     const move = (e: PointerEvent) => ((px = e.clientX), (py = e.clientY))
-    const offBeat = on('beat', () => (lookUp = performance.now() + 1400))
-    const offArrive = on('arrive', () => (lookUp = performance.now() + 1400))
+    const offBeat = on('beat', () => (lookUpAt.current = performance.now() + 1400))
+    const offArrive = on('arrive', () => (lookUpAt.current = performance.now() + 1400))
     const tick = () => {
       const r = el.getBoundingClientRect()
       let tx = px - (r.left + r.width / 2)
       let ty = py - (r.top + r.height / 2)
-      if (performance.now() < lookUp) {
+      if (performance.now() < lookUpAt.current) {
         // looking up at the words
         tx = -60
         ty = -100
@@ -156,10 +191,10 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
       t = window.setTimeout(() => setOffer(true), IDLE)
     }
     arm()
-    const evs = ['wheel', 'keydown', 'touchstart'] as const
+    const evs = ['wheel', 'keydown', 'touchstart', ...(ed ? (['scroll'] as const) : [])] as const
     evs.forEach((e) => addEventListener(e, arm, { passive: true }))
     return () => (clearTimeout(t), evs.forEach((e) => removeEventListener(e, arm)))
-  }, [active, open, to, beat, hint])
+  }, [active, open, to, beat, hint, ed])
 
   // Escape closes and returns to the drop; the panel closes when the guide hides.
   useEffect(() => {
@@ -186,11 +221,12 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
   }
   const goTo = (i: number) => {
     setOpen(false)
-    go(i)
+    if (editorial) editorial.go(i)
+    else go(i)
   }
 
   const style = { '--g': atNav ? '#f2a93b' : (tone ?? c.palette.accent) } as CSSProperties
-  const where = beats > 1 ? `Passage ${beat + 1} of ${beats}` : null
+  const where = editorial ? (editorial.step ?? null) : beats > 1 ? `Passage ${beat + 1} of ${beats}` : null
   const following = CHAPTERS[to + 1]
 
   return (
@@ -212,10 +248,10 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
           {!atNav && where && <p className="guide-step">{where}</p>}
           {hint && <p className="guide-hint">{hint}</p>}
           {!atNav && <div className="guide-row">
-            <button onClick={() => prev()} disabled={to === 0 && beat === 0}>
+            <button onClick={() => (editorial ? editorial.back() : prev())} disabled={editorial ? to <= 1 && !step : to === 0 && beat === 0}>
               <span aria-hidden="true">↑</span> Back
             </button>
-            <button onClick={() => next()} disabled={to === CHAPTERS.length - 1 && beat >= beats - 1}>
+            <button onClick={() => (editorial ? editorial.next() : next())} disabled={!editorial && to === CHAPTERS.length - 1 && beat >= beats - 1}>
               Next <span aria-hidden="true">↓</span>
             </button>
           </div>}
@@ -269,9 +305,14 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
               {making ? 'Making your journey…' : 'Keep your journey ↓'}
             </button>
           )}
-          {!atNav && (
+          {!atNav && !editorial && (
             <button className="guide-nav" onClick={() => (setOpen(false), openNav())}>
               The navigation
+            </button>
+          )}
+          {editorial?.exhibition && (
+            <button className="guide-nav" onClick={() => (setOpen(false), editorial.exhibition?.())}>
+              The exhibition
             </button>
           )}
         </div>

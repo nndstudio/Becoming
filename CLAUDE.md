@@ -550,11 +550,25 @@ the best interactive sites of 2026. Since then:
   crossfading as the passages reach them; The Breaking's works stand in the
   document too, `sceneArt`), bright under the scene's title, which opens
   centred on its own screen, then stepping back (`--ed-dim`) as the
-  passages come over it. Chapter II's worlds have their number filling the
-  stage in the world's light. Passages use the full width (`data-ed-at`):
-  statements and scripture large across the middle, the rest from one
-  side, then the other; the design chapter's scenes the same, over his gold
-  grid. Elements enter by kind (headlines rise out of a mask, works open
+  passages come over it, the stage almost clean while they are read.
+  Chapter II's worlds have their number filling the stage in the world's
+  light. **Reading** (the artist: "way more organized and using parallax
+  scroll … to scroll through story text more elegantly"; "some of the
+  content scrolls across from left to right or vice versa with a clean
+  background"): every scene's passages stand in one centred column
+  (`data-ed-read`); each glides in from one side as it rises, holds still in
+  the middle of the screen while it is read (`--ed-q` is 0 in a still zone
+  that grows with a tall passage), and glides out the other way, the next
+  from the other side (`--ed-dir`); a short statement (60 characters or
+  fewer) crosses the whole page as one line at the speed of the scroll
+  (`x`, wide screens). Beside the column a rail (`.ed-rail`, wide screens):
+  the scene's name and a tick per passage on one side, the passage's number
+  on the other; it steps back while a line crosses. The design chapter's
+  passages read the same way, over his gold grid. **The guide** is in the
+  editorial edition too (`Guide` `editorial` prop; editorial.ts dispatches
+  `ed-where`): the chapter, scene and "Passage n of m" in view, Back and
+  Next by passage, the trail by chapter, "The exhibition", and one
+  instruction of its own on how the reading works. Elements enter by kind (headlines rise out of a mask, works open
   from their centre, scripture draws its gold rule, passages settle), works
   and titles move in parallax, the gallery runs in three columns at
   different speeds. His own: a gold string down the page's margin that bends
