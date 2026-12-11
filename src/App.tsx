@@ -10,7 +10,7 @@ import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { breakingSound } from './audio/breaking'
-import { BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER } from './content/breaking'
+import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER } from './content/breaking'
 import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
@@ -24,6 +24,7 @@ import { ScrollHint } from './ScrollHint'
 import { Guide } from './Guide'
 import { ChapterCard } from './ChapterCard'
 import { keepJourney } from './journey'
+import { toneOf, WORLD_TONE } from './content/tone'
 import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
@@ -790,6 +791,18 @@ function App() {
     )
 
   const current = CHAPTERS[d.to]
+  // The guide takes the colour of the story on screen (content/tone.ts).
+  const storyWork = WORKS.find((w) => CHAPTER_INDEX[w.chapter] === d.to)
+  const guideTone =
+    d.to === CHAPTER_INDEX.beginning
+      ? WORLD_TONE[env]
+      : d.to === CHAPTER_INDEX.breaking
+        ? toneOf(artOf(brk))
+        : d.to === CHAPTER_INDEX.awakening
+          ? toneOf('color')
+          : storyWork
+            ? toneOf(SECOND[storyWork.chapter] && d.beat >= 1 ? SECOND[storyWork.chapter]!.art : storyWork.art)
+            : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
   return (
@@ -887,6 +900,7 @@ function App() {
         <Guide
           active={(d.to !== 0 || entered || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
           atNav={navOpen}
+          tone={guideTone}
           atFilm={d.to === 0}
           motion={motion}
           soundOn={sound.enabled && !sound.blocked}

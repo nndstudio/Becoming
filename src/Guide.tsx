@@ -40,9 +40,11 @@ type Props = {
   atNav?: boolean
   /** On the opening film (phones lift it clear of Skip film). */
   atFilm?: boolean
+  /** The colour of the story on screen (content/tone.ts); else the chapter's accent. */
+  tone?: string | null
 }
 
-export function Guide({ active, motion, soundOn, place, openNav, atNav = false, atFilm = false }: Props) {
+export function Guide({ active, motion, soundOn, place, openNav, atNav = false, atFilm = false, tone = null }: Props) {
   const [open, setOpen] = useState(false)
   const [offer, setOffer] = useState(false)
   const [seen, setSeen] = useState(loadSeen)
@@ -187,7 +189,7 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
     go(i)
   }
 
-  const style = { '--g': atNav ? '#f2a93b' : c.palette.accent } as CSSProperties
+  const style = { '--g': atNav ? '#f2a93b' : (tone ?? c.palette.accent) } as CSSProperties
   const where = beats > 1 ? `Passage ${beat + 1} of ${beats}` : null
   const following = CHAPTERS[to + 1]
 
