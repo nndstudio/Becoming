@@ -55,7 +55,8 @@ async function passages() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(DEV + '?gl=off', { waitUntil: 'networkidle' })
   const list = await page.$$eval(NARRATED, (els) =>
-    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: e.innerText }))
+    // The licence note under a verse ("King James Version (public domain)") is small print, not read.
+    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: [...e.querySelectorAll('.brk-translation')].reduce((t, n) => t.replace(n.innerText, ''), e.innerText) }))
   )
   await browser.close()
   const seen = new Set()

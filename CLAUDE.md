@@ -597,7 +597,11 @@ the best interactive sites of 2026. Since then:
   so both editions agree). `docs/qa/narrate.mjs` (dev server running) lists
   them, makes `--sample`s in every stock voice, and `--voice <name>`
   generates the missing lines into `public/narration/` (−16 LUFS, mono MP3)
-  and `narration.json`; auth from the environment's network secret for
+  and `narration.json` (fable; scripture, I believe's and The Breaking's,
+  in sage: the artist, 2026-12-12; the KJV licence note is not read);
+  `docs/qa/narrate-check.mjs` transcribes every file back and compares it
+  word for word (all 199 clean, 2026-12-12; Node needs
+  `NODE_USE_ENV_PROXY=1` here); auth from the environment's network secret for
   api.openai.com, never in code or chat. The engine (`audio.narrate`) plays
   a line from a decoded buffer through the bus a breath after its passage
   arrives, music dipped to 0.45, a mild touch of the site's generated room
