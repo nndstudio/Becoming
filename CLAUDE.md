@@ -121,8 +121,12 @@ Principles:
    compass (Alberti; Pacioli, De divina proportione, 1509; Tory, Champ
    fleury, 1529): a square, its circle, diagonals, centre cross, the vesica
    piscis and an inner circle in the golden ratio (`Module` in Intro.tsx),
-   drawn letter by letter in light gold after the lock; the gold is flatter
-   and deeper so the Flower of Life reads as lines of light cut into it. It flares into the
+   drawn letter by letter in light gold after the lock. **Outlines only**
+   (the artist: "only use outlines now instead of gradient gold so sacred
+   geometry shows clear"): the locked letters are a gold contour (1.5 px,
+   1 px on phones) with the Flower of Life inside it and the constructions
+   through it; the glitch slices are torn outlines. Smaller on phones
+   (12.2 vw; NN 1.35 times). It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
    riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
    geometry staying over them faintly and turning a notch on every cut;

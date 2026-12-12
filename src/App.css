@@ -4602,11 +4602,13 @@
 .ie-fill {
   color: transparent;
   background:
-    linear-gradient(105deg, transparent 38%, #fff4d6cc 49%, #fffbe8 50%, #fff4d6cc 51%, transparent 62%) -160% 0 / 250% 100% no-repeat,
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'><g fill='none' stroke='%23ffeec0' stroke-opacity='0.6' stroke-width='0.9'><circle cx='0' cy='0' r='20'/><circle cx='40' cy='0' r='20'/><circle cx='20' cy='34.641' r='20'/><circle cx='0' cy='69.282' r='20'/><circle cx='40' cy='69.282' r='20'/><circle cx='20' cy='0' r='20'/><circle cx='0' cy='34.641' r='20'/><circle cx='40' cy='34.641' r='20'/><circle cx='20' cy='69.282' r='20'/><circle cx='10' cy='17.32' r='20'/><circle cx='30' cy='17.32' r='20'/><circle cx='10' cy='51.962' r='20'/><circle cx='30' cy='51.962' r='20'/></g></svg>") 50% 50% / 0.4em 0.6928em,
-    linear-gradient(178deg, #c99a4a 0%, #b5863a 45%, #a47634 60%, #c3954a 100%);
+    linear-gradient(105deg, transparent 40%, #ffe7b04d 49%, #fff3d080 50%, #ffe7b04d 51%, transparent 60%) -160% 0 / 250% 100% no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'><g fill='none' stroke='%23f3d08a' stroke-opacity='0.75' stroke-width='0.9'><circle cx='0' cy='0' r='20'/><circle cx='40' cy='0' r='20'/><circle cx='20' cy='34.641' r='20'/><circle cx='0' cy='69.282' r='20'/><circle cx='40' cy='69.282' r='20'/><circle cx='20' cy='0' r='20'/><circle cx='0' cy='34.641' r='20'/><circle cx='40' cy='34.641' r='20'/><circle cx='20' cy='69.282' r='20'/><circle cx='10' cy='17.32' r='20'/><circle cx='30' cy='17.32' r='20'/><circle cx='10' cy='51.962' r='20'/><circle cx='30' cy='51.962' r='20'/></g></svg>") 50% 50% / 0.4em 0.6928em;
   -webkit-background-clip: text;
   background-clip: text;
+  /* Outlines only (the artist, 2026-12-12: "only use outlines now instead of gradient gold so sacred
+     geometry shows clear"): a gold contour, the Flower of Life inside it, the construction through it. */
+  -webkit-text-stroke: 1.5px #f4d28c;
   filter: drop-shadow(0 0 1px #ffe2a0b3) drop-shadow(0 0 0.06em #f0b44a8c) drop-shadow(0 0 0.32em #d98a2a4d);
 }
 .ie-head,
@@ -4686,7 +4688,9 @@
 }
 .motion .ie-slice {
   visibility: visible;
-  color: #f1cf86;
+  color: transparent;
+  -webkit-text-stroke: 2px #ffe2a4;
+  filter: drop-shadow(0 0 4px #f0b44a99);
   opacity: 0;
 }
 .motion .ie-a {
@@ -4812,8 +4816,8 @@
 }
 /* One light passes over the gold as it locks. */
 @keyframes ie-sheen {
-  from { background-position: -160% 0, 50% 50%, 0 0; }
-  to { background-position: 260% 0, 50% 50%, 0 0; }
+  from { background-position: -160% 0, 50% 50%; }
+  to { background-position: 260% 0, 50% 50%; }
 }
 @keyframes ie-rule {
   to { transform: scaleX(1); }
@@ -4859,22 +4863,25 @@
 @media (max-width: 720px) {
   /* Phones: BECOMING over NN, as large as the width allows. */
   .intro-enter-name {
-    font-size: 14.6vw;
+    font-size: 12.2vw;
     display: grid;
     justify-items: center;
     line-height: 0.92;
   }
   .intro-enter-word + .intro-enter-word {
     margin-left: 0;
-    font-size: 1.5em;
+    font-size: 1.35em;
   }
   .motion .ie-ticks {
     display: none;
   }
   /* Small letters: the construction lighter, so the word still reads first. */
   .ie-module {
-    opacity: 0.42;
+    opacity: 0.5;
     filter: none;
+  }
+  .ie-fill {
+    -webkit-text-stroke-width: 1px;
   }
   .intro-enter-lead {
     letter-spacing: 0.42em;
