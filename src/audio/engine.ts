@@ -159,12 +159,12 @@ class AudioEngine {
     }
   })()
 
-  /** The narrator (content/narration.ts) reads the stories. Off until chosen; remembered. */
+  /** The narrator (content/narration.ts) reads the stories. On by default (the artist, 2026-12-12); a visitor's choice is remembered. */
   narratorOn = (() => {
     try {
-      return localStorage.getItem('becoming.narrator') === '1'
+      return localStorage.getItem('becoming.narrator') !== '0'
     } catch {
-      return false
+      return true
     }
   })()
   /** The narrator's own volume (0..1), separate from the music's; 0.85 leaves headroom for its room. Remembered. */

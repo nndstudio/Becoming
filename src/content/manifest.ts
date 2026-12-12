@@ -455,9 +455,9 @@ const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'anoth
  */
 /** The navigator after the opening (the artist, 2026-12-11: "Haunted for the music"). */
 export const NAV_MUSIC = TIME_WE_LOST
-// Collapse first (his direction), then in key order: F → Dm (its relative) → Am → Am → G → B♭m, 2026-12-11;
-// Regenerative Reset (Am, beat free) beside Shattered Promise, 2026-12-12.
-export const BREAKING_MUSIC = [COLLAPSE, HAUNTED, SHATTERED_PROMISE, REGENERATIVE_RESET, I_TRIED, THROUGH_THE_FIELDS]
+// Regenerative Reset first (the artist, 2026-12-12: the chapter opens on it), then Collapse (his direction,
+// 2026-12-11) and the songs in key order: Am → F → Dm (its relative) → Am → G → B♭m.
+export const BREAKING_MUSIC = [REGENERATIVE_RESET, COLLAPSE, HAUNTED, SHATTERED_PROMISE, I_TRIED, THROUGH_THE_FIELDS]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -512,8 +512,8 @@ const PULL: MusicSlot = {
 }
 /** The gallery opens on Our Future (the artist: "our future beat mix … for the gallery"; 2026-12-11: "yes switch it"), then the bright, driving songs carry on. */
 export const GALLERY_MUSIC = [OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING]
-/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs, all in neighbouring keys (Am → Am → G → Am, ambient; Mettaverse's Regenerative Reset second, 2026-12-12). "You Found Me" stays his direction until supplied. */
-export const FAITH_MUSIC = [OUR_FUTURE, REGENERATIVE_RESET, I_TRIED, SHATTERED_PROMISE]
+/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): opening on Mettaverse's Regenerative Reset (the artist, 2026-12-12), then Our Future and the calm songs, all in neighbouring keys (Am → Am → G → Am, ambient). "You Found Me" stays his direction until supplied. */
+export const FAITH_MUSIC = [REGENERATIVE_RESET, OUR_FUTURE, I_TRIED, SHATTERED_PROMISE]
 /** The artist's earlier tracks: kept on record, not played until the artist asks. Their files wait in archive/audio/ (outside public/, so the site does not ship 23 MB nobody hears); move one back to public/audio/ to play it again. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
@@ -593,11 +593,11 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     transition: T,
     preload: ['believe'],
   },
-  believe: { id: 'believe', music: OUR_FUTURE, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
+  believe: { id: 'believe', music: REGENERATIVE_RESET, works: ['king', 'lion'], video: noFootage('None planned.'), ambience: synth('A gallery hush.'), camera: 'A slow rise while the visitor stays.', typography: 'Editorial copy beside the work.', transition: T, preload: ['breaking'] },
   breaking: {
     id: 'breaking',
-    // Chapter V's music: Collapse, his direction (supplied 2026-12-11), then the mellow songs (BREAKING_MUSIC).
-    music: { ...COLLAPSE, note: 'Chapter V opens on Collapse (his direction, supplied 2026-12-11) and keeps to the mellow songs (BREAKING_MUSIC). You Found Me (Kazukii) remains the artist’s direction, not yet supplied. ' + COLLAPSE.note },
+    // Chapter V's music: Regenerative Reset (the artist, 2026-12-12: open both chapters on it), then Collapse and the mellow songs (BREAKING_MUSIC).
+    music: { ...REGENERATIVE_RESET, note: 'Chapter V opens on Mettaverse\'s Regenerative Reset (the artist, 2026-12-12), then Collapse (his direction, supplied 2026-12-11), keeping to the mellow songs (BREAKING_MUSIC). You Found Me (Kazukii) remains the artist’s direction, not yet supplied. ' + REGENERATIVE_RESET.note },
     works: BREAKING_ART,
     video: noFootage('Eight scenes designed in code (gl/sets/Breaking.ts): symbolic, never documentary.'),
     ambience: synth('Sparse: the music steps back in the treatment and the quiet presence, and holds a silence before the light.'),

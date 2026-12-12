@@ -793,8 +793,9 @@ the best interactive sites of 2026. Since then:
   headroom, remembered; a Voice slider beside Narrator in the Menu and the sound
   panel, the artist: "a voice volume control and also turn off voice"); the exhibition's next beat waits for it
   (`audio.whenSpoken`); in the editorial edition it reads the passage held
-  in the middle once the reader settles (`ed-where` `text`). Off unless
-  chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown
+  in the middle once the reader settles (`ed-where` `text`). On by default
+  (the artist, 2026-12-12: "On by default"; it was off unless chosen), turned
+  off and on by "Narrator" in the Menu (localStorage `becoming.narrator`), shown
   only once lines exist (its "Read by a generated voice" note was removed at
   the artist's word, 2026-12-12); the credits line naming a generated voice was removed
   too (the artist, 2026-12-12). No AI service is named. Pause, the DJ and sound off silence it.
@@ -834,20 +835,22 @@ the fields", CloudNone "Bubbly" and "another night in bed alone" (manifest
 `GUEST`), credited to their own artists, never to Niels Nielsen. Placed by
 measurement (the artist: "decide which should flow well into the new
 story … add the rest on the other scenes and blend them"): Chapter V opens
-on his Collapse (his direction, supplied 2026-12-11; Shattered Promise
-before) and keeps to it and the darkest, slowest four (`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
+on Mettaverse's Regenerative Reset (2026-12-12), then his Collapse (his
+direction, supplied 2026-12-11; Shattered Promise before), and keeps to them
+and the darkest, slowest four (`BREAKING_MUSIC`); I create starts on Bubbly, I listen on another night in
 bed alone; `TRACKS` runs mellow to driving with neighbours in related keys
 so each crossfade blends. **The gallery opens on Our Future** (Pig&Dan, "Our Future (Beat
 Free Mix)", Bedrock Records; the artist: "our future beat mix would be
 amazing for the gallery section", 2026-12-11: "yes switch it"): the
 gallery's scene music, and on arrival the programme crossfades to it and
 keeps to `GALLERY_MUSIC` (Our Future, Future Visions, Bubbly, Drifting)
-while the visitor is there. I believe opens on it too and keeps to
-`FAITH_MUSIC` (Our Future, Regenerative Reset, I Tried, Shattered Promise).
+while the visitor is there. I believe keeps to `FAITH_MUSIC` (Regenerative Reset, Our Future, I Tried,
+Shattered Promise).
 **Mettaverse, "Regenerative Reset"** (Light Forms, 2020; supplied by the artist
 2026-12-12 from his purchase, permission to stream confirmed: "Yes"): credited
 to Mettaverse, in `TRACKS`, and in I believe and The Breaking ("add this track
-to i believe and the breaking"), beside the A minor songs. CloudNone's
+to i believe and the breaking"), and both chapters open on it (his choice,
+2026-12-12: "Open both chapters on it"; The Breaking then goes on to Collapse). CloudNone's
 "Feel Something", "JustAMemory", "calm roads" and "Sevilla (Demo 01)"
 (supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`, then his own "Want Me To" (Kazukii, 2026;
 supplied 2026-12-11), credited to Niels Nielsen, "Kazukii" in its DJ line.
