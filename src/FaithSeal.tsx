@@ -93,7 +93,7 @@ export function Engraving({ id, verses, lit = true }: { id: string; verses: Vers
   )
 }
 
-export function FaithSeal({ cite, kind }: { cite: string; kind: 'card' | 'scripture' }) {
+export function FaithSeal({ cite, kind }: { cite: string; kind: 'card' | 'scripture' | 'gallery' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const o = originalOf(cite)
   if (!o) return null

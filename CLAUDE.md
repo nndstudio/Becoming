@@ -463,6 +463,14 @@ the best interactive sites of 2026. Since then:
   about 23 s it opens towards the visitor (scale 7, fading; no flash) and they pass through it into the
   navigation, whose heart is the same seal. The sequence is 24 s (`FILM.titleSequence`, was 22), so the
   title keeps its full hold. The rest of the opening is untouched.
+  **Around his Christian works** (the artist, 2026-12-12: "move on to the Christian artwork seals"): in
+  the gallery, behind the words of his works of Christ, the cross and prayer (`SEALED` in App.tsx: n02,
+  n04, n07, n08, n21, n22, n29, n32, n34, n35, n50), I believe's engraved seal (`FaithSeal` kind
+  'gallery'), its band Hebrews 13:8 in Greek, the verse of his own declaration (no verse paired with a
+  work by us). It opens as ink when the glide settles, turns slowly, a light passing round it, and travels
+  and fades with the page; never over the work (on tall screens it stays within the words' band). Not
+  the lions or skulls (symbolic), his wax seal n51 (a seal already) or J Barrera's drawing (n60). In I
+  believe and The Breaking his works already stand under the scripture's seals.
   **Solomon's Temple** (the artist,
   2026-12-12: "Yes on all of the above … go deep on this for my Bible
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of

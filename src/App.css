@@ -5512,6 +5512,22 @@
   cursor: grabbing;
 }
 /* The gallery's own drag: the browser does not pan or zoom it. */
+/* His works of Christ in the gallery: the seal behind their words (App.tsx SEALED), opening as ink when the
+   glide settles, faint, turning; it travels and fades with the page. */
+.gallery-caption { isolation: isolate; }
+.fth-seal.is-gallery {
+  width: min(40vw, 62vh, 600px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0.42;
+}
+/* Tall screens: the words stand under the work; the seal stays within their band, never over the work. */
+@media (max-width: 720px), (max-aspect-ratio: 85/100) {
+  .fth-seal.is-gallery { width: min(58vw, 30vh); }
+}
+.is-gl.motion .gallery-ui.is-current .fth-seal.is-gallery { animation: fs-ink 3s 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .is-gl:has(.ch-becoming.is-on .gallery-ui.is-current) {
   touch-action: none;
 }

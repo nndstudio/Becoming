@@ -13,6 +13,7 @@ import { NARRATED, NARRATION } from './content/narration'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { BreakingSeal } from './BreakingSeal'
+import { FaithSeal } from './FaithSeal'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
 import { startEditorial } from './editorial'
@@ -92,6 +93,13 @@ function useOpeningMovement(active: boolean) {
 }
 
 /**
+ * His works of Christ, the cross and prayer, which carry a seal behind their words (the artist, 2026-12-12:
+ * seals "around his Christian works"): Hebrews 13:8 in Greek, the verse of his own declaration in I believe.
+ * Not the lions or skulls (symbolic), his wax seal (n51, a seal already) or J Barrera's drawing (n60).
+ */
+const SEALED = new Set(['n02', 'n04', 'n07', 'n08', 'n21', 'n22', 'n29', 'n32', 'n34', 'n35', 'n50'])
+
+/**
  * The gallery's few words (director/glide.ts): what the work in view shows,
  * a way to open it whole, and a hint that leaves once the visitor glides.
  * No numbers, no lists.
@@ -140,6 +148,7 @@ function GalleryUi({ current, onOpen, onCredits, onPaint }: { current: boolean; 
     <div className={`gallery-ui ${side}${current ? ' is-current' : ''}`} inert={!current ? true : undefined}>
       <div ref={words} className="gallery-page">
         <div key={k} className="gallery-caption" aria-live="polite">
+          {SEALED.has(COLLECTION_IDS[k]) && <FaithSeal cite="Hebrews 13:8" kind="gallery" />}
           <p className="gallery-artist">Niels Nielsen · From the studio</p>
           <p className="gallery-alt">{a.alt}</p>
           <span className="gallery-rule" aria-hidden="true" />
