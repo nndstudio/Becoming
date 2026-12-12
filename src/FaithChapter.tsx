@@ -7,9 +7,14 @@
  * stage (gl/scenes/Faith.tsx), and in the editorial edition each section
  * shows its work.
  */
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { on } from './director/director'
+import { CHAPTERS } from './content/story'
 import { ARTWORKS, ART_BASE } from './content/story'
+
+const BELIEVE = CHAPTERS.findIndex((c) => c.id === 'believe')
 import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, isCitation, sectionArt } from './content/faith'
+import { Temple } from './Temple'
 
 interface Props {
   section: { 'data-chapter': string; className: string; inert: boolean | undefined; style: CSSProperties; id: string }
@@ -21,9 +26,26 @@ const words = (t: string) => t.split(/\s+/).length
 
 export function FaithChapter({ section, gl, beat }: Props) {
   const step = FAITH_STEPS[beat] ?? FAITH_STEPS[0]
+  // The Temple draws itself each time the chapter has arrived (the card gone) on its title.
+  const [arrivals, setArrivals] = useState(0)
+  useEffect(() => {
+    const bump = () => setArrivals((n) => n + 1)
+    // Arrived with no chapter card over the frame: now; under a card: when it clears.
+    const off = on('arrive', (i) => i === BELIEVE && !document.querySelector('.cc') && bump())
+    const clear = (e: Event) => (e as CustomEvent<number>).detail === BELIEVE && bump()
+    addEventListener('becoming:card-clear', clear)
+    return () => {
+      off()
+      removeEventListener('becoming:card-clear', clear)
+    }
+  }, [])
+  const atTitle = gl && arrivals > 0 && section.className.includes('is-on') && step.kind === 'title'
   return (
     <section {...section} aria-labelledby="ch4-title" data-scene={gl ? step.scene : undefined} data-kind={gl ? step.kind : undefined}>
       <header className={`fth-head${!gl || step.kind === 'title' ? ' is-current' : ''}`} data-movement="0">
+        <div className="fth-temple-stage">
+          <Temple key={atTitle ? `run${arrivals}` : 'rest'} run={atTitle} />
+        </div>
         <p className="eyeline" data-wipe="">
           Chapter IV
         </p>

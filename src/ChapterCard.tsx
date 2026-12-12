@@ -85,6 +85,8 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     // The words go up, the ink draws back into the corner, the drop forms again.
     tl.to([mark, num, ...letters, line], { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.006 }, out)
     tl.to(ink, { scale: 0, duration: 0.85, ease: 'power3.inOut' }, out + 0.15)
+    // The frame is seen again: what waits for it may begin (the Temple in I believe).
+    tl.call(() => window.dispatchEvent(new CustomEvent('becoming:card-clear', { detail: k })), [], out + 0.45)
     tl.call(
       () => {
         guide?.classList.remove('is-falling')

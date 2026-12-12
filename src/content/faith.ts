@@ -73,7 +73,7 @@ const words = (t: string) => t.split(/\s+/).length
 
 /** Reading time, slow and unhurried (~150 words a minute), in seconds. */
 export function faithTime(step: FaithStep) {
-  if (step.kind === 'title') return 10
+  if (step.kind === 'title') return 16 // the Temple draws, then 1 Kings 6:20 is read
   if (step.kind === 'card') return 7
   const s = CHAPTER_IV.sections[step.scene - 1]
   const n = step.paragraphs.reduce((k, i) => k + words(s.paragraphs[i]), 0)

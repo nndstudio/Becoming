@@ -1055,6 +1055,108 @@
   margin: 0;
 }
 
+/* Solomon's Temple by its measures (Temple.tsx; the artist, 2026-12-12): drawn in the column of light
+   at the chapter's opening, as an architect draws, the plan first, then the oracle raised as a cube,
+   overlaid with gold, 1 Kings 6:20 beneath. */
+/* In the title's block (FaithChapter.tsx), so it is shown with it; on wide screens out in the light. */
+.is-gl .fth-temple-stage {
+  position: absolute;
+  left: calc(53vw - var(--fth-left));
+  top: 50%;
+  width: min(31vw, 470px);
+  transform: translateY(-54%);
+  pointer-events: none;
+}
+.fth-temple { margin: 0; }
+/* Unseen until the chapter has arrived, then drawn (still: shown whole). */
+.is-gl.motion .fth-temple:not(.is-run) { visibility: hidden; }
+.is-editorial .fth-temple-stage { width: min(440px, 86vw); margin: 0 0 6vh; }
+.fth-temple svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fth-gold);
+  filter: drop-shadow(0 0 3px rgba(242, 169, 59, 0.55)) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.7));
+}
+.fth-temple text {
+  fill: var(--fth-gold);
+  stroke: none;
+  font: 600 7.5px var(--f-ui);
+  letter-spacing: 0.18em;
+  text-anchor: middle;
+}
+.fth-temple .tp-small { font-size: 6.5px; font-weight: 400; opacity: 0.8; }
+.fth-temple .tp-short { display: none; }
+.fth-temple .tp-side { text-anchor: start; dominant-baseline: middle; }
+.fth-temple .tp-wall { stroke-width: 1.1; }
+.fth-temple .tp-grid { stroke-width: 0.4; opacity: 0.35; }
+.fth-temple .tp-oracle { stroke-width: 0.5; opacity: 0.6; }
+.fth-temple .tp-dims path { stroke-width: 0.6; opacity: 0.7; }
+.fth-temple .tp-proj { stroke-width: 0.6; stroke-dasharray: 2 3; opacity: 0.55; }
+.fth-temple .tp-edge { stroke-width: 1.3; stroke-linecap: round; }
+.fth-temple .tp-hidden { stroke-width: 0.6; opacity: 0.45; }
+.fth-temple .tp-ray { stroke-width: 0.5; opacity: 0.3; }
+.fth-temple .tp-gold { fill: #f2b84a; stroke: none; opacity: 0.16; }
+.fth-temple-verse {
+  margin: 18px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--fth-gold);
+  max-width: 36ch;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 18px rgba(0, 0, 0, 0.6);
+}
+.fth-temple-verse p {
+  margin: 0 0 6px;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.4;
+}
+.fth-temple-verse cite {
+  font: 600 var(--t-label) var(--f-ui);
+  font-style: normal;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fth-gold);
+}
+/* The draw, each time the chapter opens on its title (--d: its moment, --t: how long it draws). */
+.motion .fth-temple.is-run .td {
+  stroke-dasharray: 1;
+  animation: sacred-draw calc(var(--t, 1) * 1s) cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation-delay: calc(0.4s + var(--d, 0) * 1s);
+}
+.fth-temple .tp-proj { stroke-dasharray: 2 3; }
+.motion .fth-temple.is-run .tp-proj { stroke-dasharray: 1; }
+.motion .fth-temple.is-run :is(.tf, .tp-gold) {
+  animation: tick-in 0.9s ease-out both;
+  animation-delay: calc(0.4s + var(--d, 0) * 1s);
+}
+.motion .fth-temple.is-run .fth-temple-verse { animation: tp-verse 1.2s 4.8s ease-out both; }
+@keyframes tp-verse {
+  from { opacity: 0; translate: 0 10px; }
+}
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .fth-temple-stage {
+    position: static;
+    width: min(56vw, 24vh, 280px);
+    margin: 0 auto 3vh;
+    transform: none;
+  }
+  .fth-temple text { font-size: 15px; letter-spacing: 0.06em; }
+  .fth-temple :is(.tp-small, .tp-long) { display: none; }
+  .fth-temple .tp-short { display: inline; }
+  .fth-temple .tp-names text { font-size: 12px; }
+  .fth-temple-verse { margin: 8px 0 0 calc(-0.5 * (86vw - 100%)); width: 86vw; max-width: none; padding-left: 10px; }
+  .fth-temple-verse p { font-size: 12.5px; line-height: 1.35; }
+  .fth-temple-verse cite { font-size: 10px; }
+}
+/* A short phone has no room above the title for the verse: the drawing alone. */
+@media (max-aspect-ratio: 85/100) and (max-height: 760px) {
+  .is-gl .fth-temple-stage { width: min(46vw, 22vh, 220px); margin-bottom: 2vh; }
+  .is-gl .fth-temple-verse { display: none; }
+}
+
 /* The card: the number drawn in light, the name, his heading. */
 .fth-number {
   margin: 0 0 4px;

@@ -412,7 +412,19 @@ the best interactive sites of 2026. Since then:
   Temple's measures (the cube of the Holy of Holies, 1 Kings 6:20; the 1:2
   porch; the 3:1 house), the pillars Jachin and Boaz (1 Kings 7:21),
   Solomon's knot. Not the grimoire "pentacles" of the Key of Solomon
-  (magic diagrams, 15th–16th c.): kept off the site.
+  (magic diagrams, 15th–16th c.): kept off the site. **Solomon's Temple** (the artist,
+  2026-12-12: "Yes on all of the above … go deep on this for my Bible
+  theology aspect"; `Temple.tsx`): at I believe's title, in the column of
+  light (wide screens) or above the title (tall), drawn as an architect
+  draws, once the chapter card has cleared (`becoming:card-clear` from
+  ChapterCard): the plan by its measures (1 Kings 6:2–3, 6:16–17: the porch
+  20 × 10, 1 : 2; the house 60 × 20, 3 : 1; the holy place 40; the oracle
+  20, a cubit grid every five), then the oracle raised as a cube in
+  perspective, twenty cubits every way, overlaid with gold, and 1 Kings
+  6:20 beneath in the King James Version, at his word (an added verse,
+  not from his handoff). Measures only: no imagined façade or furnishing.
+  The title holds 16 s (was 10) so the verse is read. Short phones: the
+  drawing alone. Editorial: drawn whole above the title.
 - **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
   `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
   states … accessibility / wcag / AA / AAA … show that the site passes … as
