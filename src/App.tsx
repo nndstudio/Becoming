@@ -225,7 +225,6 @@ function Narrator({ className = '' }: { className?: string }) {
     <span className={`narrator ${className}`}>
       <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The stories read aloud, the music stepping back under the voice">
         Narrator {on ? 'on' : 'off'}
-        <span className="menu-note">Read by a generated voice</span>
       </button>
       {on && (
         <label className={`music-volume ${className}`} style={{ '--v': v } as CSSProperties}>

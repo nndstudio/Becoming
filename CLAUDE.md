@@ -618,8 +618,9 @@ the best interactive sites of 2026. Since then:
   (`audio.whenSpoken`); in the editorial edition it reads the passage held
   in the middle once the reader settles (`ed-where` `text`). Off unless
   chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown
-  only once lines exist, with "Read by a generated voice"; the credits say
-  the same. No AI service is named. Pause, the DJ and sound off silence it.
+  only once lines exist (its "Read by a generated voice" note was removed at
+  the artist's word, 2026-12-12); the credits name the narration as a
+  generated voice. No AI service is named. Pause, the DJ and sound off silence it.
 
 - **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
   on google … give images names, aria labels"): every work's file is named
