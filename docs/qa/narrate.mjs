@@ -8,6 +8,7 @@
 //   node docs/qa/narrate.mjs --sample               one passage in every stock voice → scratch folder
 //   node docs/qa/narrate.mjs --voice <name>         generate the missing lines into public/narration/
 //   node docs/qa/narrate.mjs --voice <name> --only 5   the first five (a check)
+//   --scripture <name>   I believe's scripture (.fth-scripture) in another voice (the artist, 2026-12-12: fable, scripture sage)
 //
 // Auth: the environment's network secret for api.openai.com (no key in code),
 // or OPENAI_API_KEY in the environment. Needs ffmpeg.
@@ -54,7 +55,7 @@ async function passages() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(DEV + '?gl=off', { waitUntil: 'networkidle' })
   const list = await page.$$eval(NARRATED, (els) =>
-    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', text: e.textContent ?? '', read: e.innerText }))
+    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture'), text: e.textContent ?? '', read: e.innerText }))
   )
   await browser.close()
   const seen = new Set()
@@ -107,16 +108,17 @@ if (arg('--list')) {
   }
   console.log('samples in', dir)
 } else if (typeof arg('--voice') === 'string') {
-  const voice = arg('--voice')
+  const main = arg('--voice')
+  const scripture = typeof arg('--scripture') === 'string' ? arg('--scripture') : main
   const only = Number(arg('--only')) || Infinity
   const data = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { voice: '', lines: {} }
-  if (data.voice && data.voice !== voice) data.lines = {}
-  data.voice = voice
+  data.voice = scripture === main ? main : `${main}; scripture ${scripture}`
   mkdirSync(OUT, { recursive: true })
   const tmp = mkdtempSync(join(tmpdir(), 'narration-'))
   let made = 0
   for (const p of list) {
     if (made >= only) break
+    const voice = p.scripture ? scripture : main
     // The file is named for its text too, so changed words never reuse old sound.
     const name = `${p.key}-${createHash('sha1').update(voice + p.read).digest('hex').slice(0, 8)}.mp3`
     const src = `narration/${name}`
