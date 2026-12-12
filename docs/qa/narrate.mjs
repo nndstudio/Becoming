@@ -3,6 +3,7 @@
 // the artist's), loudness-matched, listed in src/content/narration.json.
 //
 //   dev server running:  npx vite --port 5199 --strictPort
+//   (in a cloud session, run node with NODE_USE_ENV_PROXY=1 so fetch goes through the proxy that adds the key)
 //   node docs/qa/narrate.mjs --list                 passages and keys, nothing generated
 //   node docs/qa/narrate.mjs --sample               one passage in every stock voice → scratch folder
 //   node docs/qa/narrate.mjs --voice <name>         generate the missing lines into public/narration/
