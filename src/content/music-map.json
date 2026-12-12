@@ -214,5 +214,17 @@
     "offset": 0.25,
     "beatStrength": 0.343,
     "seconds": 212.77
+  },
+  "mettaverse-regenerative-reset.mp3": {
+    "head": 0.5,
+    "tail": 571.49,
+    "key": "A",
+    "root": 9,
+    "mode": "minor",
+    "keyConfidence": 0.599,
+    "bpm": 150.19,
+    "offset": 0.012,
+    "beatStrength": 0.046,
+    "seconds": 575.79
   }
 }

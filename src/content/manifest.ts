@@ -443,6 +443,8 @@ const SEVILLA = GUEST({ file: 'cloudnone-sevilla.mp3', title: 'Sevilla (Demo 01)
 const JUST_A_MEMORY = GUEST({ file: 'cloudnone-just-a-memory.mp3', title: 'JustAMemory', artist: 'CloudNone', gain: 0.299, note: 'LOST TAPES (2025-11-07), electronica, 1:15; A♯ major, 128 BPM. Measured −6.5 LUFS, peak +0.3 dBFS; −10.5 dB.' })
 const FEEL_SOMETHING = GUEST({ file: 'cloudnone-feel-something.mp3', title: 'Feel Something', artist: 'CloudNone', gain: 0.288, note: 'LOST TAPES (2025-11-07), UK garage / bassline, 2:22; A♯ minor, 130 BPM. Measured −6.2 LUFS, peak +0.6 dBFS; −10.8 dB.' })
 const OUR_FUTURE = GUEST({ file: 'pigdan-our-future.mp3', title: 'Our Future (Beat Free Mix)', artist: 'Pig&Dan', gain: 0.495, note: 'Bedrock Records, Quattro IV - Soundscape (2026-12-04), 4:48; A minor, beat free (tagged 143 BPM). Measured −10.9 LUFS, peak −0.2 dBFS; −6.1 dB. The artist meant this track by "our future beat mix" (2026-12-11: "yes switch it").' })
+// Supplied 2026-12-12 from the artist's purchase of Light Forms; permission to stream confirmed by the artist ("Yes").
+const REGENERATIVE_RESET = GUEST({ file: 'mettaverse-regenerative-reset.mp3', title: 'Regenerative Reset', artist: 'Mettaverse', gain: 0.589, note: 'Light Forms (2020), track 4, ambient, 9:36; A minor, beat free. Measured −12.4 LUFS, peak −0.2 dBFS; −4.6 dB. In I believe and The Breaking (the artist, 2026-12-12: "add this track to i believe and the breaking").' })
 const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'another night in bed alone', artist: 'CloudNone', gain: 0.302, note: 'Dream Running, LOST TAPES (2025-11-07), electronica, 1:00; A major, 126 BPM, warm and level. Measured −6.6 LUFS, peak +0.4 dBFS; −10.4 dB.' })
 
 /**
@@ -453,8 +455,9 @@ const ANOTHER_NIGHT = GUEST({ file: 'cloudnone-another-night.mp3', title: 'anoth
  */
 /** The navigator after the opening (the artist, 2026-12-11: "Haunted for the music"). */
 export const NAV_MUSIC = TIME_WE_LOST
-// Collapse first (his direction), then in key order: F → Dm (its relative) → Am → G → B♭m, 2026-12-11.
-export const BREAKING_MUSIC = [COLLAPSE, HAUNTED, SHATTERED_PROMISE, I_TRIED, THROUGH_THE_FIELDS]
+// Collapse first (his direction), then in key order: F → Dm (its relative) → Am → Am → G → B♭m, 2026-12-11;
+// Regenerative Reset (Am, beat free) beside Shattered Promise, 2026-12-12.
+export const BREAKING_MUSIC = [COLLAPSE, HAUNTED, SHATTERED_PROMISE, REGENERATIVE_RESET, I_TRIED, THROUGH_THE_FIELDS]
 
 /**
  * The entrance (the artist, 2026-12-10: "Use this track when they enter the
@@ -489,7 +492,7 @@ const INDIE_GROOVES: MusicSlot = {
 // → Am → Am → F 7B → F 7B (Collapse) → B♭ 6B → A♭ 4B → Fm 4A → B♭m 3A → B♭m → B♭m (Time We Lost) → B♭m, then A 11B →
 // A → round to C. The three leaps that remain (B♭→A♭, B♭m→A, A→C) are
 // bridged by the bass swap (audio/engine.ts).
-export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, RESTLESS, SHATTERED_PROMISE, HAUNTED, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, COLLAPSE, JUST_A_MEMORY, SEVILLA, CALM_ROADS, FEEL_SOMETHING, DRIFTING, TIME_WE_LOST, THROUGH_THE_FIELDS, ANOTHER_NIGHT, WANT_ME_TO]
+export const TRACKS: readonly MusicSlot[] = [INDIE_GROOVES, I_TRIED, RESTLESS, SHATTERED_PROMISE, REGENERATIVE_RESET, HAUNTED, OUR_FUTURE, FUTURE_VISIONS, BUBBLY, COLLAPSE, JUST_A_MEMORY, SEVILLA, CALM_ROADS, FEEL_SOMETHING, DRIFTING, TIME_WE_LOST, THROUGH_THE_FIELDS, ANOTHER_NIGHT, WANT_ME_TO]
 /**
  * Chapter III's design chapter: Kazukii "Pull" is the artist's creative
  * direction (2026-12-11), not yet supplied. Missing, so nothing stands in:
@@ -509,8 +512,8 @@ const PULL: MusicSlot = {
 }
 /** The gallery opens on Our Future (the artist: "our future beat mix … for the gallery"; 2026-12-11: "yes switch it"), then the bright, driving songs carry on. */
 export const GALLERY_MUSIC = [OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING]
-/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs, all in neighbouring keys (Am → G → Am, ambient). "You Found Me" stays his direction until supplied. */
-export const FAITH_MUSIC = [OUR_FUTURE, I_TRIED, SHATTERED_PROMISE]
+/** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs, all in neighbouring keys (Am → Am → G → Am, ambient; Mettaverse's Regenerative Reset second, 2026-12-12). "You Found Me" stays his direction until supplied. */
+export const FAITH_MUSIC = [OUR_FUTURE, REGENERATIVE_RESET, I_TRIED, SHATTERED_PROMISE]
 /** The artist's earlier tracks: kept on record, not played until the artist asks. Their files wait in archive/audio/ (outside public/, so the site does not ship 23 MB nobody hears); move one back to public/audio/ to play it again. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 

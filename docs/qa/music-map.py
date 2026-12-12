@@ -50,6 +50,7 @@ TRACKS = {
     'kazukii-want-me-to.mp3': None,  # Kazukii, 2026 (bandcamp tag); tempo measured
     'kazukii-time-we-lost.mp3': None,  # Kazukii, 2017
     'kazukii-collapse.mp3': None,  # Kazukii, 2026: his direction for Chapter V
+    'mettaverse-regenerative-reset.mp3': None,  # Mettaverse, Light Forms (2020): I believe and The Breaking
 }
 
 

@@ -843,7 +843,11 @@ amazing for the gallery section", 2026-12-11: "yes switch it"): the
 gallery's scene music, and on arrival the programme crossfades to it and
 keeps to `GALLERY_MUSIC` (Our Future, Future Visions, Bubbly, Drifting)
 while the visitor is there. I believe opens on it too and keeps to
-`FAITH_MUSIC` (Our Future, I Tried, through the fields). CloudNone's
+`FAITH_MUSIC` (Our Future, Regenerative Reset, I Tried, Shattered Promise).
+**Mettaverse, "Regenerative Reset"** (Light Forms, 2020; supplied by the artist
+2026-12-12 from his purchase, permission to stream confirmed: "Yes"): credited
+to Mettaverse, in `TRACKS`, and in I believe and The Breaking ("add this track
+to i believe and the breaking"), beside the A minor songs. CloudNone's
 "Feel Something", "JustAMemory", "calm roads" and "Sevilla (Demo 01)"
 (supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`, then his own "Want Me To" (Kazukii, 2026;
 supplied 2026-12-11), credited to Niels Nielsen, "Kazukii" in its DJ line.
