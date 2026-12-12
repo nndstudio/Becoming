@@ -114,7 +114,15 @@ Principles:
    blooms at the lock and settles; construction lines draw out from the
    centre (cap line and baseline with compass circles at their ends, a
    scale of ticks, not on phones). The outline, slices and point of light
-   are gold too. It flares into the
+   are gold too. **Designed around sacred geometry** (the artist: "more
+   noticeable … decrease gold gradient … becoming NN should be designed
+   around sacred geometry. Research ancient sacred geometry"): each letter
+   is constructed as the Renaissance masters built capitals by ruler and
+   compass (Alberti; Pacioli, De divina proportione, 1509; Tory, Champ
+   fleury, 1529): a square, its circle, diagonals, centre cross, the vesica
+   piscis and an inner circle in the golden ratio (`Module` in Intro.tsx),
+   drawn letter by letter in light gold after the lock; the gold is flatter
+   and deeper so the Flower of Life reads as lines of light cut into it. It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
    riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
    geometry staying over them faintly and turning a notch on every cut;

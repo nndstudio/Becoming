@@ -89,6 +89,23 @@ const SEED = [[0, 0], ...[0, 1, 2, 3, 4, 5].map((k) => [13 * Math.cos((k * Math.
 const tri = (r: number, a: number) => [0, 1, 2].map((k) => `${(r * Math.cos(a + (k * 2 * Math.PI) / 3)).toFixed(2)},${(r * Math.sin(a + (k * 2 * Math.PI) / 3)).toFixed(2)}`).join(' ')
 const f2 = (n: number) => n.toFixed(2)
 
+// The letter's module (viewBox 0..100): the square, its circle, diagonals and centre cross, the vesica
+// piscis of two circles through each other's centres (radius 50 at x 25 and 75), and the inner circle in
+// the golden ratio (r = 50 / φ).
+const PHI_R = (50 / ((1 + Math.sqrt(5)) / 2)).toFixed(2)
+function Module() {
+  return (
+    <svg className="ie-module" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="0" y="0" width="100" height="100" pathLength="1" />
+      <circle cx="50" cy="50" r="50" pathLength="1" />
+      <path d="M0 0L100 100M100 0L0 100" pathLength="1" />
+      <path d="M50 0V100M0 50H100" pathLength="1" />
+      <path d="M0 6.7A50 50 0 1 1 0 93.3M100 6.7A50 50 0 1 0 100 93.3" pathLength="1" />
+      <circle cx="50" cy="50" r={PHI_R} pathLength="1" />
+    </svg>
+  )
+}
+
 /** The opening's sacred geometry: hairlines of light, drawn line by line (--d is each line's moment). */
 function Sacred({ stage, kick }: { stage: string; kick: number }) {
   return (
@@ -253,6 +270,16 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
                         </span>
                         <span className="ie-fill" aria-hidden="true">
                           {word}
+                        </span>
+                        {/* Each letter constructed as the Renaissance masters built capitals (Alberti, Pacioli's De divina
+                            proportione 1509, Tory's Champ fleury 1529): in a square and its circle, by ruler and compass. */}
+                        <span className="ie-geo" aria-hidden="true">
+                          {[...word].map((c, i) => (
+                            <span key={i} style={{ ['--l' as string]: i + k * 8 }}>
+                              {c}
+                              <Module />
+                            </span>
+                          ))}
                         </span>
                         <i className="ie-head" />
                         {/* Construction lines, as the navigation draws them: cap line, baseline, a scale of ticks. */}
