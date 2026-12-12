@@ -14,13 +14,12 @@
  * the painting, which carries the artist's credit.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ARTWORKS, ART_BASE, type ArtworkId } from './content/story'
+import { ARTWORKS, ART_BASE } from './content/story'
 import { SHARE_URL } from './content/story'
 import PAINTS from './content/watercolours.json'
+import { PAGES, type PageId } from './content/studio'
 
 /** The artist's line works: ink on paper, light grounds, room to paint. */
-export const PAGES = ['n05', 'n34', 'n11', 'ink'] as const satisfies readonly ArtworkId[]
-export type PageId = (typeof PAGES)[number]
 
 const SIZES = [
   { label: 'Fine', r: 7 },

@@ -17,7 +17,6 @@ import { FaithSeal } from './FaithSeal'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
 import { startEditorial } from './editorial'
-import { DjPlayer } from './DjPlayer'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
@@ -25,16 +24,14 @@ import { Intro } from './Intro'
 import { Navigator } from './Navigator'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
-import { Credits } from './Credits'
 import { ScrollHint } from './ScrollHint'
 import { EditorialGuide, Guide } from './Guide'
 import { ChapterCard } from './ChapterCard'
-import { keepJourney } from './journey'
 import { toneOf, WORLD_TONE } from './content/tone'
 import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
-import { PAGES, Watercolour, type PageId } from './Watercolour'
+import { PAGES, type PageId } from './content/studio'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
@@ -51,6 +48,10 @@ const Mark = ({ className = '' }: { className?: string }) => <span className={`n
 // edition never downloads it.
 const Stage = lazy(() => import('./gl/Stage'))
 const LiveArt = lazy(() => import('./gl/LiveArt'))
+// Opened by few visitors: loaded when first opened, not with the page.
+const DjPlayer = lazy(() => import('./DjPlayer').then((m) => ({ default: m.DjPlayer })))
+const Credits = lazy(() => import('./Credits').then((m) => ({ default: m.Credits })))
+const Watercolour = lazy(() => import('./Watercolour').then((m) => ({ default: m.Watercolour })))
 
 type Mode = 'gl' | 'editorial'
 
@@ -1082,7 +1083,11 @@ function App() {
       </header>
 
       {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
-      {djOpen && <DjPlayer onClose={() => setDjOpen(false)} />}
+      {djOpen && (
+        <Suspense fallback={null}>
+          <DjPlayer onClose={() => setDjOpen(false)} />
+        </Suspense>
+      )}
 
       {menuOpen && (
         <Menu
@@ -1099,8 +1104,12 @@ function App() {
           openNav={gl ? () => setNavOpen(true) : undefined}
         />
       )}
-      {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
-      {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
+      {(creditsOpen || studio) && (
+        <Suspense fallback={null}>
+          {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
+          {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
+        </Suspense>
+      )}
 
       {gl && sealArt && !navOpen && !menuOpen && !viewing && (
         <span key={`${d.to}-${sealArt}`} className="seal" aria-hidden="true" style={{ ['--tone' as string]: guideTone ?? current.palette.accent }}>
@@ -1454,7 +1463,7 @@ function App() {
               His design work, NNdesign.co ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
             {gl && (
-              <button className="outro-journey" onClick={() => void keepJourney()}>
+              <button className="outro-journey" onClick={() => void import('./journey').then((m) => m.keepJourney())}>
                 Keep your journey ↓
               </button>
             )}

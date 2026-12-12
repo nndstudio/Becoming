@@ -16,7 +16,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject 
 import { CHAPTERS } from './content/story'
 import { director, go, next, on, prev } from './director/director'
 import { audio } from './audio/engine'
-import { keepJourney, SEEN_KEY } from './journey'
+import { SEEN_KEY } from './content/studio'
 
 const IDLE = 14000 // ms of stillness on a passage before the guide offers its hint
 const SEEN = SEEN_KEY
@@ -297,7 +297,7 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
               onClick={async () => {
                 setMaking(true)
                 try {
-                  await keepJourney()
+                  await (await import('./journey')).keepJourney()
                 } finally {
                   setMaking(false)
                 }

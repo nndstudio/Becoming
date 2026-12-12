@@ -9,10 +9,10 @@
 import { audio } from './audio/engine'
 import { phrase } from './audio/phrase'
 import { ART_BASE, ARTWORKS, CHAPTERS, SHARE_URL } from './content/story'
+import { SEEN_KEY } from './content/studio'
 
 const W = 1080
 const H = 1350
-export const SEEN_KEY = 'becoming.seen'
 
 /** The chapters seen in this browser, in the order they were first seen. */
 export function seenOrder(): number[] {
