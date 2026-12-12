@@ -103,9 +103,6 @@ const Cells = ({ word }: { word: string }) => (
     ))}
   </>
 )
-const TENTHS = [10, 20, 30, 40, 50, 60, 70, 80, 90]
-const GRID = TENTHS.map((v) => `M${v} -7V107M-7 ${v}H107`).join('')
-const TICKS = [0, ...TENTHS, 100].map((v) => `M${v - 1.6} -4.5H${v + 1.6}M${v - 1.6} 104.5H${v + 1.6}M-4.5 ${v - 1.6}V${v + 1.6}M104.5 ${v - 1.6}V${v + 1.6}`).join('')
 // Each letter's own figure from the tradition, drawn over Tory's square (viewBox 0..100), in letter order:
 // B E C O M I N G, then N N (the artist, 2026-12-12: "each letter should have its own sacred geometry design").
 const ring = (cx: number, cy: number, r: number) => `M${f2(cx - r)} ${f2(cy)}a${f2(r)} ${f2(r)} 0 1 0 ${f2(2 * r)} 0a${f2(r)} ${f2(r)} 0 1 0 ${f2(-2 * r)} 0`
@@ -113,12 +110,14 @@ const poly = (pts: number[][], close = true) => 'M' + pts.map(([x, y]) => `${f2(
 const PHI = (1 + Math.sqrt(5)) / 2
 const FIGURES: { name: string; d: string[] }[] = [
   // B: the vesica piscis, two circles each through the other's centre, one for each bowl.
-  { name: 'vesica piscis', d: [ring(50, 100 / 3, 100 / 3), ring(50, 200 / 3, 100 / 3), 'M50 0V100', poly([[50 - 28.87, 50], [50 + 28.87, 50]], false)] },
+  { name: 'vesica piscis', d: [ring(50, 100 / 3, 100 / 3), ring(50, 200 / 3, 100 / 3), poly([[50, 100 / 3], [50 + 28.87, 50], [50, 200 / 3], [50 - 28.87, 50]]), 'M50 0V100', poly([[50 - 28.87, 50], [50 + 28.87, 50]], false)] },
   // E: the Tetractys of Pythagoras, ten points in rows of four, three, two, one, laid along the arms.
   {
     name: 'tetractys',
     d: [
       poly([[18, 12.5], [82, 50], [18, 87.5]]),
+      // the lattice that joins the ten points: rows parallel to each side of the triangle
+      'M18 37.5L60.7 62.5M18 62.5L39.3 75M18 37.5L39.3 25M18 62.5L60.7 37.5M39.3 25V75M60.7 37.5V62.5M39.3 25L60.7 37.5M39.3 75L60.7 62.5',
       ...[[18, [12.5, 37.5, 62.5, 87.5]], [39.3, [25, 50, 75]], [60.7, [37.5, 62.5]], [82, [50]]].flatMap(([x, ys]) => (ys as number[]).map((y) => ring(x as number, y, 3.6))),
     ],
   },
@@ -136,15 +135,17 @@ const FIGURES: { name: string; d: string[] }[] = [
         return poly(pts, false)
       })(),
       ring(54, 50, 47 / PHI),
-      ring(54, 50, 47 / PHI / PHI),
+      // the golden rectangle and its whirling squares
+      'M63.3 19V78.3M63.3 41.6H100M77.4 41.6V78.3M63.3 64.3H77.4',
     ],
   },
   // O: the Seed of Life, seven circles; the O is Tory's most ideal form.
   { name: 'seed of life', d: [ring(50, 50, 44), ring(50, 50, 22), ...[0, 1, 2, 3, 4, 5].map((k) => ring(50 + 22 * Math.cos((k * Math.PI) / 3), 50 + 22 * Math.sin((k * Math.PI) / 3), 22))] },
   // M: ad triangulum, the Gothic masons' equilateral triangles, peaks and valley.
   { name: 'ad triangulum', d: [poly([[0, 100], [50, 13.4], [100, 100]]), poly([[0, 13.4], [100, 13.4], [50, 100]]), poly([[25, 56.7], [75, 56.7], [50, 100]]), poly([[25, 56.7], [50, 13.4], [75, 56.7]])] },
-  // I: Tory's I, its height in ten: Apollo and the nine Muses, and the circle of the man in it.
-  { name: 'ten measures', d: ['M50 -6V106', ring(50, 50, 50), ...[5, 15, 25, 35, 45, 55, 65, 75, 85, 95].map((y) => ring(50, y, 2.6))] },
+  // I: Tory's I, its height in ten (Apollo and the nine Muses), in the double square, the 1:2 of the
+  // Holy of Holies, with its diagonals.
+  { name: 'ten measures', d: ['M50 -6V106', poly([[27, 4], [73, 4], [73, 96], [27, 96]]), 'M27 4L73 96M73 4L27 96M27 50H73', ...[5, 15, 25, 35, 45, 55, 65, 75, 85, 95].map((y) => ring(50, y, 2.6))] },
   // N: ad quadratum, the square turning within the square along the diagonal.
   { name: 'ad quadratum', d: [poly([[50, 0], [100, 50], [50, 100], [0, 50]]), poly([[25, 25], [75, 25], [75, 75], [25, 75]]), poly([[50, 25], [75, 50], [50, 75], [25, 50]]), ring(50, 50, 35.36), 'M0 0L100 100'] },
   // G: Metatron's cube within the G's round.
@@ -172,9 +173,6 @@ function Module({ n }: { n: number }) {
   const fig = FIGURES[n % FIGURES.length]
   return (
     <svg className="ie-module" viewBox="0 0 100 100" aria-hidden="true" data-figure={fig.name}>
-      <path className="ie-m-grid" d={GRID} pathLength="1" />
-      <path className="ie-m-tick" d={TICKS} />
-      <rect x="0" y="0" width="100" height="100" pathLength="1" />
       {fig.d.map((d, j) => (
         <path key={j} className="ie-m-fig" d={d} pathLength="1" style={{ ['--j' as string]: j }} />
       ))}
