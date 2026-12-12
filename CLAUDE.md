@@ -757,7 +757,11 @@ the best interactive sites of 2026. Since then:
   read (with `?gl=off`, reloads without it), and a link into a chapter
   (`?gl=off#breaking`, `#beginning-5`) opens the edition there (`LINKED`); the exhibition's top bar
   carries **Editorial** the same way (the artist, on his phone: "editorial
-  button isn't showing"; the Menu's switch sat below a phone's fold).
+  button isn't showing"; the Menu's switch sat below a phone's fold). On phones
+  (≤ 640 px; the artist: "editorial button looks big") the switch is a small
+  hairline tag (9 px type, its 44 px hit area kept by a halo) grouped with Sound
+  and Menu at the right, and the music slider leaves the bar (it is in the Menu
+  and the sound panel).
   **Phones reload a page that holds too much** (the artist: "everytime I
   scroll it restarts the website"): only the spreads near the screen draw
   their works (`data-ed-near`; the clones load lazily, never eager), the

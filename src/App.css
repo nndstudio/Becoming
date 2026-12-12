@@ -7633,14 +7633,25 @@
   background: #cdb98a;
   color: #0a0a09;
 }
-@media (max-width: 420px) {
+/* Phones: a tidy bar (the artist, Monday: "editorial button looks big"): the
+   switch is a small hairline tag, its 44 px hit area kept by a halo, and the
+   music slider lives in the Menu and the sound panel instead. */
+@media (max-width: 640px) {
+  .masthead .masthead-controls { flex-wrap: nowrap; justify-content: flex-end; gap: 12px; }
+  .masthead .music-volume.is-masthead { display: none; }
   .masthead .masthead-controls button.edition-switch {
-    padding: 0 12px;
-    letter-spacing: 0.14em;
+    position: relative;
+    min-height: 0;
+    padding: 6px 10px;
+    border-color: rgb(205 185 138 / 0.55);
+    background: rgba(10, 10, 9, 0.35);
+    font-size: 9px;
+    letter-spacing: 0.2em;
   }
-  .masthead .masthead-controls {
-    flex-wrap: nowrap;
-    gap: 10px;
+  .masthead .masthead-controls button.edition-switch::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
   }
 }
 
