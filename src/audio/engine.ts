@@ -40,6 +40,8 @@ const BASE = ART_BASE.replace(/artwork\/$/, '')
 const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
 /** How much of the narrator's voice goes to the room (0.07 read as dry to the artist). */
 const NARR_ROOM = 0.22
+/** The music's volume until the visitor moves the slider (the artist, 2026-12-10: "maybe 40%"). */
+const DEFAULT_VOLUME = 0.4
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
 /** Seconds over which one song hands over to the next. */
 const XF = 7
@@ -125,9 +127,9 @@ class AudioEngine {
   volume = (() => {
     try {
       const v = Number(localStorage.getItem('becoming.volume'))
-      return localStorage.getItem('becoming.volume') !== null && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4
+      return localStorage.getItem('becoming.volume') !== null && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : DEFAULT_VOLUME
     } catch {
-      return 0.4
+      return DEFAULT_VOLUME
     }
   })()
 
@@ -141,6 +143,8 @@ class AudioEngine {
   private voiceBeat = ''
   /** Under his voice the music steps back. */
   private dip = 1
+  /** A chapter's own music level, relative to the visitor's volume (setPlace). */
+  private lift = 1
   /** Chapter V's shading of the music (1 elsewhere): it steps back, and falls almost silent before the light. */
   private shade = 1
   /** A chapter's own programme (Chapter V: the mellow songs), or null for all of TRACKS. */
@@ -239,7 +243,7 @@ class AudioEngine {
       pull.gain.value = 0
       analyser.connect(pull).connect(ctx.destination)
       this.music = ctx.createGain()
-      this.music.gain.value = this.volume
+      this.music.gain.value = this.musicLevel()
       this.music.connect(bus)
       this.meter = ctx.createGain()
       this.meter.gain.value = meterGain(this.volume)
@@ -556,7 +560,7 @@ class AudioEngine {
   /** Shade the music (Chapter V): 1 is its full level; `seconds` is how slowly it moves. */
   setShade(s: number, seconds = 2) {
     this.shade = s
-    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * this.dip * s, this.ctx.currentTime, seconds / 3)
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, seconds / 3)
   }
 
   /** Where Chapter V's sound design plays (audio/breaking.ts): the bus, after enable(). */
@@ -584,6 +588,22 @@ class AudioEngine {
     return this.ctx && this.music ? { ctx: this.ctx, bus: this.music } : null
   }
 
+  /** The music's gain: the visitor's volume, lifted where a chapter asks (never past full), the voice's dip and the chapter's shade. */
+  private musicLevel() {
+    return Math.min(1, this.volume * this.lift) * this.dip * this.shade
+  }
+
+  /**
+   * A chapter's music level (the artist, 2026-12-12: "the background music of I believe and the
+   * breaking … at 50% … that sacred but intense feeling"): `level` is where the music stands at
+   * the visitor's default volume (0.4), so 0.5 lifts it by a quarter and a visitor's own slider
+   * still moves it; null returns to the volume as set. Moves over two seconds, with the crossfade.
+   */
+  setPlace(level: number | null) {
+    this.lift = level === null ? 1 : level / DEFAULT_VOLUME
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, 0.7)
+  }
+
   /** Set the music's volume (0..1): the visitor's slider. */
   setVolume(v: number) {
     this.volume = Math.max(0, Math.min(1, v))
@@ -593,7 +613,7 @@ class AudioEngine {
       /* private mode */
     }
     if (this.ctx && this.music && this.meter) {
-      this.music.gain.setTargetAtTime(this.volume * this.dip * this.shade, this.ctx.currentTime, 0.05)
+      this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, 0.05)
       this.meter.gain.setTargetAtTime(meterGain(this.volume), this.ctx.currentTime, 0.05)
     }
     this.notify()
@@ -898,7 +918,7 @@ class AudioEngine {
   /** The music's level under the artist's voice (or back up when he stops). */
   private setDip(d: number) {
     this.dip = d
-    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.volume * d * this.shade, this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
+    if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
   }
 
   private hush() {

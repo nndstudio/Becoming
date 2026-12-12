@@ -10,6 +10,7 @@
  */
 
 import markUrl from './assets/brand/nn-mark.webp'
+import { spokenText } from './content/narration'
 
 /** How each kind of element enters (the research: never one fade for all). */
 const KIND: [string, string][] = [
@@ -182,7 +183,7 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     if (key === where) return
     where = key
     // The passage being read, for the narrator.
-    const text = r && r.k >= 0 ? r.items[r.k].textContent : null
+    const text = r && r.k >= 0 ? spokenText(r.items[r.k]) : null
     root.dispatchEvent(new CustomEvent('ed-where', { detail: { ...detail, text } }))
   }
 

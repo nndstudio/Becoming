@@ -35,4 +35,18 @@ export function narrationKey(text: string) {
   return h.toString(36).padStart(7, '0')
 }
 
+/**
+ * The words a passage says: its text without its drawings (svg), such as the
+ * seals under the scripture, whose Hebrew and Greek bands are text too and
+ * would change its key. Not without aria-hidden: the exhibition's split lines
+ * carry it and are the words themselves.
+ */
+export function spokenText(el: Element | null | undefined) {
+  if (!el) return null
+  if (!el.querySelector('svg')) return el.textContent
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('svg').forEach((e) => e.remove())
+  return copy.textContent
+}
+
 export const narrationOf = (text: string | null | undefined) => (text ? NARRATION.lines[narrationKey(text)] : undefined)

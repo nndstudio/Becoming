@@ -799,6 +799,14 @@ the best interactive sites of 2026. Since then:
   only once lines exist (its "Read by a generated voice" note was removed at
   the artist's word, 2026-12-12); the credits line naming a generated voice was removed
   too (the artist, 2026-12-12). No AI service is named. Pause, the DJ and sound off silence it.
+  The passage's words are `spokenText` (its text without its svg drawings: the
+  scripture seals' Hebrew and Greek bands are text and changed the key, so sage
+  went silent; fixed 2026-12-12, all 14 scriptures found in both editions).
+- **I believe and The Breaking at 50%** (the artist, 2026-12-12: "the levels of
+  the background music of I believe and the breaking is at 50% … sacred but
+  intense"): `audio.setPlace(0.5)` while there lifts the music to half (twice
+  the site's 0.4 default, scaled with the visitor's slider, at most full);
+  The Breaking's scene shading and the dip under the voice still apply.
 
 - **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
   on google … give images names, aria labels"): every work's file is named

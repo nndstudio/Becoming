@@ -9,7 +9,7 @@ import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
-import { NARRATED, NARRATION } from './content/narration'
+import { NARRATED, NARRATION, spokenText } from './content/narration'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { BreakingSeal } from './BreakingSeal'
@@ -763,7 +763,7 @@ function App() {
     if (d.busy || d.paused) return audio.narrate(null)
     const sec = document.querySelector(`section.chapter[data-chapter="${CHAPTERS[d.to]?.id}"]`)
     const el = [...(sec?.querySelectorAll(NARRATED) ?? [])].find((e) => e.classList.contains('is-current'))
-    audio.narrate(el?.textContent ?? null)
+    audio.narrate(spokenText(el))
   }, [gl, d.to, d.beat, d.busy, d.paused, narrator])
   useEffect(() => () => audio.narrate(null), [gl])
   // In the editorial edition it reads the passage held in the middle of the
@@ -838,6 +838,8 @@ function App() {
     if (inGallery) audio.keepTo(GALLERY_MUSIC)
     else if (d.to === CHAPTER_INDEX.believe) audio.keepTo(FAITH_MUSIC)
     else if (d.to !== CHAPTER_INDEX.breaking) audio.keepTo(null)
+    // I believe and The Breaking: the music at 50% (the artist, 2026-12-12), sacred and intense.
+    audio.setPlace(d.to === CHAPTER_INDEX.believe || d.to === CHAPTER_INDEX.breaking ? 0.5 : null)
   }, [inGallery, d.to])
 
   // Preload: when a scene settles, warm the images of the scenes it leads to.
