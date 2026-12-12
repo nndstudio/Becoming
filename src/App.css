@@ -37,9 +37,8 @@
   font-weight: 400;
   margin: 0;
 }
-.line {
-  will-change: transform;
-}
+/* No standing will-change on the split lines: 1,100 of them across the
+   chapters each held a layer on iOS (GSAP promotes a line while it moves). */
 
 /* ---------- Curtain ------------------------------------------------------ */
 
@@ -192,6 +191,15 @@
 }
 .is-gl .chapter.is-on {
   visibility: visible;
+}
+/* A chapter that is not on screen runs nothing: its seals and loops would
+   keep composited layers alive on a phone while another chapter loads.
+   Its animations start afresh when it is on again. */
+.is-gl .chapter:not(.is-on) *,
+.is-gl .chapter:not(.is-on) *::before,
+.is-gl .chapter:not(.is-on) *::after {
+  animation: none !important;
+  will-change: auto !important;
 }
 .is-gl .chapter a,
 .is-gl .chapter button {
@@ -7436,14 +7444,29 @@
   pointer-events: none;
   contain: strict;
 }
+/* The ink is drawn, not scaled: one layer the size of the screen, its circle
+   (--cc-r, round --cc-x/y) painted in. Scaling an element twice the screen's
+   diagonal asked a phone for one layer of about 80 MB at the moment a chapter
+   loads, which iOS Safari could not hold. */
 .cc-ink {
+  --cc-x: 50%;
+  --cc-y: 50%;
+  --cc-r: 0px;
+  --cc-gw: min(80px, var(--cc-r));
   position: absolute;
-  border-radius: 50% 47% 52% 49% / 48% 52% 47% 51%;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cc-accent) 22%, var(--cc-bg)) 0%, var(--cc-bg) 38%),
-    var(--cc-bg);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cc-accent) 60%, transparent), 0 0 80px color-mix(in srgb, var(--cc-accent) 40%, transparent);
-  will-change: transform;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--cc-x) var(--cc-y),
+    color-mix(in srgb, var(--cc-accent) 22%, var(--cc-bg)) 0px,
+    var(--cc-bg) calc(var(--cc-r) * 0.54),
+    var(--cc-bg) calc(var(--cc-r) - 1px),
+    color-mix(in srgb, var(--cc-accent) 60%, var(--cc-bg)) var(--cc-r),
+    color-mix(in srgb, var(--cc-accent) 60%, transparent) calc(var(--cc-r) + 2px),
+    color-mix(in srgb, var(--cc-accent) 20%, transparent) calc(var(--cc-r) + 2px),
+    color-mix(in srgb, var(--cc-accent) 11%, transparent) calc(var(--cc-r) + 2px + var(--cc-gw) * 0.25),
+    color-mix(in srgb, var(--cc-accent) 4%, transparent) calc(var(--cc-r) + 2px + var(--cc-gw) * 0.55),
+    transparent calc(var(--cc-r) + 2px + var(--cc-gw))
+  );
 }
 .cc-drop {
   position: absolute;

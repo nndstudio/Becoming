@@ -996,6 +996,11 @@ the real projected work.
 - After changing the manifest, regenerate `docs/ASSET-MANIFEST.md` with
   `node docs/qa/manifest.cjs` (dev server running).
 - Use `pose()` to hold a transition for QA; never pause GSAP's global timeline.
+- **iOS Safari memory** (the artist's phone crashed choosing a chapter, 2026-12-12): never scale an
+  element larger than the screen with a transform (each is one layer at the screen's density: the
+  chapter card's ink was about 80 MB; it is now painted into a screen-sized layer, `--cc-r`); no
+  standing `will-change` on many elements (`.line` had it on 1,100); a chapter that is not on screen
+  runs no animations (`.is-gl .chapter:not(.is-on) *`).
 
 ## Production standards
 

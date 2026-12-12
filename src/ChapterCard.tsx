@@ -53,7 +53,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     const ox = r && r.width ? r.left + r.width / 2 : innerWidth - 60
     const oy = r && r.height ? r.top + r.height / 2 : innerHeight - 140
     const R = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) * 1.08
-    gsap.set(ink, { left: ox - R, top: oy - R, width: R * 2, height: R * 2, scale: 0 })
+    gsap.set(ink, { '--cc-x': `${ox}px`, '--cc-y': `${oy}px`, '--cc-r': '0px' })
     gsap.set(drops, { left: ox, top: oy, x: 0, y: 0, scale: 0, opacity: 1 })
     gsap.set([num, line, mark], { opacity: 0 })
     gsap.set(letters, { yPercent: 115, opacity: 0 })
@@ -75,7 +75,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
       tl.to(d, { x: Math.cos(a) * dist, y: Math.sin(a) * dist, scale: 1, duration: 0.5, ease: 'power3.out' }, 0.02 * i)
       tl.to(d, { scale: 0, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0.4 + 0.02 * i)
     })
-    tl.to(ink, { scale: 1, duration: 0.95, ease: 'power3.inOut' }, 0.12)
+    tl.to(ink, { '--cc-r': `${R}px`, duration: 0.95, ease: 'power3.inOut' }, 0.12)
     tl.fromTo(num, { opacity: 0, scale: 1.5, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, first)
     tl.call(() => audio.navNote(k, 0.45), [], first)
     tl.to(mark, { opacity: 1, duration: 0.3 }, first - 0.5)
@@ -84,7 +84,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: step * 0.9, ease: 'power2.inOut' }, first + step * 2)
     // The words go up, the ink draws back into the corner, the drop forms again.
     tl.to([mark, num, ...letters, line], { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.006 }, out)
-    tl.to(ink, { scale: 0, duration: 0.85, ease: 'power3.inOut' }, out + 0.15)
+    tl.to(ink, { '--cc-r': '0px', duration: 0.85, ease: 'power3.inOut' }, out + 0.15)
     // The frame is seen again: what waits for it may begin (the Temple in I believe).
     tl.call(() => window.dispatchEvent(new CustomEvent('becoming:card-clear', { detail: k })), [], out + 0.45)
     tl.call(
