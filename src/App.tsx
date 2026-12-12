@@ -212,15 +212,37 @@ const LINKED = initialChapter()
 /** The exhibition's next beat, once the narrator has finished the passage (if it is reading). */
 const advance = (ch: number, beat: number) => audio.whenSpoken(() => director.to === ch && director.beat === beat && !director.paused && setBeat(beat + 1))
 
-/** The narrator (content/narration.ts): offered only once its lines are generated. */
-function Narrator() {
+/**
+ * The narrator (content/narration.ts): on or off, and its own volume beside the
+ * music's (the artist: "a voice volume control and also turn off voice"). Offered
+ * only once its lines are generated.
+ */
+function Narrator({ className = '' }: { className?: string }) {
   const on = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
+  const v = useSyncExternalStore(audio.subscribe, () => audio.narratorVolume)
   if (!Object.keys(NARRATION.lines).length) return null
   return (
-    <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The stories read aloud, the music stepping back under the voice">
-      Narrator {on ? 'on' : 'off'}
-      <span className="menu-note">Read by a generated voice</span>
-    </button>
+    <span className={`narrator ${className}`}>
+      <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The stories read aloud, the music stepping back under the voice">
+        Narrator {on ? 'on' : 'off'}
+        <span className="menu-note">Read by a generated voice</span>
+      </button>
+      {on && (
+        <label className={`music-volume ${className}`} style={{ '--v': v } as CSSProperties}>
+          <span className="music-volume-word">Voice</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round(v * 100)}
+            onChange={(e) => audio.setNarratorVolume(Number(e.currentTarget.value) / 100)}
+            aria-label="Narrator volume"
+            aria-valuetext={`${Math.round(v * 100)}%`}
+          />
+        </label>
+      )}
+    </span>
   )
 }
 
@@ -441,6 +463,7 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
           Sound {a.enabled ? 'on' : 'off'}
         </button>
         <MusicVolume className="is-panel" />
+        <Narrator className="is-panel" />
         {local && (
           <label className="sound-file">
             Rehearse with a recording on this computer (it stays on this computer)

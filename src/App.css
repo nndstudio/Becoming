@@ -6846,3 +6846,16 @@
   text-transform: none;
   opacity: 0.66;
 }
+
+/* The narrator: its switch, then its own volume beside the music's. */
+.narrator {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+.narrator.is-panel {
+  display: flex;
+  margin-top: 16px;
+}
+.narrator.is-panel .music-volume.is-panel { margin-top: 0; }

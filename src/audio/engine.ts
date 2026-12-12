@@ -39,8 +39,8 @@ import { director } from '../director/director'
 const BASE = ART_BASE.replace(/artwork\/$/, '')
 /** Standard tuning, low E to high E (Hz): the strings with no song under them. */
 const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
-/** How much of the narrator's voice goes to the room: mild, under the chimes' 0.1. */
-const NARR_ROOM = 0.07
+/** How much of the narrator's voice goes to the room (0.07 read as dry to the artist). */
+const NARR_ROOM = 0.22
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
 /** Seconds over which one song hands over to the next. */
 const XF = 7
@@ -168,6 +168,17 @@ class AudioEngine {
       return false
     }
   })()
+  /** The narrator's own volume (0..1), separate from the music's; 0.85 leaves headroom for its room. Remembered. */
+  narratorVolume = (() => {
+    try {
+      const v = parseFloat(localStorage.getItem('becoming.narratorVolume') ?? '')
+      return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.85
+    } catch {
+      return 0.85
+    }
+  })()
+  /** The narrator's fader: every line passes through it, and so does its touch of the room. */
+  private narrOut: GainNode | null = null
   /** The passage being read, its sound and what waits for its end (a story's next beat). */
   private narrKey = ''
   private narrSrc: AudioBufferSourceNode | null = null
@@ -942,6 +953,18 @@ class AudioEngine {
     this.notify()
   }
 
+  /** Set the narrator's volume (0..1): the visitor's slider. */
+  setNarratorVolume(v: number) {
+    this.narratorVolume = Math.max(0, Math.min(1, v))
+    try {
+      localStorage.setItem('becoming.narratorVolume', String(this.narratorVolume))
+    } catch {
+      /* private mode */
+    }
+    if (this.ctx && this.narrOut) this.narrOut.gain.setTargetAtTime(this.narratorVolume, this.ctx.currentTime, 0.05)
+    this.notify()
+  }
+
   /** True while the narrator is reading. */
   get narrating() {
     return this.narrBusy
@@ -981,9 +1004,13 @@ class AudioEngine {
           if (this.narrKey !== key) return
           const src = ctx.createBufferSource()
           src.buffer = b
-          src.connect(bus)
-          // A mild touch of the site's own room (the artist: "a mild mild reverb … so it matches the environment").
-          if (this.room) src.connect(new GainNode(ctx, { gain: NARR_ROOM })).connect(this.room)
+          if (!this.narrOut) {
+            this.narrOut = new GainNode(ctx, { gain: this.narratorVolume })
+            this.narrOut.connect(bus)
+            // The site's own room (the artist: "a mild mild reverb … so it matches the environment"; then "it sounds dry").
+            if (this.room) this.narrOut.connect(new GainNode(ctx, { gain: NARR_ROOM })).connect(this.room)
+          }
+          src.connect(this.narrOut)
           src.onended = () => this.narrSrc === src && this.silence()
           this.narrSrc = src
           this.setDip(0.45)

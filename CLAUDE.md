@@ -605,8 +605,11 @@ the best interactive sites of 2026. Since then:
   `NODE_USE_ENV_PROXY=1` here); auth from the environment's network secret for
   api.openai.com, never in code or chat. The engine (`audio.narrate`) plays
   a line from a decoded buffer through the bus a breath after its passage
-  arrives, music dipped to 0.45, a mild touch of the site's generated room
-  (`NARR_ROOM` 0.07; the artist: "a mild mild reverb"); the exhibition's next beat waits for it
+  arrives, music dipped to 0.45, in the site's generated room
+  (`NARR_ROOM` 0.22; the artist: "a mild mild reverb", then of 0.07 "it sounds
+  dry"), through its own fader (`narratorVolume`, default 0.85 for the room's
+  headroom, remembered; a Voice slider beside Narrator in the Menu and the sound
+  panel, the artist: "a voice volume control and also turn off voice"); the exhibition's next beat waits for it
   (`audio.whenSpoken`); in the editorial edition it reads the passage held
   in the middle once the reader settles (`ed-where` `text`). Off unless
   chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown
