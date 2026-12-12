@@ -359,6 +359,18 @@ the best interactive sites of 2026. Since then:
   wide screens, and once per browser "I'm your guide. Tap me any time."
   (`becoming.guide`; never over the navigation). A plain background before
   the color-mix one for iOS before 16.2.
+- **The guide redrawn in sacred geometry** (the artist, 2026-12-12: "more
+  modern … match sacred geometry style but still … match colors for each
+  story"): the drop of ink became an emblem in the navigation's language
+  (`Emblem` in Guide.tsx): a dial of ticks and a dashed ring turning slowly,
+  a hexagram turning the other way, the Seed of Life breathing with the
+  music, all hairlines in the story's colour (`--g`) on a dark disc lit from
+  within; its eye is a point of light at the centre that follows the pointer,
+  looks up at arriving words and blinks. The panel, offer and label are
+  square-cornered with brackets in the story's colour; "Somewhere new" is the
+  story's colour lightened for dark type (6.9:1 or more measured). Same
+  behaviour, falling and forming as before; still with reduced motion.
+
 - **The chapter cards, the drop as the way between chapters, the journey
   and the opening mark** (the artist, 2026-12-11: "do all 4"):
   `ChapterCard.tsx`: on a move to another chapter the guide's drop leaves

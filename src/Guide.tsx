@@ -322,8 +322,7 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
           Guide
         </span>
         <span className="guide-ink" aria-hidden="true">
-          <i className="guide-eye" />
-          <i className="guide-eye" />
+          <Emblem />
         </span>
       </button>
     </div>
@@ -348,4 +347,67 @@ export function EditorialGuide({ root, active, motion, soundOn, moves }: { root:
     return () => el.removeEventListener('ed-where', on)
   }, [root])
   return <Guide active={active} motion={motion} soundOn={soundOn} place={at.place} openNav={() => undefined} editorial={{ ...moves, to: at.to, step: at.step }} />
+}
+
+/**
+ * The guide's emblem (the artist, 2026-12-12: "more modern … match sacred
+ * geometry style but still … match colors for each story"): the navigation's
+ * language in miniature, in hairlines of the story's colour (--g). A dial
+ * turning one way, a hexagram the other, the Seed of Life breathing with the
+ * music, and at its centre a point of light that is its eye: it follows the
+ * pointer, looks up as words arrive, and blinks.
+ */
+function Emblem() {
+  return (
+    <svg className="guide-emblem" viewBox="0 0 100 100">
+      <g className="ge-dial">
+        <circle cx="50" cy="50" r="47" />
+        <circle className="ge-dash" cx="50" cy="50" r="37" />
+        <g className="ge-ticks">
+          <line x1="95.00" y1="50.00" x2="90.00" y2="50.00" />
+          <line x1="93.47" y1="61.65" x2="91.05" y2="61.00" />
+          <line x1="88.97" y1="72.50" x2="86.81" y2="71.25" />
+          <line x1="81.82" y1="81.82" x2="80.05" y2="80.05" />
+          <line x1="72.50" y1="88.97" x2="71.25" y2="86.81" />
+          <line x1="61.65" y1="93.47" x2="61.00" y2="91.05" />
+          <line x1="50.00" y1="95.00" x2="50.00" y2="90.00" />
+          <line x1="38.35" y1="93.47" x2="39.00" y2="91.05" />
+          <line x1="27.50" y1="88.97" x2="28.75" y2="86.81" />
+          <line x1="18.18" y1="81.82" x2="19.95" y2="80.05" />
+          <line x1="11.03" y1="72.50" x2="13.19" y2="71.25" />
+          <line x1="6.53" y1="61.65" x2="8.95" y2="61.00" />
+          <line x1="5.00" y1="50.00" x2="10.00" y2="50.00" />
+          <line x1="6.53" y1="38.35" x2="8.95" y2="39.00" />
+          <line x1="11.03" y1="27.50" x2="13.19" y2="28.75" />
+          <line x1="18.18" y1="18.18" x2="19.95" y2="19.95" />
+          <line x1="27.50" y1="11.03" x2="28.75" y2="13.19" />
+          <line x1="38.35" y1="6.53" x2="39.00" y2="8.95" />
+          <line x1="50.00" y1="5.00" x2="50.00" y2="10.00" />
+          <line x1="61.65" y1="6.53" x2="61.00" y2="8.95" />
+          <line x1="72.50" y1="11.03" x2="71.25" y2="13.19" />
+          <line x1="81.82" y1="18.18" x2="80.05" y2="19.95" />
+          <line x1="88.97" y1="27.50" x2="86.81" y2="28.75" />
+          <line x1="93.47" y1="38.35" x2="91.05" y2="39.00" />
+        </g>
+      </g>
+      <g className="ge-star">
+        <polygon points="50.00,20.00 75.98,65.00 24.02,65.00" />
+        <polygon points="75.98,35.00 50.00,80.00 24.02,35.00" />
+        <polygon className="ge-hex" points="50.00,20.00 75.98,35.00 75.98,65.00 50.00,80.00 24.02,65.00 24.02,35.00" />
+      </g>
+      <g className="ge-seed">
+          <circle cx="50.00" cy="38.00" r="12" />
+          <circle cx="60.39" cy="44.00" r="12" />
+          <circle cx="60.39" cy="56.00" r="12" />
+          <circle cx="50.00" cy="62.00" r="12" />
+          <circle cx="39.61" cy="56.00" r="12" />
+          <circle cx="39.61" cy="44.00" r="12" />
+        <circle cx="50" cy="50" r="12" />
+      </g>
+      <g className="ge-eye">
+        <circle className="ge-glow" cx="50" cy="50" r="10" />
+        <circle className="ge-core" cx="50" cy="50" r="4.2" />
+      </g>
+    </svg>
+  )
 }
