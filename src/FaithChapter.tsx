@@ -15,6 +15,7 @@ import { ARTWORKS, ART_BASE } from './content/story'
 const BELIEVE = CHAPTERS.findIndex((c) => c.id === 'believe')
 import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, isCitation, sectionArt } from './content/faith'
 import { Temple } from './Temple'
+import { FaithSeal } from './FaithSeal'
 
 interface Props {
   section: { 'data-chapter': string; className: string; inert: boolean | undefined; style: CSSProperties; id: string }
@@ -68,9 +69,13 @@ export function FaithChapter({ section, gl, beat }: Props) {
         return (
           <article key={s.id} id={s.id} className={`fth fth-${k + 1}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`${s.id}-title`}>
             <header className={`fth-card${!gl || beat === card ? ' is-current' : ''}`} data-movement={card}>
-              <p className="fth-number" data-wipe="" aria-hidden="true">
-                {s.number}
-              </p>
+              {/* The section's seal behind its number: its first scripture in the original tongue. */}
+              <div className="fth-numwrap">
+                <FaithSeal cite={s.paragraphs.find(isCitation) ?? ''} kind="card" />
+                <p className="fth-number" data-wipe="" aria-hidden="true">
+                  {s.number}
+                </p>
+              </div>
               <h3 id={`${s.id}-title`} className="fth-title" data-wipe="">
                 <span className="sr-only">{s.number} — </span>
                 {s.title}
@@ -94,6 +99,7 @@ export function FaithChapter({ section, gl, beat }: Props) {
               if (isCitation(last))
                 return (
                   <blockquote key={j} className={`${cls} fth-scripture`} data-movement={b} inert={gl && !now ? true : undefined}>
+                    <FaithSeal cite={last} kind="scripture" />
                     {ps.slice(0, -1).map((i) => (
                       <p key={i} data-split="">
                         {s.paragraphs[i]}

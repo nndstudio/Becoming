@@ -1254,6 +1254,67 @@
   color: var(--fth-gold);
 }
 
+/* The seals (FaithSeal.tsx; the artist, 2026-12-12, "Solomonic Sacred Symbolism"): engraved in gold
+   hairlines, the verse round the band in its original tongue; behind the card's number, opening as ink
+   from the centre, and beneath the scripture, larger and fainter; turning slowly, a light travelling
+   round the engraving. */
+@property --fs-rv {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 112%;
+}
+.fth-numwrap { position: relative; width: fit-content; isolation: isolate; }
+.fth-scripture { isolation: isolate; }
+.is-editorial .fth-scripture { position: relative; }
+.is-editorial .fth-numwrap { margin-inline: auto; }
+.fth-seal {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  text-shadow: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 calc(var(--fs-rv) - 16%), transparent var(--fs-rv));
+  mask-image: radial-gradient(closest-side, #000 calc(var(--fs-rv) - 16%), transparent var(--fs-rv));
+}
+/* Sized by the number's height (0.8em), centred on its figures, so it holds in either edition. */
+.fth-seal.is-card {
+  height: 212%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 37.5%;
+  translate: -50% -50%;
+  opacity: 0.85;
+}
+/* Held to the words' side, clear of the work beside them. */
+.fth-seal.is-scripture {
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+  left: 36%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0.42;
+}
+.fs-line { fill: none; stroke: #e2b45c; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.7; }
+.fs-line.is-hair { stroke-dasharray: 1 4; opacity: 0.45; }
+.fs-line.is-tick { opacity: 0.5; }
+.fs-line.is-faint { opacity: 0.26; }
+.fs-text { fill: #e6bd6a; font-weight: 500; opacity: 0.85; }
+.fs-text.is-he { font-family: var(--f-hebrew); }
+.fs-text.is-grc { font-family: var(--f-greek); letter-spacing: 0; }
+.fs-text.is-lit { fill: #fff1cf; opacity: 1; filter: drop-shadow(0 0 2px rgba(242, 184, 74, 0.9)); }
+.fs-turn, .fs-wedge { transform-origin: 0 0; }
+.fs-wedge { opacity: 0; }
+.is-gl.motion .fs-turn, .is-editorial.motion .fs-turn { animation: nav-turn 240s linear infinite; }
+.motion .fs-wedge { opacity: 1; animation: nav-turn 14s linear infinite; }
+/* As ink spreading from the centre, each time the card or the verse arrives. */
+.is-gl.motion .fth-card.is-current .fth-seal { animation: fs-ink 2.6s 0.35s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.is-gl.motion .fth-scripture.is-current .fth-seal { animation: fs-ink 3s 0.7s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes fs-ink {
+  from { --fs-rv: 0%; opacity: 0; }
+  25% { opacity: 1; }
+  to { --fs-rv: 112%; }
+}
+
 @media (max-aspect-ratio: 85/100) {
   .ch-believe {
     --fth-left: 7vw;
@@ -1270,6 +1331,12 @@
   }
   .fth-number {
     font-size: clamp(90px, 28vw, 150px);
+  }
+  .fth-seal.is-card { height: 188%; }
+  .fth-seal.is-scripture {
+    width: calc(100% + 16px);
+    left: 50%;
+    opacity: 0.34;
   }
   .fth-heading {
     font-size: clamp(30px, 8.6vw, 46px);

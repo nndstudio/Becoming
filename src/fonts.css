@@ -60,6 +60,17 @@
   unicode-range: U+0020, U+00B7, U+05BE, U+05C3, U+05D0-05EA;
 }
 
+/* EB Garamond (SIL OFL 1.1, public/fonts/OFL-eb-garamond.txt), Greek capitals only, weight 500: the
+   Greek of the New Testament engraved round I believe's seals (FaithSeal.tsx). */
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('./assets/fonts/eb-garamond-greek-capitals.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+00B7, U+2019, U+0391-03A9;
+}
+
 :root {
   /* Faces */
   --f-identity: 'Archivo Black', 'Arial Black', Impact, sans-serif;
@@ -67,6 +78,7 @@
   --f-story: 'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif;
   --f-ui: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --f-hebrew: 'Frank Ruhl Libre', 'Times New Roman', serif;
+  --f-greek: 'EB Garamond', 'Times New Roman', serif;
 
   /* Scale: fluid, from a 390 px phone to a 1920 px desktop. Desktop targets
      in comments are the art direction's (2026-12-10). */

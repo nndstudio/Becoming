@@ -433,6 +433,18 @@ the best interactive sites of 2026. Since then:
   hover, focus or tap shows one at the centre (its KJV verse in the button's name). The row steps aside
   where the readout would meet it (short phones, a two-line chapter name). The opening keeps the
   hexagram. Next, at his word: I believe, The Breaking, opening moments, around his Christian works.
+  **I believe's seals** (the artist, 2026-12-12: "Yes, start the I believe seals"; "Original language";
+  "Cards and scripture"; `FaithSeal.tsx`, `content/originals.ts`): an engraved seal in gold hairlines
+  (rings, a dial of ticks, a quiet compass within) whose band carries the verse in the tongue it was
+  first written in: Hebrew consonants from the Westminster Leningrad Codex for the Old Testament (Psalm
+  34:18 is 34:19 in the Hebrew numbering; 1 Samuel 16:7), Greek capitals without accents from the
+  Nestle 1904 text (public domain) for the New; copied, never composed; the KJV's underlying Greek
+  differs in places (1 John 4:19 has no "him" in Nestle). Fonts: Frank Ruhl Libre and EB Garamond
+  (Greek capitals subset), both OFL. Behind each section card's number (`.fth-numwrap`, sized by the
+  number, the section's first scripture) it opens as ink from the centre when the card arrives; beneath
+  every scripture passage (its own verse) it returns larger and fainter, held to the words' side, clear
+  of the work. It turns slowly (240 s) and a light travels round the band (14 s). Decorative
+  (aria-hidden). Editorial: drawn whole, turning; reduced motion: still.
   **Solomon's Temple** (the artist,
   2026-12-12: "Yes on all of the above … go deep on this for my Bible
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of
