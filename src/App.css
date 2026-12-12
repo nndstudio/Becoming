@@ -4652,6 +4652,36 @@
   color: #f3efe4;
   bottom: 28px;
 }
+/* The way out: through the seal of the day into the navigation (Intro.tsx PORTAL). The title and the
+   work sink back; the seal draws itself at the centre in the navigation's own hand, quicker; then it opens
+   towards the visitor and they pass through it. No flash. */
+.opening.is-portal .intro-word,
+.opening.is-portal .intro-tagline { animation: op-out 0.7s ease forwards; }
+@keyframes op-out { to { opacity: 0; } }
+.opening.is-portal .intro-frame { opacity: 0.16; transition: opacity 1.2s ease; }
+.opening.is-portal .intro-sacred { opacity: 0.25; transition: opacity 1.2s ease; }
+.op-portal {
+  --gold: #cdb98a;
+  --cream: #f1ece0;
+  --K: 1.2;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.op-portal svg { width: min(92vw, 92vh); height: min(92vw, 92vh); overflow: visible; }
+.opening .op-portal .nav-seal .sd { animation-duration: 0.85s; animation-delay: calc((var(--d) - 3) * 0.42s); }
+.opening .op-portal .nav-seal :is(.ns-faint, .ns-dash, .ns-fill, .ns-dot, .ns-band) { animation-duration: 0.7s; animation-delay: calc((var(--d) - 3) * 0.42s + 0.15s); }
+.opening .op-portal .ns-hebrew { animation-duration: 1s; animation-delay: 0.25s; }
+.opening .op-portal .ns-en { animation-delay: 0.7s; }
+.motion .op-portal svg { animation: op-through 0.9s 1.05s cubic-bezier(0.7, 0, 0.84, 0) both; }
+@keyframes op-through {
+  60% { opacity: 1; }
+  to { scale: 7; opacity: 0; }
+}
+
 .opening.is-held * {
   animation-play-state: paused !important;
 }

@@ -29,6 +29,7 @@ import { film } from './film/film'
 import { audio } from './audio/engine'
 import { director, subscribe } from './director/director'
 import { sealWeave } from './solomon'
+import { SealMedal, useSeal } from './DailySeals'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -69,6 +70,10 @@ export const WORDS: Word[] = [
   { from: 16.7, to: 99, text: 'BECOMING', kind: 'title' },
 ]
 const TAGLINE = 18.6
+/** The way out (the artist, 2026-12-12, "Solomonic Sacred Symbolism": seals as "portals or transition devices"):
+    the title sinks back, the seal of the day draws itself at the centre, and the visitor passes through it
+    into the navigation, whose heart is the same seal. The sequence is 24 s (was 22), so the title keeps its hold. */
+const PORTAL = 22
 const RISERS = [{ at: 3.1, seconds: 2.4 }, { at: 10.6, seconds: 2.25 }]
 const FLASH = 0.35
 
@@ -313,6 +318,8 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
   const [shot, setShot] = useState(-1)
   const [word, setWord] = useState(-1)
   const [tagline, setTagline] = useState(false)
+  const [portal, setPortal] = useState(false)
+  const seal = useSeal()
   const [held, setHeld] = useState(director.paused)
   const last = useRef(0)
 
@@ -333,6 +340,7 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
       setShot(s)
       setWord(w)
       setTagline(t >= TAGLINE)
+      setPortal(t >= PORTAL)
       // Sound cues fire when the clock crosses them in play (not on a seek).
       const crossed = (at: number) => prev < at && t >= at && t - prev < 0.5
       if (crossed(FLASH)) audio.impact(1.1)
@@ -344,6 +352,8 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
       if (crossed(2.95)) audio.impact(1.2)
       for (const r of RISERS) if (crossed(r.at)) audio.riser(r.seconds)
       if (crossed(16.35)) audio.impact(1.2)
+      if (crossed(PORTAL + 0.1)) audio.riser(1.9)
+      if (crossed(PORTAL + 1.95)) audio.impact(0.8)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
@@ -378,7 +388,7 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
   }
 
   return (
-    <div className={`opening${active ? '' : ' is-leaving'}${entered ? ' is-entered' : ''}${held ? ' is-held' : ''} is-${stage}`} aria-hidden={!entered}>
+    <div className={`opening${active ? '' : ' is-leaving'}${entered ? ' is-entered' : ''}${held ? ' is-held' : ''}${portal ? ' is-portal' : ''} is-${stage}`} aria-hidden={!entered}>
       {!entered && (
         <div className="intro-gate">
           <Sacred stage="gate" kick={0} />
@@ -468,6 +478,13 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
             </p>
           )}
           {tagline && <p className="intro-tagline">A life told through art, sound and faith.</p>}
+          {portal && (
+            <div className="op-portal is-motion" aria-hidden="true">
+              <svg viewBox="-320 -320 640 640" preserveAspectRatio="xMidYMid meet">
+                <SealMedal seal={seal} rIn={158} rOut={196} K={1.2} phone={false} />
+              </svg>
+            </div>
+          )}
         </>
       )}
     </div>

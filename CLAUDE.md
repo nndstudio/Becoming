@@ -456,6 +456,13 @@ the best interactive sites of 2026. Since then:
   pieces are separate SVG layers moved by the compositor (transform, rotate), drawn once, with no
   travelling light while broken; only the seal on screen gets layers (`will-change`). It leaves with his
   words. Reduced motion and editorial: each scene's state, still.
+  **The way out of the opening** (the artist, 2026-12-12: "Do both today", opening moments; his direction:
+  seals as "portals or transition devices"): at 22 s (`PORTAL` in Intro.tsx) BECOMING and the tagline
+  sink back, the portrait and its geometry dim, and the seal of the day (`SealMedal`, the navigation's own,
+  drawn quicker: rings, Hebrew band, figure, name) draws itself at the centre over a rising sound; at
+  about 23 s it opens towards the visitor (scale 7, fading; no flash) and they pass through it into the
+  navigation, whose heart is the same seal. The sequence is 24 s (`FILM.titleSequence`, was 22), so the
+  title keeps its full hold. The rest of the opening is untouched.
   **Solomon's Temple** (the artist,
   2026-12-12: "Yes on all of the above … go deep on this for my Bible
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of
