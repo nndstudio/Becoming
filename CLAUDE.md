@@ -126,7 +126,14 @@ Principles:
    square with cross-ticks, then the circle, diagonals, centre cross and
    Pacioli's compass circles at the feet (`Module` in Intro.tsx; the 1509
    A), drawn letter by letter in light gold after the lock; 9.2vw (11.6vw
-   on phones). Tory's human figures and faces are not drawn. **Outlines only**
+   on phones). Tory's human figures and faces are not drawn. **Each letter
+   its own figure** (the artist: "each letter should have its own sacred
+   geometry design"; `FIGURES` in Intro.tsx, on Tory's grid): B the vesica
+   piscis (its two bowls), E the Tetractys, C the golden spiral, O the Seed
+   of Life, M ad triangulum, I Tory's ten measures (Apollo and the nine
+   Muses), N ad quadratum, G Metatron's cube, then N Euclid's first
+   proposition and N the pentagram. The shared Flower of Life inside the
+   letters was taken out so each figure reads. **Outlines only**
    (the artist: "only use outlines now instead of gradient gold so sacred
    geometry shows clear"): the locked letters are a gold contour (1.5 px,
    1 px on phones) with the Flower of Life inside it and the constructions

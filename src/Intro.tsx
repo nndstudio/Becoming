@@ -106,16 +106,78 @@ const Cells = ({ word }: { word: string }) => (
 const TENTHS = [10, 20, 30, 40, 50, 60, 70, 80, 90]
 const GRID = TENTHS.map((v) => `M${v} -7V107M-7 ${v}H107`).join('')
 const TICKS = [0, ...TENTHS, 100].map((v) => `M${v - 1.6} -4.5H${v + 1.6}M${v - 1.6} 104.5H${v + 1.6}M-4.5 ${v - 1.6}V${v + 1.6}M104.5 ${v - 1.6}V${v + 1.6}`).join('')
-function Module() {
+// Each letter's own figure from the tradition, drawn over Tory's square (viewBox 0..100), in letter order:
+// B E C O M I N G, then N N (the artist, 2026-12-12: "each letter should have its own sacred geometry design").
+const ring = (cx: number, cy: number, r: number) => `M${f2(cx - r)} ${f2(cy)}a${f2(r)} ${f2(r)} 0 1 0 ${f2(2 * r)} 0a${f2(r)} ${f2(r)} 0 1 0 ${f2(-2 * r)} 0`
+const poly = (pts: number[][], close = true) => 'M' + pts.map(([x, y]) => `${f2(x)} ${f2(y)}`).join('L') + (close ? 'Z' : '')
+const PHI = (1 + Math.sqrt(5)) / 2
+const FIGURES: { name: string; d: string[] }[] = [
+  // B: the vesica piscis, two circles each through the other's centre, one for each bowl.
+  { name: 'vesica piscis', d: [ring(50, 100 / 3, 100 / 3), ring(50, 200 / 3, 100 / 3), 'M50 0V100', poly([[50 - 28.87, 50], [50 + 28.87, 50]], false)] },
+  // E: the Tetractys of Pythagoras, ten points in rows of four, three, two, one, laid along the arms.
+  {
+    name: 'tetractys',
+    d: [
+      poly([[18, 12.5], [82, 50], [18, 87.5]]),
+      ...[[18, [12.5, 37.5, 62.5, 87.5]], [39.3, [25, 50, 75]], [60.7, [37.5, 62.5]], [82, [50]]].flatMap(([x, ys]) => (ys as number[]).map((y) => ring(x as number, y, 3.6))),
+    ],
+  },
+  // C: the golden spiral, opening as the C opens.
+  {
+    name: 'golden spiral',
+    d: [
+      (() => {
+        const b = Math.log(PHI) / (Math.PI / 2)
+        const pts: number[][] = []
+        for (let t = -5 * Math.PI; t <= 0.001; t += Math.PI / 40) {
+          const r = 47 * Math.exp(b * t)
+          pts.push([54 + r * Math.cos(t + Math.PI * 0.25), 50 + r * Math.sin(t + Math.PI * 0.25)])
+        }
+        return poly(pts, false)
+      })(),
+      ring(54, 50, 47 / PHI),
+      ring(54, 50, 47 / PHI / PHI),
+    ],
+  },
+  // O: the Seed of Life, seven circles; the O is Tory's most ideal form.
+  { name: 'seed of life', d: [ring(50, 50, 44), ring(50, 50, 22), ...[0, 1, 2, 3, 4, 5].map((k) => ring(50 + 22 * Math.cos((k * Math.PI) / 3), 50 + 22 * Math.sin((k * Math.PI) / 3), 22))] },
+  // M: ad triangulum, the Gothic masons' equilateral triangles, peaks and valley.
+  { name: 'ad triangulum', d: [poly([[0, 100], [50, 13.4], [100, 100]]), poly([[0, 13.4], [100, 13.4], [50, 100]]), poly([[25, 56.7], [75, 56.7], [50, 100]]), poly([[25, 56.7], [50, 13.4], [75, 56.7]])] },
+  // I: Tory's I, its height in ten: Apollo and the nine Muses, and the circle of the man in it.
+  { name: 'ten measures', d: ['M50 -6V106', ring(50, 50, 50), ...[5, 15, 25, 35, 45, 55, 65, 75, 85, 95].map((y) => ring(50, y, 2.6))] },
+  // N: ad quadratum, the square turning within the square along the diagonal.
+  { name: 'ad quadratum', d: [poly([[50, 0], [100, 50], [50, 100], [0, 50]]), poly([[25, 25], [75, 25], [75, 75], [25, 75]]), poly([[50, 25], [75, 50], [50, 75], [25, 50]]), ring(50, 50, 35.36), 'M0 0L100 100'] },
+  // G: Metatron's cube within the G's round.
+  {
+    name: 'metatron',
+    d: (() => {
+      const P = [[50, 50], ...[0, 1, 2, 3, 4, 5].map((k) => [50 + 21 * Math.cos((k * Math.PI) / 3 - Math.PI / 2), 50 + 21 * Math.sin((k * Math.PI) / 3 - Math.PI / 2)]), ...[0, 1, 2, 3, 4, 5].map((k) => [50 + 42 * Math.cos((k * Math.PI) / 3 - Math.PI / 2), 50 + 42 * Math.sin((k * Math.PI) / 3 - Math.PI / 2)])]
+      return [P.map(([x, y]) => ring(x, y, 10.5)).join(''), P.flatMap((a, i) => P.slice(i + 1).map((b) => `M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}`)).join('')]
+    })(),
+  },
+  // N: Euclid's first proposition, two circles on one line giving the equilateral triangle.
+  { name: 'euclid i.1', d: [ring(32, 62, 36), ring(68, 62, 36), poly([[32, 62], [68, 62], [50, 30.82]]), poly([[32, 62], [50, 93.18], [68, 62]], false)] },
+  // N: the pentagram in its circle, every crossing in the golden ratio.
+  {
+    name: 'pentagram',
+    d: (() => {
+      const v = [0, 1, 2, 3, 4].map((k) => [50 + 48 * Math.cos(((-90 + 72 * k) * Math.PI) / 180), 52 + 48 * Math.sin(((-90 + 72 * k) * Math.PI) / 180)])
+      const w = [0, 1, 2, 3, 4].map((k) => [50 + (48 / PHI / PHI) * Math.cos(((90 + 72 * k) * Math.PI) / 180), 52 + (48 / PHI / PHI) * Math.sin(((90 + 72 * k) * Math.PI) / 180)])
+      return [ring(50, 52, 48), poly([v[0], v[2], v[4], v[1], v[3]]), poly(w)]
+    })(),
+  },
+]
+
+function Module({ n }: { n: number }) {
+  const fig = FIGURES[n % FIGURES.length]
   return (
-    <svg className="ie-module" viewBox="0 0 100 100" aria-hidden="true">
+    <svg className="ie-module" viewBox="0 0 100 100" aria-hidden="true" data-figure={fig.name}>
       <path className="ie-m-grid" d={GRID} pathLength="1" />
       <path className="ie-m-tick" d={TICKS} />
       <rect x="0" y="0" width="100" height="100" pathLength="1" />
-      <circle cx="50" cy="50" r="50" pathLength="1" />
-      <path d="M0 0L100 100M100 0L0 100" pathLength="1" />
-      <path className="ie-m-axis" d="M50 -7V107M-7 50H107" pathLength="1" />
-      <path className="ie-m-serif" d="M0 91.5a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M83 91.5a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" pathLength="1" />
+      {fig.d.map((d, j) => (
+        <path key={j} className="ie-m-fig" d={d} pathLength="1" style={{ ['--j' as string]: j }} />
+      ))}
     </svg>
   )
 }
@@ -293,7 +355,7 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
                           {[...word].map((c, i) => (
                             <span key={i} className="ie-c" style={{ ['--l' as string]: i + k * 8 }}>
                               {c}
-                              <Module />
+                              <Module n={i + k * 8} />
                             </span>
                           ))}
                         </span>

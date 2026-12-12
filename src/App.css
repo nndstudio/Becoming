@@ -4608,12 +4608,11 @@
 .ie-fill {
   color: transparent;
   background:
-    linear-gradient(105deg, transparent 40%, #ffe7b04d 49%, #fff3d080 50%, #ffe7b04d 51%, transparent 60%) -160% 0 / 250% 100% no-repeat,
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'><g fill='none' stroke='%23f3d08a' stroke-opacity='0.75' stroke-width='0.9'><circle cx='0' cy='0' r='20'/><circle cx='40' cy='0' r='20'/><circle cx='20' cy='34.641' r='20'/><circle cx='0' cy='69.282' r='20'/><circle cx='40' cy='69.282' r='20'/><circle cx='20' cy='0' r='20'/><circle cx='0' cy='34.641' r='20'/><circle cx='40' cy='34.641' r='20'/><circle cx='20' cy='69.282' r='20'/><circle cx='10' cy='17.32' r='20'/><circle cx='30' cy='17.32' r='20'/><circle cx='10' cy='51.962' r='20'/><circle cx='30' cy='51.962' r='20'/></g></svg>") 50% 50% / 0.4em 0.6928em;
+    linear-gradient(105deg, transparent 40%, #ffe7b04d 49%, #fff3d080 50%, #ffe7b04d 51%, transparent 60%) -160% 0 / 250% 100% no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   /* Outlines only (the artist, 2026-12-12: "only use outlines now instead of gradient gold so sacred
-     geometry shows clear"): a gold contour, the Flower of Life inside it, the construction through it. */
+     geometry shows clear"): a gold contour, each letter's own figure through it. */
   -webkit-text-stroke: 1.5px #f4d28c;
   filter: drop-shadow(0 0 1px #ffe2a0b3) drop-shadow(0 0 0.06em #f0b44a8c) drop-shadow(0 0 0.32em #d98a2a4d);
 }
@@ -4748,11 +4747,9 @@
 /* Tory's ten-by-ten first, faint, with its ticks; then the square, the circle, the diagonals, the cross, the serifs. */
 .ie-module .ie-m-grid { opacity: 0.32; animation-delay: calc(2.3s + var(--l) * 0.06s); animation-duration: 1.3s; }
 .ie-module .ie-m-tick { opacity: 0.5; stroke-dasharray: none; stroke-dashoffset: 0; animation: tick-in 0.6s ease-out both; animation-delay: calc(2.9s + var(--l) * 0.06s); }
-.ie-module rect { opacity: 0.7; animation-delay: calc(2.45s + var(--l) * 0.06s); }
-.ie-module circle { animation-delay: calc(2.6s + var(--l) * 0.06s); animation-duration: 1.4s; }
-.ie-module path:not([class]) { opacity: 0.5; animation-delay: calc(2.75s + var(--l) * 0.06s); }
-.ie-module .ie-m-axis { opacity: 0.55; animation-delay: calc(2.8s + var(--l) * 0.06s); }
-.ie-module .ie-m-serif { opacity: 0.6; animation-delay: calc(3s + var(--l) * 0.06s); }
+.ie-module rect { opacity: 0.6; animation-delay: calc(2.45s + var(--l) * 0.06s); }
+/* The letter's own figure, element by element. */
+.ie-module .ie-m-fig { opacity: 0.85; animation-duration: 1.3s; animation-delay: calc(2.6s + var(--l) * 0.07s + var(--j) * 0.09s); }
 /* The construction lines draw out from the centre once the gold has locked; ticks follow. */
 .motion .ie-rule {
   display: block;
@@ -4824,8 +4821,8 @@
 }
 /* One light passes over the gold as it locks. */
 @keyframes ie-sheen {
-  from { background-position: -160% 0, 50% 50%; }
-  to { background-position: 260% 0, 50% 50%; }
+  from { background-position: -160% 0; }
+  to { background-position: 260% 0; }
 }
 @keyframes ie-rule {
   to { transform: scaleX(1); }
@@ -4885,7 +4882,7 @@
   }
   /* Small letters: the construction lighter, so the word still reads first. */
   .ie-module {
-    opacity: 0.5;
+    opacity: 0.75;
     filter: none;
   }
   .ie-fill {
