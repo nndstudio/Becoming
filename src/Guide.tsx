@@ -116,7 +116,7 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
     if (step) lookUpAt.current = performance.now() + 1400
   }, [step])
 
-  // Eyes follow the pointer; the drop breathes with the music.
+  // The eye drifts slowly toward the pointer; the seed breathes, slowly, with the music.
   useEffect(() => {
     const el = body.current
     if (!el || !active) return
@@ -146,9 +146,10 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
       }
       const d = Math.hypot(tx, ty) || 1
       const k = Math.min(1, d / 220)
-      ex += ((tx / d) * k - ex) * 0.12
-      ey += ((ty / d) * k - ey) * 0.12
-      lvl += (Math.min(1, audio.levels.rms * 3) - lvl) * 0.2
+      // Slow, unhurried easing: it drifts toward what it looks at (the artist: "calm and peaceful").
+      ex += ((tx / d) * k - ex) * 0.035
+      ey += ((ty / d) * k - ey) * 0.035
+      lvl += (Math.min(1, audio.levels.rms * 3) - lvl) * 0.03
       el.style.setProperty('--ex', ex.toFixed(3))
       el.style.setProperty('--ey', ey.toFixed(3))
       el.style.setProperty('--lvl', lvl.toFixed(3))
@@ -354,8 +355,9 @@ export function EditorialGuide({ root, active, motion, soundOn, moves }: { root:
  * geometry style but still … match colors for each story"): the navigation's
  * language in miniature, in hairlines of the story's colour (--g). A dial
  * turning one way, a hexagram the other, the Seed of Life breathing with the
- * music, and at its centre a point of light that is its eye: it follows the
- * pointer, looks up as words arrive, and blinks.
+ * music, and at its centre a point of light that is its eye: it drifts toward
+ * the pointer and looks up as words arrive. All of it slow and floating (the
+ * artist: "calm and peaceful - graceful and elegant").
  */
 function Emblem() {
   return (
