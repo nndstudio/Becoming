@@ -1,4 +1,133 @@
 {
-  "voice": "",
-  "lines": {}
+  "voice": "fable; scripture sage",
+  "lines": {
+    "0i3f3lx": {
+      "src": "narration/0i3f3lx-ad4c94e9.mp3",
+      "dur": 4.81
+    },
+    "0ybl9ld": {
+      "src": "narration/0ybl9ld-4a030002.mp3",
+      "dur": 12.67
+    },
+    "11r4vyl": {
+      "src": "narration/11r4vyl-de3920fd.mp3",
+      "dur": 16.48
+    },
+    "01c3lpp": {
+      "src": "narration/01c3lpp-12614512.mp3",
+      "dur": 5.25
+    },
+    "01c6d7a": {
+      "src": "narration/01c6d7a-55dfc940.mp3",
+      "dur": 3.13
+    },
+    "05kc952": {
+      "src": "narration/05kc952-6affd1ef.mp3",
+      "dur": 3.34
+    },
+    "0ssypif": {
+      "src": "narration/0ssypif-243ea135.mp3",
+      "dur": 15.91
+    },
+    "1vek18n": {
+      "src": "narration/1vek18n-fbad97bd.mp3",
+      "dur": 14.37
+    },
+    "1cq9j80": {
+      "src": "narration/1cq9j80-29c7fabe.mp3",
+      "dur": 8.23
+    },
+    "05b3i2u": {
+      "src": "narration/05b3i2u-1418ab0e.mp3",
+      "dur": 11.83
+    },
+    "0abccyn": {
+      "src": "narration/0abccyn-95b53888.mp3",
+      "dur": 10.4
+    },
+    "03ozlbz": {
+      "src": "narration/03ozlbz-3996d981.mp3",
+      "dur": 4.41
+    },
+    "0d45ril": {
+      "src": "narration/0d45ril-9b96aa26.mp3",
+      "dur": 1.67
+    },
+    "114rqzf": {
+      "src": "narration/114rqzf-579ee234.mp3",
+      "dur": 19.23
+    },
+    "0zls7vc": {
+      "src": "narration/0zls7vc-e9fa3e5d.mp3",
+      "dur": 13.79
+    },
+    "1sqea2c": {
+      "src": "narration/1sqea2c-6270e232.mp3",
+      "dur": 4.34
+    },
+    "09lkz0z": {
+      "src": "narration/09lkz0z-092b4437.mp3",
+      "dur": 8.49
+    },
+    "1btoriv": {
+      "src": "narration/1btoriv-2433e79f.mp3",
+      "dur": 22.33
+    },
+    "1qto4lq": {
+      "src": "narration/1qto4lq-47bd772e.mp3",
+      "dur": 14.26
+    },
+    "0tdow33": {
+      "src": "narration/0tdow33-e830be50.mp3",
+      "dur": 7.29
+    },
+    "1qzd52c": {
+      "src": "narration/1qzd52c-1c4b02d5.mp3",
+      "dur": 4.08
+    },
+    "03zn7uu": {
+      "src": "narration/03zn7uu-53ef9cdd.mp3",
+      "dur": 8.54
+    },
+    "1a7rik6": {
+      "src": "narration/1a7rik6-8fa5d609.mp3",
+      "dur": 11.02
+    },
+    "0dbmqb0": {
+      "src": "narration/0dbmqb0-bd873ff3.mp3",
+      "dur": 17.87
+    },
+    "1ooqko8": {
+      "src": "narration/1ooqko8-91a76f9b.mp3",
+      "dur": 11.26
+    },
+    "1i0ntta": {
+      "src": "narration/1i0ntta-c607d1ee.mp3",
+      "dur": 10.55
+    },
+    "1aylucr": {
+      "src": "narration/1aylucr-f7b476bb.mp3",
+      "dur": 3.84
+    },
+    "1ndnx1j": {
+      "src": "narration/1ndnx1j-a499f19c.mp3",
+      "dur": 7.26
+    },
+    "02ux46o": {
+      "src": "narration/02ux46o-db4f1fad.mp3",
+      "dur": 7.81
+    },
+    "1qtqn07": {
+      "src": "narration/1qtqn07-149f3770.mp3",
+      "dur": 16.88
+    },
+    "1qd45id": {
+      "src": "narration/1qd45id-ce4d7644.mp3",
+      "dur": 15.86
+    },
+    "1iatnzg": {
+      "src": "narration/1iatnzg-b17a574a.mp3",
+      "dur": 7.13
+    }
+  }
 }
