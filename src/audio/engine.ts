@@ -27,7 +27,6 @@
  * browsers require). The Spotify embed is separate and is never analysed.
  */
 import { ART_BASE, CHAPTERS, SOUNDTRACK, type ChapterId } from '../content/story'
-import { film } from '../film/film'
 import { CHAPTER_II_STEPS, ENVIRONMENTS, sceneMusic, TRACKS, type MusicSlot } from '../content/manifest'
 import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
@@ -1179,9 +1178,8 @@ class AudioEngine {
   /** The air of the world on screen. */
   ambienceKind(): AmbienceKind {
     const id = CHAPTERS[director.to]?.id
-    // The desert belongs to the desert opening alone (the artist, 2026-12-10:
-    // "on desert scene is fine"), over the Sedona cold open.
-    if (id === 'film') return film.seconds() < 5.6 ? 'desert' : 'none'
+    // The opening has no bed of air: its desert wind went with the Sedona
+    // photographs (the artist, 2026-12-12: "Remove all Sedona images").
     // Only the ocean world (real beach footage) keeps a bed: its surf. The
     // other worlds' air read as desert wind over the songs (the artist,
     // 2026-12-10: "the sound of the desert is still playing over the songs

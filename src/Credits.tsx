@@ -15,7 +15,7 @@ import { StudioLogo } from './StudioLogo'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
 import { COLLECTION } from './content/collection'
-import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
+import { ENVIRONMENTS, TRACKS } from './content/manifest'
 import { MOTION } from './content/motion'
 import { DUET, VOICE } from './content/recordings'
 import { NARRATION } from './content/narration'
@@ -93,19 +93,14 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <h3>Designed in code</h3>
           <p>Chapter II’s world: six strings of light, the field of strings, the dust</p>
           <p>Beyond the Interface: its seven environments, and an original design system made to show the craft (not a client’s)</p>
-          <p>The opening’s film print: letterbox, grain and slate</p>
+          <p>The opening’s sacred geometry, drawn in light</p>
           <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
           <p>The works’ melodies, read from where the light sits in each work, played in the song’s key</p>
           <p>Chapter II’s light, which follows the hour where you are</p>
           <p>The watercolour studio, its paints read from the artist’s works</p>
           <p className="credits-note">Staged and designed; never footage of the artist’s life.</p>
 
-          <h3>Photographs and footage</h3>
-          {Object.values(OPENING_PHOTOS).map((p) => (
-            <p key={p.src}>
-              Sedona, Arizona · {p.credit} · {p.licence}
-            </p>
-          ))}
+          <h3>Footage</h3>
           {footage.map((e) => (
             <p key={e.id}>{e.video.credit}</p>
           ))}

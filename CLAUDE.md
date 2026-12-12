@@ -89,18 +89,26 @@ Principles:
    artist's approval and the same record and credit.
    **The opening (the artist's direction, 2026-12-10: "more visceral"):**
    `src/Intro.tsx`, DOM only, on the film clock (22 s after a gate: one
-   string of light that the visitor touches, which starts the sound). A cold
-   open on atmospheric photographs of Sedona (stock, approved by the artist:
-   public domain and CC0 from Wikimedia Commons, `OPENING_PHOTOS` in the
-   manifest, credited on screen, never presented as the artist's footage),
-   graded as an aged print (`docs/qa/grade-sedona.py`) and shown as a film
-   print (letterbox, grain, gate weave, slate) with a Polaroid; then the
+   string of light that the visitor touches, which starts the sound, over
+   the welcome and faint sacred geometry). **Darker, with sacred geometry**
+   (the artist, 2026-12-12: "darker more intense … sacred geometry
+   animations … Remove all Sedona images … you are entering becoming NN
+   using bold font style … follow our typography guidelines"): one soft
+   flare, then black; sacred geometry in the navigation's language (a dial
+   of ticks, the Fruit of Life and Metatron's cube, a hexagram, the Seed of
+   Life; `Sacred` in Intro.tsx, SVG hairlines in warm gold) draws itself
+   line by line under a riser round YOU ARE ENTERING (Space Grotesk bold,
+   the label voice) and BECOMING NN (Archivo Black, the identity voice,
+   letter by letter; BECOMING over NN on phones). It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
-   riser`) under ARTIST. MUSICIAN. DESIGNER., two Arizona paintings, and
-   BECOMING over the living colour portrait. At most three cuts a second and
-   one white flash (photosensitivity). The artist's own Sedona clips will
-   replace the photographs. `gl/scenes/Film.tsx` and `sets/Desert.ts` are
-   kept, unstaged. Environmental sound (`audio/ambience.ts`) is
+   riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
+   geometry staying over them faintly and turning a notch on every cut;
+   two Arizona paintings; and BECOMING over the living colour portrait,
+   the rings open wide behind it. At most three cuts a second and one soft
+   flare (photosensitivity). The Sedona photographs, their credits, the
+   film print (slate, Polaroid, grain, light leak) and the opening's desert
+   air are gone. `gl/scenes/Film.tsx` and `sets/Desert.ts` are
+kept, unstaged. Environmental sound (`audio/ambience.ts`) is
    synthesised in the browser, follows the scene, and is separate from music. The soundtrack engine plays only cleared
    audio (`SOUNDTRACK.src`); the Spotify embed is independent and unsynced.
 7. **Accessible by default.** Reduced motion, a skip control, keyboard
@@ -541,8 +549,8 @@ the best interactive sites of 2026. Since then:
 - **No sea outside the shore** (the artist, 2026-12-10: "the ocean sounds
   are bleeding into the other stories"): only "Somewhere by the ocean" has a
   bed of air, its surf (`ambienceKind`; the other worlds' air read as desert
-  wind over the songs) and the desert opening its desert, over the Sedona
-  cold open only ("on desert scene is fine"); everywhere else it is 'none'
+  wind over the songs); the opening's desert air went with the Sedona
+  photographs (2026-12-12); everywhere else it is 'none'
   (the old gallery hush read as distant surf: "the first track is playing
   but also the ocean sounds and birds"), and App follows the story at once, not only on rendered frames.
 - **Phones start every song** (the artist heard only the air on his phone):
@@ -651,7 +659,7 @@ the best interactive sites of 2026. Since then:
   sitemap with every image. index.html: title, description, author, and a
   noscript page of his own words. One h1 (the film's); the sweep found no
   image without alt, no unnamed control, no duplicate id, no skipped
-  heading level (the opening's Sedona photographs are decorative, alt "").
+  heading level (the opening's cuts are decorative, alt "").
 
 **Credit (the artist's request, 2026-12-10):** music is credited to
 **Niels Nielsen** on the site, with any co-artists ("Niels Nielsen with

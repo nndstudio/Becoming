@@ -59,44 +59,17 @@ export interface OpeningMovement {
   card: string | null
 }
 
-/**
- * The opening's atmospheric photographs of Sedona (the artist's decision,
- * 2026-12-10: "grab high resolution photo of sedona for now", "an aged
- * treatment, and very sharp pantones", "a polaroid or movie production
- * treatment"). Free-licence stock from Wikimedia Commons, each with its
- * licence and an on-screen credit; never presented as the artist's footage.
- * Graded for the film print (docs/qa/grade-sedona.py): sharpened, split-toned,
- * faded blacks, halation, vignette, light grain. Replaced by the artist's own
- * Sedona clips when supplied (OPENING.footage).
- */
-export const OPENING_PHOTOS = {
-  butte: {
-    src: 'film/sedona-butte.webp',
-    credit: 'Bernard Spragg. NZ (public domain)',
-    licence: 'Public domain (dedicated by the photographer)',
-    source: 'https://commons.wikimedia.org/wiki/File:Red_Rocks_of_Sedona.AZ._(51521938363).jpg',
-    note: 'Wikimedia Commons 1920 px rendition of a 3591 x 2159 original; graded.',
-  },
-  cliff: {
-    src: 'film/sedona-cliff.webp',
-    credit: 'Librarybell (CC0)',
-    licence: 'CC0 1.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Cliff_of_red_rocks_at_Sedona.jpg',
-    note: 'Wikimedia Commons 1920 px rendition of a 3024 x 4032 original, 1200 px wide; graded; shown as a Polaroid.',
-  },
-} as const
-
 export const OPENING = {
   length: 22,
   movements: [
     { id: 'gate', name: 'The string', from: 0, to: 0.35, picture: 'Black, one string of light. Touching it plucks it and starts the sound and the film.', card: null },
     {
-      id: 'sedona',
-      name: 'Sedona, cold open',
+      id: 'entering',
+      name: 'You are entering',
       from: 0.35,
       to: 5.6,
-      picture: "One white flash, then Sedona's red rock in an atmospheric photograph (stock, credited, not the artist's footage), as a film print: letterbox, grain, gate weave, light leak, a slate and running timecode; a Polaroid of a cliff drops in. NIELS NIELSEN lands on the first hit.",
-      card: 'Niels Nielsen',
+      picture: 'One soft flare, then black: sacred geometry (a dial, the Fruit of Life and Metatron\'s cube, a hexagram, the Seed of Life) draws itself line by line in light, designed in code, swelling under a riser; YOU ARE ENTERING, then BECOMING NN letter by letter. Sedona photographs removed at the artist\'s word, 2026-12-12.',
+      card: 'You are entering BECOMING NN',
     },
     {
       id: 'montage',
@@ -116,13 +89,13 @@ export const OPENING = {
     },
     { id: 'title', name: 'BECOMING', from: 16.1, to: 22, picture: 'A breath of black, then the living colour portrait; BECOMING slams in letter by letter, then the line; the Awakening follows on the same work.', card: 'BECOMING' },
   ] satisfies OpeningMovement[],
-  /** The footage slot: the artist's own Sedona / Arizona film. */
+  /** The footage slot: the artist's own Arizona film. */
   footage: {
     src: null,
     mobile: null,
     poster: null,
     status: 'missing',
-    note: "The artist's own Sedona footage (the artist is gathering clips, 2026-12-10). When supplied it replaces the stock photographs in the cold open.",
+    note: "The artist's own Arizona footage (the artist was gathering clips, 2026-12-10). The cold open is sacred geometry now (2026-12-12); where his clips would go is his call.",
   } satisfies MediaSlot,
   works: ['color', 'az02', 'az03', 'king', 'ink', 'nirvana', 'ornament', 'lion'] as ArtworkId[],
 }
