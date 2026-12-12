@@ -181,7 +181,9 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     const key = JSON.stringify(detail)
     if (key === where) return
     where = key
-    root.dispatchEvent(new CustomEvent('ed-where', { detail }))
+    // The passage being read, for the narrator.
+    const text = r && r.k >= 0 ? r.items[r.k].textContent : null
+    root.dispatchEvent(new CustomEvent('ed-where', { detail: { ...detail, text } }))
   }
 
   // Memory (phones reload a page that holds too much): only the scenes near the screen keep their works drawn.

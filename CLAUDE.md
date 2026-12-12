@@ -589,6 +589,24 @@ the best interactive sites of 2026. Since then:
   re-renders the guide, not the page. Reduced motion:
   the same layout, nothing hidden or moving. The exhibition is untouched.
 
+- **The narrator** (the artist, 2026-12-12: a stock voice, "Open Ai for now";
+  never an imitation of his voice): `content/narration.ts`. The long
+  stories' passages (`NARRATED`: Chapter II's worlds, Beyond the Interface,
+  I believe, The Breaking; 199 today) are read verbatim, one file per
+  passage, keyed by `narrationKey` (FNV-1a of the text without white space,
+  so both editions agree). `docs/qa/narrate.mjs` (dev server running) lists
+  them, makes `--sample`s in every stock voice, and `--voice <name>`
+  generates the missing lines into `public/narration/` (−16 LUFS, mono MP3)
+  and `narration.json`; auth from the environment's network secret for
+  api.openai.com, never in code or chat. The engine (`audio.narrate`) plays
+  a line from a decoded buffer through the bus a breath after its passage
+  arrives, music dipped to 0.45; the exhibition's next beat waits for it
+  (`audio.whenSpoken`); in the editorial edition it reads the passage held
+  in the middle once the reader settles (`ed-where` `text`). Off unless
+  chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown
+  only once lines exist, with "Read by a generated voice"; the credits say
+  the same. No AI service is named. Pause, the DJ and sound off silence it.
+
 - **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
   on google … give images names, aria labels"): every work's file is named
   for what it shows (from its alt text, never an invented title) and its

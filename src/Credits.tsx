@@ -18,6 +18,7 @@ import { COLLECTION } from './content/collection'
 import { ENVIRONMENTS, OPENING_PHOTOS, TRACKS } from './content/manifest'
 import { MOTION } from './content/motion'
 import { DUET, VOICE } from './content/recordings'
+import { NARRATION } from './content/narration'
 
 const generated = (Object.entries(MOTION) as [ArtworkId, { status: string; made?: string }][]).filter(([, m]) => m?.status === 'ready')
 const footage = ENVIRONMENTS.filter((e) => e.video.status === 'ready' && e.video.credit)
@@ -66,6 +67,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p className="credits-note">One programme that never stops. The strings you play are tuned to the song playing.</p>
           {DUET.length > 0 && <p>His guitar’s answers · Niels Nielsen</p>}
           {Object.keys(VOICE).length > 0 && <p>The voice · Niels Nielsen</p>}
+          {Object.keys(NARRATION.lines).length > 0 && <p>The narration · read by a generated voice, from his own words</p>}
 
           {generated.length > 0 && (
             <>

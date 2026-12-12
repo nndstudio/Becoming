@@ -33,6 +33,7 @@ import { Ambience, type AmbienceKind } from './ambience'
 import MUSIC_MAP from '../content/music-map.json'
 import { phrase } from './phrase'
 import { DUET, NAV_VOICE, VOICE, keyName, type DuetKind } from '../content/recordings'
+import { narrationOf } from '../content/narration'
 import { director } from '../director/director'
 
 const BASE = ART_BASE.replace(/artwork\/$/, '')
@@ -157,6 +158,21 @@ class AudioEngine {
     }
   })()
 
+  /** The narrator (content/narration.ts) reads the stories. Off until chosen; remembered. */
+  narratorOn = (() => {
+    try {
+      return localStorage.getItem('becoming.narrator') === '1'
+    } catch {
+      return false
+    }
+  })()
+  /** The passage being read, its sound and what waits for its end (a story's next beat). */
+  private narrKey = ''
+  private narrSrc: AudioBufferSourceNode | null = null
+  private narrTimer = 0
+  private narrBusy = false
+  private narrWait: (() => void)[] = []
+
   /** The work's melody now sounding (faded when another begins). */
   private line: GainNode | null = null
 
@@ -249,6 +265,8 @@ class AudioEngine {
     this.sceneSrc = null
     this.followScene(director.to)
     this.unlock()
+    this.narrKey = ''
+    this.narrate(this.narrText)
     this.notify()
     return resumed.catch(() => {})
   }
@@ -307,6 +325,8 @@ class AudioEngine {
     this.track?.pause()
     this.scenes.forEach((s) => s.el.pause())
     this.hush()
+    this.narrKey = ''
+    this.silence()
     this.sceneSrc = null
     this.enabled = false
     this.notify()
@@ -536,6 +556,10 @@ class AudioEngine {
   hold(paused: boolean) {
     if (paused === this.held) return
     this.held = paused
+    if (paused) {
+      this.narrKey = ''
+      this.silence()
+    }
     if (this.djOn) return
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (!s || !this.enabled) return
@@ -567,6 +591,9 @@ class AudioEngine {
   duck(on: boolean) {
     if (on === this.djOn) return
     this.djOn = on
+    this.narrKey = ''
+    if (on) this.silence()
+    else this.narrate(this.narrText)
     if (on && this.ctx) {
       const now = this.ctx.currentTime
       for (const s of this.scenes.values()) {
@@ -897,6 +924,92 @@ class AudioEngine {
       this.setDip(0.45)
       void el.play().catch(() => this.hush())
     }, 900)
+  }
+
+  setNarrator(on: boolean) {
+    this.narratorOn = on
+    try {
+      localStorage.setItem('becoming.narrator', on ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+    const text = this.narrText
+    this.narrKey = ''
+    if (on) this.narrate(text)
+    else this.silence()
+    this.notify()
+  }
+
+  /** True while the narrator is reading. */
+  get narrating() {
+    return this.narrBusy
+  }
+
+  /** Run fn once the narrator has finished the passage it is reading (at once if it is not). */
+  whenSpoken(fn: () => void) {
+    if (this.narrating) this.narrWait.push(fn)
+    else fn()
+  }
+
+  private narrText: string | null = null
+
+  /**
+   * Read a passage (its text, as the page shows it), once, a breath after it
+   * arrives; the music steps back under the voice. Played from a decoded
+   * buffer through the bus, so phones need no tap for each line. null stops.
+   */
+  narrate(text: string | null) {
+    this.narrText = text
+    const line = this.narratorOn && this.enabled && !this.djOn && !this.held ? narrationOf(text) : undefined
+    const key = line ? line.src : ''
+    if (key === this.narrKey) return
+    this.narrKey = key
+    this.silence()
+    if (!line || !this.ctx || !this.bus) return
+    const ctx = this.ctx
+    const bus = this.bus
+    const at = performance.now()
+    this.narrBusy = true
+    void this.buffer(line.src).then((b) => {
+      if (this.narrKey !== key) return
+      if (!b) return this.silence()
+      this.narrTimer = window.setTimeout(
+        () => {
+          this.narrTimer = 0
+          if (this.narrKey !== key) return
+          const src = ctx.createBufferSource()
+          src.buffer = b
+          src.connect(bus)
+          src.onended = () => this.narrSrc === src && this.silence()
+          this.narrSrc = src
+          this.setDip(0.45)
+          src.start()
+        },
+        Math.max(0, 900 - (performance.now() - at)),
+      )
+      // One passage decoded at a time (phones hold little).
+      this.buffers.delete(line.src)
+    })
+  }
+
+  private silence() {
+    window.clearTimeout(this.narrTimer)
+    this.narrTimer = 0
+    this.narrBusy = false
+    const src = this.narrSrc
+    this.narrSrc = null
+    if (src) {
+      src.onended = null
+      try {
+        src.stop()
+      } catch {
+        /* not started */
+      }
+      if (!this.voiceEl) this.setDip(1)
+    }
+    const wait = this.narrWait
+    this.narrWait = []
+    wait.forEach((f) => f())
   }
 
   /** Play a phrase back: its own notes, at their own pitches and times. */

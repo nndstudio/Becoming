@@ -9,6 +9,7 @@ import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
+import { NARRATED, NARRATION } from './content/narration'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
@@ -205,6 +206,21 @@ function Headphones() {
   )
 }
 
+/** The exhibition's next beat, once the narrator has finished the passage (if it is reading). */
+const advance = (ch: number, beat: number) => audio.whenSpoken(() => director.to === ch && director.beat === beat && !director.paused && setBeat(beat + 1))
+
+/** The narrator (content/narration.ts): offered only once its lines are generated. */
+function Narrator() {
+  const on = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
+  if (!Object.keys(NARRATION.lines).length) return null
+  return (
+    <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The stories read aloud, the music stepping back under the voice">
+      Narrator {on ? 'on' : 'off'}
+      <span className="menu-note">Read by a generated voice</span>
+    </button>
+  )
+}
+
 /** The artist's voice (content/recordings.ts): offered only once he has recorded lines. */
 function Voice() {
   const on = useSyncExternalStore(audio.subscribe, () => audio.voiceOn)
@@ -371,6 +387,7 @@ function Menu({
           </button>
           <Headphones />
           <Voice />
+          <Narrator />
           <MusicVolume />
           {gl && (
             <button onClick={() => setPaused(!d.paused)} aria-pressed={d.paused}>
@@ -702,13 +719,42 @@ function App() {
     [],
   )
 
+  // The narrator reads each passage of the exhibition as it arrives
+  // (content/narration.ts; off unless chosen), and the next waits for it.
+  const narrator = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
+  useEffect(() => {
+    if (!gl) return
+    if (d.busy || d.paused) return audio.narrate(null)
+    const sec = document.querySelector(`section.chapter[data-chapter="${CHAPTERS[d.to]?.id}"]`)
+    const el = [...(sec?.querySelectorAll(NARRATED) ?? [])].find((e) => e.classList.contains('is-current'))
+    audio.narrate(el?.textContent ?? null)
+  }, [gl, d.to, d.beat, d.busy, d.paused, narrator])
+  useEffect(() => () => audio.narrate(null), [gl])
+  // In the editorial edition it reads the passage held in the middle of the
+  // screen, once the reader has settled on it.
+  useEffect(() => {
+    const el = root.current
+    if (gl || !el) return
+    let t = 0
+    const on = (e: Event) => {
+      const text = (e as CustomEvent<{ text?: string | null }>).detail.text ?? null
+      window.clearTimeout(t)
+      t = window.setTimeout(() => audio.narrate(text), 450)
+    }
+    el.addEventListener('ed-where', on)
+    return () => {
+      window.clearTimeout(t)
+      el.removeEventListener('ed-where', on)
+    }
+  }, [gl])
+
   // Chapter II reads itself at a calm pace while playing: each passage stays
   // for its reading time, then the next one comes. The playback control
   // holds it; every gesture still works.
   useEffect(() => {
     if (!gl || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
     if (d.beat >= CHAPTER_II_STEPS.length - 1) return
-    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.beginning && setBeat(director.beat + 1), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
+    const id = window.setTimeout(() => advance(CHAPTER_INDEX.beginning, d.beat), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
@@ -717,7 +763,7 @@ function App() {
   useEffect(() => {
     if (!gl || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
     if (d.beat >= BREAKING_STEPS.length - 1) return
-    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.breaking && setBeat(director.beat + 1), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
+    const id = window.setTimeout(() => advance(CHAPTER_INDEX.breaking, d.beat), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
@@ -725,7 +771,7 @@ function App() {
   useEffect(() => {
     if (!gl || d.to !== CHAPTER_INDEX.believe || d.busy || d.paused) return
     if (d.beat >= FAITH_STEPS.length - 1) return
-    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.believe && setBeat(director.beat + 1), faithTime(FAITH_STEPS[d.beat]) * 1000)
+    const id = window.setTimeout(() => advance(CHAPTER_INDEX.believe, d.beat), faithTime(FAITH_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
@@ -736,7 +782,7 @@ function App() {
     if (d.beat >= DESIGN_STEPS.length - 1) return
     const t = designTime(DESIGN_STEPS[d.beat])
     if (t === null) return
-    const id = window.setTimeout(() => director.to === CHAPTER_INDEX.design && setBeat(director.beat + 1), t * 1000)
+    const id = window.setTimeout(() => advance(CHAPTER_INDEX.design, d.beat), t * 1000)
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 

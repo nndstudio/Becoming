@@ -6836,3 +6836,13 @@
     gap: 10px;
   }
 }
+
+/* The narrator's switch says what reads (content/narration.ts). */
+.menu-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  opacity: 0.66;
+}
