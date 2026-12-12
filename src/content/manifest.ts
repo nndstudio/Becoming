@@ -511,7 +511,7 @@ const PULL: MusicSlot = {
 export const GALLERY_MUSIC = [OUR_FUTURE, FUTURE_VISIONS, BUBBLY, DRIFTING]
 /** I believe (the artist, 2026-12-11: "our future can be added to I believe"): Our Future, then the calm songs, all in neighbouring keys (Am → G → Am, ambient). "You Found Me" stays his direction until supplied. */
 export const FAITH_MUSIC = [OUR_FUTURE, I_TRIED, SHATTERED_PROMISE]
-/** The artist's earlier tracks: kept on record (and in public/audio), not played until the artist asks. */
+/** The artist's earlier tracks: kept on record, not played until the artist asks. Their files wait in archive/audio/ (outside public/, so the site does not ship 23 MB nobody hears); move one back to public/audio/ to play it again. */
 export const RETIRED_TRACKS: readonly MusicSlot[] = [MIXDOWN_FINAL, DJ_SET, DEEP_MOTION, MIDDLE_EASTERN_MIX, DYSTOPIAN_SOUNDTRACK, RYTHM_CORE_TRAP]
 
 export interface SceneRecord {
