@@ -8,13 +8,13 @@
 //   node docs/qa/narrate.mjs --sample               one passage in every stock voice → scratch folder
 //   node docs/qa/narrate.mjs --voice <name>         generate the missing lines into public/narration/
 //   node docs/qa/narrate.mjs --voice <name> --only 5   the first five (a check)
-//   --scripture <name>   I believe's scripture (.fth-scripture) in another voice (the artist, 2026-12-12: fable, scripture sage)
+//   --scripture <name>   scripture (I believe's and The Breaking's) in another voice (the artist, 2026-12-12: fable, scripture sage)
 //
 // Auth: the environment's network secret for api.openai.com (no key in code),
 // or OPENAI_API_KEY in the environment. Needs ffmpeg.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -55,7 +55,7 @@ async function passages() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(DEV + '?gl=off', { waitUntil: 'networkidle' })
   const list = await page.$$eval(NARRATED, (els) =>
-    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture'), text: e.textContent ?? '', read: e.innerText }))
+    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: e.innerText }))
   )
   await browser.close()
   const seen = new Set()
@@ -134,6 +134,9 @@ if (arg('--list')) {
   const live = new Set(list.map((p) => p.key))
   for (const k of Object.keys(data.lines)) if (!live.has(k)) delete data.lines[k]
   writeFileSync(MANIFEST, JSON.stringify(data, null, 2) + '\n')
+  // Files no line uses any more (a passage changed, or its voice).
+  const used = new Set(Object.values(data.lines).map((l) => l.src.replace(/^narration\//, '')))
+  for (const f of readdirSync(OUT)) if (f.endsWith('.mp3') && !used.has(f)) unlinkSync(join(OUT, f))
   console.log(`${made} made, ${Object.keys(data.lines).length} of ${list.length} passages narrated`)
 } else {
   console.log('use --list, --sample or --voice <name>')
