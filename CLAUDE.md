@@ -600,7 +600,8 @@ the best interactive sites of 2026. Since then:
   and `narration.json`; auth from the environment's network secret for
   api.openai.com, never in code or chat. The engine (`audio.narrate`) plays
   a line from a decoded buffer through the bus a breath after its passage
-  arrives, music dipped to 0.45; the exhibition's next beat waits for it
+  arrives, music dipped to 0.45, a mild touch of the site's generated room
+  (`NARR_ROOM` 0.07; the artist: "a mild mild reverb"); the exhibition's next beat waits for it
   (`audio.whenSpoken`); in the editorial edition it reads the passage held
   in the middle once the reader settles (`ed-where` `text`). Off unless
   chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown

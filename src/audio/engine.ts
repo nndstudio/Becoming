@@ -39,6 +39,8 @@ import { director } from '../director/director'
 const BASE = ART_BASE.replace(/artwork\/$/, '')
 /** Standard tuning, low E to high E (Hz): the strings with no song under them. */
 const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
+/** How much of the narrator's voice goes to the room: mild, under the chimes' 0.1. */
+const NARR_ROOM = 0.07
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
 /** Seconds over which one song hands over to the next. */
 const XF = 7
@@ -980,6 +982,8 @@ class AudioEngine {
           const src = ctx.createBufferSource()
           src.buffer = b
           src.connect(bus)
+          // A mild touch of the site's own room (the artist: "a mild mild reverb … so it matches the environment").
+          if (this.room) src.connect(new GainNode(ctx, { gain: NARR_ROOM })).connect(this.room)
           src.onended = () => this.narrSrc === src && this.silence()
           this.narrSrc = src
           this.setDip(0.45)
