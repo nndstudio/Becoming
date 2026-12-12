@@ -412,7 +412,25 @@ the best interactive sites of 2026. Since then:
   Temple's measures (the cube of the Holy of Holies, 1 Kings 6:20; the 1:2
   porch; the 3:1 house), the pillars Jachin and Boaz (1 Kings 7:21),
   Solomon's knot. Not the grimoire "pentacles" of the Key of Solomon
-  (magic diagrams, 15th–16th c.): kept off the site. **Solomon's Temple** (the artist,
+  (magic diagrams, 15th–16th c.): kept off the site. **The seal of the day** (the artist, 2026-12-12: "a new seal everyday that shows
+  as part of the sacred geometry navigation and the earlier days as well"; "the start in the middle
+  would be replaced with the actual Solomon signs"; "Use actual Hebrew words in the lettering band";
+  then his direction "Solomonic Sacred Symbolism": engraved circular seals, gold on black, reverent,
+  never occult, never presented as objects of power, grounded in Christ): `seals.ts`,
+  `DailySeals.tsx`. The navigation's gold star gave way to the day's seal (`SealMedal`): a figure of
+  Solomon's from Scripture drawn by its measures (I the Seal, Song of Solomon 8:6; II the House, 1 Kings
+  6:2; III the Oracle, 6:20; IV Jachin and Boaz, 7:21; V the Molten Sea on its twelve oxen, 7:23; VI the
+  Cherubim, 6:27; VII Solomon's knot, Ecclesiastes 3:11), within a band engraved with the whole verse
+  in Hebrew (consonants as written, copied from the Westminster Leningrad Codex, Open Scriptures Hebrew
+  Bible; never composed), set in Frank Ruhl Libre (OFL, Hebrew subset), a light travelling round it,
+  the band drifting; its English name and reference curve beneath; the faint geometry behind it and the
+  chapter's number over it; drawn at the construction's sixth stage (now VI SEAL OF THE DAY). One seal
+  a day from `SEAL_EPOCH` (the visitor's calendar; `?seal=<day>` for QA), then round again; the days
+  under the dial (`SealDays`): earlier seals small and finished, today's lit, the rest an empty ring;
+  hover, focus or tap shows one at the centre (its KJV verse in the button's name). The row steps aside
+  where the readout would meet it (short phones, a two-line chapter name). The opening keeps the
+  hexagram. Next, at his word: I believe, The Breaking, opening moments, around his Christian works.
+  **Solomon's Temple** (the artist,
   2026-12-12: "Yes on all of the above … go deep on this for my Bible
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of
   light (wide screens) or above the title (tall), drawn as an architect

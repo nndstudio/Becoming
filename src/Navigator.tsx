@@ -19,7 +19,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { CHAPTERS } from './content/story'
 import { NAV_MUSIC, sceneMusic } from './content/manifest'
 import MUSIC_MAP from './content/music-map.json'
-import { sealWeave } from './solomon'
+import { SealDays, SealMedal, useSeal } from './DailySeals'
 import { audio } from './audio/engine'
 import { director, go, on } from './director/director'
 import { inputHold } from './director/input'
@@ -39,7 +39,7 @@ const CONSTRUCTION: [string, string, number][] = [
   ['III', 'SEED OF LIFE', 1.0],
   ['IV', 'FLOWER OF LIFE', 1.5],
   ['V', 'METATRON', 2.2],
-  ['VI', 'SEAL OF SOLOMON', 3.0],
+  ['VI', 'SEAL OF THE DAY', 3.0],
   ['VII', 'DIAL · 360°', 3.4],
   ['VIII', 'SPIRAL · φ', 4.0],
 ]
@@ -92,6 +92,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   const [sel, setSel] = useState(() => (director.to > 0 ? director.to : 1))
   const [pulse, setPulse] = useState<{ k: number; n: number } | null>(null)
   const [leaving, setLeaving] = useState(false)
+  const seal = useSeal()
   const turned = useRef(angleOf(sel))
   const lastNote = useRef({ k: -1, t: 0 })
 
@@ -318,14 +319,6 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   const lines: string[] = []
   for (let i = 0; i < centres.length; i++)
     for (let j = i + 1; j < centres.length; j++) lines.push(`M${centres[i][0]} ${centres[i][1]}L${centres[j][0]} ${centres[j][1]}`)
-  const tri = (flip: number) =>
-    [0, 1, 2]
-      .map((i) => {
-        const a = ((Math.PI * 2) / 3) * i - (Math.PI / 2) * flip
-        return `${Math.cos(a) * 4 * r0} ${Math.sin(a) * 4 * r0}`
-      })
-      .join('L')
-
   const ticks: string[] = []
   const major: string[] = []
   for (let d = 0; d < 360; d += 2) {
@@ -355,7 +348,6 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
     for (let th = 0; th <= end; th += 0.08) pts.push(at(Math.exp(b * th), (th * 180) / Math.PI - 90))
     return `M${pts.join('L')}`
   })()
-  const seal = sealWeave(4 * u, 6 * K + 2)
   const dt = (d: number, t?: number) => ({ ['--d' as string]: d, ...(t ? { ['--t' as string]: t } : {}) })
 
   return (
@@ -391,7 +383,6 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
               <circle key={i} cx={x} cy={y} r={r0} className={i < 7 ? 'is-seed' : ''} />
             ))}
             <path d={lines.join('')} className="nav-lines" />
-            <path d={`M${tri(1)}Z M${tri(-1)}Z`} className="nav-star" filter="url(#nav-glow)" />
             <circle r={2 * r0} className="nav-inner" />
           </g>
           <g className="nav-build">
@@ -406,18 +397,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
             <path className="sd nb-twelve" d={twelve} pathLength="1" style={dt(3.3, 1.2)} />
             <path className="sd nb-spiral" d={spiral} pathLength="1" style={dt(4, 1.4)} />
             <path className="sd nb-trace" d={lines.join('')} pathLength="1" style={dt(2.2, 1.1)} />
-            <path className="sd nb-trace is-star" d={`M${tri(1)}Z M${tri(-1)}Z`} pathLength="1" style={dt(3, 0.8)} />
             <path className="sd nb-hex" d={hexagon} pathLength="1" style={dt(3.1, 0.9)} />
-            <circle className="sd nb-seal" r={4 * u + 6 * K} pathLength="1" style={dt(3.0, 0.9)} />
-            <circle className="sd nb-seal" r={4 * u + 10 * K} pathLength="1" style={dt(3.08, 0.9)} />
-            <g className="nb-weave" style={dt(3.6)}>
-              {[seal.a, seal.b, seal.over].map((d, i) => (
-                <g key={i}>
-                  <path className="sb-wide" d={d} />
-                  <path className="sb-core" d={d} />
-                </g>
-              ))}
-            </g>
             {flowerOf.map((c, i) => {
               const [x, y] = c.split(' ')
               return <circle key={i} className="sd nb-flower" cx={x} cy={y} r={u} pathLength="1" style={dt(1.4 + i * 0.05, 0.75)} />
@@ -460,6 +440,10 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
               <textPath href="#nav-words">{RING_WORDS}</textPath>
             </text>
           </g>
+          {/* The seal of the day at the heart of the figure, where the gold star stood (DailySeals.tsx). */}
+          <g className="nav-sealwrap">
+            <SealMedal seal={seal} rIn={4 * u - 6 * K} rOut={4 * u + 15 * K} K={K} phone={phone} />
+          </g>
           {/* The lock: a beam, a sweep and an arc, turned to the chapter. */}
           <g className="nav-lock" style={{ transform: `rotate(${turned.current}deg)` }}>
             <path d={`M0 0L${Math.sin(-0.5) * R4} ${-Math.cos(-0.5) * R4}A${R4} ${R4} 0 0 1 0 ${-R4}Z`} className="nav-sweep" />
@@ -495,6 +479,9 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           </li>
         ))}
       </ol>
+
+      {/* The days of the seals, under the dial (phones: under the ring's stages). */}
+      <SealDays seal={seal} style={{ top: `${phone ? cy + R4 + 52 * K + 40 : cy + R4 + 62 * K - 36}px` }} />
 
       {/* The chapters: real buttons on the ring. */}
       <ol className="nav-nodes">

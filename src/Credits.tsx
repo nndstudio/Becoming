@@ -105,7 +105,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p className="credits-note">Atmospheric stock, chosen by the artist; never presented as his own places or footage.</p>
 
           <h3>Typefaces</h3>
-          <p>Archivo Black · Anton · Bodoni Moda · Space Grotesk</p>
+          <p>Archivo Black · Anton · Bodoni Moda · Space Grotesk · Frank Ruhl Libre</p>
           <p className="credits-note">SIL Open Font License 1.1</p>
 
           <p className="credits-end">Still becoming.</p>
