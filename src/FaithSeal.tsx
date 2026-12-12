@@ -29,9 +29,9 @@ const COMPASS = Array.from({ length: 12 }, (_, i) => {
 }).join('')
 
 /** The verse set to fill the band once (or repeated, round, when it is short), at a size that fits. */
-function band(text: string, lang: 'he' | 'grc') {
+export function band(text: string, lang: 'he' | 'grc', R = R_TEXT) {
   const em = lang === 'he' ? 0.56 : 0.7
-  const circ = C * (R_TEXT - 2.6)
+  const circ = C * (R - 2.6)
   let fs = 8.2
   const cap = circ / (fs * em)
   const unit = `${text} · `
@@ -41,9 +41,61 @@ function band(text: string, lang: 'he' | 'grc') {
   return { set, fs, circ }
 }
 
+export type Verse = { text: string; lang: 'he' | 'grc' }
+export const originalOf = (cite: string): Verse | undefined => ORIGINALS[cite.replace(/^—\s*/, '')]
+
+const ringAt = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}`
+
+/** The defs a seal's engraving needs, once per seal: each verse's band path and the light's wedge. */
+export function SealDefs({ id, verses }: { id: string; verses: Verse[] }) {
+  return (
+    <>
+      {verses.map((o, k) => (
+        <path key={k} id={`${id}-r${k}`} d={ringAt(R_TEXT - band(o.text, o.lang).fs * 0.32)} />
+      ))}
+      <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="-120" y="-120" width="240" height="240">
+        <path className="fs-wedge" d="M0 0L-36 -118L36 -118Z" fill="#fff" />
+      </mask>
+    </>
+  )
+}
+
+/** The engraving: rings, a dial of ticks, the band (one verse, or several in turn), a compass within. */
+export function Engraving({ id, verses, lit = true }: { id: string; verses: Verse[]; lit?: boolean }) {
+  return (
+    <>
+      <circle className="fs-line is-hair" r="98.5" />
+      <path className="fs-line is-tick" d={TICKS} />
+      <circle className="fs-line" r="95.5" />
+      <circle className="fs-line" r="89" />
+      <circle className="fs-line" r="76.5" />
+      <circle className="fs-line is-faint" r="73.5" />
+      {verses.map((o, k) => {
+        const { set, fs, circ } = band(o.text, o.lang)
+        const t = (lit: boolean) => (
+          <text className={`fs-text${lit ? ' is-lit' : ''} is-${o.lang}`} style={{ fontSize: `${fs.toFixed(2)}px` }}>
+            <textPath href={`#${id}-r${k}`} textLength={(circ * 0.99).toFixed(1)} lengthAdjust="spacing">
+              {set}
+            </textPath>
+          </text>
+        )
+        return (
+          <g key={k} className={verses.length > 1 ? `fs-band bs-v bs-v${k}` : 'fs-band'} lang={o.lang === 'he' ? 'he' : 'grc'}>
+            {t(false)}
+            {lit && <g mask={`url(#${id}-m)`}>{t(true)}</g>}
+          </g>
+        )
+      })}
+      <path className="fs-line is-faint" d={COMPASS} />
+      <circle className="fs-line is-faint" r="47" />
+      <circle className="fs-line is-faint" r="22" />
+    </>
+  )
+}
+
 export function FaithSeal({ cite, kind }: { cite: string; kind: 'card' | 'scripture' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const o = ORIGINALS[cite.replace(/^—\s*/, '')]
+  const o = originalOf(cite)
   if (!o) return null
   const { set, fs, circ } = band(o.text, o.lang)
   const r = R_TEXT - fs * 0.32

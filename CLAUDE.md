@@ -445,6 +445,17 @@ the best interactive sites of 2026. Since then:
   every scripture passage (its own verse) it returns larger and fainter, held to the words' side, clear
   of the work. It turns slowly (240 s) and a light travels round the band (14 s). Decorative
   (aria-hidden). Editorial: drawn whole, turning; reduced motion: still.
+  **The Breaking's seal** (the artist, 2026-12-12: "move on to The Breaking seals"; `BreakingSeal.tsx`):
+  one engraved seal, in aged bronze, behind his signature on every scene's card (`.brk-sigwrap`), its band
+  Psalm 34:18 in Hebrew (לנשברי־לב, "the broken of heart"). It follows the chapter: whole in I; cracked in
+  II; broken further in III–V, its five pieces drifting apart, a dark crimson in the fissures; at VI, the
+  quiet presence, the pieces close and gold runs into the cracks; whole in VII and VIII with the gold
+  seams showing (never "restored": his words, "I wish I could tell this story from the other side of
+  complete recovery"). Beneath the scripture the mended seal carries each verse in turn, as it is read
+  (Psalm 34:18 in Hebrew, 2 Corinthians 12:9 and Matthew 11:28 in Greek; 5 s each). Performance: the
+  pieces are separate SVG layers moved by the compositor (transform, rotate), drawn once, with no
+  travelling light while broken; only the seal on screen gets layers (`will-change`). It leaves with his
+  words. Reduced motion and editorial: each scene's state, still.
   **Solomon's Temple** (the artist,
   2026-12-12: "Yes on all of the above … go deep on this for my Bible
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of

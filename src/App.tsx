@@ -12,6 +12,7 @@ import { audio } from './audio/engine'
 import { NARRATED, NARRATION } from './content/narration'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
+import { BreakingSeal } from './BreakingSeal'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
 import { startEditorial } from './editorial'
@@ -1368,13 +1369,17 @@ function App() {
                 <h3 id={`${s.id}-title`} className="brk-title" data-wipe="">
                   {s.title}
                 </h3>
-                <p className="brk-signature" style={{ '--len': Math.max(...s.signature.map((l) => l.length)) } as CSSProperties}>
-                  {s.signature.map((line, j) => (
-                    <span key={j} className="brk-sig-line" data-wipe="">
-                      {line}
-                    </span>
-                  ))}
-                </p>
+                {/* The seal behind his words: whole, breaking, mended in gold (BreakingSeal.tsx). */}
+                <div className="brk-sigwrap">
+                  <BreakingSeal scene={k} kind="card" />
+                  <p className="brk-signature" style={{ '--len': Math.max(...s.signature.map((l) => l.length)) } as CSSProperties}>
+                    {s.signature.map((line, j) => (
+                      <span key={j} className="brk-sig-line" data-wipe="">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                </div>
                 {s.after && (
                   <p className="brk-after" data-wipe="">
                     {s.after}
@@ -1405,6 +1410,7 @@ function App() {
               })}
               {k === SCRIPTURE_AFTER && (
                 <div className={`brk-scripture${!gl || breakingBeat === card + s.passages.length + 1 ? ' is-current' : ''}`} data-movement={card + s.passages.length + 1}>
+                  <BreakingSeal scene={k} kind="scripture" />
                   {CHAPTER_V.scripture.verses.map((v) => (
                     <blockquote key={v.ref}>
                       <p data-split="">{v.text}</p>

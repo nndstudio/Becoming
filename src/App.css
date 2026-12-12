@@ -904,6 +904,102 @@
   opacity: 0.5;
 }
 
+/* The Breaking's seal (BreakingSeal.tsx): behind his signature, whole, then breaking scene by scene, a dark
+   crimson in its fissures; mended in gold at the quiet presence, the seams showing after. Aged bronze. */
+@property --bs {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.brk-sigwrap { position: relative; width: fit-content; isolation: isolate; }
+.brk-scripture { isolation: isolate; }
+.is-editorial .brk-scripture { position: relative; }
+.brk-seal {
+  --bs: var(--lvl);
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 calc(var(--fs-rv) - 16%), transparent var(--fs-rv));
+  mask-image: radial-gradient(closest-side, #000 calc(var(--fs-rv) - 16%), transparent var(--fs-rv));
+}
+.brk-seal.is-card {
+  width: 122%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0.62;
+}
+.brk-seal.is-scripture {
+  width: min(100% + 40px, 640px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0.55;
+}
+.bs-turn, .bs-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.is-gl.motion .bs-turn, .is-editorial.motion .bs-turn { animation: nav-turn 240s linear infinite; }
+/* Only the seal on screen gets layers of its own (phones hold little). */
+.is-gl.motion .is-current > .brk-sigwrap .bs-shard,
+.is-gl.motion .brk-scripture.is-current .bs-turn { will-change: transform; }
+/* It leaves with his words. */
+.is-gl .brk-seal { transition: opacity 0.9s ease; }
+.is-gl .brk-card:not(.is-current) .brk-seal,
+.is-gl .brk-scripture:not(.is-current) .brk-seal { opacity: 0; }
+.brk-seal .fs-line { stroke: #b88d58; }
+.brk-seal .fs-text { fill: #cba068; }
+.brk-seal .fs-text.is-lit { fill: #ffe5bf; filter: drop-shadow(0 0 2px rgba(214, 120, 60, 0.9)); }
+/* A unit of the figure is half a per cent of the layer. */
+.bs-shard {
+  transform: translate(calc(var(--dx) * var(--bs) * 0.5%), calc(var(--dy) * var(--bs) * 0.5%)) rotate(calc(var(--dr) * var(--bs) * 1deg));
+}
+.bs-crack { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.brk-seal.is-broken .bs-crack {
+  stroke: #c2261c;
+  stroke-width: 1.2px;
+  filter: drop-shadow(0 0 3px rgba(194, 38, 28, 0.95));
+}
+.brk-seal.is-mended .bs-crack {
+  stroke: #f6cf72;
+  stroke-width: 1.8px;
+  filter: drop-shadow(0 0 2.5px rgba(246, 196, 90, 0.95));
+}
+/* Arriving: the ink opens; a breaking scene breaks a little further, its new cracks drawn; the quiet
+   presence closes the pieces and runs gold into the seams. */
+.is-gl.motion .brk-card.is-current .brk-seal { animation: fs-ink 2.6s 0.3s cubic-bezier(0.4, 0, 0.2, 1) both, bs-part 3.4s 0.9s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.is-gl.motion .brk-card.is-current .brk-seal.is-mending { animation: fs-ink 2.6s 0.3s cubic-bezier(0.4, 0, 0.2, 1) both, bs-part 3.2s 1s cubic-bezier(0.5, 0, 0.15, 1) both; }
+.is-gl.motion .brk-card.is-current .brk-seal.is-broken .bs-cracks { animation: bs-crack 2.4s 0.6s ease-out both; }
+.is-gl.motion .brk-card.is-current .brk-seal.is-mending .bs-crack { stroke-dasharray: 1; animation: bs-seam 2.4s 3.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.is-gl.motion .brk-scripture.is-current .brk-seal { animation: fs-ink 3s 0.7s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes bs-part {
+  from { --bs: var(--from); }
+  to { --bs: var(--lvl); }
+}
+@keyframes bs-crack {
+  from { opacity: 0; }
+}
+.brk-seal.is-broken .bs-cracks { opacity: calc(0.4 + 0.6 * var(--lvl)); }
+@keyframes bs-seam {
+  from { stroke-dashoffset: 1; opacity: 0.4; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+/* Beneath the scripture: each verse in turn, as it is read (the first alone when still). */
+.bs-v1, .bs-v2 { opacity: 0; }
+.is-gl.motion .brk-scripture.is-current .bs-v,
+.is-editorial.motion .brk-scripture .bs-v { animation: bs-verse 15s linear infinite both; }
+.is-gl.motion .brk-scripture.is-current .bs-v1,
+.is-editorial.motion .brk-scripture .bs-v1 { animation-delay: 5s; }
+.is-gl.motion .brk-scripture.is-current .bs-v2,
+.is-editorial.motion .brk-scripture .bs-v2 { animation-delay: 10s; }
+@keyframes bs-verse {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  30% { opacity: 1; }
+  34% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
 @media (max-aspect-ratio: 85/100) {
   .ch-breaking {
     --brk-left: 7vw;
@@ -956,6 +1052,8 @@
   .brk-scripture blockquote p {
     font-size: 17px;
   }
+  .brk-seal.is-card { width: 108%; }
+  .brk-seal.is-scripture { width: calc(100% + 16px); opacity: 0.45; }
 }
 
 /* The editorial edition: every scene in order, the whole text. */
