@@ -4572,24 +4572,40 @@
   margin-right: -0.62em;
   text-transform: uppercase;
   color: #ffdca0;
-  text-shadow: 0 0 2px #000, 0 0 16px #ff8a3a99;
+  text-shadow: 0 0 2px #000;
 }
 .intro-enter-name {
   font: 400 clamp(52px, 11.5vw, 230px)/0.86 var(--f-identity);
   letter-spacing: -0.035em;
   color: #fff8ec;
   white-space: nowrap;
-  text-shadow: 0 0 40px #ff8a3a66, 0 0 120px #ff5a1f33, 0 10px 60px #000c;
 }
-.intro-enter-name span {
+.intro-enter-word {
+  position: relative;
   display: inline-block;
-}
-.intro-enter-name .intro-enter-word {
   white-space: nowrap;
 }
-.intro-enter-name .intro-enter-word + .intro-enter-word {
+.intro-enter-word + .intro-enter-word {
   margin-left: 0.26em;
 }
+/* NNdesign's glitch: cyan and pink ghosts of the words, torn in slices. */
+.intro-enter-word::before,
+.intro-enter-word::after,
+.intro-enter-lead::before,
+.intro-enter-lead::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-text-stroke: 0;
+}
+.intro-enter-word::before,
+.intro-enter-lead::before { color: #00e5ff; }
+.intro-enter-word::after,
+.intro-enter-lead::after { color: #ff2e97; }
+.intro-enter-lead { position: relative; }
 .intro-word-role {
   top: 50%;
   translate: 0 -50%;
@@ -4625,26 +4641,64 @@
   70% { transform: scale(0.985); }
   100% { transform: scale(1); }
 }
+/* The words come in as outlines, written left to right; they flicker, then glitch into full colour
+   (the artist, 2026-12-12: "words come in as outlines and then glitch to full color"). */
 .motion .intro-enter-lead {
-  animation: lead-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both, lead-glow 2.2s ease-in-out 1.4s infinite;
+  animation: enter-glitch-in 0.5s steps(1) 0.15s both;
 }
-@keyframes lead-in {
-  from { opacity: 0; letter-spacing: 1.2em; filter: blur(8px); }
+.motion .intro-enter-lead::before { animation: ghost-a 0.5s steps(1) 0.15s both, ghost-a 0.4s steps(1) 2.1s, ghost-a 0.3s steps(1) 3.9s; }
+.motion .intro-enter-lead::after { animation: ghost-b 0.5s steps(1) 0.15s both, ghost-b 0.4s steps(1) 2.1s, ghost-b 0.3s steps(1) 3.9s; }
+@keyframes enter-glitch-in {
+  0% { opacity: 0; }
+  20% { opacity: 1; translate: 6px 0; }
+  40% { opacity: 0.3; translate: -4px 0; }
+  60% { opacity: 1; translate: 2px 0; }
+  80%, 100% { opacity: 1; translate: 0 0; }
 }
-@keyframes lead-glow {
-  50% { opacity: 0.7; }
+.motion .intro-enter-word {
+  -webkit-text-stroke: 1.5px #fff8ec;
+  animation: outline-write 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.35s both, outline-to-fill 2.4s steps(1) 0.35s both, word-shake 0.5s steps(1) 1.95s;
 }
-/* Each letter lands out of the light, a heavy beat apart; then the name holds and swells. */
-.motion .intro-enter-name {
-  animation: name-hold 4s ease-in 0.65s both;
+.motion .intro-enter-word + .intro-enter-word {
+  animation-delay: 0.6s, 0.35s, 1.95s;
 }
-.motion .intro-enter-name span {
-  animation: letter-slam 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) both;
-  animation-delay: calc(0.65s + var(--i) * 0.07s);
+.motion .intro-enter-word::before { animation: ghost-a 0.25s steps(1) 1.25s, ghost-a 0.55s steps(1) 1.95s, ghost-a 0.35s steps(1) 3.6s; }
+.motion .intro-enter-word::after { animation: ghost-b 0.25s steps(1) 1.25s, ghost-b 0.55s steps(1) 1.95s, ghost-b 0.35s steps(1) 3.6s; }
+@keyframes outline-write {
+  from { clip-path: inset(-10% 100% -10% 0); }
+  to { clip-path: inset(-10% -2% -10% 0); }
 }
-@keyframes name-hold {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
+/* Hollow, a flicker of colour, hollow again, then full colour for good. */
+@keyframes outline-to-fill {
+  0% { color: transparent; }
+  37% { color: #fff8ec; }
+  39% { color: transparent; }
+  67% { color: #fff8ec; }
+  69% { color: transparent; }
+  71% { color: #fff8ec; }
+  73% { color: transparent; }
+  75%, 100% { color: #fff8ec; -webkit-text-stroke-color: transparent; }
+}
+@keyframes word-shake {
+  0% { translate: -0.04em 0; skew: -6deg 0; }
+  20% { translate: 0.05em 0; skew: 4deg 0; }
+  40% { translate: -0.02em 0; skew: 0deg 0; }
+  60% { translate: 0.03em 0; }
+  80%, 100% { translate: 0 0; skew: 0deg 0; }
+}
+@keyframes ghost-a {
+  0% { opacity: 0.9; translate: -0.06em 0; clip-path: inset(10% 0 62% 0); }
+  25% { translate: 0.04em 0; clip-path: inset(58% 0 18% 0); }
+  50% { translate: -0.03em 0; clip-path: inset(30% 0 45% 0); }
+  75% { translate: 0.05em 0; clip-path: inset(75% 0 4% 0); }
+  100% { opacity: 0; }
+}
+@keyframes ghost-b {
+  0% { opacity: 0.9; translate: 0.06em 0; clip-path: inset(48% 0 30% 0); }
+  25% { translate: -0.05em 0; clip-path: inset(6% 0 70% 0); }
+  50% { translate: 0.03em 0; clip-path: inset(66% 0 10% 0); }
+  75% { translate: -0.04em 0; clip-path: inset(22% 0 52% 0); }
+  100% { opacity: 0; }
 }
 .motion .intro-word-line {
   animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -4686,7 +4740,7 @@
     justify-items: center;
     line-height: 0.92;
   }
-  .intro-enter-name .intro-enter-word + .intro-enter-word {
+  .intro-enter-word + .intro-enter-word {
     margin-left: 0;
     font-size: 1.5em;
   }

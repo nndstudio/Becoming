@@ -98,8 +98,12 @@ Principles:
    of ticks, the Fruit of Life and Metatron's cube, a hexagram, the Seed of
    Life; `Sacred` in Intro.tsx, SVG hairlines in warm gold) draws itself
    line by line under a riser round YOU ARE ENTERING (Space Grotesk bold,
-   the label voice) and BECOMING NN (Archivo Black, the identity voice,
-   letter by letter; BECOMING over NN on phones). It flares into the
+   the label voice) and BECOMING NN (Archivo Black, the identity voice;
+   BECOMING over NN on phones). The words come in as outlines, written
+   left to right, flicker, then glitch into full colour with NNdesign's
+   cyan and pink ghosts (the artist, 2026-12-12: the first animation "looks
+   corny … add a glitch affect … words come in as outlines and then glitch
+   to full color"); no glow. It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
    riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
    geometry staying over them faintly and turning a notch on every cut;
@@ -645,8 +649,8 @@ the best interactive sites of 2026. Since then:
   in the middle once the reader settles (`ed-where` `text`). Off unless
   chosen ("Narrator" in the Menu, localStorage `becoming.narrator`), shown
   only once lines exist (its "Read by a generated voice" note was removed at
-  the artist's word, 2026-12-12); the credits name the narration as a
-  generated voice. No AI service is named. Pause, the DJ and sound off silence it.
+  the artist's word, 2026-12-12); the credits line naming a generated voice was removed
+  too (the artist, 2026-12-12). No AI service is named. Pause, the DJ and sound off silence it.
 
 - **Searchable** (the artist, 2026-12-11: "make sure the site is searchable
   on google … give images names, aria labels"): every work's file is named

@@ -68,7 +68,7 @@ export const WORDS: Word[] = [
   { from: 16.7, to: 99, text: 'BECOMING', kind: 'title' },
 ]
 const TAGLINE = 18.6
-const RISERS = [{ at: 2.7, seconds: 2.7 }, { at: 10.6, seconds: 2.25 }]
+const RISERS = [{ at: 3.1, seconds: 2.4 }, { at: 10.6, seconds: 2.25 }]
 const FLASH = 0.35
 
 const indexAt = <T,>(list: T[], key: (x: T) => number, t: number) => {
@@ -153,7 +153,8 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
       if (crossed(FLASH)) audio.impact(1.1)
       for (const x of SHOTS) if (x.at > FLASH && crossed(x.at)) audio.tick(x.art ? 0.7 : 0.3)
       for (const x of WORDS) if (crossed(x.from)) audio.impact(x.kind === 'title' ? 1.3 : x.kind === 'line' ? 0.4 : 0.9)
-      if (crossed(1.55)) audio.impact(1.15) // BECOMING NN lands
+      if (crossed(1.25)) audio.tick(0.6) // BECOMING NN written in outline
+      if (crossed(2.85)) audio.impact(1.2) // glitches into colour
       for (const r of RISERS) if (crossed(r.at)) audio.riser(r.seconds)
       if (crossed(16.35)) audio.impact(1.2)
     }
@@ -234,20 +235,15 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
             <p key={word} className={`intro-word intro-word-${w.kind}`}>
               {w.kind === 'enter' ? (
                 <>
-                  <span className="intro-enter-lead">You are entering</span>
+                  <span className="intro-enter-lead" data-text="You are entering">
+                    You are entering
+                  </span>
                   <span className="intro-enter-name">
-                    {w.text.split(' ').map((word, k, all) => {
-                      const from = all.slice(0, k).join('').length
-                      return (
-                        <span key={k} className="intro-enter-word">
-                          {[...word].map((c, i) => (
-                            <span key={i} style={{ ['--i' as string]: from + i }}>
-                              {c}
-                            </span>
-                          ))}
-                        </span>
-                      )
-                    })}
+                    {w.text.split(' ').map((word, k) => (
+                      <span key={k} className="intro-enter-word" data-text={word}>
+                        {word}
+                      </span>
+                    ))}
                   </span>
                 </>
               ) : w.kind === 'title' ? (
