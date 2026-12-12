@@ -351,3 +351,10 @@ export const STUDIO_URL = 'https://nnart.co'
 /** Where a shared keepsake points: the public experience (replace with its own domain when it has one). */
 /** The site's own address: becomingnn.com when built for it (VITE_SITE_URL, the DreamHost deploy), else the artifact. */
 export const SHARE_URL: string = import.meta.env.VITE_SITE_URL || 'https://claude.ai/artifact/HCA1SJYwAQAR3od2y9MTvF'
+
+/**
+ * The welcome (the artist, 2026-12-12: "Welcome to becoming NN - please enjoy
+ * your visit and be blessed"; text only, never read by the narrator): over the
+ * exhibition's gate and on the editorial edition's first screen.
+ */
+export const WELCOME = ['Welcome to BECOMING NN.', 'Please enjoy your visit and be blessed.'] as const

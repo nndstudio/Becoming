@@ -590,6 +590,11 @@ the best interactive sites of 2026. Since then:
   re-renders the guide, not the page. Reduced motion:
   the same layout, nothing hidden or moving. The exhibition is untouched.
 
+- **The welcome** (the artist, 2026-12-12: "Welcome to becoming NN - please
+  enjoy your visit and be blessed"; text only, never voiced): `WELCOME` in
+  content/story.ts, over the string at the exhibition's gate (Intro.tsx,
+  rising in) and under BECOMING on the editorial edition's first screen.
+
 - **The narrator** (the artist, 2026-12-12: a stock voice, "Open Ai for now";
   never an imitation of his voice): `content/narration.ts`. The long
   stories' passages (`NARRATED`: Chapter II's worlds, Beyond the Interface,

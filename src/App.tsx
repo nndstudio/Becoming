@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, type ArtworkId, type Chapter } from './content/story'
+import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, WELCOME, type ArtworkId, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, onAutoAdvance, prev, setBeat, setPaused, subscribe } from './director/director'
@@ -1139,6 +1139,9 @@ function App() {
             <p className="film-card">Niels Nielsen</p>
             <p className="film-card">An interactive autobiography</p>
             <p className="film-card">BECOMING</p>
+            <p className="film-welcome">
+              <span>{WELCOME[0]}</span> <span>{WELCOME[1]}</span>
+            </p>
             <ul className="film-arizona">
               {ARIZONA_IDS.map((id) => (
                 <li key={id}>

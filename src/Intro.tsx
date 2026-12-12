@@ -21,7 +21,7 @@
  * the cuts and words but drops zooms, weave and grain.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ARTWORKS, ART_BASE, type ArtworkId } from './content/story'
+import { ARTWORKS, ART_BASE, WELCOME, type ArtworkId } from './content/story'
 import { OPENING_PHOTOS } from './content/manifest'
 import { motionOf } from './content/motion'
 import { film } from './film/film'
@@ -159,7 +159,12 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
     <div className={`opening${active ? '' : ' is-leaving'}${entered ? ' is-entered' : ''}${held ? ' is-held' : ''}${isPhoto ? ' is-photo' : ''}`} aria-hidden={!entered}>
       {!entered && (
         <div className="intro-gate">
-          <p className="intro-gate-eyeline">Niels Nielsen · Becoming</p>
+          <div className="intro-gate-head">
+            <p className="intro-gate-eyeline">Niels Nielsen · Becoming</p>
+            <p className="intro-welcome">
+              <span>{WELCOME[0]}</span> <span>{WELCOME[1]}</span>
+            </p>
+          </div>
           <button className="intro-string" onClick={enter} aria-label="Begin, with sound">
             <span className="intro-string-line" />
           </button>
