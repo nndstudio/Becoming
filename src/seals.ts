@@ -8,7 +8,8 @@
    seal has been revealed today's seal goes round them again. QA: ?seal=<day> (1, 2, …). */
 import { sealWeave } from './solomon'
 
-/** The first day, at local midnight (yyyy, m - 1, d). */
+/** The first day, at local midnight (yyyy, m - 1, d). The artist, 2026-12-12: "set day 1 to upload day":
+    set to the day the zip that first carries the seals is uploaded to becomingnn.com, then never moved. */
 export const SEAL_EPOCH = new Date(2026, 11, 12)
 
 /** One stroke of a figure: its path (in units, the figure within r 42) and how it is drawn. */

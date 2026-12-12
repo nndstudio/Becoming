@@ -425,7 +425,10 @@ the best interactive sites of 2026. Since then:
   Bible; never composed), set in Frank Ruhl Libre (OFL, Hebrew subset), a light travelling round it,
   the band drifting; its English name and reference curve beneath; the faint geometry behind it and the
   chapter's number over it; drawn at the construction's sixth stage (now VI SEAL OF THE DAY). One seal
-  a day from `SEAL_EPOCH` (the visitor's calendar; `?seal=<day>` for QA), then round again; the days
+  a day from `SEAL_EPOCH` (the visitor's calendar; `?seal=<day>` for QA), then round again;
+  day 1 is the day the first zip carrying the seals is uploaded (the artist: "set day 1 to upload
+  day"; set it when that zip is built, never after); the verses stay whole, the divine name included
+  (his word); the days
   under the dial (`SealDays`): earlier seals small and finished, today's lit, the rest an empty ring;
   hover, focus or tap shows one at the centre (its KJV verse in the button's name). The row steps aside
   where the readout would meet it (short phones, a two-line chapter name). The opening keeps the
