@@ -4571,7 +4571,7 @@
   letter-spacing: 0.62em;
   margin-right: -0.62em;
   text-transform: uppercase;
-  color: #ffdca0;
+  color: #ecebe6;
   text-shadow: 0 0 2px #000;
 }
 .intro-enter-name {
@@ -4582,29 +4582,26 @@
 }
 .intro-enter-word {
   position: relative;
-  display: inline-block;
+  display: inline-grid;
   white-space: nowrap;
 }
 .intro-enter-word + .intro-enter-word {
   margin-left: 0.26em;
 }
-/* NNdesign's glitch: cyan and pink ghosts of the words, torn in slices. */
-.intro-enter-word::before,
-.intro-enter-word::after,
-.intro-enter-lead::before,
-.intro-enter-lead::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  -webkit-text-stroke: 0;
+/* Four layers of the same word, stacked in one cell. Without motion only the white stands. */
+.intro-enter-word > span {
+  grid-area: 1 / 1;
 }
-.intro-enter-word::before,
-.intro-enter-lead::before { color: #00e5ff; }
-.intro-enter-word::after,
-.intro-enter-lead::after { color: #ff2e97; }
+.ie-outline,
+.ie-slice {
+  visibility: hidden;
+}
+.ie-fill {
+  color: #fbfaf7;
+}
+.ie-head {
+  display: none;
+}
 .intro-enter-lead { position: relative; }
 .intro-word-role {
   top: 50%;
@@ -4641,63 +4638,90 @@
   70% { transform: scale(0.985); }
   100% { transform: scale(1); }
 }
-/* The words come in as outlines, written left to right; they flicker, then glitch into full colour
-   (the artist, 2026-12-12: "words come in as outlines and then glitch to full color"). */
+/* BECOMING NN (the artist, 2026-12-12: "words come in as outlines and then glitch to full color";
+   then "no colors only whites … flow better … timing and sharpness and glow … refined"):
+   1. a hairline outline, the weight of the geometry's lines, written left to right behind a point of light;
+   2. it holds, still;
+   3. the signal locks: solid white slices land at offsets that halve each time, on hard cuts, no blur;
+   4. the white arrives whole with one bloom that settles into a lasting soft light, NN a beat after BECOMING;
+   5. one small echo of a slice before the cut.
+   Times are from the word's arrival (0.9 s on the film clock); the lock sounds at 2.95 s (Intro.tsx). */
 .motion .intro-enter-lead {
-  animation: enter-glitch-in 0.5s steps(1) 0.15s both;
+  clip-path: inset(-20% 100% -20% 0);
+  animation: ie-write 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
 }
-.motion .intro-enter-lead::before { animation: ghost-a 0.5s steps(1) 0.15s both, ghost-a 0.4s steps(1) 2.1s, ghost-a 0.3s steps(1) 3.9s; }
-.motion .intro-enter-lead::after { animation: ghost-b 0.5s steps(1) 0.15s both, ghost-b 0.4s steps(1) 2.1s, ghost-b 0.3s steps(1) 3.9s; }
-@keyframes enter-glitch-in {
-  0% { opacity: 0; }
-  20% { opacity: 1; translate: 6px 0; }
-  40% { opacity: 0.3; translate: -4px 0; }
-  60% { opacity: 1; translate: 2px 0; }
-  80%, 100% { opacity: 1; translate: 0 0; }
+.motion .ie-outline {
+  visibility: visible;
+  color: transparent;
+  -webkit-text-stroke: 1px #fbfaf7;
+  clip-path: inset(-10% 100% -10% 0);
+  animation:
+    ie-write 0.85s cubic-bezier(0.65, 0, 0.35, 1) calc(0.35s + var(--w) * 0.22s) forwards,
+    ie-fade 0.5s ease-out calc(2.05s + var(--w) * 0.12s) forwards;
 }
-.motion .intro-enter-word {
-  -webkit-text-stroke: 1.5px #fff8ec;
-  animation: outline-write 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.35s both, outline-to-fill 2.4s steps(1) 0.35s both, word-shake 0.5s steps(1) 1.95s;
+.motion .ie-head {
+  display: block;
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  left: 0;
+  width: 1px;
+  background: #fff;
+  box-shadow: 0 0 6px 1px #ffffffb3, 0 0 18px 2px #ffffff40;
+  opacity: 0;
+  animation: ie-head 0.85s cubic-bezier(0.65, 0, 0.35, 1) calc(0.35s + var(--w, 0) * 0.22s);
 }
-.motion .intro-enter-word + .intro-enter-word {
-  animation-delay: 0.6s, 0.35s, 1.95s;
+.motion .ie-slice {
+  visibility: visible;
+  color: #fbfaf7;
+  opacity: 0;
 }
-.motion .intro-enter-word::before { animation: ghost-a 0.25s steps(1) 1.25s, ghost-a 0.55s steps(1) 1.95s, ghost-a 0.35s steps(1) 3.6s; }
-.motion .intro-enter-word::after { animation: ghost-b 0.25s steps(1) 1.25s, ghost-b 0.55s steps(1) 1.95s, ghost-b 0.35s steps(1) 3.6s; }
-@keyframes outline-write {
-  from { clip-path: inset(-10% 100% -10% 0); }
-  to { clip-path: inset(-10% -2% -10% 0); }
+.motion .ie-a {
+  animation:
+    ie-slice-a 0.32s steps(1) calc(1.75s + var(--w) * 0.12s),
+    ie-echo 0.14s steps(1) calc(3.55s + var(--w) * 0.05s);
 }
-/* Hollow, a flicker of colour, hollow again, then full colour for good. */
-@keyframes outline-to-fill {
-  0% { color: transparent; }
-  37% { color: #fff8ec; }
-  39% { color: transparent; }
-  67% { color: #fff8ec; }
-  69% { color: transparent; }
-  71% { color: #fff8ec; }
-  73% { color: transparent; }
-  75%, 100% { color: #fff8ec; -webkit-text-stroke-color: transparent; }
+.motion .ie-b {
+  animation: ie-slice-b 0.27s steps(1) calc(1.8s + var(--w) * 0.12s);
 }
-@keyframes word-shake {
-  0% { translate: -0.04em 0; skew: -6deg 0; }
-  20% { translate: 0.05em 0; skew: 4deg 0; }
-  40% { translate: -0.02em 0; skew: 0deg 0; }
-  60% { translate: 0.03em 0; }
-  80%, 100% { translate: 0 0; skew: 0deg 0; }
+.motion .ie-fill {
+  opacity: 0;
+  animation: ie-lock 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(2.05s + var(--w) * 0.12s) forwards;
 }
-@keyframes ghost-a {
-  0% { opacity: 0.9; translate: -0.06em 0; clip-path: inset(10% 0 62% 0); }
-  25% { translate: 0.04em 0; clip-path: inset(58% 0 18% 0); }
-  50% { translate: -0.03em 0; clip-path: inset(30% 0 45% 0); }
-  75% { translate: 0.05em 0; clip-path: inset(75% 0 4% 0); }
-  100% { opacity: 0; }
+@keyframes ie-write {
+  to { clip-path: inset(-10% -4% -10% 0); }
 }
-@keyframes ghost-b {
-  0% { opacity: 0.9; translate: 0.06em 0; clip-path: inset(48% 0 30% 0); }
-  25% { translate: -0.05em 0; clip-path: inset(6% 0 70% 0); }
-  50% { translate: 0.03em 0; clip-path: inset(66% 0 10% 0); }
-  75% { translate: -0.04em 0; clip-path: inset(22% 0 52% 0); }
+@keyframes ie-head {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes ie-fade {
+  to { opacity: 0; }
+}
+/* Two sets of thin bands across the letters; each lands closer to true, on hard cuts. */
+@keyframes ie-slice-a {
+  0% { opacity: 1; translate: 0.09em 0; clip-path: polygon(0 8%, 100% 8%, 100% 19%, 0 19%, 0 41%, 100% 41%, 100% 47%, 0 47%, 0 70%, 100% 70%, 100% 83%, 0 83%); }
+  25% { translate: -0.045em 0; clip-path: polygon(0 12%, 100% 12%, 100% 30%, 0 30%, 0 52%, 100% 52%, 100% 56%, 0 56%, 0 74%, 100% 74%, 100% 90%, 0 90%); }
+  56% { translate: 0.02em 0; clip-path: polygon(0 4%, 100% 4%, 100% 36%, 0 36%, 0 44%, 100% 44%, 100% 64%, 0 64%, 0 78%, 100% 78%, 100% 96%, 0 96%); }
+  100% { opacity: 1; translate: 0 0; }
+}
+@keyframes ie-slice-b {
+  0% { opacity: 1; translate: -0.12em 0; clip-path: polygon(0 22%, 100% 22%, 100% 33%, 0 33%, 0 55%, 100% 55%, 100% 64%, 0 64%, 0 88%, 100% 88%, 100% 95%, 0 95%); }
+  30% { translate: 0.05em 0; clip-path: polygon(0 30%, 100% 30%, 100% 46%, 0 46%, 0 60%, 100% 60%, 100% 72%, 0 72%, 0 92%, 100% 92%, 100% 100%, 0 100%); }
+  65% { translate: -0.018em 0; clip-path: polygon(0 0, 100% 0, 100% 12%, 0 12%, 0 36%, 100% 36%, 100% 70%, 0 70%, 0 84%, 100% 84%, 100% 100%, 0 100%); }
+  100% { opacity: 1; translate: 0 0; }
+}
+/* Locked: whole and white, one bloom that settles to a soft lasting light. */
+@keyframes ie-lock {
+  0% { opacity: 1; text-shadow: 0 0 1px #fff, 0 0 0.08em #ffffffd9, 0 0 0.45em #ffffff73, 0 0 1.2em #ffffff26; }
+  100% { opacity: 1; text-shadow: 0 0 1px #ffffff80, 0 0 0.04em #ffffff40, 0 0 0.4em #ffffff1f, 0 0 1em #ffffff0d; }
+}
+/* The echo: one band, a hair out of true, for two frames, then gone. */
+@keyframes ie-echo {
+  0% { opacity: 1; translate: 0.035em 0; clip-path: polygon(0 58%, 100% 58%, 100% 66%, 0 66%); }
+  50% { translate: -0.015em 0; clip-path: polygon(0 61%, 100% 61%, 100% 64%, 0 64%); }
   100% { opacity: 0; }
 }
 .motion .intro-word-line {

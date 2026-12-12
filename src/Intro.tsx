@@ -153,8 +153,10 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
       if (crossed(FLASH)) audio.impact(1.1)
       for (const x of SHOTS) if (x.at > FLASH && crossed(x.at)) audio.tick(x.art ? 0.7 : 0.3)
       for (const x of WORDS) if (crossed(x.from)) audio.impact(x.kind === 'title' ? 1.3 : x.kind === 'line' ? 0.4 : 0.9)
-      if (crossed(1.25)) audio.tick(0.6) // BECOMING NN written in outline
-      if (crossed(2.85)) audio.impact(1.2) // glitches into colour
+      // BECOMING NN: written in outline, then two slices of signal and the lock (CSS times, from 0.9 s).
+      if (crossed(2.65)) audio.tick(0.45)
+      if (crossed(2.75)) audio.tick(0.6)
+      if (crossed(2.95)) audio.impact(1.2)
       for (const r of RISERS) if (crossed(r.at)) audio.riser(r.seconds)
       if (crossed(16.35)) audio.impact(1.2)
     }
@@ -235,13 +237,24 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
             <p key={word} className={`intro-word intro-word-${w.kind}`}>
               {w.kind === 'enter' ? (
                 <>
-                  <span className="intro-enter-lead" data-text="You are entering">
+                  <span className="intro-enter-lead">
                     You are entering
                   </span>
                   <span className="intro-enter-name">
                     {w.text.split(' ').map((word, k) => (
-                      <span key={k} className="intro-enter-word" data-text={word}>
-                        {word}
+                      // The word as a hairline outline, two slices of signal, and the solid white it locks into.
+                      <span key={k} className="intro-enter-word" style={{ ['--w' as string]: k }}>
+                        <span className="ie-outline">{word}</span>
+                        <span className="ie-slice ie-a" aria-hidden="true">
+                          {word}
+                        </span>
+                        <span className="ie-slice ie-b" aria-hidden="true">
+                          {word}
+                        </span>
+                        <span className="ie-fill" aria-hidden="true">
+                          {word}
+                        </span>
+                        <i className="ie-head" />
                       </span>
                     ))}
                   </span>

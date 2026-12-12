@@ -99,11 +99,14 @@ Principles:
    Life; `Sacred` in Intro.tsx, SVG hairlines in warm gold) draws itself
    line by line under a riser round YOU ARE ENTERING (Space Grotesk bold,
    the label voice) and BECOMING NN (Archivo Black, the identity voice;
-   BECOMING over NN on phones). The words come in as outlines, written
-   left to right, flicker, then glitch into full colour with NNdesign's
-   cyan and pink ghosts (the artist, 2026-12-12: the first animation "looks
-   corny … add a glitch affect … words come in as outlines and then glitch
-   to full color"); no glow. It flares into the
+   BECOMING over NN on phones). The words come in as outlines and glitch
+   into solid white (the artist, 2026-12-12: "words come in as outlines and
+   then glitch to full color"; then "no colors only whites … flow better …
+   timing and sharpness and glow … refined … unique"): a 1 px hairline
+   written left to right behind a point of light, held, then white slices
+   locking in at offsets that halve on hard cuts (no blur), whole with one
+   bloom settling to a soft light (NN 0.12 s after BECOMING, the lock heard
+   at 2.95 s), one small echo before the cut. White only. It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
    riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
    geometry staying over them faintly and turning a notch on every cut;
