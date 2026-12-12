@@ -136,7 +136,22 @@ Principles:
    behind the letters; each stands on its own figure alone (B with the
    vesica's rhombus, E's points joined in their lattice, C's whirling
    squares, I in the double square of 1:2); the letters' 2 px outline
-   leads (1.4 px on phones), the figures finer and dimmer beneath. **Outlines only**
+   leads (1.4 px on phones), the figures finer and dimmer beneath. **The
+   construction, way more detailed** (the artist, 2026-12-12: "add more detail
+   to sacred geometry intro behind becoming NN … sequence be way way more
+   detailed"): `Sacred` builds itself as by compass, stage by stage from one
+   point, in the 5.6 s before the flare (each line's `--d` its moment from
+   entering, `--t` how long it draws): the point ignites; a compass arm
+   sweeps the first circle; the vesica (its axis and chord) and the Seed of
+   Life; the Flower of Life (19 circles) in its double ring; the Fruit of
+   Life and Metatron's 78 lines; the hexagram and its hexagon; a
+   twelve-pointed star, rings, a ring of 360 degree ticks drawn by a sweep
+   with numerals every 30°; the outer dial; the golden spiral. Each stage is
+   named as it draws in the navigation's voice (numeral, name, measure: I
+   PUNCTUM … VIII GOLDEN SPIRAL), two columns outside the dial on wide
+   screens, two rows above the words on tall ones. The detail (`.is-detail`)
+   shows only while entering; at the gate, behind the cuts and round the
+   title the geometry is as approved. **Outlines only**
    (the artist: "only use outlines now instead of gradient gold so sacred
    geometry shows clear"): the locked letters are a gold contour (1.5 px,
    1 px on phones) with the Flower of Life inside it and the constructions

@@ -22,7 +22,7 @@
  * the film, turning a notch on every cut. Reduced motion keeps the cuts and
  * words, the geometry drawn whole and still, and drops zooms.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ARTWORKS, ART_BASE, WELCOME, type ArtworkId } from './content/story'
 import { motionOf } from './content/motion'
 import { film } from './film/film'
@@ -180,34 +180,113 @@ function Module({ n }: { n: number }) {
   )
 }
 
-/** The opening's sacred geometry: hairlines of light, drawn line by line (--d is each line's moment). */
+/* The construction behind BECOMING NN, in order (--d: its moment, seconds after entering; --t: how long it draws). */
+const pt = (r: number, deg: number) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)]
+const FLOWER = [...[0, 1, 2, 3, 4, 5].map((k) => pt(13 * Math.sqrt(3), 30 + k * 60)), ...[0, 1, 2, 3, 4, 5].map((k) => pt(26, k * 60))]
+const STAR12 = Array.from({ length: 13 }, (_, i) => pt(58, ((i * 5) % 12) * 30 - 90).map(f2).join(',')).join(' ')
+const HEXAGON = [0, 1, 2, 3, 4, 5].map((k) => pt(2 * R, k * 60 - 90).map(f2).join(',')).join(' ')
+const SPIRAL = (() => {
+  const b = Math.log(PHI) / (Math.PI / 2)
+  const end = Math.log(94) / b
+  const out: string[] = []
+  for (let th = 0; th <= end; th += 0.08) {
+    const r = Math.exp(b * th)
+    out.push(`${f2(r * Math.cos(th - Math.PI / 2))},${f2(r * Math.sin(th - Math.PI / 2))}`)
+  }
+  return 'M' + out.join(' L')
+})()
+/* The stages named as they draw, a readout in the navigation's voice: numeral, name, measure.
+   Two columns outside the dial on wide screens (d), two rows above the words on tall ones (p). */
+const STEPS = [
+  { at: 0.05, d: [-114, -50], p: [-50, -84], n: 'I', name: 'PUNCTUM', m: 'THE POINT' },
+  { at: 0.6, d: [-114, -33], p: [-16.7, -84], n: 'II', name: 'VESICA PISCIS', m: '1 : √3' },
+  { at: 0.95, d: [-114, 21], p: [16.7, -84], n: 'III', name: 'SEED OF LIFE', m: '7 CIRCLES' },
+  { at: 1.45, d: [-114, 38], p: [50, -84], n: 'IV', name: 'FLOWER OF LIFE', m: '19 CIRCLES' },
+  { at: 2.3, d: [114, -50], p: [-50, -68], n: 'V', name: 'METATRON’S CUBE', m: '13 · 78 LINES' },
+  { at: 2.95, d: [114, -33], p: [-16.7, -68], n: 'VI', name: 'HEXAGRAM', m: '2 × 3' },
+  { at: 3.25, d: [114, 21], p: [16.7, -68], n: 'VII', name: 'THE DIAL', m: '360°' },
+  { at: 3.9, d: [114, 38], p: [50, -68], n: 'VIII', name: 'GOLDEN SPIRAL', m: 'φ = 1.618' },
+]
+const dt = (d: number, t?: number) => ({ ['--d' as string]: d, ...(t ? { ['--t' as string]: t } : {}) })
+
+/** The opening's sacred geometry: hairlines of light, constructed as by compass, stage by stage, from one point. */
 function Sacred({ stage, kick }: { stage: string; kick: number }) {
+  const sweep = `sd-sweep-${useId().replace(/:/g, '')}`
   return (
     <svg className={`intro-sacred is-${stage}`} viewBox="-100 -100 200 200" aria-hidden="true" style={{ ['--k' as string]: kick }}>
+      <defs>
+        <mask id={sweep} maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+          <circle className="sd" r="72" stroke="#fff" strokeWidth="10" fill="none" pathLength="1" transform="rotate(-90)" style={dt(3.2, 1)} />
+        </mask>
+      </defs>
       <g className="is-dial">
-        <circle r="97" pathLength="1" style={{ ['--d' as string]: 0 }} />
+        <circle className="sd" r="97" pathLength="1" style={dt(3.6, 1.4)} />
         <circle className="is-dash" r="91" />
         {Array.from({ length: 72 }, (_, i) => {
           const a = (i * Math.PI) / 36
           const r2 = i % 6 === 0 ? 84 : 88.5
-          return <line key={i} className="is-tick" x1={f2(97 * Math.cos(a))} y1={f2(97 * Math.sin(a))} x2={f2(r2 * Math.cos(a))} y2={f2(r2 * Math.sin(a))} style={{ ['--d' as string]: (i % 36) / 36 }} />
+          return <line key={i} className="is-tick" x1={f2(97 * Math.cos(a))} y1={f2(97 * Math.sin(a))} x2={f2(r2 * Math.cos(a))} y2={f2(r2 * Math.sin(a))} style={dt(3.75 + (i / 72) * 0.7)} />
         })}
+      </g>
+      <g className="is-detail is-degrees">
+        <circle className="sd" r="60" pathLength="1" style={dt(3.0, 1.1)} />
+        <circle className="sd" r="63" pathLength="1" style={dt(3.1, 1.1)} />
+        <circle className="is-dash is-fade" r="67" style={dt(3.2)} />
+        <g mask={`url(#${sweep})`}>
+          <circle className="is-deg" r="71.5" />
+          <circle className="is-deg is-ten" r="72.2" />
+        </g>
+        {Array.from({ length: 12 }, (_, i) => {
+          const [x, y] = pt(79, i * 30 - 90)
+          return <text key={i} className="sl is-num" x={f2(x)} y={f2(y)} style={dt(3.45 + i * 0.05)}>{String(i * 30).padStart(3, '0')}</text>
+        })}
+      </g>
+      <g className="is-detail is-twelve">
+        <polygon className="sd" points={STAR12} pathLength="1" style={dt(3.2, 1.3)} />
       </g>
       <g className="is-cube">
         {FRUIT.map(([x, y], i) => (
-          <circle key={i} cx={f2(x)} cy={f2(y)} r={R / 2} pathLength="1" style={{ ['--d' as string]: 0.2 + i * 0.05 }} />
+          <circle key={i} className="sd" cx={f2(x)} cy={f2(y)} r={R / 2} pathLength="1" style={dt(1.9 + i * 0.04, 0.9)} />
         ))}
         {CUBE.map(([a, b], i) => (
-          <line key={i} x1={f2(a[0])} y1={f2(a[1])} x2={f2(b[0])} y2={f2(b[1])} pathLength="1" style={{ ['--d' as string]: 0.5 + (i % 13) * 0.07 }} />
+          <line key={i} className="sd" x1={f2(a[0])} y1={f2(a[1])} x2={f2(b[0])} y2={f2(b[1])} pathLength="1" style={dt(2.25 + (i % 13) * 0.05, 0.9)} />
         ))}
       </g>
       <g className="is-star">
-        <polygon points={tri(2 * R, -Math.PI / 2)} pathLength="1" style={{ ['--d' as string]: 1.3 }} />
-        <polygon points={tri(2 * R, Math.PI / 2)} pathLength="1" style={{ ['--d' as string]: 1.45 }} />
+        <polygon className="sd" points={tri(2 * R, -Math.PI / 2)} pathLength="1" style={dt(2.85, 0.8)} />
+        <polygon className="sd" points={tri(2 * R, Math.PI / 2)} pathLength="1" style={dt(2.95, 0.8)} />
+        <polygon className="sd is-hex" points={HEXAGON} pathLength="1" style={dt(3.05, 0.9)} />
+      </g>
+      <g className="is-flower">
+        {FLOWER.map(([x, y], i) => (
+          <circle key={i} className="sd" cx={f2(x)} cy={f2(y)} r="13" pathLength="1" style={dt(1.25 + i * 0.05, 0.75)} />
+        ))}
+        <circle className="sd" r="39" pathLength="1" style={dt(1.6, 1)} />
+        <circle className="sd" r="40.6" pathLength="1" style={dt(1.7, 1)} />
       </g>
       <g className="is-seed">
         {SEED.map(([x, y], i) => (
-          <circle key={i} cx={f2(x)} cy={f2(y)} r="13" pathLength="1" style={{ ['--d' as string]: 0.1 + i * 0.08 }} />
+          <circle key={i} className="sd" cx={f2(x)} cy={f2(y)} r="13" pathLength="1" style={i ? dt(0.55 + (i - 1) * 0.11, 0.7) : { ...dt(0.1, 0.7), ['--e' as string]: 'linear' }} />
+        ))}
+      </g>
+      <g className="is-detail is-vesica">
+        <line className="sd" x1="0" y1="0" x2="13" y2="0" pathLength="1" style={dt(0.6, 0.4)} />
+        <line className="sd" x1="6.5" y1="-11.26" x2="6.5" y2="11.26" pathLength="1" style={dt(0.7, 0.4)} />
+      </g>
+      <g className="is-detail is-compass">
+        <circle r="13.9" stroke="none" />
+        <line x1="0" y1="0" x2="13" y2="0" />
+        <circle cx="13" cy="0" r="0.9" />
+      </g>
+      <path className="sd is-detail is-spiral" d={SPIRAL} pathLength="1" style={dt(3.85, 1.4)} />
+      <g className="is-detail is-steps">
+        {STEPS.map((s) => (
+          <g key={s.n} className="sl" style={{ ...dt(s.at), ['--dx' as string]: s.d[0], ['--dy' as string]: s.d[1], ['--px' as string]: s.p[0], ['--py' as string]: s.p[1] }}>
+            <line x1="-3" y1="-6.4" x2="3" y2="-6.4" />
+            <text className="is-n" y="-3.3">{s.n}</text>
+            <text className="is-name" y="0">{s.name}</text>
+            <text className="is-m" y="2.9">{s.m}</text>
+          </g>
         ))}
       </g>
       <circle className="is-core" r="3.2" />
