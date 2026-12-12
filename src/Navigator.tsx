@@ -31,6 +31,17 @@ const N = CHAPTERS.length
 const pad = (n: number) => String(n).padStart(2, '0')
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 /** The ring of words: the artist's own words for himself (Artist. Musician. Designer.; ART. MUSIC. DESIGN.). */
+/** The construction's stages, named as they draw (as in the opening): numeral, name, moment (s). */
+const CONSTRUCTION: [string, string, number][] = [
+  ['I', 'PUNCTUM', 0.3],
+  ['II', 'VESICA PISCIS', 0.9],
+  ['III', 'SEED OF LIFE', 1.0],
+  ['IV', 'FLOWER OF LIFE', 1.5],
+  ['V', 'METATRON', 2.2],
+  ['VI', 'HEXAGRAM', 3.0],
+  ['VII', 'DIAL · 360°', 3.4],
+  ['VIII', 'SPIRAL · φ', 4.0],
+]
 const RING_WORDS = 'ARTIST · MUSICIAN · DESIGNER · BECOMING · ART · MUSIC · DESIGN · FAITH · BECOMING · ARTIST · MUSICIAN · DESIGNER · '
 
 /** Chapters the visitor has been to this visit (the readout's VISITED). */
@@ -323,6 +334,28 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
     ;(d % 30 === 0 ? major : ticks).push(p)
   }
 
+  // The construction (the artist, 2026-12-12: "add this to our home page navigation … as detailed as the
+  // animation"): the opening's sequence, drawn over the figure as it opens, then kept, breathing with it.
+  const u = r0
+  const at = (r: number, deg: number) => `${(r * Math.cos((deg * Math.PI) / 180)).toFixed(2)} ${(r * Math.sin((deg * Math.PI) / 180)).toFixed(2)}`
+  const seedOf = [0, 1, 2, 3, 4, 5].map((k) => at(u, k * 60 - 90))
+  const flowerOf = [...[0, 1, 2, 3, 4, 5].map((k) => at(u * Math.sqrt(3), k * 60 - 60)), ...[0, 1, 2, 3, 4, 5].map((k) => at(2 * u, k * 60 - 90))]
+  const hexagon = `M${[0, 1, 2, 3, 4, 5].map((k) => at(4 * u, k * 60 - 90)).join('L')}Z`
+  const twelve = `M${Array.from({ length: 12 }, (_, i) => at(R1 - 10 * K, ((i * 5) % 12) * 30 - 90)).join('L')}Z`
+  const deg1: string[] = []
+  for (let d = 0; d < 360; d++) {
+    const r2 = R3 + (d % 10 === 0 ? 20 : 15) * K
+    deg1.push(`M${at(R3 + 12 * K, d)}L${at(r2, d)}`)
+  }
+  const spiral = (() => {
+    const b = Math.log(1.618034) / (Math.PI / 2)
+    const end = Math.log(R4 * 0.98) / b
+    const pts: string[] = []
+    for (let th = 0; th <= end; th += 0.08) pts.push(at(Math.exp(b * th), (th * 180) / Math.PI - 90))
+    return `M${pts.join('L')}`
+  })()
+  const dt = (d: number, t?: number) => ({ ['--d' as string]: d, ...(t ? { ['--t' as string]: t } : {}) })
+
   return (
     <div
       ref={root}
@@ -358,6 +391,37 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
             <path d={lines.join('')} className="nav-lines" />
             <path d={`M${tri(1)}Z M${tri(-1)}Z`} className="nav-star" filter="url(#nav-glow)" />
             <circle r={2 * r0} className="nav-inner" />
+          </g>
+          <g className="nav-build">
+            <defs>
+              <mask id="nav-build-sweep" maskUnits="userSpaceOnUse" x={-R4} y={-R4} width={2 * R4} height={2 * R4}>
+                <circle className="sd" r={R3 + 16 * K} stroke="#fff" strokeWidth={14 * K} pathLength="1" transform="rotate(-90)" style={dt(3.4, 1)} />
+              </mask>
+            </defs>
+            <g className="nb-deg" mask="url(#nav-build-sweep)">
+              <path d={deg1.join('')} />
+            </g>
+            <path className="sd nb-twelve" d={twelve} pathLength="1" style={dt(3.3, 1.2)} />
+            <path className="sd nb-spiral" d={spiral} pathLength="1" style={dt(4, 1.4)} />
+            <path className="sd nb-trace" d={lines.join('')} pathLength="1" style={dt(2.2, 1.1)} />
+            <path className="sd nb-trace is-star" d={`M${tri(1)}Z M${tri(-1)}Z`} pathLength="1" style={dt(3, 0.8)} />
+            <path className="sd nb-hex" d={hexagon} pathLength="1" style={dt(3.1, 0.9)} />
+            {flowerOf.map((c, i) => {
+              const [x, y] = c.split(' ')
+              return <circle key={i} className="sd nb-flower" cx={x} cy={y} r={u} pathLength="1" style={dt(1.4 + i * 0.05, 0.75)} />
+            })}
+            <circle className="sd nb-flower" r={3 * u} pathLength="1" style={dt(1.7, 1)} />
+            <circle className="sd nb-flower" r={3 * u + 3 * K} pathLength="1" style={dt(1.8, 1)} />
+            {seedOf.map((c, i) => {
+              const [x, y] = c.split(' ')
+              return <circle key={i} className="sd nb-seed" cx={x} cy={y} r={u} pathLength="1" style={dt(0.85 + i * 0.1, 0.7)} />
+            })}
+            <circle className="sd nb-trace is-first" r={u} pathLength="1" transform="rotate(-90)" style={{ ...dt(0.3, 0.7), ['--e' as string]: 'linear' }} />
+            <path className="sd nb-vesica" d={`M0 0L0 ${-u}M${-u * 0.866} ${-u / 2}L${u * 0.866} ${-u / 2}`} pathLength="1" style={dt(0.9, 0.5)} />
+            <g className="nb-compass">
+              <line x1="0" y1="0" x2="0" y2={-u} />
+              <circle cy={-u} r={2.2 * K + 1} />
+            </g>
           </g>
           <g className="nav-in nav-rings">
             <circle r={R1} className="r1" />
@@ -412,6 +476,13 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           </>
         )}
       </svg>
+      <ol className="nav-construct" aria-hidden="true" style={{ top: `${cy + R4 + (phone ? 52 : 62) * K}px` }}>
+        {CONSTRUCTION.map(([n, name, d]) => (
+          <li key={n} style={{ ['--d' as string]: d }}>
+            <b>{n}</b> {name}
+          </li>
+        ))}
+      </ol>
 
       {/* The chapters: real buttons on the ring. */}
       <ol className="nav-nodes">

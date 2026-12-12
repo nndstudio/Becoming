@@ -390,6 +390,19 @@ the best interactive sites of 2026. Since then:
   light at the centre grows (`.nav-breath`), the field of points draws back,
   and as it breathes out a ring of light (`.nav-exhale`) leaves the core.
   Added on top: the HUD's styling is unchanged. Still with reduced motion.
+  **The construction** (the artist, 2026-12-12: "add this to our home page
+  navigation as well. Needs to be as detailed as the animation"): the
+  opening's sequence as a layer over the figure (`nav-build`), drawn as the
+  navigation opens: a compass arm sweeps the first circle, the vesica's
+  axis and chord, the Seed of Life, the Flower of Life in its double ring, a
+  bright trace running over the figure's own Metatron's cube and hexagram
+  (then fading, the figure as it was), the hexagon, a twelve-pointed star, a
+  ring of 360 degree ticks swept in between the dial and the outer ring, the
+  golden spiral. Its stages are named under the ring as they draw
+  (`CONSTRUCTION`, `.nav-construct`, two rows of four, I PUNCTUM … VIII
+  SPIRAL · φ, clear of the sites' logos). Then it stays, faint, turning
+  with the figure and breathing with it (`--br`). Reduced motion: drawn
+  whole, still. The HUD's own styling is untouched.
 - **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
   `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
   states … accessibility / wcag / AA / AAA … show that the site passes … as
