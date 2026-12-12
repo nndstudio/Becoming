@@ -118,10 +118,15 @@ Principles:
    noticeable … decrease gold gradient … becoming NN should be designed
    around sacred geometry. Research ancient sacred geometry"): each letter
    is constructed as the Renaissance masters built capitals by ruler and
-   compass (Alberti; Pacioli, De divina proportione, 1509; Tory, Champ
-   fleury, 1529): a square, its circle, diagonals, centre cross, the vesica
-   piscis and an inner circle in the golden ratio (`Module` in Intro.tsx),
-   drawn letter by letter in light gold after the lock. **Outlines only**
+   compass. **After Tory's plates** (the artist, 2026-12-12, sending the
+   Embassy of the Free Mind's article "Letter design with a hermetic
+   touch": "let's try to replicate this"): every letter in its own cell
+   (`Cells`, 0.82em), on its square divided ten by ten (Tory: Apollo and
+   the nine Muses make the height of the I), the lines running past the
+   square with cross-ticks, then the circle, diagonals, centre cross and
+   Pacioli's compass circles at the feet (`Module` in Intro.tsx; the 1509
+   A), drawn letter by letter in light gold after the lock; 9.2vw (11.6vw
+   on phones). Tory's human figures and faces are not drawn. **Outlines only**
    (the artist: "only use outlines now instead of gradient gold so sacred
    geometry shows clear"): the locked letters are a gold contour (1.5 px,
    1 px on phones) with the Flower of Life inside it and the constructions
