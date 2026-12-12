@@ -28,6 +28,7 @@ import { motionOf } from './content/motion'
 import { film } from './film/film'
 import { audio } from './audio/engine'
 import { director, subscribe } from './director/director'
+import { sealWeave } from './solomon'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -184,6 +185,8 @@ function Module({ n }: { n: number }) {
 const pt = (r: number, deg: number) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)]
 const FLOWER = [...[0, 1, 2, 3, 4, 5].map((k) => pt(13 * Math.sqrt(3), 30 + k * 60)), ...[0, 1, 2, 3, 4, 5].map((k) => pt(26, k * 60))]
 const STAR12 = Array.from({ length: 13 }, (_, i) => pt(58, ((i * 5) % 12) * 30 - 90).map(f2).join(',')).join(' ')
+/* The Seal of Solomon: the hexagram interlaced, over and under at its six crossings. */
+const SEAL = sealWeave(2 * R, 1.5)
 const HEXAGON = [0, 1, 2, 3, 4, 5].map((k) => pt(2 * R, k * 60 - 90).map(f2).join(',')).join(' ')
 const SPIRAL = (() => {
   const b = Math.log(PHI) / (Math.PI / 2)
@@ -203,7 +206,7 @@ const STEPS = [
   { at: 0.95, d: [-114, 21], p: [16.7, -84], n: 'III', name: 'SEED OF LIFE', m: '7 CIRCLES' },
   { at: 1.45, d: [-114, 38], p: [50, -84], n: 'IV', name: 'FLOWER OF LIFE', m: '19 CIRCLES' },
   { at: 2.3, d: [114, -50], p: [-50, -68], n: 'V', name: 'METATRON’S CUBE', m: '13 · 78 LINES' },
-  { at: 2.95, d: [114, -33], p: [-16.7, -68], n: 'VI', name: 'HEXAGRAM', m: '2 × 3' },
+  { at: 2.95, d: [114, -33], p: [-16.7, -68], n: 'VI', name: 'SEAL OF SOLOMON', m: '2 × 3 · INTERLACED' },
   { at: 3.25, d: [114, 21], p: [16.7, -68], n: 'VII', name: 'THE DIAL', m: '360°' },
   { at: 3.9, d: [114, 38], p: [50, -68], n: 'VIII', name: 'GOLDEN SPIRAL', m: 'φ = 1.618' },
 ]
@@ -256,6 +259,18 @@ function Sacred({ stage, kick }: { stage: string; kick: number }) {
         <polygon className="sd" points={tri(2 * R, -Math.PI / 2)} pathLength="1" style={dt(2.85, 0.8)} />
         <polygon className="sd" points={tri(2 * R, Math.PI / 2)} pathLength="1" style={dt(2.95, 0.8)} />
         <polygon className="sd is-hex" points={HEXAGON} pathLength="1" style={dt(3.05, 0.9)} />
+        <g className="is-detail is-seal">
+          <circle className="sd" r="54.6" pathLength="1" style={dt(3.0, 0.9)} />
+          <circle className="sd" r="56.4" pathLength="1" style={dt(3.08, 0.9)} />
+          <g className="sl is-band" style={dt(3.8)}>
+            {[SEAL.a, SEAL.b, SEAL.over].map((d, i) => (
+              <g key={i}>
+                <path className="sb-wide" d={d} />
+                <path className="sb-core" d={d} />
+              </g>
+            ))}
+          </g>
+        </g>
       </g>
       <g className="is-flower">
         {FLOWER.map(([x, y], i) => (

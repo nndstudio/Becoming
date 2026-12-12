@@ -403,6 +403,16 @@ the best interactive sites of 2026. Since then:
   SPIRAL · φ, clear of the sites' logos). Then it stays, faint, turning
   with the figure and breathing with it (`--br`). Reduced motion: drawn
   whole, still. The HUD's own styling is untouched.
+  **The Seal of Solomon** (the artist, 2026-12-12, after research into
+  Solomon's symbols: "begin adding the Solomon Symbols"): the hexagram, in
+  the opening and in the navigation, is drawn as the seal: two triangles as
+  bands (light edges, the ground between), interlaced over and under at
+  their six crossings (`src/solomon.ts`), within a double ring; the stage is
+  named VI SEAL OF SOLOMON. Next candidates, each for his review: the
+  Temple's measures (the cube of the Holy of Holies, 1 Kings 6:20; the 1:2
+  porch; the 3:1 house), the pillars Jachin and Boaz (1 Kings 7:21),
+  Solomon's knot. Not the grimoire "pentacles" of the Key of Solomon
+  (magic diagrams, 15th–16th c.): kept off the site.
 - **The design system, to touch, with its own audit** (`SystemDemo.tsx`,
   `a11y.ts`; the artist, 2026-12-11: "truly interactive … interactive
   states … accessibility / wcag / AA / AAA … show that the site passes … as
