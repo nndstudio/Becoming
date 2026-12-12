@@ -255,6 +255,10 @@ export function Intro({ active, motion, entered, onEnter }: { active: boolean; m
                           {word}
                         </span>
                         <i className="ie-head" />
+                        {/* Construction lines, as the navigation draws them: cap line, baseline, a scale of ticks. */}
+                        <i className="ie-rule ie-cap" />
+                        <i className="ie-rule ie-base" />
+                        <i className="ie-ticks" />
                       </span>
                     ))}
                   </span>

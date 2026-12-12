@@ -4571,8 +4571,8 @@
   letter-spacing: 0.62em;
   margin-right: -0.62em;
   text-transform: uppercase;
-  color: #ecebe6;
-  text-shadow: 0 0 2px #000;
+  color: #ecc979;
+  text-shadow: 0 0 2px #000, 0 0 14px #e0a2405c;
 }
 .intro-enter-name {
   font: 400 clamp(52px, 11.5vw, 230px)/0.86 var(--f-identity);
@@ -4596,10 +4596,22 @@
 .ie-slice {
   visibility: hidden;
 }
+/* Gold, engraved with the Flower of Life (the artist, 2026-12-12: "change white to gold … a beautiful
+   glow … add that stunning [sacred geometry] styling to becoming NN"): a metal gradient, the lattice
+   cut into it as fine dark lines, a light passing over it, a warm glow round it. */
 .ie-fill {
-  color: #fbfaf7;
+  color: transparent;
+  background:
+    linear-gradient(105deg, transparent 38%, #fff4d6cc 49%, #fffbe8 50%, #fff4d6cc 51%, transparent 62%) -160% 0 / 250% 100% no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'><g fill='none' stroke='%235b3d0f' stroke-opacity='0.5' stroke-width='0.9'><circle cx='0' cy='0' r='20'/><circle cx='40' cy='0' r='20'/><circle cx='20' cy='34.641' r='20'/><circle cx='0' cy='69.282' r='20'/><circle cx='40' cy='69.282' r='20'/><circle cx='20' cy='0' r='20'/><circle cx='0' cy='34.641' r='20'/><circle cx='40' cy='34.641' r='20'/><circle cx='20' cy='69.282' r='20'/><circle cx='10' cy='17.32' r='20'/><circle cx='30' cy='17.32' r='20'/><circle cx='10' cy='51.962' r='20'/><circle cx='30' cy='51.962' r='20'/></g></svg>") 50% 50% / 0.4em 0.6928em,
+    linear-gradient(178deg, #fff0c4 0%, #f4d48a 22%, #d9a948 48%, #b07a24 62%, #e4bd6a 80%, #f8e2a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 1px #ffe2a0b3) drop-shadow(0 0 0.06em #f0b44a8c) drop-shadow(0 0 0.32em #d98a2a4d);
 }
-.ie-head {
+.ie-head,
+.ie-rule,
+.ie-ticks {
   display: none;
 }
 .intro-enter-lead { position: relative; }
@@ -4653,7 +4665,7 @@
 .motion .ie-outline {
   visibility: visible;
   color: transparent;
-  -webkit-text-stroke: 1px #fbfaf7;
+  -webkit-text-stroke: 1px #efcd85;
   clip-path: inset(-10% 100% -10% 0);
   animation:
     ie-write 0.85s cubic-bezier(0.65, 0, 0.35, 1) calc(0.35s + var(--w) * 0.22s) forwards,
@@ -4666,14 +4678,14 @@
   bottom: -8%;
   left: 0;
   width: 1px;
-  background: #fff;
-  box-shadow: 0 0 6px 1px #ffffffb3, 0 0 18px 2px #ffffff40;
+  background: #fff6dc;
+  box-shadow: 0 0 6px 1px #ffd38ab3, 0 0 18px 2px #f0a03a59;
   opacity: 0;
   animation: ie-head 0.85s cubic-bezier(0.65, 0, 0.35, 1) calc(0.35s + var(--w, 0) * 0.22s);
 }
 .motion .ie-slice {
   visibility: visible;
-  color: #fbfaf7;
+  color: #f1cf86;
   opacity: 0;
 }
 .motion .ie-a {
@@ -4686,7 +4698,48 @@
 }
 .motion .ie-fill {
   opacity: 0;
-  animation: ie-lock 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(2.05s + var(--w) * 0.12s) forwards;
+  animation:
+    ie-lock 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) calc(2.05s + var(--w) * 0.12s) forwards,
+    ie-sheen 1.6s cubic-bezier(0.5, 0, 0.3, 1) calc(2.2s + var(--w) * 0.18s);
+}
+/* The construction lines draw out from the centre once the gold has locked; ticks follow. */
+.motion .ie-rule {
+  display: block;
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e9c77da6 10%, #e9c77da6 90%, transparent);
+  transform: scaleX(0);
+  animation: ie-rule 1.4s cubic-bezier(0.6, 0, 0.2, 1) calc(2.25s + var(--w) * 0.12s) forwards;
+}
+.motion .ie-cap { top: 0.03em; }
+.motion .ie-base { top: 0.79em; }
+/* A small circle at each end of a line: the compass point it was drawn from. */
+.motion .ie-rule::before,
+.motion .ie-rule::after {
+  content: '';
+  position: absolute;
+  top: -0.035em;
+  width: 0.07em;
+  height: 0.07em;
+  margin-top: 0.5px;
+  border: 1px solid #e9c77dcc;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.motion .ie-rule::before { left: 6%; }
+.motion .ie-rule::after { right: 6%; }
+.motion .ie-ticks {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(0.79em + 5px);
+  height: 0.05em;
+  background: repeating-linear-gradient(90deg, #e9c77d8c 0 1px, transparent 1px 0.125em);
+  clip-path: inset(0 100% 0 0);
+  animation: ie-write 1.2s cubic-bezier(0.6, 0, 0.2, 1) calc(2.7s + var(--w) * 0.12s) forwards;
 }
 @keyframes ie-write {
   to { clip-path: inset(-10% -4% -10% 0); }
@@ -4713,10 +4766,18 @@
   65% { translate: -0.018em 0; clip-path: polygon(0 0, 100% 0, 100% 12%, 0 12%, 0 36%, 100% 36%, 100% 70%, 0 70%, 0 84%, 100% 84%, 100% 100%, 0 100%); }
   100% { opacity: 1; translate: 0 0; }
 }
-/* Locked: whole and white, one bloom that settles to a soft lasting light. */
+/* Locked: whole and gold, one bloom of warm light that settles into a lasting glow. */
 @keyframes ie-lock {
-  0% { opacity: 1; text-shadow: 0 0 1px #fff, 0 0 0.08em #ffffffd9, 0 0 0.45em #ffffff73, 0 0 1.2em #ffffff26; }
-  100% { opacity: 1; text-shadow: 0 0 1px #ffffff80, 0 0 0.04em #ffffff40, 0 0 0.4em #ffffff1f, 0 0 1em #ffffff0d; }
+  0% { opacity: 1; filter: drop-shadow(0 0 1px #fff3d0) drop-shadow(0 0 0.1em #ffc864e6) drop-shadow(0 0 0.55em #f0962ab3); }
+  100% { opacity: 1; filter: drop-shadow(0 0 1px #ffe2a0b3) drop-shadow(0 0 0.06em #f0b44a8c) drop-shadow(0 0 0.32em #d98a2a4d); }
+}
+/* One light passes over the gold as it locks. */
+@keyframes ie-sheen {
+  from { background-position: -160% 0, 50% 50%, 0 0; }
+  to { background-position: 260% 0, 50% 50%, 0 0; }
+}
+@keyframes ie-rule {
+  to { transform: scaleX(1); }
 }
 /* The echo: one band, a hair out of true, for two frames, then gone. */
 @keyframes ie-echo {
@@ -4767,6 +4828,9 @@
   .intro-enter-word + .intro-enter-word {
     margin-left: 0;
     font-size: 1.5em;
+  }
+  .motion .ie-ticks {
+    display: none;
   }
   .intro-enter-lead {
     letter-spacing: 0.42em;

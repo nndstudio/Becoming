@@ -106,7 +106,15 @@ Principles:
    written left to right behind a point of light, held, then white slices
    locking in at offsets that halve on hard cuts (no blur), whole with one
    bloom settling to a soft light (NN 0.12 s after BECOMING, the lock heard
-   at 2.95 s), one small echo before the cut. White only. It flares into the
+   at 2.95 s), one small echo before the cut. **Then gold** (the artist,
+   2026-12-12: "change white to gold … a beautiful glow … add that stunning
+   [sacred geometry] styling to becoming NN"): the locked words are a gold
+   gradient engraved with the Flower of Life (an SVG lattice, clipped to
+   the letters), one light passing over them, a warm layered glow that
+   blooms at the lock and settles; construction lines draw out from the
+   centre (cap line and baseline with compass circles at their ends, a
+   scale of ticks, not on phones). The outline, slices and point of light
+   are gold too. It flares into the
    artist's works cut full-bleed on synthesised hits (`audio.impact/tick/
    riser`), darkened at the edges, under ARTIST. MUSICIAN. DESIGNER., the
    geometry staying over them faintly and turning a notch on every cut;
