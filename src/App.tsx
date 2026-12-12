@@ -206,6 +206,9 @@ function Headphones() {
   )
 }
 
+/** The chapter the page was opened at (read before the director rewrites the address). */
+const LINKED = initialChapter()
+
 /** The exhibition's next beat, once the narrator has finished the passage (if it is reading). */
 const advance = (ch: number, beat: number) => audio.whenSpoken(() => director.to === ch && director.beat === beat && !director.paused && setBeat(beat + 1))
 
@@ -940,6 +943,23 @@ function App() {
     if (gl || !root.current) return
     return startEditorial(root.current, motion)
   }, [gl, motion])
+
+  // A link into a chapter (?gl=off#breaking, #beginning-5) opens the editorial edition there, once.
+  const linked = useRef(LINKED)
+  useEffect(() => {
+    const at = linked.current
+    linked.current = null
+    if (gl || !at) return
+    const t = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const sec = document.getElementById(CHAPTERS[at.index].id)
+        const passage = at.beat > 0 ? [...(sec?.querySelectorAll<HTMLElement>('[data-movement]') ?? [])].find((e) => e.dataset.movement?.split(' ').includes(String(at.beat))) : undefined
+        if (passage) passage.scrollIntoView({ block: 'center' })
+        else sec?.scrollIntoView({ block: 'start' })
+      }),
+    )
+    return () => cancelAnimationFrame(t)
+  }, [gl])
 
   return (
     <main

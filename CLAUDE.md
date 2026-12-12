@@ -577,7 +577,8 @@ the best interactive sites of 2026. Since then:
   ink as it comes in. The masthead stands on a fall of shade (nothing reads
   through it) and carries an **Exhibition** switch (the artist: "make it
   easy … to switch back"), which opens the exhibition at the chapter being
-  read (with `?gl=off`, reloads without it); the exhibition's top bar
+  read (with `?gl=off`, reloads without it), and a link into a chapter
+  (`?gl=off#breaking`, `#beginning-5`) opens the edition there (`LINKED`); the exhibition's top bar
   carries **Editorial** the same way (the artist, on his phone: "editorial
   button isn't showing"; the Menu's switch sat below a phone's fold).
   **Phones reload a page that holds too much** (the artist: "everytime I
