@@ -390,6 +390,29 @@ the best interactive sites of 2026. Since then:
   light at the centre grows (`.nav-breath`), the field of points draws back,
   and as it breathes out a ring of light (`.nav-exhale`) leaves the core.
   Added on top: the HUD's styling is unchanged. Still with reduced motion.
+  **The layout** (the artist, 2026-12-17: "we're not using the space on home
+  page correctly, the navigation wheel module should be more centered and
+  right section is to big. Let's also review spacing and adjust the spacing
+  and alignment to add more room and spacing so it's more uniform"; his
+  mockups approved: "Build the layout"): `layoutOf` in Navigator.tsx places
+  everything from a few measures, handed to the CSS as variables: the top
+  bar's margin `--nav-margin` (3.4vw; 5vw on phones) on every side; the
+  telemetry and the readout as two columns of one width `--nav-col` (17.8vw,
+  220–320 px), hung from one line `--nav-col-top`; the ring on the screen's
+  centre from 1100 px wide (`--cx`), sized so the ring, the days and the
+  stages fit between the ruler and the foot; the days (`daysTop`) clear of the
+  lowest chapters' names and the stages (`consTop`) under them, on the ring's
+  axis; the foot (the audio readout, the chapters' line, the guide) on one
+  line `--nav-foot`. The readout's first line is TARGET LOCK · 03 / 11 (the
+  separate CHAPTER line is gone), its title 30–56 px, its spacing in steps of
+  4 px. Where the readout would meet the stages' names (a short phone, a
+  chapter's name on two lines), the names step aside as the days do. Phones:
+  the ring (its top number 12 px under the ruler), the days and the stages
+  above; the readout, the chapters' line, then the logos and the guide in one
+  row; over the navigation on phones the guide's 14 s hint stays hidden (it
+  covered Enter; the ring prints its own). Positions, sizes and spacing only:
+  the HUD's styling is unchanged (the artist: "make sure not to touch the new
+  design and sacred geometry styling please, I love that").
   **The construction** (the artist, 2026-12-12: "add this to our home page
   navigation as well. Needs to be as detailed as the animation"): the
   opening's sequence as a layer over the figure (`nav-build`), drawn as the
@@ -400,7 +423,8 @@ the best interactive sites of 2026. Since then:
   ring of 360 degree ticks swept in between the dial and the outer ring, the
   golden spiral. Its stages are named under the ring as they draw
   (`CONSTRUCTION`, `.nav-construct`, two rows of four, I PUNCTUM … VIII
-  SPIRAL · φ, clear of the sites' logos). Then it stays, faint, turning
+  SPIRAL · φ, on the ring's axis; under 1100 px wide, clear of the sites'
+  logos). Then it stays, faint, turning
   with the figure and breathing with it (`--br`). Reduced motion: drawn
   whole, still. The HUD's own styling is untouched.
   **The Seal of Solomon** (the artist, 2026-12-12, after research into
@@ -510,7 +534,8 @@ the best interactive sites of 2026. Since then:
   nothing of its own (names and hints from the content only) and no AI
   service is behind it. Resting 14 s on a passage, it offers the hint once.
   It appears on the opening film once the visitor is in, and over the
-  navigation (`atNav`: in its free corner above the HUD, z 29, the HUD's own
+  navigation (`atNav`: in its free corner above the HUD, z 29, on the HUD's
+  foot line at its margin, on phones in the row of the logos; the HUD's own
   styling untouched; its panel gives the ring's instructions; Escape closes
   only the guide). Made more visible at the artist's word ("make it more
   visible … a bit bigger"): 72 px (60 on phones, 50 over the navigation on

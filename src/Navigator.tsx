@@ -69,19 +69,44 @@ function songOf(i: number): Song | null {
 /** The angle of chapter k on the ring, in degrees clockwise from the top. */
 const angleOf = (k: number) => (360 / N) * k
 
-type Layout = { w: number; h: number; phone: boolean; cx: number; cy: number; K: number; telemetry: boolean }
+type Layout = { w: number; h: number; phone: boolean; cx: number; cy: number; K: number; telemetry: boolean; m: number; c: number; b: number; colTop: number; daysTop: number; consTop: number }
+// The layout (the artist, 2026-12-17: "the navigation wheel module should be more centered and right section is to
+// big … adjust the spacing and alignment … so it's more uniform"): the top bar's margin (m) on every side; the
+// telemetry and the readout in two columns of one width (c), hung from one line (colTop); the ring on the screen's
+// centre from 1100 px wide, the days and the stages on its axis beneath it; everything at the foot on one line (b).
+// Phones: the ring, the days, the stages, then the readout, the chapters' line and the logos, in one column.
 function layoutOf(w: number, h: number): Layout {
   const phone = w < 760 || w / h < 0.82
   if (phone) {
-    const K = Math.min(w / 760, (h * 0.6 - 96) / 660)
-    return { w, h, phone, K, cx: w / 2, cy: Math.max(100 + 330 * K, h * 0.35), telemetry: false }
+    // The ring as large as the width allows, its top number 12 px under the ruler (the number's top stands 28.6 px
+    // above its marker, the ruler ends at 81 px), the days, the stages and the readout beneath.
+    const K = Math.min(w / 760, (h * 0.56 - 96) / 660, (h * 0.56 - 122) / 630)
+    const cy = Math.max(122 + 300 * K, h * 0.34)
+    const daysTop = cy + 324 * K + 14
+    return { w, h, phone, K, cx: w / 2, cy, telemetry: false, m: w * 0.05, c: w * 0.9, b: h <= 700 ? 10 : 16, colTop: 0, daysTop, consTop: daysTop + 26 + 12 }
   }
-  const telemetry = w >= 1280 && h >= 760
-  const panel = Math.min(420, w * 0.3)
-  const left = telemetry ? 250 : 36
-  const right = w - panel - 56
-  const K = Math.max(0.42, Math.min((right - left) / 860, (h - 230) / 700, Math.min(w / 1440, h / 900) * 0.95))
-  return { w, h, phone, K, cx: (left + right) / 2, cy: h * 0.52, telemetry }
+  const m = w * 0.034
+  const c = Math.round(Math.min(320, Math.max(220, w * 0.178)))
+  const g = w >= 1600 ? 48 : 32
+  const b = Math.min(m, h * 0.055)
+  const centred = w >= 1100
+  const telemetry = centred && h >= 600
+  const left = centred ? m + c + g : m
+  const right = w - m - c - g
+  const half = centred ? w / 2 - left : (right - left) / 2
+  // Under the ring, from its centre: the days clear of the lowest chapters' names, the stages under the days.
+  const daysOff = (k: number) => Math.max(362 * k - 36, 300.7 * k + 13.5)
+  const consOff = (k: number) => Math.max(362 * k, daysOff(k) + 28 + 8)
+  const below = (k: number) => consOff(k) + 30
+  const above = (k: number) => 352 * k
+  const T = 93 + 24
+  const F = h - b - 34 - 24
+  let K = Math.min((half - 31) / 410, Math.min(w / 1440, h / 900) * 0.95)
+  while (K > 0.42 && above(K) + below(K) > F - T) K -= 0.005
+  K = Math.max(0.42, K)
+  const cx = centred ? w / 2 : (left + right) / 2
+  const cy = (T + F) / 2 - (below(K) - above(K)) / 2
+  return { w, h, phone, K, cx, cy, telemetry, m, c, b, colTop: Math.max(T, cy - 182), daysTop: cy + daysOff(K), consTop: cy + consOff(K) }
 }
 
 export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; motion: boolean; soundOn: boolean; onClose: () => void }) {
@@ -95,6 +120,26 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   const seal = useSeal()
   const turned = useRef(angleOf(sel))
   const lastNote = useRef({ k: -1, t: 0 })
+  // Where the readout would meet the stages' names (a short phone, a chapter's name on two lines), the names step
+  // aside, as the row of days does (SealDays). Measured before paint, again when the readout changes.
+  const constructRef = useRef<HTMLOListElement>(null)
+  const [stepAside, setStepAside] = useState(false)
+  useLayoutEffect(() => {
+    const el = constructRef.current
+    const hud = el?.closest('.nav-hud')
+    const lock = hud?.querySelector('.nav-lockword')
+    const panel = hud?.querySelector('.nav-panel')
+    if (!el || !lock || !panel) return
+    const measure = () => {
+      const a = el.getBoundingClientRect()
+      const b = lock.getBoundingClientRect()
+      setStepAside(a.bottom > b.top - 12 && a.right > b.left && a.left < b.right)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(panel)
+    return () => ro.disconnect()
+  }, [open, sel, size.w, size.h])
 
   // Open: the lock on the chapter in view (or the Awakening), haunted, the film's gestures held.
   useLayoutEffect(() => {
@@ -357,7 +402,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       role="region"
       aria-label="Choose a chapter"
       data-own-keys=""
-      style={{ ['--cx' as string]: `${cx}px`, ['--cy' as string]: `${cy}px`, ['--K' as string]: K }}
+      style={{ ['--cx' as string]: `${cx}px`, ['--cy' as string]: `${cy}px`, ['--K' as string]: K, ['--nav-margin' as string]: `${L.m}px`, ['--nav-col' as string]: `${L.c}px`, ['--nav-foot' as string]: `${L.b}px`, ['--nav-col-top' as string]: `${L.colTop}px` }}
     >
       <div className="nav-ghost" aria-hidden="true" key={`g${sel}`}>
         {ch.nav.toUpperCase()}
@@ -466,13 +511,13 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
             <text x={cx + R4 * 0.62 + 70 * K} y={cy - R4 * 0.92} className="nav-micro is-gold">
               {`Δ ${String(angleOf(sel).toFixed(1)).padStart(5, '0')}°`}
             </text>
-            <text x={cx - R4 - 60 * K} y={cy + R4 * 0.86} className="nav-micro is-end">
+            <text x={cx - R4 - 24 * K} y={cy + R4 * 0.86} className="nav-micro is-end">
               {`R ${Math.round(R4)} / φ 1.618`}
             </text>
           </>
         )}
       </svg>
-      <ol className="nav-construct" aria-hidden="true" style={{ top: `${cy + R4 + (phone ? 52 : 62) * K}px` }}>
+      <ol ref={constructRef} className={`nav-construct${stepAside ? ' is-hidden' : ''}`} aria-hidden="true" style={{ top: `${L.consTop}px` }}>
         {CONSTRUCTION.map(([n, name, d]) => (
           <li key={n} style={{ ['--d' as string]: d }}>
             <b>{n}</b> {name}
@@ -481,7 +526,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       </ol>
 
       {/* The days of the seals, under the dial (phones: under the ring's stages). */}
-      <SealDays seal={seal} style={{ top: `${phone ? cy + R4 + 52 * K + 40 : cy + R4 + 62 * K - 36}px` }} />
+      <SealDays seal={seal} style={{ top: `${L.daysTop}px` }} />
 
       {/* The chapters: real buttons on the ring. */}
       <ol className="nav-nodes">
@@ -546,11 +591,10 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       )}
 
       <div className="nav-panel" aria-live="polite">
-        <p className="nav-lockword">{phone ? `TARGET LOCK · ${pad(sel + 1)} / ${pad(N)}` : 'TARGET LOCK'}</p>
+        <p className="nav-lockword">{`TARGET LOCK · ${pad(sel + 1)} / ${pad(N)}`}</p>
         <h2 className="nav-title" key={`t${sel}`}>
           {ch.nav}
         </h2>
-        {!phone && <p className="nav-of">CHAPTER {pad(sel + 1)} / {pad(N)}</p>}
         {song &&
           (phone ? (
             <p className="nav-songline">{[song.title, song.key, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ')}</p>

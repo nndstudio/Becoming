@@ -5981,8 +5981,8 @@
 
 .nav-ruler {
   position: absolute;
-  left: 48px;
-  right: 48px;
+  left: var(--nav-margin);
+  right: var(--nav-margin);
   top: 84px;
   height: 9px;
   background:
@@ -5991,7 +5991,7 @@
     repeating-linear-gradient(90deg, rgba(241, 236, 224, 0.28) 0 1px, transparent 1px 8px) 0 0 / 100% 3px no-repeat;
   pointer-events: none;
 }
-.is-phone .nav-ruler { left: 20px; right: 20px; top: 72px; }
+.is-phone .nav-ruler { top: 72px; }
 
 /* The figure */
 .nav-figure circle,
@@ -6109,8 +6109,8 @@
 }
 .nav-construct {
   position: absolute;
-  /* Centred under the ring, clear of the sites' logos at the lower left. */
-  left: max(var(--cx), 492px);
+  /* Centred under the ring, on its axis (under 1100 px wide, clear of the sites' logos at the lower left). */
+  left: var(--cx);
   translate: -50% 0;
   display: grid;
   grid-template-columns: repeat(4, auto);
@@ -6123,7 +6123,10 @@
   color: var(--cream);
   white-space: nowrap;
   pointer-events: none;
+  transition: opacity 0.4s;
 }
+/* Where the readout would meet them (a short phone, a chapter's name on two lines), as the row of days does. */
+.nav-construct.is-hidden { opacity: 0; }
 .nav-construct li { opacity: 0.42; }
 .nav-construct b { color: var(--gold); font-weight: 700; margin-right: 0.35em; }
 .is-motion .nav-construct li { animation: nb-name 1.8s ease-out both; animation-delay: calc(var(--d) * 1s); }
@@ -6133,7 +6136,10 @@
   100% { opacity: 0.42; }
 }
 @media (max-width: 1180px) {
-  .nav-construct { left: max(var(--cx), 462px); font-size: 9px; gap: 5px 16px; letter-spacing: 0.14em; }
+  .nav-construct { font-size: 9px; gap: 5px 16px; letter-spacing: 0.14em; }
+}
+@media (max-width: 1099px) {
+  .nav-construct { left: max(var(--cx), 462px); }
 }
 .is-phone .nav-construct { left: var(--cx); font-size: 8.5px; gap: 5px 8px; letter-spacing: 0.1em; }
 
@@ -6294,42 +6300,44 @@
 /* Telemetry, left */
 .nav-telemetry {
   position: absolute;
-  left: 48px;
-  top: 128px;
-  width: 250px;
+  left: var(--nav-margin);
+  top: var(--nav-col-top);
+  width: var(--nav-col);
   font-size: 11px;
+  line-height: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   pointer-events: none;
 }
-.nav-sys { margin: 0 0 14px; opacity: 0.85; }
-.nav-read { margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid rgba(241, 236, 224, 0.2); }
-.nav-read div { display: flex; gap: 8px; margin: 6px 0; opacity: 0.6; }
+.nav-sys { margin: 0 0 16px; opacity: 0.85; }
+.nav-read { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(241, 236, 224, 0.2); }
+.nav-read div { display: flex; gap: 8px; margin: 0 0 6px; opacity: 0.6; }
 .nav-read dt::after { content: ' ▸'; }
 .nav-read dd { margin: 0; }
 .nav-list { margin: 0; padding: 0; list-style: none; }
-.nav-list li { display: flex; gap: 8px; padding: 4px 6px; margin: 0 -6px; opacity: 0.55; }
+.nav-list li { display: flex; gap: 8px; padding: 3px 6px; margin: 0 -6px; line-height: 14px; opacity: 0.55; }
 .nav-list li span { opacity: 0.8; }
 .nav-list li i { margin-left: auto; font-style: normal; font-size: 8px; }
 .nav-list li.is-seen { opacity: 0.75; }
 .nav-list li.is-sel { opacity: 1; background: rgba(205, 185, 138, 0.14); }
 .nav-list li.is-sel i { color: var(--gold); }
 
-/* The readout, right */
+/* The readout, right: the telemetry's width, hung from the same line (the artist, 2026-12-17: "right section is to
+   big"). The lock and the chapter's number on one line. */
 .nav-panel {
   position: absolute;
-  right: 48px;
-  bottom: 13vh;
-  width: min(420px, 30vw);
+  right: var(--nav-margin);
+  top: var(--nav-col-top);
+  width: var(--nav-col);
   text-align: right;
 }
-.nav-lockword { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.24em; color: var(--cream); opacity: 0.8; }
+.nav-lockword { margin: 0 0 12px; font-size: 11px; line-height: 14px; letter-spacing: 0.24em; color: var(--cream); opacity: 0.8; }
 .nav-title {
   margin: 0;
   font-family: var(--f-chapter);
   font-weight: 400;
-  font-size: clamp(34px, 4.4vw, 78px);
-  line-height: 0.92;
+  font-size: clamp(30px, 2.9vw, 56px);
+  line-height: 0.95;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   color: var(--cream);
@@ -6341,24 +6349,26 @@
   60% { opacity: 1; }
   100% { clip-path: inset(0 0 0 0); }
 }
-.nav-of { margin: 14px 0 0; font-size: 12px; letter-spacing: 0.2em; opacity: 0.6; }
-.nav-song { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid rgba(241, 236, 224, 0.22); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; }
-.nav-song div { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0; }
-.nav-song dt { opacity: 0.5; }
-.nav-song dd { margin: 0; }
+.nav-song { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(241, 236, 224, 0.22); font-size: 10.5px; line-height: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+.nav-song div { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.nav-song dt { flex: none; opacity: 0.5; }
+.nav-song dd { margin: 0; text-align: right; }
+@media (max-width: 1439px) {
+  .nav-song { font-size: 10px; letter-spacing: 0.12em; }
+}
 .nav-enter {
   position: relative;
   display: flex;
   width: 100%;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  margin-top: 28px;
-  padding: 20px 0;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 15px 0;
   border: 1px solid rgba(205, 185, 138, 0.75);
   background: rgba(205, 185, 138, 0.04);
   color: var(--cream);
-  font: 600 14px var(--f-ui);
+  font: 600 12.5px var(--f-ui);
   letter-spacing: 0.32em;
   text-transform: uppercase;
   cursor: pointer;
@@ -6369,8 +6379,8 @@
 .nav-enter::after {
   content: '';
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border: 2px solid var(--gold);
 }
 .nav-enter::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; }
@@ -6378,13 +6388,16 @@
 .nav-enter:hover,
 .nav-enter:focus-visible { background: rgba(205, 185, 138, 0.16); box-shadow: 0 0 30px rgba(205, 185, 138, 0.35), inset 0 0 24px rgba(205, 185, 138, 0.14); outline: none; }
 .nav-begin {
-  margin-top: 16px;
+  display: block;
+  width: 100%;
+  margin-top: 12px;
   padding: 4px 0;
   border: 0;
   background: none;
   color: var(--cream);
-  font: 500 11px var(--f-ui);
-  letter-spacing: 0.2em;
+  font: 500 10.5px/1.5 var(--f-ui);
+  letter-spacing: 0.18em;
+  text-align: right;
   text-transform: uppercase;
   opacity: 0.6;
   cursor: pointer;
@@ -6392,11 +6405,11 @@
 .nav-begin:hover,
 .nav-begin:focus-visible { opacity: 1; color: var(--gold); }
 
-/* Audio, bottom left; the scrubber and the keys, bottom centre */
-.nav-audio { position: absolute; left: 48px; bottom: 56px; width: 340px; pointer-events: none; }
-.nav-audio p { margin: 0 0 12px; font-size: 10.5px; letter-spacing: 0.16em; opacity: 0.75; }
+/* Audio, bottom left; the scrubber and the keys, bottom centre; the guide, bottom right: on one line (--nav-foot) */
+.nav-audio { position: absolute; left: var(--nav-margin); bottom: var(--nav-foot); width: var(--nav-col); pointer-events: none; }
+.nav-audio p { margin: 0 0 12px; font-size: 10.5px; letter-spacing: 0.16em; white-space: nowrap; opacity: 0.75; }
 .nav-audio canvas { display: block; width: 100%; height: 36px; }
-.nav-foot { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); text-align: center; pointer-events: none; }
+.nav-foot { position: absolute; left: 50%; bottom: var(--nav-foot); transform: translateX(-50%); text-align: center; pointer-events: none; }
 .nav-scrub { display: flex; gap: 4px; justify-content: center; }
 .nav-scrub i { width: 36px; height: 2px; background: rgba(241, 236, 224, 0.22); transition: background 0.4s, height 0.4s; }
 .nav-scrub i.is-seen { background: rgba(241, 236, 224, 0.5); }
@@ -6404,7 +6417,7 @@
 .nav-keys { margin: 16px 0 0; font-size: 10.5px; letter-spacing: 0.24em; opacity: 0.5; white-space: nowrap; }
 /* His sites by their logos, bottom left (above the audio readout on wide screens). Hover or focus:
    the logo lights from cream to gold with a glow, a light passes over it, and its note plays. */
-.nav-brands { position: absolute; left: 48px; bottom: 136px; display: flex; align-items: flex-end; gap: 22px; z-index: 2; }
+.nav-brands { position: absolute; left: var(--nav-margin); bottom: calc(var(--nav-foot) + 85px); display: flex; align-items: flex-end; gap: 22px; z-index: 2; }
 .nav-brand { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 44px; min-height: 44px; padding: 4px; margin: -4px; color: var(--cream); text-decoration: none; }
 .nav-brand-logo {
   position: relative;
@@ -6503,9 +6516,9 @@
 @keyframes nav-brand-light { from { background-position: 120% 0; } to { background-position: -20% 0; } }
 .nav-brand:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
 @media (max-width: 1279px), (max-height: 759px) {
-  .nav-brands { bottom: 40px; }
+  .nav-brands { bottom: var(--nav-foot); }
 }
-.nav-hud.is-phone .nav-brands { left: 20px; bottom: 0; gap: 14px; }
+.nav-hud.is-phone .nav-brands { bottom: calc(var(--nav-foot) + 11px); gap: 14px; }
 /* Phones: a row under the chapter scrubber (24 px targets, AA, clear of it). */
 .nav-hud.is-phone .nav-brand { flex-direction: row; align-items: center; gap: 6px; min-height: 24px; padding: 0 4px; margin: 0; }
 .nav-hud.is-phone .nav-brand-logo { height: 15px; }
@@ -6515,36 +6528,39 @@
 
 @media (max-width: 1279px), (max-height: 759px) {
   .nav-audio { display: none; }
-  .nav-panel { bottom: 90px; }
   .nav-keys { display: none; }
-  .nav-song { margin-top: 12px; padding-top: 10px; }
-  .nav-song div { margin: 3px 0; }
-  .nav-enter { margin-top: 16px; padding: 14px 0; }
+  .nav-song { margin-top: 16px; padding-top: 12px; }
+  .nav-song div { margin: 0 0 4px; }
+  .nav-enter { margin-top: 20px; padding: 13px 0; }
 }
 @media (max-height: 640px) {
   .nav-song { display: none; }
 }
 
-/* Phone: the ring above, the readout below */
+/* Phone: the ring, the days and the stages above; the readout, the chapters' line, then the logos and the guide in
+   one row below; the top bar's margin (5vw) on both sides */
 .nav-hud.is-phone .nav-panel {
-  left: 24px;
-  right: 24px;
-  bottom: 44px;
+  left: var(--nav-margin);
+  right: var(--nav-margin);
+  top: auto;
+  bottom: calc(var(--nav-foot) + 81px);
   width: auto;
   text-align: left;
 }
-.is-phone .nav-lockword { font-size: 11px; }
-.is-phone .nav-title { font-size: clamp(40px, 15vw, 72px); }
+.is-phone .nav-lockword { margin: 0 0 8px; font-size: 11px; }
+.is-phone .nav-title { font-size: clamp(34px, 11vw, 52px); }
 .is-phone .nav-songline { margin: 12px 0 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6; }
-.is-phone .nav-enter { margin-top: 20px; padding: 17px 0; }
+.is-phone .nav-enter { margin-top: 16px; padding: 16px 0; font-size: 13px; }
 .nav-hint-phone { margin: 16px 0 0; text-align: center; font-size: 10px; letter-spacing: 0.3em; opacity: 0.45; }
-.is-phone .nav-foot { bottom: 18px; width: calc(100% - 48px); }
+.is-phone .nav-foot { left: var(--nav-margin); right: var(--nav-margin); bottom: calc(var(--nav-foot) + 62px); width: auto; transform: none; }
 .is-phone .nav-scrub i { flex: 1; width: auto; }
 @media (max-height: 700px) {
-  .nav-hud.is-phone .nav-panel { bottom: 34px; }
+  .nav-hud.is-phone .nav-panel { bottom: calc(var(--nav-foot) + 73px); }
   .is-phone .nav-songline { display: none; }
   .is-phone .nav-hint-phone { display: none; }
-  .is-phone .nav-title { font-size: clamp(32px, 11vw, 56px); }
+  .is-phone .nav-title { font-size: clamp(30px, 10vw, 46px); }
+  .is-phone .nav-enter { margin-top: 12px; padding: 14px 0; }
+  .is-phone .nav-foot { bottom: calc(var(--nav-foot) + 58px); }
 }
 
 /* The design system, to touch (SystemDemo.tsx): inspector, states, frame, audit. */
@@ -7411,21 +7427,37 @@
 .guide.is-film {
   bottom: 150px;
 }
-/* Over the navigation: in its free corner, above the HUD, its styling untouched. */
+/* Over the navigation: in its free corner, above the HUD, its styling untouched; on the line of the HUD's foot, the top
+   bar's margin from the right (Navigator.tsx layoutOf: m, b). Phones (the HUD's own test: under 760 px wide, or
+   narrower than 0.82 of the height): in the row of the logos, under the readout. */
 .guide.is-nav {
   z-index: 29;
-  bottom: 40px;
+  right: 3.4vw;
+  bottom: min(3.4vw, 5.5vh);
+}
+@media (max-width: 759.98px), (max-aspect-ratio: 82/100) {
+  .guide.is-nav {
+    right: 5vw;
+    bottom: 16px;
+  }
+  .guide.is-nav .guide-drop {
+    --gs: 46px;
+  }
+  /* Its hint after 14 s of stillness would cover Enter here; the ring prints its own (TURN THE RING · TAP TO LOCK),
+     and the guide's panel still gives the ring's instructions. */
+  .guide.is-nav .guide-offer {
+    display: none;
+  }
+}
+@media (max-width: 759.98px) and (max-height: 700px), (max-aspect-ratio: 82/100) and (max-height: 700px) {
+  .guide.is-nav {
+    bottom: 10px;
+  }
 }
 @media (max-width: 760px) {
   .guide {
     right: 12px;
     bottom: 50px;
-  }
-  .guide.is-nav {
-    bottom: 22px;
-  }
-  .guide.is-nav .guide-drop {
-    --gs: 46px; /* clear of the navigation's Enter */
   }
   .guide-drop {
     --gs: 50px;
