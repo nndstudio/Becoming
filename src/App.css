@@ -310,9 +310,13 @@
   border-radius: 50%;
   background: var(--accent);
 }
+/* While the opening film plays, its way out (Skip film) stands at the end of the progress line, in the arrows'
+   place (ChapterReel; the artist, 2026-12-17: the arrows lay over it, so most of it could not be clicked). */
 .is-gl .film-skip {
-  right: 3.4vw;
-  bottom: calc(9.5vh + 14px);
+  position: relative;
+  justify-self: end;
+  white-space: nowrap;
+  color: #f3efe4;
   background: none;
   border: 1px solid #eee9dc66;
   border-radius: 99px;
@@ -320,6 +324,12 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+/* At least 44 px to touch, as the frame's other controls, without changing how it looks. */
+.is-gl .film-skip::before {
+  content: '';
+  position: absolute;
+  inset: -5px -4px;
 }
 
 /* Without footage: the cards sit left of the Arizona painting, like a caption. */
@@ -4002,6 +4012,7 @@
   .masthead .masthead-controls { width: auto; gap: 20px; }
   .masthead .sound-word { display: none; }
   .reel { grid-template-columns: auto 1fr; }
+  .reel.is-film { grid-template-columns: auto 1fr auto; }
   .reel-step { display: none; }
 }
 
@@ -4654,11 +4665,6 @@
 .opening.is-leaving {
   opacity: 0;
   pointer-events: none;
-}
-.is-gl .ch-film .film-skip {
-  z-index: 8;
-  color: #f3efe4;
-  bottom: 28px;
 }
 /* The way out: through the seal of the day into the navigation (Intro.tsx PORTAL). The title and the
    work sink back; the seal draws itself at the centre in the navigation's own hand, quicker; then it opens

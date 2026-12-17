@@ -296,14 +296,17 @@ function useAudioState() {
  * Where the visitor is: one hairline across the foot of the screen that fills
  * as the story goes on, and the chapter's name. Nothing else; the menu holds
  * every chapter. (Redesign, 2026-12-10: the artist found the controls cluttered.)
+ * While the opening film plays, Skip film stands at the line's end in the arrows' place (the artist,
+ * 2026-12-17: the arrows lay over it); in the chapters the arrows are there.
  */
-function ChapterReel({ still }: { still: boolean }) {
+function ChapterReel({ still, onSkip }: { still: boolean; onSkip: () => void }) {
   const d = useDirector()
   const c = CHAPTERS[d.to]
+  const film = d.to === 0
   const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : d.to === CHAPTER_INDEX.believe ? (d.beat + 1) / FAITH_STEPS.length : 1
   const progress = (d.to + sub) / CHAPTERS.length
   return (
-    <nav className={`reel${d.busy ? ' is-travelling' : ''}`} aria-label="Progress">
+    <nav className={`reel${d.busy ? ' is-travelling' : ''}${film ? ' is-film' : ''}`} aria-label="Progress">
       <p className="reel-now" aria-hidden="true">
         <span className="reel-count">{pad(d.to + 1)}</span>
         <span className="reel-title" key={c.id}>
@@ -313,14 +316,20 @@ function ChapterReel({ still }: { still: boolean }) {
       <span className="reel-line" aria-hidden="true">
         <ReelString progress={progress} still={still} />
       </span>
-      <div className="reel-step">
-        <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} disabled={d.to === 0} aria-label="Previous chapter">
-          <span aria-hidden="true">↑</span>
+      {film ? (
+        <button className="film-skip" onClick={onSkip}>
+          Skip film <span aria-hidden="true">→</span>
         </button>
-        <button onClick={() => next({ origin: { x: 0.8, y: 0.3 } })} disabled={d.to === CHAPTERS.length - 1} aria-label="Next chapter">
-          <span aria-hidden="true">↓</span>
-        </button>
-      </div>
+      ) : (
+        <div className="reel-step">
+          <button onClick={() => prev({ origin: { x: 0.2, y: 0.7 } })} aria-label="Previous chapter">
+            <span aria-hidden="true">↑</span>
+          </button>
+          <button onClick={() => next({ origin: { x: 0.8, y: 0.3 } })} disabled={d.to === CHAPTERS.length - 1} aria-label="Next chapter">
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      )}
     </nav>
   )
 }
@@ -1124,7 +1133,7 @@ function App() {
       )}
       {gl && <ChapterCard enabled={motion} />}
       {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
-      {gl && <ChapterReel still={!motion} />}
+      {gl && <ChapterReel still={!motion} onSkip={() => setNavOpen(true)} />}
       {gl && (
         <Guide
           active={(d.to !== 0 || entered || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
@@ -1151,11 +1160,6 @@ function App() {
       <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
         {gl && <Intro active={d.to === 0} motion={motion} entered={entered} onEnter={() => setEntered(true)} />}
         <h1 className="sr-only">Niels Nielsen — BECOMING. An interactive autobiography.</h1>
-        {gl && (
-          <button className="film-skip" onClick={() => setNavOpen(true)}>
-            Skip film <span aria-hidden="true">→</span>
-          </button>
-        )}
         {!gl && (
           <div className="film-cards">
             <p className="film-card">Niels Nielsen</p>

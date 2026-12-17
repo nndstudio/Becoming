@@ -222,7 +222,11 @@ the best interactive sites of 2026. Since then:
   a track is added). With no song playing, standard tuning.
 - **The film's string, the keepsake and the credits** (the treatment):
   the progress line at the foot is a living string (`ReelString.tsx`:
-  breathes with the music, plays when swept). The notes a visitor plays are
+  breathes with the music, plays when swept). While the opening film
+  plays, Skip film stands at the line's end in the place of its arrows
+  (`ChapterReel`, `.reel.is-film`; the artist approved it, 2026-12-17:
+  the arrows lay over it, so most of it could not be clicked); in the
+  chapters the arrows are there. The notes a visitor plays are
   kept in the browser only (`audio/phrase.ts`); after four in Chapter II,
   Play it back / Keep it (`Keepsake.tsx`: a 4:5 image of the colour portrait,
   whole and untouched at no more than its own size, the phrase, the song,
