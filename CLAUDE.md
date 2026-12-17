@@ -426,6 +426,42 @@ the best interactive sites of 2026. Since then:
   covered Enter; the ring prints its own). Positions, sizes and spacing only:
   the HUD's styling is unchanged (the artist: "make sure not to touch the new
   design and sacred geometry styling please, I love that").
+  **The guide's voice** (the artist, 2026-12-17: "when a user enters the home
+  page I want the voice to say welcome to becomingnn.com - next they'll explain
+  how to navigate to my stories in a polite soft woman's voice. Next, when a
+  user hover's on the section, the same voice will say a quick summary of that
+  section coming from the page content"; the logic, the script, her voice in a
+  London accent, her 16 lines and mockup 3 approved the same day):
+  `GuideVoice.tsx`, `content/guide-voice.ts`. Her lines are the approved takes
+  (a stock voice, never an imitation of his; no AI service named, no label),
+  made ready by `docs/qa/guide-voice.py` (`--masters <dir>` encodes new takes as
+  96 kbps mono MP3 into `public/guide/<id>-<hash>.mp3`; with no arguments it
+  re-times them) with the moment of every word in `content/guide-voice.json`
+  (her pauses, and a transcript's word starts where they are sound). The script,
+  verbatim: the welcome, the first time the ring opens in a visit
+  (sessionStorage `becoming.guideWelcome`), 9.8 s after it opens (4 s with
+  reduced motion; never over the film), "Welcome to becomingnn.com." / "This
+  ring holds the stories of Niels Nielsen's life." / "Rest on a story to hear
+  about it. Click to choose it, and click again to go in." (on touch screens
+  "Swipe to turn the ring, and tap a story to hear about it. Then tap Enter to
+  go in."), 0.75 s between lines; a visitor who has heard it (localStorage
+  `becoming.guideHeard`) hears only "Welcome back to becomingnn.com.". Each
+  story (`STORY_LINE`): its name, then his own line from its page. A story
+  speaks after the pointer rests on it 600 ms (a sweep stays quiet), on the
+  keys, or at once on a tap, and ends the welcome. She speaks through the
+  narrator's room and Voice fader, the music dipped to 0.45 (`audio.say`); she
+  stops on going in, closing the ring, sound off, the DJ and VOICE OFF, which
+  is the Menu's Narrator switch (one switch for all voices); the narrator does
+  not read under the navigation. Mockup 3's look: on computers GUIDE (a
+  waveform of her voice) and VOICE OFF either side of the seals of the day,
+  on their centre line, her words in the stage names' place (15 px, 14 under
+  1200 wide), one line of at most 30 em (the whole line, else a sentence,
+  else a phrase at a time), each word lit as she says it, held 1.4 s after
+  she ends; on phones a strip (GUIDE, the story's name where there is room,
+  VOICE OFF) in the seals' place while she speaks, her words beneath. The
+  guide's emblem glows with rings while she speaks and the story's marker
+  answers with rings. Reduced motion: her words whole, the waveform and rings
+  still. The HUD's own styling is untouched.
   **The construction** (the artist, 2026-12-12: "add this to our home page
   navigation as well. Needs to be as detailed as the animation"): the
   opening's sequence as a layer over the figure (`nav-build`), drawn as the

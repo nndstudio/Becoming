@@ -226,7 +226,8 @@ const advance = (ch: number, beat: number) => audio.whenSpoken(() => director.to
 /**
  * The narrator (content/narration.ts): on or off, and its own volume beside the
  * music's (the artist: "a voice volume control and also turn off voice"). Offered
- * only once its lines are generated.
+ * only once its lines are generated. One switch for all voices: the guide's at the
+ * navigation follows it too (GuideVoice.tsx, whose VOICE OFF is this switch).
  */
 function Narrator({ className = '' }: { className?: string }) {
   const on = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
@@ -234,7 +235,7 @@ function Narrator({ className = '' }: { className?: string }) {
   if (!Object.keys(NARRATION.lines).length) return null
   return (
     <span className={`narrator ${className}`}>
-      <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The stories read aloud, the music stepping back under the voice">
+      <button data-sound-control="" onClick={() => audio.setNarrator(!on)} aria-pressed={on} title="The guide at the navigation and the stories read aloud, the music stepping back under the voice">
         Narrator {on ? 'on' : 'off'}
       </button>
       {on && (
@@ -757,14 +758,15 @@ function App() {
 
   // The narrator reads each passage of the exhibition as it arrives
   // (content/narration.ts; off unless chosen), and the next waits for it.
+  // Not under the navigation: there the guide's voice speaks (GuideVoice.tsx).
   const narrator = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
   useEffect(() => {
     if (!gl) return
-    if (d.busy || d.paused) return audio.narrate(null)
+    if (d.busy || d.paused || navOpen) return audio.narrate(null)
     const sec = document.querySelector(`section.chapter[data-chapter="${CHAPTERS[d.to]?.id}"]`)
     const el = [...(sec?.querySelectorAll(NARRATED) ?? [])].find((e) => e.classList.contains('is-current'))
     audio.narrate(spokenText(el))
-  }, [gl, d.to, d.beat, d.busy, d.paused, narrator])
+  }, [gl, d.to, d.beat, d.busy, d.paused, narrator, navOpen])
   useEffect(() => () => audio.narrate(null), [gl])
   // In the editorial edition it reads the passage held in the middle of the
   // screen, once the reader has settled on it.

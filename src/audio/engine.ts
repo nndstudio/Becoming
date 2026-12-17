@@ -189,6 +189,21 @@ class AudioEngine {
   private narrBusy = false
   private narrWait: (() => void)[] = []
 
+  /**
+   * The guide's voice at the navigation (content/guide-voice.ts; the artist, 2026-12-17): the line she is saying (its
+   * key, its sound, its own fade, when it starts on the context's clock) and what waits for its end. Her own
+   * analyser feeds the waveform beside GUIDE. A few of her lines are kept decoded (phones hold little).
+   */
+  private sayKey = ''
+  private sayN = 0
+  private saySrc: AudioBufferSourceNode | null = null
+  private sayGain: GainNode | null = null
+  private sayAt = -1
+  private sayDone: ((said: boolean) => void) | null = null
+  private sayMeter: AnalyserNode | null = null
+  private sayBins = new Uint8Array(0)
+  private sayKept: string[] = []
+
   /** The work's melody now sounding (faded when another begins). */
   private line: GainNode | null = null
 
@@ -343,6 +358,7 @@ class AudioEngine {
     this.hush()
     this.narrKey = ''
     this.silence()
+    this.unsay()
     this.sceneSrc = null
     this.enabled = false
     this.notify()
@@ -624,8 +640,10 @@ class AudioEngine {
     if (on === this.djOn) return
     this.djOn = on
     this.narrKey = ''
-    if (on) this.silence()
-    else this.narrate(this.narrText)
+    if (on) {
+      this.silence()
+      this.unsay()
+    } else this.narrate(this.narrText)
     if (on && this.ctx) {
       const now = this.ctx.currentTime
       for (const s of this.scenes.values()) {
@@ -968,7 +986,10 @@ class AudioEngine {
     const text = this.narrText
     this.narrKey = ''
     if (on) this.narrate(text)
-    else this.silence()
+    else {
+      this.silence()
+      this.unsay()
+    }
     this.notify()
   }
 
@@ -1023,13 +1044,7 @@ class AudioEngine {
           if (this.narrKey !== key) return
           const src = ctx.createBufferSource()
           src.buffer = b
-          if (!this.narrOut) {
-            this.narrOut = new GainNode(ctx, { gain: this.narratorVolume })
-            this.narrOut.connect(bus)
-            // The site's own room (the artist: "a mild mild reverb … so it matches the environment"; then "it sounds dry").
-            if (this.room) this.narrOut.connect(new GainNode(ctx, { gain: NARR_ROOM })).connect(this.room)
-          }
-          src.connect(this.narrOut)
+          src.connect(this.voiceOut(ctx, bus))
           src.onended = () => this.narrSrc === src && this.silence()
           this.narrSrc = src
           this.setDip(0.45)
@@ -1055,11 +1070,143 @@ class AudioEngine {
       } catch {
         /* not started */
       }
-      if (!this.voiceEl) this.setDip(1)
+      if (!this.voiceEl && !this.saySrc) this.setDip(1)
     }
     const wait = this.narrWait
     this.narrWait = []
     wait.forEach((f) => f())
+  }
+
+  /** The voices' fader (the narrator's and the guide's): the visitor's Voice slider, and a touch of the site's room. */
+  private voiceOut(ctx: AudioContext, bus: AudioNode) {
+    if (!this.narrOut) {
+      this.narrOut = new GainNode(ctx, { gain: this.narratorVolume })
+      this.narrOut.connect(bus)
+      // The site's own room (the artist: "a mild mild reverb … so it matches the environment"; then "it sounds dry").
+      if (this.room) this.narrOut.connect(new GainNode(ctx, { gain: NARR_ROOM })).connect(this.room)
+    }
+    return this.narrOut
+  }
+
+  /** Whether the guide can speak now: sound on, the voices on (the one Narrator switch), the DJ not playing. */
+  get canSay() {
+    return this.enabled && !this.blocked && this.narratorOn && !this.djOn && !!this.ctx && !!this.bus
+  }
+
+  /** True from the moment she is asked to say a line (it may still be on its way) until it ends or is stopped. */
+  get saying() {
+    return this.sayKey !== ''
+  }
+
+  /** Fetch and decode her lines ahead, so they start on time (the welcome as the ring opens, a story on a hover). */
+  prepare(srcs: readonly string[]) {
+    if (!this.ctx || !this.enabled) return
+    srcs.forEach((s) => {
+      void this.buffer(s)
+      this.keepSaid(s)
+    })
+  }
+
+  /**
+   * The guide says one of her lines (its src under public/): through the voices' fader and the room, the music
+   * stepping back under her as under the narrator; a line she was saying stops. `done(true)` once it has been said,
+   * `done(false)` if it is stopped first (another line, VOICE OFF, sound off, the DJ). False if she cannot speak now.
+   */
+  say(src: string, done?: (said: boolean) => void): boolean {
+    this.unsay()
+    if (!this.canSay) return false
+    const ctx = this.ctx!
+    const bus = this.bus!
+    const key = `${src}#${++this.sayN}`
+    this.sayKey = key
+    this.sayDone = done ?? null
+    this.keepSaid(src)
+    void this.buffer(src).then((b) => {
+      if (this.sayKey !== key) return
+      if (!b || !this.canSay) return this.endSay(false)
+      if (!this.sayMeter) {
+        this.sayMeter = new AnalyserNode(ctx, { fftSize: 256, smoothingTimeConstant: 0.55 })
+        this.sayBins = new Uint8Array(this.sayMeter.frequencyBinCount)
+      }
+      const s = ctx.createBufferSource()
+      s.buffer = b
+      const g = new GainNode(ctx, { gain: 1 })
+      s.connect(g)
+      g.connect(this.voiceOut(ctx, bus))
+      g.connect(this.sayMeter)
+      s.onended = () => this.saySrc === s && this.endSay(true)
+      this.saySrc = s
+      this.sayGain = g
+      this.setDip(0.45)
+      // A moment ahead, so the clock her words follow is exact.
+      this.sayAt = ctx.currentTime + 0.03
+      s.start(this.sayAt)
+      this.notify()
+    })
+    this.notify()
+    return true
+  }
+
+  /** Stop the line she is saying (a short fade): what waits for it hears false. */
+  unsay() {
+    if (this.sayKey) this.endSay(false)
+  }
+
+  private endSay(said: boolean) {
+    const s = this.saySrc
+    const g = this.sayGain
+    this.sayKey = ''
+    this.saySrc = null
+    this.sayGain = null
+    this.sayAt = -1
+    if (s && g && this.ctx) {
+      s.onended = null
+      if (!said) {
+        const now = this.ctx.currentTime
+        g.gain.setTargetAtTime(0, now, 0.04)
+        try {
+          s.stop(now + 0.25)
+        } catch {
+          /* already ended */
+        }
+      }
+      window.setTimeout(() => g.disconnect(), 400)
+    }
+    if (!this.voiceEl && !this.narrSrc) this.setDip(1)
+    const done = this.sayDone
+    this.sayDone = null
+    done?.(said)
+    this.notify()
+  }
+
+  /** Seconds into the line she is saying, as it is heard (the output's latency allowed for); -1 when she is silent. */
+  sayTime() {
+    const ctx = this.ctx
+    if (!ctx || this.sayAt < 0) return -1
+    const lag = (ctx.baseLatency || 0) + ((ctx as AudioContext & { outputLatency?: number }).outputLatency || 0)
+    return Math.max(0, ctx.currentTime - lag - this.sayAt)
+  }
+
+  /** Her voice now in `out.length` bands from 150 Hz to 7 kHz (0..1), for the waveform beside GUIDE; 0 when silent. */
+  sayBands(out: Float32Array) {
+    const m = this.sayMeter
+    if (!m || !this.saySrc || !this.ctx) return out.fill(0)
+    m.getByteFrequencyData(this.sayBins)
+    const hz = this.ctx.sampleRate / m.fftSize
+    for (let i = 0; i < out.length; i++) {
+      const a = Math.floor((150 * Math.pow(7000 / 150, i / out.length)) / hz)
+      const b = Math.max(a + 1, Math.floor((150 * Math.pow(7000 / 150, (i + 1) / out.length)) / hz))
+      let v = 0
+      for (let k = a; k < b; k++) v += this.sayBins[k]
+      out[i] = v / (b - a) / 255
+    }
+    return out
+  }
+
+  /** Keep her few latest lines decoded; let the rest go. */
+  private keepSaid(src: string) {
+    this.sayKept = [src, ...this.sayKept.filter((s) => s !== src)]
+    for (const old of this.sayKept.splice(5)) this.buffers.delete(old)
   }
 
   /** Play a phrase back: its own notes, at their own pitches and times. */

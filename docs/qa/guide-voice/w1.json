@@ -1,0 +1,25 @@
+{
+"text": "Welcome to BecomingNN.com",
+"words": [
+{
+"word": "Welcome",
+"start": 0.0,
+"end": 0.5
+},
+{
+"word": "to",
+"start": 0.5,
+"end": 0.8600000143051147
+},
+{
+"word": "BecomingNN",
+"start": 0.8600000143051147,
+"end": 1.8200000524520874
+},
+{
+"word": "com",
+"start": 1.8200000524520874,
+"end": 2.4200000762939453
+}
+]
+}

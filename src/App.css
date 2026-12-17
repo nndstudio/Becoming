@@ -6207,6 +6207,121 @@
 .is-phone .nav-days svg { width: 21px; height: 21px; }
 .nav-days.is-hidden { visibility: hidden; }
 
+/* The guide's voice (GuideVoice.tsx; the artist, 2026-12-17, mockup 3 approved: "and approve mock up 3").
+   Computers: GUIDE (her waveform) and VOICE OFF either side of the seals of the day, on their centre line, with
+   hairlines; her words in the stage names' place while she speaks, one line, lit as she says them. Phones: a strip
+   in the seals' place while she speaks (GUIDE, her waveform, the story, VOICE OFF), her words beneath. Placed by
+   GuideVoice.tsx from the drawn seals and stage names. A layer on top: the HUD's own styling is untouched. */
+.nav-voice {
+  position: absolute;
+  display: grid;
+  translate: 0 -50%;
+  color: var(--cream);
+  font-family: var(--f-ui);
+  pointer-events: none;
+}
+.is-motion .nav-voice:not(.is-strip) { animation: ns-fade 1.2s 4.2s ease-out both; }
+.nav-voice > div,
+.nav-voice .nv-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 var(--nv-hs, 10px)/1 var(--f-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-voice .nv-l { padding-right: 14px; }
+.nav-voice .nv-r { padding-left: 14px; }
+.nv-who { color: var(--gold); font-weight: 700; transition: opacity 0.4s; }
+.nv-wave { display: inline-flex; align-items: center; gap: 2px; height: 11px; transition: opacity 0.4s; }
+.nv-wave i { display: block; width: 1.5px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(205, 185, 138, 0.7); }
+.nv-rule { flex: 1; min-width: 0; height: 1px; background: linear-gradient(90deg, rgba(205, 185, 138, 0.55), rgba(205, 185, 138, 0.14)); }
+.nv-r .nv-rule { background: linear-gradient(270deg, rgba(205, 185, 138, 0.55), rgba(205, 185, 138, 0.14)); }
+.nv-sep { color: rgba(205, 185, 138, 0.75); }
+.nv-topic { color: rgba(241, 236, 224, 0.82); }
+/* VOICE OFF: the Menu's Narrator switch (one switch for all voices); its target reaches 24 px beyond its brackets. */
+.nv-off {
+  position: relative;
+  margin: -9px -8px;
+  padding: 9px 8px;
+  border: 0;
+  background: none;
+  color: rgba(241, 236, 224, 0.78);
+  font: inherit;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.3s;
+}
+.nv-off span { position: relative; display: block; padding: 5px 7px; }
+.nv-off span::before,
+.nv-off span::after { content: ''; position: absolute; width: 5px; height: 5px; border: 1px solid var(--gold); }
+.nv-off span::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.nv-off span::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.nv-off:hover,
+.nv-off:focus-visible { color: #fff1cf; }
+.nv-off:focus-visible { outline: 1px solid var(--gold); outline-offset: -4px; }
+.nav-voice.is-off .nv-who,
+.nav-voice.is-off .nv-wave { opacity: 0.45; }
+/* Her words: one line, never wider than 30 em (GuideVoice.tsx groups them); each lights as she says it. */
+.nav-said {
+  position: absolute;
+  margin: 0;
+  color: var(--cream);
+  font: 400 var(--nv-fs, 15px)/1.4 var(--f-ui);
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.nav-said.is-on { opacity: 1; }
+.nav-said i { font-style: normal; opacity: 0.4; transition: opacity 0.18s, color 0.18s, text-shadow 0.18s; }
+.nav-said i.is-said { opacity: 1; }
+.nav-said i.is-now { opacity: 1; color: #f7dfa6; text-shadow: 0 0 12px rgba(205, 185, 138, 0.85); }
+/* While she speaks her words take the stage names' place (and on phones the strip takes the seals'). */
+.nav-hud.is-saying .nav-construct { opacity: 0; }
+.nav-days ol { transition: opacity 0.4s; }
+.nav-hud.is-phone.is-saying .nav-days ol { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+.nav-voice.is-strip {
+  display: block;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
+}
+.nav-voice.is-strip.is-on { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+.nav-voice.is-strip .nv-rule { min-width: 18px; }
+.nav-voice.is-strip .nav-said { position: static; margin: 7px auto 0; max-width: 100%; opacity: 1; }
+/* The story she speaks of: her voice answering at its marker, in rings going out (mockup 3; still with reduced motion). */
+.nav-voiced { position: absolute; left: 50%; top: 50%; pointer-events: none; transition: opacity 0.6s ease; animation: nav-voiced-in 0.4s ease-out; }
+.nav-voiced.is-done { opacity: 0; }
+@keyframes nav-voiced-in {
+  from { opacity: 0; }
+}
+.nav-voiced i {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 169, 59, 0.14);
+  box-shadow: 0 0 14px rgba(242, 169, 59, 0.08);
+}
+.nav-voiced i:nth-child(1) { width: 26px; height: 26px; border-color: rgba(242, 169, 59, 0.75); box-shadow: 0 0 14px rgba(242, 169, 59, 0.45); }
+.nav-voiced i:nth-child(2) { width: 44px; height: 44px; border-color: rgba(242, 169, 59, 0.35); box-shadow: 0 0 14px rgba(242, 169, 59, 0.21); }
+/* Already spread out as they appear, as in the mockup (each ring a third of the way behind the one before). */
+.is-motion .nav-voiced i { animation: nav-voiced 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite both; }
+.is-motion .nav-voiced i:nth-child(2) { animation-delay: -0.8s; }
+.is-motion .nav-voiced i:nth-child(3) { animation-delay: -1.6s; }
+@keyframes nav-voiced {
+  from { width: 18px; height: 18px; border-color: rgba(242, 169, 59, 0.8); box-shadow: 0 0 14px rgba(242, 169, 59, 0.48); }
+  to { width: 70px; height: 70px; border-color: rgba(242, 169, 59, 0); box-shadow: 0 0 14px rgba(242, 169, 59, 0); }
+}
+
 /* The chapters on the ring */
 .nav-nodes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .nav-nodes li { position: absolute; width: 0; height: 0; }
@@ -7434,6 +7549,34 @@
   z-index: 29;
   right: 3.4vw;
   bottom: min(3.4vw, 5.5vh);
+}
+/* While the guide's voice speaks at the navigation (GuideVoice.tsx): the emblem glows and her voice goes out from it
+   in rings (mockup 3, approved); still with reduced motion. */
+/* Her voice is the guide's: its own hint waits while she speaks (mockup 3). */
+.guide.is-saying .guide-offer { display: none; }
+.guide.is-nav .guide-drop { transition: filter 0.6s ease; }
+.guide.is-saying .guide-drop { filter: drop-shadow(0 0 10px rgba(242, 169, 59, 0.85)) drop-shadow(0 0 26px rgba(242, 169, 59, 0.4)) brightness(1.18); }
+.guide-voiced { position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
+.guide.is-saying .guide-voiced { opacity: 1; transition-duration: 0.4s; }
+.guide-voiced i {
+  position: absolute;
+  width: calc(var(--gs) + 48px);
+  height: calc(var(--gs) + 48px);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 169, 59, 0.1);
+  box-shadow: 0 0 14px rgba(242, 169, 59, 0.06);
+}
+.guide-voiced i:nth-child(1) { width: calc(var(--gs) + 12px); height: calc(var(--gs) + 12px); border-color: rgba(242, 169, 59, 0.5); box-shadow: 0 0 14px rgba(242, 169, 59, 0.3); }
+.guide-voiced i:nth-child(2) { width: calc(var(--gs) + 28px); height: calc(var(--gs) + 28px); border-color: rgba(242, 169, 59, 0.24); box-shadow: 0 0 14px rgba(242, 169, 59, 0.14); }
+/* Running only while she speaks (held still, unseen, otherwise); spread out as they appear. */
+.guide:not(.is-still) .guide-voiced i { animation: guide-voiced 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite both paused; }
+.guide.is-saying:not(.is-still) .guide-voiced i { animation-play-state: running; }
+.guide:not(.is-still) .guide-voiced i:nth-child(2) { animation-delay: -0.8s; }
+.guide:not(.is-still) .guide-voiced i:nth-child(3) { animation-delay: -1.6s; }
+@keyframes guide-voiced {
+  from { width: calc(var(--gs) + 6px); height: calc(var(--gs) + 6px); border-color: rgba(242, 169, 59, 0.6); box-shadow: 0 0 14px rgba(242, 169, 59, 0.36); }
+  to { width: calc(var(--gs) + 54px); height: calc(var(--gs) + 54px); border-color: rgba(242, 169, 59, 0); box-shadow: 0 0 14px rgba(242, 169, 59, 0); }
 }
 @media (max-width: 759.98px), (max-aspect-ratio: 82/100) {
   .guide.is-nav {

@@ -1,0 +1,45 @@
+{
+"text": "opening film. Artist, musician, designer. An interactive autobiography.",
+"words": [
+{
+"word": "opening",
+"start": 0.0,
+"end": 0.4399999976158142
+},
+{
+"word": "film",
+"start": 0.4399999976158142,
+"end": 1.3600000143051147
+},
+{
+"word": "Artist",
+"start": 2.5199999809265137,
+"end": 2.5199999809265137
+},
+{
+"word": "musician",
+"start": 3.299999952316284,
+"end": 3.299999952316284
+},
+{
+"word": "designer",
+"start": 4.239999771118164,
+"end": 4.239999771118164
+},
+{
+"word": "An",
+"start": 5.360000133514404,
+"end": 5.760000228881836
+},
+{
+"word": "interactive",
+"start": 5.760000228881836,
+"end": 6.21999979019165
+},
+{
+"word": "autobiography",
+"start": 6.21999979019165,
+"end": 7.139999866485596
+}
+]
+}

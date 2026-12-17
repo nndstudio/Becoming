@@ -27,6 +27,7 @@ import sigUrl from './assets/brand/nnart-logo.webp'
 import emblemUrl from './assets/brand/nndesign-emblem.webp'
 import { STUDIO_URL } from './content/story'
 import { NNDESIGN_URL } from './content/design'
+import { GuideVoiceView, useGuideVoice } from './GuideVoice'
 
 const N = CHAPTERS.length
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -120,6 +121,12 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   const seal = useSeal()
   const turned = useRef(angleOf(sel))
   const lastNote = useRef({ k: -1, t: 0 })
+  // The guide's voice (GuideVoice.tsx; the artist, 2026-12-17, mockup 3 approved): the welcome, and each story's line
+  // when the pointer rests on it, the keys or the wheel turn the ring to it, or it is tapped.
+  const voice = useGuideVoice({ open, motion })
+  const touched = useRef(false)
+  const keyed = useRef(0)
+  const openedAt = useRef(0)
   // Where the readout would meet the stages' names (a short phone, a chapter's name on two lines), the names step
   // aside, as the row of days does (SealDays). Measured before paint, again when the readout changes.
   const constructRef = useRef<HTMLOListElement>(null)
@@ -148,6 +155,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
     setSel(start)
     turned.current = angleOf(start)
     setLeaving(false)
+    openedAt.current = performance.now()
     inputHold.on = true
     if (director.to === 0) visited.add(0) // the opening has just played
     const t = window.setTimeout(() => root.current?.querySelector<HTMLButtonElement>(`[data-k="${start}"]`)?.focus({ preventScroll: true }), 60)
@@ -192,6 +200,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       turned.current += d
       setSel(j)
       sound(j, velocity)
+      return j
     },
     [sound],
   )
@@ -199,6 +208,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   const enter = useCallback(
     (k: number) => {
       if (leaving) return
+      voice.stop()
       const go_ = () => {
         onClose()
         if (k === director.to && k === 0) {
@@ -212,23 +222,24 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       setLeaving(true)
       window.setTimeout(go_, 620)
     },
-    [leaving, motion, onClose],
+    [leaving, motion, onClose, voice],
   )
 
   // Keys: arrows turn the lock, Enter goes in, 1–9 jump, Escape begins the story.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
+      keyed.current = performance.now()
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return
       const onNode = e.target instanceof HTMLElement && e.target.closest('[data-k]')
       switch (e.key) {
         case 'ArrowRight':
         case 'ArrowDown':
-          lock(sel + 1)
+          voice.rest(lock(sel + 1))
           break
         case 'ArrowLeft':
         case 'ArrowUp':
-          lock(sel - 1)
+          voice.rest(lock(sel - 1))
           break
         case 'Enter':
           if (onNode || (e.target instanceof HTMLElement && e.target.closest('button, a'))) return
@@ -238,14 +249,14 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
           enter(1)
           break
         default:
-          if (/^[1-9]$/.test(e.key) && +e.key <= N) lock(+e.key - 1)
+          if (/^[1-9]$/.test(e.key) && +e.key <= N) voice.rest(lock(+e.key - 1))
           else return
       }
       e.preventDefault()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [open, sel, lock, enter])
+  }, [open, sel, lock, enter, voice])
 
   // Focus follows the lock, so keyboard and screen readers stay on it.
   useEffect(() => {
@@ -266,7 +277,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       if (now < quiet) return
       acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
       if (Math.abs(acc) >= 50) {
-        lock(sel + (acc > 0 ? 1 : -1))
+        voice.rest(lock(sel + (acc > 0 ? 1 : -1)))
         acc = 0
         quiet = now + 240
       }
@@ -292,7 +303,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
       el.removeEventListener('touchstart', onStart)
       el.removeEventListener('touchend', onEnd)
     }
-  }, [open, sel, lock])
+  }, [open, sel, lock, voice])
 
   // The music, live: the spectrum, and the figure's glow breathing with it.
   // The whole page breathes (the artist, 2026-12-11: "make the entire page
@@ -398,7 +409,7 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
   return (
     <div
       ref={root}
-      className={`nav-hud${phone ? ' is-phone' : ''}${motion ? ' is-motion' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`nav-hud${phone ? ' is-phone' : ''}${motion ? ' is-motion' : ''}${leaving ? ' is-leaving' : ''}${voice.talk ? ' is-saying' : ''}`}
       role="region"
       aria-label="Choose a chapter"
       data-own-keys=""
@@ -543,12 +554,36 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
                 className={`nav-node ${side} ${vert}${k === sel ? ' is-sel' : ''}${visited.has(k) ? ' is-seen' : ''}`}
                 aria-current={k === sel ? 'true' : undefined}
                 aria-label={`${pad(k + 1)} ${c.nav}${visited.has(k) ? ', visited' : ''}${k === sel ? '. Selected: press again to enter' : ''}`}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && sound(k)}
-                onFocus={() => sound(k, 0.4)}
-                onClick={() => (k === sel ? enter(k) : lock(k))}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse') return
+                  sound(k)
+                  voice.rest(k)
+                }}
+                onPointerLeave={(e) => e.pointerType === 'mouse' && voice.leave(k)}
+                onPointerDown={(e) => (touched.current = e.pointerType !== 'mouse')}
+                onFocus={() => {
+                  sound(k, 0.4)
+                  // Tabbing to a story: she speaks of it as for a rest (not the focus the ring opens with).
+                  const now = performance.now()
+                  if (now - keyed.current < 800 && now - openedAt.current > 1000) voice.rest(k)
+                }}
+                onBlur={() => voice.leave(k)}
+                onClick={() => {
+                  if (k === sel) return enter(k)
+                  lock(k)
+                  if (touched.current) voice.tap(k)
+                }}
               >
                 <span className="nav-mark" aria-hidden="true">
                   {pulse?.k === k && motion && <i key={pulse.n} className="nav-pulse" />}
+                  {/* The story she is speaking of: her voice answering at its marker (mockup 3), fading as she ends. */}
+                  {voice.talk?.k === k && (
+                    <span className={`nav-voiced${voice.talk.done ? ' is-done' : ''}`}>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
                 </span>
                 <span className="nav-label" aria-hidden="true">
                   <span className="nav-num">{pad(k + 1)}</span>
@@ -640,6 +675,8 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
         )}
         {phone && <p className="nav-hint-phone" aria-hidden="true">TURN THE RING · TAP TO LOCK</p>}
       </div>
+
+      <GuideVoiceView voice={voice} root={root} phone={phone} motion={motion} soundOn={soundOn} layoutKey={`${size.w}x${size.h}:${L.daysTop}:${L.consTop}:${stepAside}`} />
 
       {!phone && (
         <div className="nav-audio" aria-hidden="true">

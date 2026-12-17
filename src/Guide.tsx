@@ -12,7 +12,7 @@
  * it. If the visitor rests on a passage, it offers the chapter's hint once.
  * Reduced motion: still, no eye travel, no breathing.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from 'react'
 import { CHAPTERS } from './content/story'
 import { director, go, next, on, prev } from './director/director'
 import { audio } from './audio/engine'
@@ -226,12 +226,26 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
     else go(i)
   }
 
+  // Over the navigation, while the guide's voice speaks (GuideVoice.tsx): the emblem glows and her voice goes out
+  // from it in rings (mockup 3, approved). Held over her breath between the welcome's lines (0.75 s), so its light
+  // does not go out and come back; it eases in and out (App.css).
+  const sayingNow = useSyncExternalStore(audio.subscribe, () => audio.saying) && atNav
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    if (sayingNow) {
+      setHeld(true)
+      return
+    }
+    const t = window.setTimeout(() => setHeld(false), 900)
+    return () => clearTimeout(t)
+  }, [sayingNow])
+  const saying = held && atNav
   const style = { '--g': atNav ? '#f2a93b' : (tone ?? c.palette.accent) } as CSSProperties
   const where = editorial ? (editorial.step ?? null) : beats > 1 ? `Passage ${beat + 1} of ${beats}` : null
   const following = CHAPTERS[to + 1]
 
   return (
-    <div className={`guide${atNav ? ' is-nav' : atFilm ? ' is-film' : ''}${active ? ' is-on' : ''}${open ? ' is-open' : ''}${motion ? '' : ' is-still'}`} style={style} data-own-keys="" aria-hidden={active ? undefined : true} inert={active ? undefined : true}>
+    <div className={`guide${atNav ? ' is-nav' : atFilm ? ' is-film' : ''}${active ? ' is-on' : ''}${open ? ' is-open' : ''}${motion ? '' : ' is-still'}${saying ? ' is-saying' : ''}`} style={style} data-own-keys="" aria-hidden={active ? undefined : true} inert={active ? undefined : true}>
       {hello && !open && !offer && (
         <button className="guide-offer" onClick={toggle} tabIndex={-1} aria-hidden="true">
           I’m your guide. Tap me any time.
@@ -325,6 +339,13 @@ export function Guide({ active, motion, soundOn, place, openNav, atNav = false, 
         <span className="guide-ink" aria-hidden="true">
           <Emblem />
         </span>
+        {atNav && (
+          <span className="guide-voiced" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
       </button>
     </div>
   )
