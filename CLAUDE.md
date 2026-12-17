@@ -283,11 +283,24 @@ the best interactive sites of 2026. Since then:
   `.github/workflows/deploy-dreamhost.yml` builds with
   `VITE_SITE_URL=https://becomingnn.com` (canonical and share-card tags from
   `shareCard()` in vite.config.ts; `SHARE_URL` follows it), removes
-  nothing (INRI is approved since 2026-12-11) and mirrors `dist/` over SFTP on every push to this branch or
-  by hand. Secrets DH_HOST, DH_USER, DH_PASSWORD, DH_PATH are set by the
+  nothing (INRI is approved since 2026-12-11) and uploads `dist/` over SFTP
+  **only when asked, never on a push** (the artist approved, 2026-12-17: the
+  site updates only when he says a phase is ready). The file is on the phase
+  branch, not main, so GitHub shows no Run button: `gh workflow run
+  deploy-dreamhost.yml --ref <branch> -f mode=test|upload`. `test` (the
+  default) builds, signs in and lists what an upload would add, upload again
+  and remove, changing nothing; `upload` puts every file but the pages first,
+  then the pages (`*.html`, `.htaccess`), then removes what the build no
+  longer has, each file written under a temporary name and swapped in, and
+  checks that becomingnn.com serves the build. DreamHost's `.well-known/` and
+  `.dh-diag` are never touched; DH_PATH must be a site's own folder, never a
+  home folder (`.github/scripts/deploy-dreamhost.sh`, tested against a local
+  SFTP server). Run `test` before every `upload`. Secrets DH_HOST, DH_USER, DH_PASSWORD, DH_PATH are set by the
   artist in GitHub; never in the repo or chat. Sign-in is by a deploy key
-  (`DH_SSH_KEY`, made on the artist's Mac; its public half in
-  `~/.ssh/authorized_keys` on the server); the password is the fallback,
+  (`DH_SSH_KEY`, made on the artist's Mac: the whole private file, from
+  -----BEGIN to -----END; every run to 2026-12-17 stopped because its first
+  line was missing; its public half in `~/.ssh/authorized_keys` on the
+  server, for a user with SSH access); the password is the fallback,
   which the server refused from GitHub. `public/.htaccess`: HTTPS,
   no www, types, compression, caching. The claude.ai artifact build (no
   VITE_SITE_URL) is unchanged.

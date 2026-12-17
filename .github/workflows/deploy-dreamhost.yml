@@ -1,31 +1,50 @@
-# Builds BECOMING for https://becomingnn.com and uploads it to DreamHost by
-# SFTP. Runs on a push to the working branch, or by hand: Actions tab,
-# "Deploy to DreamHost", Run workflow.
+# Puts BECOMING live on https://becomingnn.com (DreamHost) by SFTP, only when
+# asked: never on a push (the artist, 2026-12-17: the site updates only when
+# he says a phase is ready). This file is on the phase branch, not on main, so
+# GitHub shows no Run button: run it from the branch with
+#   gh workflow run deploy-dreamhost.yml --ref <branch> -f mode=test
+#   gh workflow run deploy-dreamhost.yml --ref <branch> -f mode=upload
+# test (the default) builds the site, signs in and lists what an upload would
+# change, changing nothing. upload puts the build live, pages last and
+# removals after them (.github/scripts/deploy-dreamhost.sh), then checks that
+# becomingnn.com serves it.
 #
 # Repository secrets (Settings > Secrets and variables > Actions), set by the
-# artist; never written here:
+# artist; never written here or in chat:
 #   DH_HOST      the DreamHost server, e.g. iad1-shared-b7-12.dreamhost.com
-#   DH_USER      the SFTP user
-#   DH_SSH_KEY   the private half of a deploy key made for this (preferred;
-#                its public half is in ~/.ssh/authorized_keys on the server)
+#   DH_USER      the user that owns the site's folder, with SSH access
+#   DH_SSH_KEY   the deploy key's whole private file, from -----BEGIN to
+#                -----END (its public half is in ~/.ssh/authorized_keys)
 #   DH_PASSWORD  the user's password (used only when DH_SSH_KEY is not set)
-#   DH_PATH      the web directory, e.g. /home/<user>/becomingnn.com
+#   DH_PATH      the site's folder, e.g. /home/<user>/becomingnn.com
 name: Deploy to DreamHost
+run-name: "${{ inputs.mode == 'upload' && 'Upload' || 'Test' }} from ${{ github.ref_name }}"
 
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-02-living-pigments]
+    inputs:
+      mode:
+        description: 'test: list what an upload would change, changing nothing. upload: put this branch live on becomingnn.com.'
+        type: choice
+        options: [test, upload]
+        default: test
 
 concurrency:
   group: deploy-dreamhost
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      MODE: ${{ inputs.mode }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Check the DreamHost secrets
         env:
           DH_HOST: ${{ secrets.DH_HOST }}
@@ -33,19 +52,7 @@ jobs:
           DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
           DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
           DH_PATH: ${{ secrets.DH_PATH }}
-        run: |
-          missing=""
-          for n in DH_HOST DH_USER DH_PATH; do
-            [ -n "${!n}" ] || missing="$missing $n"
-          done
-          [ -n "$DH_SSH_KEY" ] || [ -n "$DH_PASSWORD" ] || missing="$missing DH_SSH_KEY"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing repository secret(s):$missing (Settings > Secrets and variables > Actions)"
-            exit 1
-          fi
-          echo "Secrets are set; signing in with $([ -n "$DH_SSH_KEY" ] && echo 'the deploy key' || echo 'the password')."
-
-      - uses: actions/checkout@v4
+        run: bash .github/scripts/deploy-dreamhost.sh check
 
       - uses: actions/setup-node@v4
         with:
@@ -60,69 +67,18 @@ jobs:
           npm run build -- --base /
           test -f dist/index.html && test -f dist/.htaccess
 
-      - name: Upload to DreamHost
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: ${{ inputs.mode == 'upload' && 'Upload to DreamHost' || 'Test what an upload would change' }}
         env:
           DH_HOST: ${{ secrets.DH_HOST }}
           DH_USER: ${{ secrets.DH_USER }}
           DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
           DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
           DH_PATH: ${{ secrets.DH_PATH }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          # Trim stray spaces or line breaks pasted into the secrets.
-          trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
-          DH_HOST=$(trim "$DH_HOST"); DH_USER=$(trim "$DH_USER"); DH_PATH=$(trim "$DH_PATH")
-          # The mirror deletes what the site does not have: never aim it at
-          # the home folder itself.
-          case "${DH_PATH%/}" in
-            ""|/|/home|"/home/$DH_USER") echo "::error::DH_PATH must be the site's folder, e.g. /home/$DH_USER/becomingnn.com"; exit 1;;
-          esac
-          if [ -n "$DH_SSH_KEY" ]; then
-            # The deploy key: written for this run only, readable by the runner alone.
-            install -m 700 -d ~/.ssh
-            printf '%s\n' "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
-            chmod 600 ~/.ssh/deploy_key
-            # Say plainly what is wrong with the key, never what it is.
-            first=$(head -n1 ~/.ssh/deploy_key)
-            case "$first" in
-              ssh-ed25519*|ssh-rsa*) echo "::error::DH_SSH_KEY holds the public key (.pub). Paste the private file, becoming-deploy without .pub"; exit 1;;
-              "-----BEGIN"*) ;;
-              *) echo "::error::DH_SSH_KEY does not start with -----BEGIN (first line has ${#first} characters). Paste the whole private file"; exit 1;;
-            esac
-            grep -q -- '-----END' ~/.ssh/deploy_key || { echo "::error::DH_SSH_KEY has no -----END line: part of the key was not pasted"; exit 1; }
-            echo "key: $(wc -l < ~/.ssh/deploy_key) lines"
-            if ! err=$(ssh-keygen -y -P '' -f ~/.ssh/deploy_key 2>&1 >/dev/null); then
-              case "$err" in
-                *passphrase*) echo "::error::DH_SSH_KEY is protected by a passphrase. Make a key without one (ssh-keygen ... -N \"\")";;
-                *) echo "::error::DH_SSH_KEY could not be read ($err). Copy it with: pbcopy < ~/Desktop/becoming-deploy";;
-              esac
-              exit 1
-            fi
-            SSH="ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no"
-            # A short sign-in check that says why a login fails.
-            sftp -v -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o PasswordAuthentication=no \
-              -b /dev/null "$DH_USER@$DH_HOST" 2>&1 \
-              | grep -E 'Remote protocol|Authentications that can continue|Authenticated to|Permission denied|Connection closed|subsystem|This service' || true
-            OPEN="set sftp:connect-program \"$SSH\"; open -u \"$DH_USER,\" sftp://$DH_HOST"
-          else
-            export LFTP_PASSWORD="$DH_PASSWORD"
-            OPEN="open --env-password -u \"$DH_USER\" sftp://$DH_HOST"
-          fi
-          # Mirror dist/ to the web directory: changed files only; files the
-          # site no longer has are removed, except DreamHost's own
-          # (.well-known holds the HTTPS certificate's checks).
-          lftp -c "
-            set sftp:auto-confirm yes
-            set net:max-retries 3
-            set net:timeout 30
-            $OPEN
-            mirror --reverse --delete --only-newer --parallel=4 --verbose=1 \
-              --exclude-glob .well-known/ --exclude-glob .dh-diag \
-              dist/ \"$DH_PATH/\"
-          "
+        run: bash .github/scripts/deploy-dreamhost.sh "$MODE"
 
-      - name: Check the live site
-        run: |
-          sleep 5
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://becomingnn.com/ || true)
-          echo "https://becomingnn.com/ answered $code"
+      - name: Check that becomingnn.com serves this build
+        if: inputs.mode == 'upload'
+        run: bash .github/scripts/deploy-dreamhost.sh verify
