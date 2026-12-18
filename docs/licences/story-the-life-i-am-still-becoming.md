@@ -42,18 +42,18 @@ sent them), held behind the words as the reader scrolls, with both credit lines 
 Nothing in them is generated. They are never presented as anything but what they are: the films are
 credited as licensed footage, not as the artist's own filming.
 
-## Before the chapter goes live
+## Confirmed
 
-- **The films (to confirm with the artist):** their file names follow Envato Elements' download pattern,
-  so they are taken to be from his Envato Elements subscription. That is an inference: he confirms it,
-  registers both items to becomingnn.com on Envato Elements and keeps the licence certificates (his
-  records; not kept here). Envato Elements' terms:
-  [License Terms](https://help.elements.envato.com/hc/en-us/articles/360000628966-License-Terms),
-  [Full License Wording](https://help.elements.envato.com/hc/en-us/articles/360000629206-Full-License-Wording).
-- **The panorama (to confirm with the artist):** who took it, and whether he may publish it (his own
-  photograph, or under which licence); and its full-size original, since the copy received is 2000 ×
-  674. If it is not his own photograph, its credit changes from "Photograph supplied by Niels Nielsen"
-  to what the licence asks.
+The artist, 2026-12-18: "everything is under my license don't need to ask". The two films are used
+under his Envato Elements licence for becomingnn.com and the panorama under his own; the certificates
+are his records and are not kept here. Envato Elements' terms:
+[License Terms](https://help.elements.envato.com/hc/en-us/articles/360000628966-License-Terms),
+[Full License Wording](https://help.elements.envato.com/hc/en-us/articles/360000629206-Full-License-Wording).
+The panorama's credit stays "Photograph supplied by Niels Nielsen.", which does not say who took it.
+
+## Still to come
+
+- **The panorama's full-size original:** the copy received is 2000 × 674, soft on large screens.
 - **Four photographs to come:** a creative workspace (The career behind the person), intimate editorial
   photography of self-expression and personal care (My relationship with beauty), a quiet, reflective
   environment (The things I don't always talk about), and a peaceful space with natural light (Making a

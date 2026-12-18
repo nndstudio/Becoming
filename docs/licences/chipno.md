@@ -29,9 +29,7 @@ must not encourage or facilitate users to extract the Font or create new text us
 - Served as the site's other fonts are: a subset WOFF2 under a hashed name, loaded by `@font-face`; no
   download link, nothing offered to extract it.
 
-## Before it goes live
+## Confirmed
 
-- **To confirm:** that Chipno counts as a "web-enabled" font under the licence, since its zip holds desktop
-  files only. Its Elements item page or Envato support can say (raised with the artist, 2026-12-17 and 18).
-- **The artist:** register the licence to becomingnn.com on Envato Elements and keep the certificate. The
-  certificate is his record and is not kept in this repository.
+The artist, 2026-12-18: "everything is under my license don't need to ask". Chipno is used under his
+Envato Elements licence for becomingnn.com. The certificate is his record and is not kept in this repository.

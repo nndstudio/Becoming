@@ -1007,8 +1007,8 @@ it and it looks good"), with five decisions:
   picture's whole screen (before, they came at the spread's top edge over the bright sky, 2026-12-18).
 - **Pictures:** his own photographs first; when one of the four comes it replaces its section's frame,
   full screen, at his word. No generated imagery; no picture of him unless he supplies or approves it;
-  stock only with his approval, a licence record and an on-screen credit. What he confirms before it
-  goes live (the films' Envato licence, the panorama's maker) is in the licence record.
+  stock only with his approval, a licence record and an on-screen credit. His licence covers the films and
+  the panorama (the artist, 2026-12-18: "everything is under my license don't need to ask"); the licence record says so.
 - **Publishing:** the chapter goes live only at his word, after his review of the build.
 
 ## Architecture
@@ -1119,7 +1119,7 @@ edition's display lines (`data-ed-read` 'c' and 'x') keep Bodoni. His
 straight apostrophes inside a word are shown as true ones
 (`content/typeset.ts`; Chipno's straight one is a plain tick); his files
 keep his text as written. Licensed by the artist through Envato Elements
-(`docs/licences/chipno.md`, with what he confirms before it goes live): his
+(`docs/licences/chipno.md`; his licence confirmed, 2026-12-18): his
 paragraphs only, never a form field or an image a visitor makes.
 
 ### Data flow
@@ -1214,7 +1214,9 @@ the real projected work.
   sync rights and a master are supplied. The Spotify embed is independent and
   not synchronised. Do not add third-party imagery or fonts without a licence record
   (the OFL fonts: `public/fonts/OFL-*.txt`; Chipno, the artist's Envato
-  Elements licence: `docs/licences/chipno.md`, his paragraphs only).
+  Elements licence: `docs/licences/chipno.md`, his paragraphs only). Media and fonts the artist
+  supplies are under his own licence (the artist, 2026-12-18: "everything is under my license don't need to ask"):
+  record them and credit stock on screen, but do not ask him to confirm a licence.
 - Git: feature work on phase branches (e.g. `phase-02-living-pigments`);
   never merge to `main` without the artist's sign-off.
 - Environment: the artist's managed Mac must not have Node installed by us;
