@@ -8,9 +8,9 @@ in `src/content/stories.ts` (`THE_LIFE`); its text is the artist's, carried verb
 
 | Picture | Where on the page | From | Credit on the page |
 |---|---|---|---|
-| Sedona, Arizona, at golden hour (a panorama, 2000 × 674) | The opening and the close; the card in the Menu and on the stories page; the share picture | Sent by the artist, 2026-12-18, with the story ("these clips are for becomingnn.com for the new story I just added") | "Photograph supplied by Niels Nielsen" |
-| Bell Rock, Sedona, Arizona (an aerial film, 3840 × 2160, 13.4 s) | Arizona, beyond my window: the heading over it | Sent by the artist, 2026-12-18. File name `aerial-drone-view-of-red-bell-rock-in-sedona-arizo-2026-10-03-04-50-54-utc.mp4` | "Footage licensed through Envato Elements" |
-| Red rock country, Sedona, Arizona (a film, 3840 × 2160, 11.1 s) | Arizona, beyond my window, after its second paragraph | Sent by the artist, 2026-12-18. File name `red-rock-formations-of-sedona-arizona-landscape-2026-10-03-04-52-29-utc.mp4` | "Footage licensed through Envato Elements" |
+| Bell Rock, Sedona, Arizona (an aerial film, 3840 × 2160, 13.4 s) | The opening: behind the title, edge to edge (the artist, 2026-12-18: "don't forget to use the video I sent as well as nice background") | Sent by the artist, 2026-12-18. File name `aerial-drone-view-of-red-bell-rock-in-sedona-arizo-2026-10-03-04-50-54-utc.mp4` | "Footage licensed through Envato Elements", with its caption at the opening's foot |
+| Red rock country, Sedona, Arizona (a film, 3840 × 2160, 11.1 s) | Arizona, beyond my window: the heading over it | Sent by the artist, 2026-12-18. File name `red-rock-formations-of-sedona-arizona-landscape-2026-10-03-04-52-29-utc.mp4` | "Footage licensed through Envato Elements" |
+| Sedona, Arizona, at golden hour (a panorama, 2000 × 674) | The close; the card in the Menu and on the stories page; the share picture; the picture search engines are given (`cover`) | Sent by the artist, 2026-12-18, with the story ("these clips are for becomingnn.com for the new story I just added") | "Photograph supplied by Niels Nielsen" |
 
 The end of the page lists the same credits ("Photographs and footage").
 
@@ -49,5 +49,5 @@ credited as licensed footage, not as the artist's own filming.
   space with natural light (Making a place for meditation and prayer). His own photographs first; any
   stock only with his approval, a licence record here and an on-screen credit. No photograph shows him
   unless he supplies or approves it. No generated imagery.
-- **The close:** his brief asks for a tranquil Arizona sunset. Until one is supplied the close returns
-  to the opening panorama.
+- **The close:** his brief asks for a tranquil Arizona sunset. Until one is supplied the close is his
+  panorama of Sedona at golden hour.

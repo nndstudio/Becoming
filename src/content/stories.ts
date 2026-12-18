@@ -48,8 +48,10 @@ export type Figure = { media: Media; layout: 'wide' | 'bleed' | 'side'; side?: '
 
 export type Story = {
   text: StoryText
-  /** The opening picture, under the title. */
-  hero: Still
+  /** The opening, under the title: a still, or a film playing behind the title. */
+  hero: Still | Clip
+  /** The story's still, where a still is wanted: the stories page and search engines. */
+  cover: Still
   /** By section index (0 is the untitled opening): with its heading, or after a paragraph (its index). */
   figures: { section: number; at: 'head' | number; figure: Figure }[]
   /** The last picture, after his signature. */
@@ -65,19 +67,31 @@ export type Story = {
 const SEDONA = 'Sedona, Arizona'
 const PANORAMA_CREDIT = 'Photograph supplied by Niels Nielsen'
 const FOOTAGE_CREDIT = 'Footage licensed through Envato Elements'
-const PANORAMA = { kind: 'still', stem: 'sedona-golden-hour', w: 2000, h: 674, credit: PANORAMA_CREDIT } as const
-const PANORAMA_WIDTHS = [800, 1200, 1600, 2000]
+const PANORAMA: Still = {
+  kind: 'still',
+  stem: 'sedona-golden-hour',
+  w: 2000,
+  h: 674,
+  widths: [800, 1200, 1600, 2000],
+  alt: 'Sedona, Arizona, at golden hour: red rock mesas lit gold under a dark storm, rain falling from the clouds across an orange sky, the town among green trees below and junipers in the foreground.',
+  caption: `${SEDONA}, at golden hour`,
+  credit: PANORAMA_CREDIT,
+}
 
 export const THE_LIFE: Story = {
   text: life,
-  // Opening: Arizona desert mountains during golden hour (his brief).
+  // Opening: Arizona desert mountains (his brief), in his film of Bell Rock, playing behind the title
+  // (the artist, 2026-12-18: "don't forget to use the video I sent as well as nice background").
   hero: {
-    ...PANORAMA,
-    widths: PANORAMA_WIDTHS,
-    alt: 'Sedona, Arizona, at golden hour: red rock mesas lit gold under a dark storm, rain falling from the clouds across an orange sky, the town among green trees below and junipers in the foreground.',
-    caption: `${SEDONA}, at golden hour`,
-    focus: '46% 62%',
+    kind: 'clip',
+    stem: 'bell-rock',
+    alt: 'Aerial view of Bell Rock in Sedona, Arizona: tiers of red sandstone under a sky of white clouds, a road curving through green desert scrub, and distant mesas beyond.',
+    caption: `Bell Rock, ${SEDONA}`,
+    credit: FOOTAGE_CREDIT,
+    // Bell Rock's crown stays in a phone's frame through the whole loop (the camera circles it); wide screens see it all.
+    focus: '84% 50%',
   },
+  cover: { ...PANORAMA, focus: '46% 62%' },
   figures: [
     // Career: a sophisticated, authentic creative workspace.
     { section: 1, at: 'head', figure: { layout: 'wide', media: { kind: 'pending', subject: 'A sophisticated, authentic creative workspace' } } },
@@ -85,28 +99,13 @@ export const THE_LIFE: Story = {
     { section: 2, at: 'head', figure: { layout: 'side', side: 'right', media: { kind: 'pending', subject: 'Intimate editorial photography: self-expression and personal care' } } },
     // Personal battles: a quiet, reflective environment.
     { section: 3, at: 'head', figure: { layout: 'bleed', media: { kind: 'pending', subject: 'A quiet, reflective environment' } } },
-    // Arizona: desert hiking trails, saguaros, mountains and natural landscapes; his two clips of Sedona.
+    // Arizona: desert hiking trails, saguaros, mountains and natural landscapes; his second film of Sedona.
     {
       section: 4,
       at: 'head',
       figure: {
         layout: 'bleed',
         over: true,
-        media: {
-          kind: 'clip',
-          stem: 'bell-rock',
-          alt: 'Aerial view of Bell Rock in Sedona, Arizona: tiers of red sandstone under a sky of white clouds, a road curving through green desert scrub, and distant mesas beyond.',
-          caption: `Bell Rock, ${SEDONA}`,
-          credit: FOOTAGE_CREDIT,
-          focus: '72% 50%',
-        },
-      },
-    },
-    {
-      section: 4,
-      at: 2,
-      figure: {
-        layout: 'wide',
         media: {
           kind: 'clip',
           stem: 'red-rocks',
@@ -120,17 +119,8 @@ export const THE_LIFE: Story = {
     // Meditation and prayer: a peaceful space with natural light and minimal distractions.
     { section: 5, at: 'head', figure: { layout: 'side', side: 'left', media: { kind: 'pending', subject: 'A peaceful space with natural light and minimal distractions' } } },
   ],
-  // Closing: a tranquil Arizona sunset. Until he chooses one, the story ends where it began.
-  close: {
-    layout: 'bleed',
-    media: {
-      ...PANORAMA,
-      widths: PANORAMA_WIDTHS,
-      alt: 'Sedona, Arizona, at golden hour, as at the story’s opening: the red rock mesas lit gold under the storm, the town and the trees below.',
-      caption: SEDONA,
-      focus: '58% 58%',
-    },
-  },
+  // Closing: a tranquil Arizona sunset. Until he chooses one, his panorama of Sedona at golden hour.
+  close: { layout: 'bleed', media: { ...PANORAMA, focus: '58% 58%' } },
   display: [
     'I don\'t always succeed.',
     'And I think that is worth admitting.',

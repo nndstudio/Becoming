@@ -113,7 +113,10 @@ function shareCard(): Plugin {
 function storyUrls(site: string) {
   const at = (s: (typeof STORIES)[number]) => `${site}/stories/${s.text.slug}/`
   const images = (s: (typeof STORIES)[number]) =>
-    [`${s.hero.stem}-${Math.max(...s.hero.widths)}.jpg`, ...s.figures.flatMap((f) => (f.figure.media.kind === 'clip' ? [`${f.figure.media.stem}-poster-1920.jpg`] : []))]
+    [
+      `${s.cover.stem}-${Math.max(...s.cover.widths)}.jpg`,
+      ...[s.hero, ...s.figures.map((f) => f.figure.media)].flatMap((m) => (m.kind === 'clip' ? [`${m.stem}-poster-1920.jpg`] : [])),
+    ]
       .map((f) => `    <image:image><image:loc>${esc(at(s) + f)}</image:loc></image:image>\n`)
       .join('')
   return (

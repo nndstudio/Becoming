@@ -1,5 +1,6 @@
 // A story's share picture (1200 × 630, Open Graph and Twitter): his mark and name, "Stories", the
-// story's title in Bodoni Moda, over the story's own opening photograph fading into the night above.
+// story's title in Bodoni Moda, over the story's cover photograph (content/stories.ts `cover`) fading into
+// the night above.
 // Drawn in Chromium with the site's own fonts, so it matches the page.
 //
 //   node docs/qa/story-share.cjs <slug> <photograph.jpg> [object-position]

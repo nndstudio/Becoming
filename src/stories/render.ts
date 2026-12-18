@@ -53,13 +53,13 @@ function picture(st: Still, base: string, sizes: string, o: { eager?: boolean; a
 }
 
 /** A clip: its first frame as a picture (what readers without motion, or without JavaScript, see), and the film over it, started only in view. */
-function clip(c: Clip, base: string, sizes: string) {
+function clip(c: Clip, base: string, sizes: string, o: { eager?: boolean } = {}) {
   const poster: Still = { kind: 'still', stem: `${c.stem}-poster`, widths: [960, 1920], w: 1920, h: 1080, alt: c.alt, credit: c.credit, focus: c.focus }
   const name = c.caption ?? 'the film'
   const focus = c.focus ? ` style="object-position: ${c.focus}"` : ''
   return (
     `<div class="clip" data-clip>` +
-    picture(poster, base, sizes) +
+    picture(poster, base, sizes, { eager: o.eager }) +
     `<video class="clip-film" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" data-sd="${base}${c.stem}-720.mp4" data-hd="${base}${c.stem}-1080.mp4"${focus}></video>` +
     `<button class="clip-toggle" type="button" hidden data-name="${esc(name)}" aria-label="Play the film: ${esc(name)}">` +
     `<span class="clip-icon" aria-hidden="true"></span><span class="clip-word" aria-hidden="true">Play</span></button>` +
@@ -147,20 +147,28 @@ export function storyBody(s: Story) {
   const base = ''
   const min = minutesOf(s)
   const sections = t.sections.map((_, i) => section(s, i, base)).join('')
+  const h = s.hero
+  // A film behind the title carries its credit on screen, as every film and stock picture does.
+  const heroCap =
+    h.kind === 'clip'
+      ? `<p class="hero-cap"><span class="cap">${said(h.caption ?? '')}</span><span class="credit">${esc(h.credit)}</span></p>`
+      : h.caption
+        ? `<p class="hero-cap">${said(h.caption)}</p>`
+        : ''
   return [
     `<a class="skip" href="#begin">Skip to the story</a>`,
     bar('../../', '../', t.title),
     `<main id="main">`,
     `<article class="story" aria-labelledby="story-title">`,
-    `<header class="hero" data-hero>`,
-    `<div class="hero-photo">${picture(s.hero, base, SIZES.hero, { eager: true })}</div>`,
+    `<header class="hero${h.kind === 'clip' ? ' is-film' : ''}" data-hero>`,
+    `<div class="hero-photo">${h.kind === 'clip' ? clip(h, base, SIZES.hero, { eager: true }) : picture(h, base, SIZES.hero, { eager: true })}</div>`,
     `<div class="hero-words">`,
     `<p class="kicker"><a href="../">Stories</a><span class="dot" aria-hidden="true"></span><span>${min} min read</span></p>`,
     `<h1 class="hero-title" id="story-title">${said(t.title)}</h1>`,
     `<p class="hero-sub">${said(t.subtitle)}</p>`,
     `<p class="hero-by">${said(t.byline)}</p>`,
     `</div>`,
-    s.hero.caption ? `<p class="hero-cap">${said(s.hero.caption)}</p>` : '',
+    heroCap,
     `<a class="hero-cue" href="#begin"><span>Begin</span></a>`,
     `</header>`,
     `<div class="story-body" id="begin" tabindex="-1">${sections}</div>`,
@@ -191,7 +199,7 @@ export function indexBody(list: Story[]) {
       const t = s.text
       return (
         `<li><article class="card" aria-labelledby="t-${t.slug}">` +
-        `<div class="card-pic">${picture(s.hero, `${t.slug}/`, SIZES.card, { eager: true, alt: '' })}</div>` +
+        `<div class="card-pic">${picture(s.cover, `${t.slug}/`, SIZES.card, { eager: true, alt: '' })}</div>` +
         `<div class="card-words">` +
         `<p class="kicker"><span>${esc(t.categories[0])}</span><span class="dot" aria-hidden="true"></span><span>${minutesOf(s)} min read</span></p>` +
         `<h2 id="t-${t.slug}"><a href="${t.slug}/">${said(t.title)}</a></h2>` +
@@ -270,7 +278,7 @@ export function storyHead(s: Story, site?: string) {
       author: { '@type': 'Person', '@id': `${site}/#niels`, name: t.author, url: `${site}/` },
       publisher: { '@id': `${site}/#niels` },
       isPartOf: { '@id': `${site}/#website` },
-      image: [share, `${url}${s.hero.stem}-${Math.max(...s.hero.widths)}.jpg`],
+      image: [share, `${url}${s.cover.stem}-${Math.max(...s.cover.widths)}.jpg`],
       articleSection: t.categories,
       keywords: t.categories.join(', '),
       wordCount: wordsOf(s),

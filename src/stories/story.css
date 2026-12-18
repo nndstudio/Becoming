@@ -226,7 +226,7 @@ a {
   color: var(--gold);
 }
 
-/* ---------- The opening: the desert at golden hour, his title above it --- */
+/* ---------- The opening: his title over the desert (a photograph below it, or a film behind it) */
 .hero {
   --photo-h: max(56vh, 33.7vw);
   --photo-h: max(56svh, 33.7vw);
@@ -363,6 +363,114 @@ a {
 }
 .hero-cue span {
   padding-left: 0.3em; /* the tracking's trailing space, so the word sits under its line */
+}
+
+/* The opening as a film (the artist, 2026-12-18: "don't forget to use the video I sent as well as nice
+   background"): his film of Sedona edge to edge behind the title, shaded where the words stand and
+   sinking into the page below, its Pause under the bar and its credit with its caption. */
+.hero.is-film .hero-photo {
+  z-index: auto; /* no stacking context here, so the film's Pause stands above the words */
+  inset: 0;
+  height: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hero.is-film .hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 64% 44% at 50% 64%, rgb(var(--shade) / 0.5), rgb(var(--shade) / 0) 100%),
+    linear-gradient(to top, rgb(var(--shade)) 0%, rgb(var(--shade) / 0.9) 14%, rgb(var(--shade) / 0.62) 34%, rgb(var(--shade) / 0.22) 56%, rgb(var(--shade) / 0) 74%),
+    linear-gradient(to bottom, rgb(var(--shade) / 0.46) 0%, rgb(var(--shade) / 0) 26%),
+    rgb(var(--shade) / 0.12);
+}
+.hero.is-film .clip-film {
+  transform: translate3d(0, calc(var(--hy, 0) * 0.16px), 0);
+  transform-origin: 50% 70%;
+}
+.hero.is-film .hero-words {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(112px, 16vh, 176px);
+}
+/* Small type over a moving sky: a soft pool of shade under the line (no edge to it, and no part in the
+   layout), and a close halo under every letter. */
+.hero.is-film .kicker {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-inline: auto;
+  text-shadow:
+    0 0 1px rgb(var(--shade) / 0.9),
+    0 0 5px rgb(var(--shade) / 0.8),
+    0 0 14px rgb(var(--shade) / 0.6);
+}
+.hero.is-film .kicker::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -34px -132px;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade) / 0.82),
+    rgb(var(--shade) / 0.72) 30%,
+    rgb(var(--shade) / 0.5) 55%,
+    rgb(var(--shade) / 0.24) 77%,
+    rgb(var(--shade) / 0.07) 91%,
+    rgb(var(--shade) / 0)
+  );
+}
+.hero.is-film .hero-title {
+  text-shadow:
+    0 0 18px rgb(var(--shade) / 0.35),
+    0 2px 40px rgb(var(--shade) / 0.5);
+}
+.hero.is-film .hero-cap,
+.hero.is-film .hero-cue {
+  z-index: 2; /* above the words' box, which reaches the foot */
+}
+.hero.is-film .hero-cap {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  text-align: right;
+}
+.hero.is-film .hero-cap .cap {
+  font-size: 13px;
+  color: rgb(239 228 210 / 0.78);
+}
+/* Its Pause at the foot, on the shade, across from the caption; on phones under the bar (below). */
+.hero.is-film .clip-toggle {
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: var(--gut);
+}
+
+/* Short screens (a phone held sideways): the words fill the frame, so the shade is deeper, the words
+   closer to the edges, Pause under the bar and the cue left out, as on phones. */
+@media (max-height: 520px) and (min-width: 760px) {
+  .hero.is-film .hero-photo::after {
+    background:
+      linear-gradient(to top, rgb(var(--shade)) 0%, rgb(var(--shade) / 0.7) 24%, rgb(var(--shade) / 0.3) 70%, rgb(var(--shade) / 0.2) 100%),
+      rgb(var(--shade) / 0.36);
+  }
+  .hero.is-film .hero-words {
+    padding-top: 84px;
+    padding-bottom: 72px;
+  }
+  .hero.is-film .hero-cue {
+    display: none;
+  }
+  .hero.is-film .clip-toggle {
+    top: 76px;
+    right: var(--gut);
+    bottom: auto;
+    left: auto;
+  }
 }
 
 /* ---------- His words ----------------------------------------------------- */
@@ -954,12 +1062,20 @@ figcaption {
   .js.is-ready .hero-photo img {
     animation: story-photo 2.8s var(--ease) forwards;
   }
+  .js .hero.is-film .clip-film {
+    scale: 1.06;
+  }
+  .js.is-ready .hero.is-film .clip-film {
+    animation: story-settle 2.8s var(--ease) forwards;
+  }
   .js .hero-cap,
-  .js .hero-cue {
+  .js .hero-cue,
+  .js .hero.is-film .clip-toggle {
     opacity: 0;
   }
   .js.is-ready .hero-cap,
-  .js.is-ready .hero-cue {
+  .js.is-ready .hero-cue,
+  .js.is-ready .hero.is-film .clip-toggle {
     animation: story-fade 1.2s ease 1.2s forwards;
   }
   .js.is-ready .hero-cue::before {
@@ -1003,6 +1119,11 @@ figcaption {
     scale: 1;
   }
 }
+@keyframes story-settle {
+  to {
+    scale: 1;
+  }
+}
 @keyframes story-fade {
   to {
     opacity: 1;
@@ -1018,6 +1139,7 @@ figcaption {
 .reveal-all .hero-photo img,
 .reveal-all .hero-cap,
 .reveal-all .hero-cue,
+.reveal-all .hero.is-film .clip-toggle,
 .reveal-all [data-reveal] {
   opacity: 1 !important;
   translate: none !important;
@@ -1026,6 +1148,9 @@ figcaption {
 
 /* ---------- Tablets and phones -------------------------------------------- */
 @media (max-width: 899px) {
+  .bar-nav {
+    grid-column: 3;
+  }
   .bar-run {
     display: none;
   }
@@ -1066,6 +1191,22 @@ figcaption {
   .hero-cap {
     left: var(--gut);
     right: auto;
+  }
+  .hero.is-film .hero-cap {
+    justify-items: start;
+    text-align: left;
+  }
+  .hero.is-film .hero-words {
+    padding-bottom: 104px;
+  }
+  .hero.is-film .kicker::before {
+    inset: -30px -96px;
+  }
+  .hero.is-film .clip-toggle {
+    top: 76px;
+    right: var(--gut);
+    bottom: auto;
+    left: auto;
   }
   .fig--wide {
     grid-column: full;
@@ -1156,6 +1297,15 @@ figcaption {
     height: auto;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+  /* A film prints as its first frame. */
+  .hero.is-film .clip {
+    position: static;
+    height: auto;
+  }
+  .clip-film,
+  .hero.is-film .hero-photo::after {
+    display: none !important;
   }
   [data-reveal],
   .hero-words > *,
