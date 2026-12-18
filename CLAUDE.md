@@ -1013,7 +1013,7 @@ it and it looks good"), with five decisions:
   approval, a licence record and an on-screen credit. His licence covers everything he sends (the artist,
   2026-12-18: "everything is under my license don't need to ask"); the licence record says so.
   **His four pictures** (sent 2026-12-18; one mockup in both editions approved: "now I see it. Yes I
-  approve"): The career behind the person, a studio at night lit in blue, its TV (a news broadcast)
+  approve"; the build approved the same day, after its review board: "Approve pictures build"): The career behind the person, a studio at night lit in blue, its TV (a news broadcast)
   switched off by `docs/qa/story-screen-off.py` and nothing else changed; My relationship with beauty, a
   white boxer ("here's beauty's photo"); The things I don't always talk about, his film of woven lamps at
   night, **playing** in both editions (the artist: "the scene with candle lights is using the video …

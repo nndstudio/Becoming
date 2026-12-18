@@ -21,7 +21,8 @@ Every picture fills the frame behind his words, shaded where they stand, never s
 | A Bible open at the Psalms on a stone table, under a lamp (a photograph, 2000 × 1500) | Making a place for meditation and prayer | Sent by the artist, 2026-12-18, with a picture of a room by a window (not used) | The same photograph line |
 
 His four pictures replaced the Sedona films in their four sections, framed as in the mockup he approved
-(2026-12-18: "now I see it. Yes I approve"). In the exhibition on a wide screen the boxer and the Bible
+(2026-12-18: "now I see it. Yes I approve"); he approved the build the same day ("Approve pictures
+build"). In the exhibition on a wide screen the boxer and the Bible
 stand at the right, as tall as the frame, their left edges dissolving into the dark under the words (in
 the editorial edition, the boxer); otherwise each picture covers the frame.
 
