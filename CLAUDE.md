@@ -1091,8 +1091,12 @@ in update 31 for his hand upload.
   session). Always: `?hour=0..23`, `?motion=reduce`, `?gl=off`. Built against the mockup still by still (computer,
   phone, four hours, reduced motion, the CSS light): mean difference under 0.04/255, identical with reduced motion
   and the CSS light.
-- **Next, each at his word:** the door from the site's menu (it touches the HUD's frame, so its own mockup first). The
-  room is live once he has uploaded update 31.
+- **Live:** update 31 went up by hand on 2026-12-18 ("It's live now"). Checked the same night: becomingnn.com serves its
+  build (index.html, the room's page and scripts, her four phrases, the share picture and the sitemap byte for byte as
+  built; `assets/index-BRQZ_ATa.js`), and the live room plays: Enter, his first words at 20 s, Regenerative Reset, and
+  the handover to Shattered Promise over the CDN's range requests. The next zip is diffed against update 31.
+- **Next, each at his word:** the door from the site's menu, its own mockup first (begun at his word, 2026-12-18:
+  "Start door mockup").
 
 ## Architecture
 
