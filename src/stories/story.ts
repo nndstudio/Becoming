@@ -57,7 +57,9 @@ function frame() {
     const up = y < lastY - 2
     if (y < heroEnd * 0.6 || up) bar.classList.remove('is-tucked')
     else if (down && y > heroEnd) bar.classList.add('is-tucked')
-    bar.classList.toggle('is-reading', y > heroEnd - 80)
+    // Solid before the opening's foot (its caption, Begin and Pause, 18-64 px above its end) reaches the
+    // bar's row, so they pass under the band, never under the mark or the links.
+    bar.classList.toggle('is-reading', y > heroEnd - 160)
   }
   if (run && parts.length) {
     // The part whose top has passed a third of the screen is the one being read.
