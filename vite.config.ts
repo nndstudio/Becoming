@@ -2,6 +2,8 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { ROOM_LINES, ROOM_MUSIC, ROOM_WORDS } from './src/content/meditation.ts'
 
 /** Every work the site shows, read from the content files: its file, size and description (its alt text). */
 function works() {
@@ -36,8 +38,9 @@ function shareCard(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
   return {
     name: 'share-card',
-    transformIndexHtml(html) {
-      if (!site) return html
+    transformIndexHtml(html, ctx) {
+      // the site's own page; the meditation room carries its own tags (roomPage(), below)
+      if (!site || ctx.path !== '/index.html') return html
       const d = 'BECOMING is the interactive autobiography of Niels Nielsen, artist, musician and designer. A life told through art, sound and faith.'
       const niels = { '@id': `${site}/#niels` }
       const ld = {
@@ -107,7 +110,7 @@ function shareCard(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n  <url>\n    <loc>${site}/meditation/</loc>\n  </url>\n</urlset>\n`,
       })
     },
   }
@@ -181,13 +184,67 @@ function storyAddress(): Plugin {
   }
 }
 
+/**
+ * The meditation room's page (the artist, 2026-12-18; meditation/index.html, src/meditation/): on its own domain it
+ * carries its own canonical address and share card (his words, and a picture of the room's door,
+ * public/meditation/share.jpg), so a shared link shows the room. The build also checks that the room's music
+ * (content/meditation.ts) still matches the site's manifest: the same songs, credited the same, at the same gain.
+ */
+function roomPage(): Plugin {
+  const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
+  return {
+    name: 'meditation-room',
+    buildStart() {
+      const manifest = readFileSync('src/content/manifest.ts', 'utf8')
+      for (const m of ROOM_MUSIC) {
+        const record = `GUEST({ file: '${m.file}', title: '${m.title}', artist: '${m.artist}', gain: ${m.gain},`
+        if (!manifest.includes(record)) throw new Error(`The meditation room's music no longer matches the manifest: ${m.artist}, ${m.title} (content/meditation.ts)`)
+      }
+    },
+    transformIndexHtml(html, ctx) {
+      if (!site || ctx.path !== '/meditation/index.html') return html
+      const url = `${site}/meditation/`
+      const img = `${site}/meditation/share.jpg`
+      // what the picture shows (docs/qa/room-share.cjs): his first line over the room's door at night
+      const alt = esc(`“${ROOM_LINES[0]}” over the door of the meditation room: the flower of life drawn in gold light on a dark blue, living mist`)
+      const tags = [
+        `<link rel="canonical" href="${url}" />`,
+        `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+        `<meta property="og:type" content="website" />`,
+        `<meta property="og:site_name" content="BECOMING" />`,
+        `<meta property="og:locale" content="en_US" />`,
+        `<meta property="og:url" content="${url}" />`,
+        `<meta property="og:title" content="The meditation room" />`,
+        `<meta property="og:description" content="${esc(ROOM_WORDS)}" />`,
+        `<meta property="og:image" content="${img}" />`,
+        `<meta property="og:image:width" content="1200" />`,
+        `<meta property="og:image:height" content="630" />`,
+        `<meta property="og:image:alt" content="${alt}" />`,
+        `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="The meditation room" />`,
+        `<meta name="twitter:description" content="${esc(ROOM_WORDS)}" />`,
+        `<meta name="twitter:image" content="${img}" />`,
+        `<meta name="twitter:image:alt" content="${alt}" />`,
+      ]
+      return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // BASE=./ builds a relocatable bundle (static hosts, previews, sub-paths).
   base: process.env.BASE ?? '/',
-  plugins: [react(), shareCard(), storyAddress()],
+  plugins: [react(), shareCard(), storyAddress(), roomPage()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1200,
+    // two pages: the site, and the meditation room at /meditation/
+    rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        meditation: fileURLToPath(new URL('./meditation/index.html', import.meta.url)),
+      },
+    },
   },
 })

@@ -214,3 +214,53 @@ length, whether the ember is felt with the eyes closed, and how it is on his own
 
 His answer, 2026-12-18: "Approve the meditation room". Next, the room is built into the site one change at a time,
 each on a review branch for his review: first the room at its own address, exactly as the mockup.
+
+## 6. The build (2026-12-18), for his review
+
+The room at its own address, `/meditation/`, built from the approved mockup on the branch
+`meditation-room-build-2026-12-18` (the files: CLAUDE.md, "The meditation room"). The light's shader, the timeline,
+the words and the sound are the mockup's, carried over unchanged; what the board promised for the site is added:
+
+- **The music goes on:** after Regenerative Reset, Shattered Promise (Kenneth James Gibson) and Our Future (Beat Free
+  Mix) (Pig&Dan), the two other calm songs in A minor, then round again; 7 s equal-power crossfades from each song's
+  sound to before its own fade, as the site's programme hands over; the credit follows the song. The build checks the
+  three against the manifest (file, title, artist, gain).
+- **Share** sends the room's address with his first line; **Leave** fades out and returns the visitor to where they
+  were in BECOMING (its first page when the room was opened from elsewhere).
+- **iPhones:** plays with the ring switch on silent (`navigator.audioSession`), keeps the screen awake (Wake Lock,
+  asked again on return), holds through a call or the lock screen and carries on (Media Session play and pause, the
+  song and its artist on the lock screen).
+- **A shared link shows the room:** canonical address, Open Graph and Twitter tags, his words as the description, and
+  a share picture made from the room itself (`docs/qa/room-share.cjs`: the door at night, his first line).
+
+Changes from the mockup, each found in checking the build:
+
+- His words are drawn letter by letter, which a screen reader would spell out: the letters are hidden from it and a
+  live region (`#said`) says each phrase whole.
+- Both fonts are loaded before Enter is offered, so his first line never waits for Bodoni.
+- A song that has not begun after 12 s is fetched whole and played from memory, but only when nothing at all has
+  arrived (a slow stream is left to play, not downloaded twice).
+- The bowls of the return are scheduled once, apart from her voice (decoded later), so they can never strike twice.
+- The light's drift towards the pointer is eased by time, not by frame, so it moves alike at 30 and 60 frames a
+  second; the door's flower is only computed while it shows; in the long stillness the light draws at 30 frames a
+  second (it moves too slowly for more to show), and its resolution steps down if frames keep arriving late.
+
+Measured on the build (`vite preview`, Chromium with software WebGL):
+
+| What | Result |
+|---|---|
+| `npm run build`, `npm run lint` | pass; the room is 25.0 kB of script (10.7 gzipped) and 5.1 kB of CSS |
+| Stills against the mockup's, at night (computer 1440 × 900: the door, then 9, 20, 23, 116, 120, 204 and 330 s; phone 390 × 844: the door, 9, 23, 120, 204 and 330 s) | mean difference at most 0.04/255; largest 2 to 15 on a few hundred pixels at the centre, from the mockup's start-up: it took the pointer as just moved when the page opened, so its stills, drawn in the first seconds, lean a little towards it; with the pointer still, as under reduced motion, the two are identical |
+| Dawn, day and evening (6, 12, 18 h) | largest difference 9, 9, 25; the rest as above |
+| Reduced motion; the CSS light | identical to the mockup's (largest difference 0) |
+| A visitor's run on a computer | from a chapter's address into the room; her first line at 23.5 s; a touch shows the controls and the credit; Voice off and on; at the first song's end Shattered Promise takes over and the credit follows; Leave returns to the chapter's address; no errors |
+| A phone's run (390 × 844, from 340 s) | Share, Voice and Leave stay; Share copies his first line and the address where there is no share sheet ("Link copied"); Leave from a direct visit goes to the site's first page; no errors |
+| The CSS light, live (`?gl=off`) | the mist and the circle move through the same moments; her first line at 23.5 s; no errors |
+| Frames drawn (software WebGL, so slower than a phone's GPU) | about 16 a second at the door, 33 in the stillness (its cap of 30) |
+| The session's sound, rendered offline (0 to 340 s) | −18.1 LUFS integrated, range 10.2 LU, true peak −2.3 dBFS, no clipping (the mockup −18.5: the site's copy of the song is 0.4 LU louder than the mockup's) |
+| Her six spoken moments, transcribed from the built mix | all word for word |
+| The site's own page | loads as before (its bundle, title and first screen); the song map it shares with the room is now a small file of its own (3.5 kB) |
+
+Only his eye and ear can judge the rest: the room on his own iPhone (the ring switch on silent, the screen staying
+awake, the lock screen), the handovers between the songs, and the room's level beside the site's music at its default
+volume (the room sounds louder: by the numbers about 7 dB).

@@ -1,0 +1,324 @@
+/* The meditation room (approved mockup, 2026-12-18). The site's own type: Bodoni Moda italic for his words (the
+   emotional voice), Space Grotesk for the interface; the same files as the site's (fonts.css), so a visitor coming
+   from the site already has them. */
+
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('../assets/fonts/bodoni-moda-italic.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --gold: #cdb98a;
+  --cream: #f3e9d6;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+  background: #050403;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--cream);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+/* The light: WebGL, or the same moments in CSS light. */
+canvas,
+#fallback {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#fallback {
+  display: none;
+  background: #050403;
+}
+.no-gl #fallback {
+  display: block;
+}
+.no-gl canvas {
+  display: none;
+}
+#fallback i {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#fallback .mist {
+  background: radial-gradient(closest-side at 50% 52%, var(--fb-shaft) 0%, var(--fb-sky) 38%, transparent 78%);
+}
+#fallback .ember {
+  background: radial-gradient(closest-side at 50% 50%, #7e2c10 0%, #4a1407 38%, #220803 64%, transparent 88%);
+  opacity: 0;
+}
+#fallback .dawn {
+  inset: 40% -20% -20% -20%;
+  border-radius: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 75%, rgba(255, 176, 118, 0.55), rgba(255, 150, 96, 0.14) 55%, transparent);
+  opacity: 0;
+}
+#fallback .ring {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: var(--ring);
+  height: var(--ring);
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--gold);
+  box-shadow:
+    0 0 28px rgba(205, 185, 138, 0.35),
+    inset 0 0 28px rgba(205, 185, 138, 0.18);
+}
+
+/* The door. */
+.mast {
+  position: fixed;
+  top: max(22px, env(safe-area-inset-top));
+  left: 26px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  color: rgba(243, 233, 214, 0.82);
+  text-transform: uppercase;
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  text-decoration: none;
+}
+.mast b {
+  font-weight: 500;
+  color: var(--gold);
+}
+.mast:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}
+#threshold {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#threshold > * {
+  pointer-events: auto;
+}
+.label,
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  font-weight: 500;
+  text-shadow:
+    0 0 3px #050403,
+    0 0 10px #050403,
+    0 0 18px #050403;
+}
+.label {
+  top: calc(50% - var(--ring-px) - 52px);
+  color: rgba(243, 233, 214, 0.86);
+}
+.hint {
+  top: calc(50% + var(--ring-px) + 38px);
+  color: rgba(205, 185, 138, 0.62);
+  font-size: 10px;
+}
+.enter {
+  width: calc(var(--ring-px) * 2);
+  height: calc(var(--ring-px) * 2);
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: 500 12px/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 1.2s;
+}
+.enter:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}
+.enter[disabled] {
+  opacity: 0;
+  cursor: default;
+}
+/* The door's words wait for their own type (a moment), then come in. */
+.mast,
+.label,
+.hint {
+  transition: opacity 0.9s ease;
+}
+.loading .mast,
+.loading .label,
+.loading .hint {
+  opacity: 0;
+}
+.fade-out {
+  transition: opacity 2.4s ease;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* His words. */
+#words {
+  position: fixed;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: min(88vw, 15.5em);
+  text-align: center;
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(30px, 4.6vw, 62px);
+  line-height: 1.16;
+  letter-spacing: 0.004em;
+  color: var(--cream);
+  text-shadow: 0 0 28px rgba(255, 226, 178, 0.22);
+  pointer-events: none;
+  text-wrap: balance;
+}
+#words span {
+  display: inline;
+}
+
+/* Quietly at the bottom: on a touch, a move or a key, and for good after the return. */
+#quiet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+#quiet.on,
+#quiet:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+#quiet button {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font: 500 10px/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  padding: 12px 4px;
+  cursor: pointer;
+}
+#quiet button:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+#credit {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(70px, calc(env(safe-area-inset-bottom) + 44px));
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 214, 0.5);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+#credit.on {
+  opacity: 1;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  max-width: 86vw;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(243, 233, 214, 0.8);
+  opacity: 0;
+  transition: opacity 0.8s;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+#toast.on {
+  opacity: 1;
+}
+/* Leaving: the light and the sound go down together. */
+#veil {
+  position: fixed;
+  inset: 0;
+  background: #050403;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+#veil.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+noscript p {
+  position: relative;
+  max-width: 34rem;
+  margin: 18vh auto 0;
+  padding: 0 7vw;
+  font: italic 22px/1.4 'Bodoni Moda', Georgia, serif;
+}
+noscript a {
+  color: var(--gold);
+  font: 500 12px/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+@media (max-width: 520px) {
+  .mast {
+    left: 20px;
+    font-size: 11px;
+  }
+  #quiet {
+    gap: 22px;
+  }
+}

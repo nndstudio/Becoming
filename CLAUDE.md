@@ -1036,6 +1036,62 @@ it and it looks good"), with five decisions:
   (editorial.ts; 1080p as on the stage), its poster with reduced motion.
 - **Publishing:** the chapter goes live only at his word, after his review of the build.
 
+## The meditation room (/meditation/)
+
+**The artist's direction (2026-12-18):** "a very viral and unique meditation section of the site using some of the
+mellow, organic tracks on the website already creating a very peaceful meditative place for people just to listen,
+see beautiful visuals and just relax"; then "an extremely immersive experience with beautiful sounds, immersive visuals
+that include context such as "This is your safe space, close your eyes, let everyone and everything go. Be present and
+be at peace in this safe space". I want this section to be beyond explanation." The research, the working mockup and
+its measurements: `docs/research/research_notes/meditation-room.md`. The design was approved the same evening
+("Approve the meditation room") and is built as the mockup was, one change at a time, each for his review.
+
+- **Its own page:** `meditation/index.html`, the build's second entry (`rolldownOptions.input` in vite.config.ts; the
+  key `index` keeps the site's bundle named `index-*.js`, which the deploy script reads), served at `/meditation/`.
+  Plain TypeScript and CSS (`src/meditation/`): none of React, three or the stage, 25 kB of script (11 gzipped) and
+  5 kB of CSS, sharing `localtime` and `music-map` with the site. The site's `index.html`, the HUD and `.htaccess` are
+  unchanged.
+- **Files:** `content/meditation.ts` (plain data, read by vite.config.ts too: his four phrases verbatim, `ROOM_LINES`;
+  `ROOM_WORDS`; her voice, `ROOM_VOICE`; the three songs, `ROOM_MUSIC`); `session.ts` (the timeline: everything is a
+  function of the seconds since Enter; the breath 4 s in and 6 s out from 6 s; his phrases at 20, 40, 60 and 80 s,
+  the third once more, faintly, at 200; the return at 300); `light.ts` (one full-screen WebGL1 shader, the mockup's
+  own; the same moments in CSS light without WebGL or when the context is lost; resolution steps down when frames run
+  late); `words.ts` (his words gathering letter by letter; `#said` carries each phrase whole for screen readers);
+  `sound.ts` (the room's Web Audio: compressor and limiter, hall, bowls, the breath in air and a filter, her voice with
+  the music stepping down under her, `RoomMusic`); `main.ts` (the door, Enter, the controls, Share, Leave, the lock
+  screen, the frame loop); `room.css` (the site's fonts: Bodoni Moda italic for his words, Space Grotesk for the
+  interface).
+- **The music** (the board: "the other two calm tracks in the same key, crossfaded"): Regenerative Reset (Mettaverse),
+  Shattered Promise (Kenneth James Gibson), Our Future (Beat Free Mix) (Pig&Dan), then round again, 19 minutes; each
+  from its `head`, handing over 7 s before its `tail` in an equal-power crossfade, as the site's programme does;
+  credited under their own names (`#credit`, the lock screen). One audio element each, all started silently in the
+  Enter tap so an iPhone lets the next one play; a stream that never starts (a server without range requests) is
+  fetched whole and played from memory. The build stops if `ROOM_MUSIC` no longer matches the manifest (file, title,
+  artist, gain).
+- **Her voice:** his four phrases in the guide's approved London voice, the files he heard in the mockup, unchanged
+  (`public/guide/m1`–`m4-<hash>.mp3`; a new take gets a new name).
+- **Loudness:** the session renders at −18.1 LUFS, true peak −2.3 dBFS (offline, 0 to 340 s). The site's songs are
+  matched at about −17 LUFS and play at its default volume of 0.4 (8 dB down), so a visitor coming from the site hears
+  the room louder, by those figures about 7 dB: for his ear.
+- **On the site:** Leave fades out and goes back to where the visitor was in BECOMING (`history.back()` when they came
+  from the site's own pages, else its first page); Share sends the room's address (`VITE_SITE_URL` + `/meditation/`)
+  with his first line (the share sheet, else the clipboard, else the address shown); the screen stays awake (Wake
+  Lock, asked again on return); an iPhone plays it with the ring switch on silent (`navigator.audioSession`); a call or
+  the lock screen holds the sound and the session carries on where it was (Media Session: play and pause, the song's
+  credit, the share picture as artwork); a page restored from the back-forward cache reloads.
+- **The share picture:** `public/meditation/share.jpg` (1200 × 630), made from the built room by
+  `docs/qa/room-share.cjs` (its door at 9 s, at night): his mark and name, THE MEDITATION ROOM, and his first line in
+  Bodoni Moda italic, in the story card's manner. With `VITE_SITE_URL`, `roomPage()` in vite.config.ts writes the
+  room's canonical address, Open Graph and Twitter tags (his words as the description) and the sitemap lists
+  `/meditation/`.
+- **QA:** `?qa` (always in dev): `?at=<s>`, `?still` (with `&enter=0`, the door), `?frames` and `__frame(t)`, `?auto`,
+  `?res=<scale>`; `__room()` (state, time, draws, credit, songs), `__seek(s)`, `__render(a, b)` (an offline WAV of the
+  session). Always: `?hour=0..23`, `?motion=reduce`, `?gl=off`. Built against the mockup still by still (computer,
+  phone, four hours, reduced motion, the CSS light): mean difference under 0.04/255, identical with reduced motion
+  and the CSS light.
+- **Next, each at his word:** the door from the site's menu (it touches the HUD's frame, so its own mockup first). The
+  room goes live only at his word.
+
 ## Architecture
 
 ```
@@ -1109,6 +1165,8 @@ src/
   assets/brand/nn-mark.webp The artist's mark (Niels Art Studio), supplied
                            2026-12-10; drawn as a CSS mask in currentColor
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
+  meditation/              The meditation room, a page of its own (meditation/index.html,
+                           /meditation/): no React, no three (see its section above)
 docs/qa/                   settle.cjs + compare.py (fidelity), evidence.cjs
                            (behaviour), sheets and evidence/
 ```
