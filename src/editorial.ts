@@ -120,7 +120,8 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
       c.style.setProperty('--ed-dir', k % 2 ? '-1' : '1')
     })
     const head = a.querySelector<HTMLElement>(':scope > header')
-    const label = head?.querySelector('.eyeline, .fth-title')?.textContent?.trim() ?? ''
+    // The rail's label: the scene's own (data-ed-label: Chapter VI's numerals), else its eyeline or name.
+    const label = head?.dataset.edLabel ?? head?.querySelector('.eyeline, .fth-title')?.textContent?.trim() ?? ''
     const title = head?.querySelector('.env-title, .brk-title, .fth-heading')?.textContent?.trim() ?? ''
     const r: Reader = { a, items, title, ticks: [], k: -1 }
     if (a.dataset.edSpread !== undefined && head) {
@@ -208,7 +209,9 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     for (const a of spreads) {
       const r = a.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh) continue
-      a.style.setProperty('--ed-dim', Math.max(0, Math.min(1, -r.top / (vh * 0.55))).toFixed(3))
+      // A spread with no title (Chapter VI's opening) has words from its top: it steps back as it comes in.
+      const from = a.hasAttribute('data-ed-untitled') ? vh : 0
+      a.style.setProperty('--ed-dim', Math.max(0, Math.min(1, (from - r.top) / (vh * 0.55))).toFixed(3))
       a.style.setProperty('--ed-prog', Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))).toFixed(4))
     }
     // The passage at the centre is in focus (--ed-f 0), the others fade with their distance from it (--ed-q signed).
@@ -263,8 +266,11 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
       const r = a.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh) continue
       const n = Number(a.dataset.edArt)
-      const k = Math.min(n - 1, Math.floor(Math.max(0, (vh * 0.5 - r.top) / r.height) * n))
-      a.querySelectorAll<HTMLElement>('.ed-panel-art > figure').forEach((f) => (Number(f.dataset.k) === k ? (f.dataset.shown = '') : delete f.dataset.shown))
+      const figs = [...a.querySelectorAll<HTMLElement>('.ed-panel-art > figure')]
+      // A work may say from which passage it stands (data-ed-from: Chapter VI's close); else the scene is shared evenly.
+      const rd = figs.some((f) => f.dataset.edFrom) ? readers.find((x) => x.a === a) : undefined
+      const k = rd ? figs.reduce((m, f, i) => (Number(f.dataset.edFrom ?? 0) <= Math.max(0, rd.k) ? i : m), 0) : Math.min(n - 1, Math.floor(Math.max(0, (vh * 0.5 - r.top) / r.height) * n))
+      figs.forEach((f) => (Number(f.dataset.k) === k ? (f.dataset.shown = '') : delete f.dataset.shown))
     }
   }
 

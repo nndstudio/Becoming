@@ -57,7 +57,8 @@
 }
 .is-editorial .env > header .env-title,
 .is-editorial .brk > header .brk-signature,
-.is-editorial .fth > header .fth-heading {
+.is-editorial .fth > header .fth-heading,
+.is-editorial .lif > header .fth-heading {
   font-family: var(--f-chapter);
   font-weight: 400;
   font-style: normal;
@@ -93,14 +94,16 @@
   width: 100%;
 }
 .is-editorial .brk > header .brk-title { opacity: 0.8; }
-.is-editorial .fth > header .fth-heading {
+.is-editorial .fth > header .fth-heading,
+.is-editorial .lif > header .fth-heading {
   font-family: var(--f-story);
   font-style: italic;
   text-transform: none;
   font-size: clamp(48px, 7vw, 132px);
   line-height: 0.98;
 }
-.is-editorial .fth > header .fth-number {
+.is-editorial .fth > header .fth-number,
+.is-editorial .lif > header .fth-number {
   font-family: var(--f-story);
   font-size: clamp(90px, 12vw, 220px);
   line-height: 0.8;

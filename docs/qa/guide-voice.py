@@ -4,7 +4,7 @@ The guide's voice at the navigation (the artist, 2026-12-17): her sixteen approv
 "Approve her lines"), made ready for the site, with the moment of every word, so her words light as she says them
 (mockup 3, approved: "and approve mock up 3").
 
-    python3 docs/qa/guide-voice.py --masters <folder of w1.wav … s11.wav>   encode, then time
+    python3 docs/qa/guide-voice.py --masters <folder of w1.wav … s12.wav>   encode those given, then time
     python3 docs/qa/guide-voice.py                                          time the encoded lines again
     python3 docs/qa/guide-voice.py --fetch                                  transcribe the lines that have no words yet
 
@@ -56,6 +56,9 @@ LINES = {
     's09': [['I believe.', 's'], ['Faith.', 's'], ['Grace.', 's'], ['Redemption.', 's'], ['Eternity.', 's']],
     's10': [['The Breaking.', 's'], ['When the life I knew', 'p'], ['was no longer mine.', 's']],
     's11': [['Still becoming.', 's'], ['The first movement', 'p'], ['of an unfinished life.', 's']],
+    # Chapter VI (the artist's story, 2026-12-18; approved with its mockups): its name and his subtitle.
+    's12': [['The Life I Am Still Becoming.', 's'], ['An honest reflection', 'p'], ['on career, beauty,', ''], ['personal battles,', ''], ['faith,', 'p'],
+            ['and the person I am becoming.', 's']],
 }
 # How she says what is written otherwise (for matching the transcript only).
 SAID = {'becomingnn.com.': 'becoming n n dot com'}
@@ -73,6 +76,9 @@ def encode(masters):
     os.makedirs(OUT, exist_ok=True)
     for id in LINES:
         src = os.path.join(masters, f'{id}.wav')
+        # Only the takes given: a folder may hold one new line (Chapter VI's, 2026-12-18) and leave the others as they are.
+        if not os.path.exists(src):
+            continue
         tmp = os.path.join(OUT, f'{id}.tmp.mp3')
         run('ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-c:a', 'libmp3lame', '-b:a', '96k', '-ac', '1', '-ar', '44100',
             '-map_metadata', '-1', '-id3v2_version', '0', '-write_xing', '1', tmp)

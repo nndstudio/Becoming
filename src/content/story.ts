@@ -12,6 +12,7 @@ import chapterII from './chapter-02.json'
 import { BREAKING_STEPS } from './breaking'
 import { FAITH_STEPS } from './faith'
 import { DESIGN_STEPS } from './design'
+import { LIFE_STEPS } from './chapter-06'
 import { ARIZONA, COLLECTION } from './collection'
 
 export const ART_BASE = import.meta.env.BASE_URL + 'artwork/'
@@ -160,7 +161,7 @@ export interface Palette {
  * section in App.tsx.
  */
 export interface Chapter {
-  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'design' | 'believe' | 'breaking' | 'becoming'
+  id: 'film' | 'awakening' | 'prologue' | 'beginning' | 'create' | 'listen' | 'explore' | 'design' | 'believe' | 'breaking' | 'life' | 'becoming'
   /** Short name for the chapter navigation. */
   nav: string
   palette: Palette
@@ -238,6 +239,16 @@ export const CHAPTERS: readonly Chapter[] = [
     palette: { bg: '#07080a', wallTop: '#14161a', wallBottom: '#07080a', ink: '#ece7de', accent: '#b3262c' },
     interaction: 'Scroll for the next passage',
     beats: BREAKING_STEPS.length,
+  },
+  {
+    id: 'life',
+    nav: 'The Life I Am Still Becoming',
+    // Chapter VI (the artist's story, 2026-12-18; his mockups approved the same day): his text verbatim in
+    // content/stories/the-life-i-am-still-becoming.json, in passages (content/chapter-06.ts), over his Sedona
+    // films and panorama (gl/scenes/Life.tsx). The desert at dusk; its accent is the sandstone.
+    palette: { bg: '#110d0a', wallTop: '#1f1813', wallBottom: '#110d0a', ink: '#efe4d2', accent: '#d9895b' },
+    interaction: 'Scroll for the next passage',
+    beats: LIFE_STEPS.length,
   },
   {
     id: 'becoming',

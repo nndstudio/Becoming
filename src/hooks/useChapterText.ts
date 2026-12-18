@@ -60,6 +60,8 @@ const PLACES: Record<string, [heading: Mode, body: Mode]> = {
   'quiet-presence': ['ascend', 'ascend'],
   'learning-to-stand': ['grow', 'light'],
   'what-remains': ['stamp', 'rise'],
+  // Chapter VI — The Life I Am Still Becoming: its title as The Breaking's, then his words rising, line by line
+  life: ['letters', 'rise'],
 }
 const UNIT: Record<Mode, 'lines' | 'words' | 'chars'> = {
   rise: 'lines', ascend: 'lines', tremor: 'lines', scan: 'lines', light: 'lines',

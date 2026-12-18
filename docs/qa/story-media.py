@@ -1,14 +1,21 @@
-# A story's pictures and films, made ready for its page from the artist's own files: each still as AVIF
-# and WebP at the widths the page asks for (with one JPEG for links and old browsers), the card (3:2) for
-# the Menu and the stories page, and each film as a seamless loop (its last 1.2 s dissolving into its
-# start), silent, in H.264 at 1080p and 720p, with its first frame as its poster.
+# Chapter VI's pictures and films (The Life I Am Still Becoming), made ready from the artist's own files:
+# his panorama as WebP at the widths the editorial edition asks for; each film as a seamless loop (its last
+# 1.2 s dissolving into its start), silent, in H.264 at 1080p and 720p, with its first frame as its poster
+# (WebP, 1920 wide: the stage shows it until the film plays, and with reduced motion); and frames of the
+# films as stills (WebP at 960 and 1920 wide) for the editorial edition, where each section's picture
+# stands still behind its words (content/chapter-06.ts FRAMES).
 #
 #   python3 -I docs/qa/story-media.py public/stories/<slug> \
-#       --panorama <photograph> --card-x 520 \
-#       --clip bell-rock=<film.mp4> --clip red-rocks=<film.mp4>
+#       --panorama <photograph> \
+#       --clip bell-rock=<film.mp4> --clip red-rocks=<film.mp4> \
+#       --still bell-rock-still-a=<film.mp4>@0.5 …
+#
+# A --still's time is in the film as he sent it (seconds).
 #
 # The Life I Am Still Becoming (2026-12-18): his Sedona panorama at golden hour (2000 x 674) as
-# sedona-golden-hour, the card cut from it at x 520, and his two Sedona films (3840 x 2160, 29.97 fps).
+# sedona-golden-hour, and his two Sedona films (3840 x 2160, 29.97 fps) as bell-rock and red-rocks; the
+# stills bell-rock-still-a @0.5, -b @8, -c @12.5, -d @4 and red-rocks-still-a @0.5, -b @4, -c @10.5.
+# Before Chapter VI (a page of its own) it also made a 3:2 card, AVIF copies and JPEGs; none is used now.
 import argparse, io, os, subprocess, tempfile
 from PIL import Image, ImageCms
 
@@ -16,8 +23,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument('out')
 ap.add_argument('--panorama')
 ap.add_argument('--panorama-stem', default='sedona-golden-hour')
-ap.add_argument('--card-x', type=int, default=0, help='left edge of the 3:2 card, in the panorama\'s pixels')
 ap.add_argument('--clip', action='append', default=[], help='stem=file.mp4')
+ap.add_argument('--still', action='append', default=[], help='stem=file.mp4@seconds')
 a = ap.parse_args()
 OUT = a.out
 os.makedirs(OUT, exist_ok=True)
@@ -33,15 +40,12 @@ def srgb(im):
     return im.convert('RGB')
 
 
-def stills(im, stem, widths, jpg=None):
+def stills(im, stem, widths):
     for w in widths:
         if w > im.width:
             continue
         r = im if w == im.width else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-        r.save(f'{OUT}/{stem}-{w}.avif', quality=62, speed=4)
         r.save(f'{OUT}/{stem}-{w}.webp', quality=84, method=6)
-        if jpg == w:
-            r.save(f'{OUT}/{stem}-{w}.jpg', quality=86, optimize=True, progressive=True)
     print(stem, im.size)
 
 
@@ -51,10 +55,7 @@ def dur(f):
 
 if a.panorama:
     pano = srgb(Image.open(a.panorama))
-    stills(pano, a.panorama_stem, [800, 1200, 1600, 2000], jpg=2000)
-    h = pano.height
-    card = pano.crop((a.card_x, 0, a.card_x + round(h * 1.5), h))
-    stills(card, 'card', [480, 960], jpg=960)
+    stills(pano, a.panorama_stem, [800, 1200, 1600, 2000])
 
 for item in a.clip:
     stem, src = item.split('=', 1)
@@ -75,5 +76,13 @@ for item in a.clip:
     with tempfile.TemporaryDirectory() as tmp:
         png = os.path.join(tmp, 'first.png')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{FADE}', '-i', src, '-frames:v', '1', '-vf', 'scale=1920:-2:flags=lanczos', png], check=True)
-        stills(Image.open(png).convert('RGB'), f'{stem}-poster', [960, 1920], jpg=1920)
+        stills(Image.open(png).convert('RGB'), f'{stem}-poster', [1920])
+for item in a.still:
+    stem, rest = item.split('=', 1)
+    src, at = rest.rsplit('@', 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        png = os.path.join(tmp, 'frame.png')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', at, '-i', src, '-frames:v', '1', '-vf', 'scale=1920:-2:flags=lanczos', png], check=True)
+        stills(Image.open(png).convert('RGB'), stem, [960, 1920])
+        print(' at', at, 's')
 print('done')

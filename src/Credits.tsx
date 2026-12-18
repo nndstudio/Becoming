@@ -15,7 +15,8 @@ import { StudioLogo } from './StudioLogo'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
 import { COLLECTION } from './content/collection'
-import { ENVIRONMENTS, TRACKS } from './content/manifest'
+import { ENVIRONMENTS, SCENES, TRACKS } from './content/manifest'
+import { PANORAMA_CREDIT } from './content/chapter-06'
 import { MOTION } from './content/motion'
 import { DUET, VOICE } from './content/recordings'
 
@@ -102,7 +103,12 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           {footage.map((e) => (
             <p key={e.id}>{e.video.credit}</p>
           ))}
-          <p className="credits-note">Atmospheric stock, chosen by the artist; never presented as his own places or footage.</p>
+          {SCENES.life.video.status === 'ready' && SCENES.life.video.credit ? <p>{SCENES.life.video.credit}</p> : null}
+          <p className="credits-note">Atmospheric stock, chosen by the artist; never presented as his own footage.</p>
+
+          <h3>Photograph</h3>
+          <p>Sedona at golden hour, in The Life I Am Still Becoming</p>
+          <p className="credits-note">{PANORAMA_CREDIT}</p>
 
           <h3>Typefaces</h3>
           <p>Archivo Black · Anton · Bodoni Moda · Space Grotesk · Frank Ruhl Libre · EB Garamond</p>

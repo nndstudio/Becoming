@@ -1094,6 +1094,196 @@
   margin: 0 0 1.6em;
 }
 
+/* ---------- VI The Life I Am Still Becoming ----------------------------
+   (the artist's story, 2026-12-18; built from his approved mockups). Told as
+   The Breaking is: its opening and passages on the shaded side of the frame
+   (the left on wide screens, the foot on tall ones), over his Sedona films and
+   panorama (gl/scenes/Life.tsx); each section opens on I believe's card, his
+   number drawn in light in desert gold over his heading. */
+.ch-life {
+  --brk-left: 6.2vw;
+  --brk-width: min(680px, 40vw);
+  --fth-gold: #cdb98a;
+}
+/* The title on two lines, as in the mockup (balanced on tall screens). One shadow under the whole title:
+   split into letters, each letter's own text-shadow would fall on its neighbour. */
+.ch-life .ch5-head h2 {
+  margin-bottom: 18px;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 16px rgb(0 0 0 / 0.55));
+}
+/* Its longer line may pass the column, as in the mockup: the letters' masks are as wide as the line. */
+.is-gl .ch-life .ch5-head h2 {
+  width: max-content;
+}
+.ch-life .lif-l {
+  display: block;
+}
+.is-gl .ch-life .lif-card {
+  width: min(700px, 42vw);
+}
+/* His number: desert gold, its glow free (no wipe clips it), rising into the light as the card arrives. */
+.ch-life .fth-number {
+  -webkit-text-stroke: 1.5px var(--fth-gold);
+  text-shadow: 0 0 30px rgba(205, 185, 138, 0.32);
+}
+.is-gl.motion .ch-life .lif-card .fth-number {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.is-gl.motion .ch-life.is-on .lif-card.is-current .fth-number {
+  opacity: 1;
+  transition: none;
+  animation: lif-number 1.8s 0.25s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+@keyframes lif-number {
+  from {
+    opacity: 0;
+    transform: translateY(0.1em);
+    text-shadow: 0 0 0 rgba(205, 185, 138, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    text-shadow: 0 0 30px rgba(205, 185, 138, 0.32);
+  }
+}
+.ch-life .fth-heading {
+  text-wrap: balance;
+}
+/* His signature closes the story. */
+.brk-passage p.lif-sign {
+  margin-top: 1.2em;
+  font-family: var(--f-story);
+  font-style: italic;
+  font-size: clamp(18px, 1.6vw, 24px);
+  opacity: 0.9;
+}
+/* What the pictures are: the films are licensed stock, the close is his photograph (as the shore's credit). */
+.lif-credit {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: var(--t-label);
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  opacity: 0.78;
+}
+.is-gl .lif-credit {
+  position: fixed;
+  right: 3.4vw;
+  bottom: 96px;
+  max-width: min(34em, 60vw);
+  text-align: right;
+  visibility: hidden;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  color: #f3ead8;
+}
+.is-gl .ch-life.is-on .lif-credit.is-current {
+  visibility: visible;
+}
+@media (max-aspect-ratio: 85/100) {
+  .ch-life {
+    --brk-left: 7vw;
+    --brk-width: 86vw;
+  }
+  .is-gl .ch-life .lif-card {
+    width: var(--brk-width);
+  }
+  .is-gl .ch-life .lif-l {
+    display: inline;
+  }
+  .is-gl .ch-life .ch5-head h2 {
+    width: auto;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  /* Room under the words for the credit line (two lines at most), so they never meet. */
+  .is-gl .ch-life .brk-card,
+  .is-gl .ch-life .brk-passage {
+    bottom: calc(12vh + 34px);
+  }
+  .is-gl .ch-life .ch5-head {
+    bottom: calc(14vh + 34px);
+  }
+  /* Clear of the guide at the right: the line wraps before it rather than running under it. */
+  .is-gl .lif-credit {
+    left: 5vw;
+    right: calc(5vw + 66px);
+    bottom: 76px;
+    max-width: none;
+    text-align: left;
+    font-size: 10px;
+  }
+}
+
+/* The editorial edition: Bell Rock behind the opening, then every section as a spread on its still. */
+.is-editorial .lif-head {
+  position: relative;
+  isolation: isolate;
+}
+.lif-cover {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lif-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 84% 50%;
+}
+.lif-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(8, 7, 6, 0.94) 0%, rgba(8, 7, 6, 0.78) 30%, rgba(8, 7, 6, 0.2) 70%, rgba(8, 7, 6, 0.35) 100%),
+    linear-gradient(to right, rgba(8, 7, 6, 0.55), rgba(8, 7, 6, 0) 62%);
+}
+.is-editorial .ch-life .ch5-head h2 {
+  font-size: calc(clamp(72px, 15.5vw, 280px) * 0.74);
+}
+/* Each section a spread like The Breaking's: inside the page's margins, 12vh between them. */
+.is-editorial .ch-life .brk {
+  margin: 0 0 12vh;
+}
+/* His opening has no heading to stand on its own first screen: its picture comes in alone, stepping back (editorial.ts),
+   and his first words follow it, so they are read over the picture's whole screen, as in every other section. */
+.is-editorial .ch-life [data-ed-untitled] > .lif-still + .brk-passage {
+  margin-top: 45svh;
+}
+.is-editorial .lif-credit {
+  max-width: 40rem;
+  margin: 0 auto 1em;
+}
+@media (max-width: 699px) {
+  .lif-cover img {
+    object-position: 78% 50%;
+  }
+  .lif-cover::after {
+    background:
+      linear-gradient(to top, rgba(8, 7, 6, 0.94) 0%, rgba(8, 7, 6, 0.78) 46%, rgba(8, 7, 6, 0.2) 78%, rgba(8, 7, 6, 0.35) 100%),
+      linear-gradient(to right, rgba(8, 7, 6, 0.55), rgba(8, 7, 6, 0) 62%);
+  }
+  .is-editorial .ch-life .lif-l {
+    display: inline;
+  }
+  .is-editorial .ch-life .ch5-head h2 {
+    white-space: normal;
+    text-wrap: balance;
+    font-size: calc(clamp(72px, 15.5vw, 280px) * 0.8);
+  }
+}
+
 /* ---------- IV I believe: eleven scenes ---------------------------------
    (the artist's handoff, 2026-12-11). The words stand on the dark side of
    the frame (the left on wide screens, the foot on tall ones); his faith
@@ -4285,104 +4475,15 @@
   opacity: 0.55;
 }
 .menu :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
-/* The newest of his written stories (FeaturedStory): beside the chapters on wide screens, under them
-   on narrow ones; its own page opens (/stories/<slug>/). Bodoni for his words, as on the page. */
-.menu-inner { grid-template-columns: minmax(0, 1fr) auto; }
-.menu-close,
-.menu-foot { grid-column: 1 / -1; }
-.menu-chapters { grid-column: 1; grid-row: 2; }
-.menu-story {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: center;
-  display: grid;
-  gap: 18px;
-  width: clamp(260px, 23vw, 360px);
-  margin-right: 1vw;
-  color: inherit;
-  text-decoration: none;
-  animation: menu-row 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
-  animation-delay: 0.62s;
-}
-.still .menu-story { animation: none; }
-.menu-story-pic {
-  display: block;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  background: #1a140f;
-}
-.menu-story-pic img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 60%;
-  transition: scale 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
-}
-.menu-story:hover .menu-story-pic img,
-.menu-story:focus-visible .menu-story-pic img { scale: 1.04; }
-.still .menu-story-pic img { transition: none; }
-.menu-story-words { display: grid; gap: 8px; }
-.menu-story-k {
-  font-family: var(--f-ui);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+/* The newest story (the approved mockup, 2026-12-18): a small tag beside its name, in its sandstone. */
+.menu-new {
+  margin-left: 14px;
+  font: 500 11px/1 var(--f-ui);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #cdb98a;
-}
-.menu-story-t {
-  font-family: var(--f-story);
-  font-size: clamp(24px, 1.9vw, 32px);
-  font-weight: 400;
-  line-height: 1.08;
-  color: #f3ead8;
-}
-.menu-story-s {
-  font-family: var(--f-story);
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.45;
-  color: rgb(243 234 216 / 0.7);
-}
-.menu-story-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 6px;
-  font-family: var(--f-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #cdb98a;
-}
-.menu-story-go::after {
-  content: '';
-  width: 32px;
-  height: 1px;
-  background: currentColor;
-  transition: width 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
-}
-.menu-story:hover .menu-story-go::after,
-.menu-story:focus-visible .menu-story-go::after { width: 60px; }
-@media (max-width: 899px) {
-  .menu-inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; }
-  .menu-chapters,
-  .menu-story { grid-column: 1; grid-row: auto; }
-  .menu-story {
-    grid-template-columns: minmax(96px, 150px) minmax(0, 1fr);
-    align-items: center;
-    gap: 18px;
-    width: auto;
-    margin: 0;
-    padding-top: 18px;
-    border-top: 1px solid rgb(243 234 216 / 0.18);
-  }
-  .menu-story-t { font-size: 22px; }
-  .menu-story-go { display: none; }
-}
-@media (max-width: 520px) {
-  .menu-story-s { display: none; }
+  color: #d9895b;
+  vertical-align: 0.9em;
+  white-space: nowrap;
 }
 
 /* ---------- Chapter II: one cue, only where there are strings to play ------ */

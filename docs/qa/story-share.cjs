@@ -1,10 +1,10 @@
-// A story's share picture (1200 × 630, Open Graph and Twitter): his mark and name, "Stories", the
-// story's title in Bodoni Moda, over the story's cover photograph (content/stories.ts `cover`) fading into
-// the night above.
-// Drawn in Chromium with the site's own fonts, so it matches the page.
+// Chapter VI's share picture (1200 × 630, Open Graph and Twitter, for its address
+// /stories/<slug>/ and the site's Article): his mark and name, the kicker ("Chapter VI"), the
+// story's title in Bodoni Moda, over his Sedona panorama fading into the night above.
+// Drawn in Chromium with the site's own fonts, so it matches the site.
 //
-//   node docs/qa/story-share.cjs <slug> <photograph.jpg> [object-position]
-//   node docs/qa/story-share.cjs the-life-i-am-still-becoming public/stories/the-life-i-am-still-becoming/sedona-golden-hour-2000.jpg "46% 62%"
+//   node docs/qa/story-share.cjs <slug> <photograph> [object-position] [kicker]
+//   node docs/qa/story-share.cjs the-life-i-am-still-becoming public/stories/the-life-i-am-still-becoming/sedona-golden-hour-2000.webp "46% 62%" "Chapter VI"
 //
 // Writes public/stories/<slug>/share.jpg. The title comes from src/content/stories/<slug>.json.
 const { chromium } = require('playwright')
@@ -12,9 +12,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const root = path.resolve(__dirname, '../..')
-const [slug, photo, focus = '50% 60%'] = process.argv.slice(2)
+const [slug, photo, focus = '50% 60%', kicker = 'Chapter VI'] = process.argv.slice(2)
 if (!slug || !photo) {
-  console.error('usage: node docs/qa/story-share.cjs <slug> <photograph.jpg> [object-position]')
+  console.error('usage: node docs/qa/story-share.cjs <slug> <photograph> [object-position] [kicker]')
   process.exit(1)
 }
 const story = JSON.parse(fs.readFileSync(path.join(root, 'src/content/stories', `${slug}.json`), 'utf8'))
@@ -39,7 +39,7 @@ h1 { max-width: 620px; margin: 22px auto 0; font: 400 80px/1.04 'Bodoni Moda'; l
 </style></head><body><div class="card">
 <div class="photo"><img src="${file(photo)}" alt=""></div>
 <div class="top"><span class="mark"></span><span>Niels Nielsen / Becoming</span></div>
-<div class="words"><div class="kicker">Stories</div><h1>${esc(story.title)}</h1></div>
+<div class="words"><div class="kicker">${esc(kicker)}</div><h1>${esc(story.title)}</h1></div>
 </div></body></html>`
 
 ;(async () => {

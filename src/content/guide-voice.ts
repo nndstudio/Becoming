@@ -45,6 +45,7 @@ export const STORY_LINE: Record<ChapterId, string> = {
   design: 's08',
   believe: 's09',
   breaking: 's10',
+  life: 's12',
   becoming: 's11',
 }
 

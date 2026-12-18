@@ -420,7 +420,7 @@ the best interactive sites of 2026. Since then:
   stages fit between the ruler and the foot; the days (`daysTop`) clear of the
   lowest chapters' names and the stages (`consTop`) under them, on the ring's
   axis; the foot (the audio readout, the chapters' line, the guide) on one
-  line `--nav-foot`. The readout's first line is TARGET LOCK · 03 / 11 (the
+  line `--nav-foot`. The readout's first line is TARGET LOCK · 03 / 12 (the
   separate CHAPTER line is gone), its title 30–56 px, its spacing in steps of
   4 px. Where the readout would meet the stages' names (a short phone, a
   chapter's name on two lines), the names step aside as the days do. Phones:
@@ -857,15 +857,19 @@ the best interactive sites of 2026. Since then:
 - **The narrator** (the artist, 2026-12-12: a stock voice, "Open Ai for now";
   never an imitation of his voice): `content/narration.ts`. The long
   stories' passages (`NARRATED`: Chapter II's worlds, Beyond the Interface,
-  I believe, The Breaking; 199 today) are read verbatim, one file per
+  I believe, The Breaking, Chapter VI; 242 today) are read verbatim, one file per
   passage, keyed by `narrationKey` (FNV-1a of the text without white space,
   so both editions agree). `docs/qa/narrate.mjs` (dev server running) lists
   them, makes `--sample`s in every stock voice, and `--voice <name>`
   generates the missing lines into `public/narration/` (−16 LUFS, mono MP3)
   and `narration.json` (fable; scripture, I believe's and The Breaking's,
-  in sage: the artist, 2026-12-12; the KJV licence note is not read);
+  in sage: the artist, 2026-12-12; the KJV licence note is not read; scripture
+  keeps the voice narration.json records unless `--scripture` names another:
+  `--voice fable` alone once began to remake the sage verses in fable, 2026-12-18);
   `docs/qa/narrate-check.mjs` transcribes every file back and compares it
-  word for word (all 199 clean, 2026-12-12; Node needs
+  word for word (`CHAPTER=<id>` or `ONLY=<regex>` for some; all 199 clean,
+  2026-12-12; Chapter VI's 43 on 2026-12-18, "colours" for colors aside, its last
+  line made again until both transcribers heard "For now"; Node needs
   `NODE_USE_ENV_PROXY=1` here); auth from the environment's network secret for
   api.openai.com, never in code or chat. The engine (`audio.narrate`) plays
   a line from a decoded buffer through the bus a breath after its passage
@@ -887,9 +891,9 @@ the best interactive sites of 2026. Since then:
   Words shown typeset (`content/typeset.ts`, 2026-12-18: wasn't as wasn’t) are
   found by `narrationOf` as shown, else as written, so the lines made from his
   files play unchanged. `narrate.mjs --check` lists the lines `--voice` would
-  make (none: 199 of 199, 2026-12-18); the tool reads a passage as
-  `spokenText` does, without its svg (until 2026-12-18 it kept the seals'
-  bands and would have remade the 14 scriptures).
+  make (none: 242 of 242, 2026-12-18); the tool and the checker read a passage as
+  `spokenText` does, without its svg or `[data-unspoken]` (his signature) (until
+  2026-12-18 it kept the seals' bands and would have remade the 14 scriptures).
 - **I believe and The Breaking at 50%** (the artist, 2026-12-12: "the levels of
   the background music of I believe and the breaking is at 50% … sacred but
   intense"): `audio.setPlace(0.5)` while there lifts the music to half (twice
@@ -951,46 +955,61 @@ to i believe and the breaking"), and both chapters open on it (his choice,
 (supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`, then his own "Want Me To" (Kazukii, 2026;
 supplied 2026-12-11), credited to Niels Nielsen, "Kazukii" in its DJ line.
 
-## Stories (the long reads)
+## Chapter VI — The Life I Am Still Becoming (his story)
 
 **The artist's direction (2026-12-18):** "a new editorial story … like a chapter from a personal novel
-rather than a conventional lifestyle blog post … integrate the article into the existing Stories section
-… add a featured story card … present the completed article for my review before publishing it publicly"
-(his whole brief, verbatim: `docs/stories/the-life-i-am-still-becoming-brief.md`). The first story is
-The Life I Am Still Becoming, `/stories/the-life-i-am-still-becoming/`.
+rather than a conventional lifestyle blog post" (his whole brief, verbatim:
+`docs/stories/the-life-i-am-still-becoming-brief.md`). It was built first as a page of its own
+(`/stories/<slug>/`); he then asked that it "matches the flow of all the other stories … I won't approve
+it until I can see how it will look in both versions of the website. Also using square images is not
+acceptable on our sites unless I say so". The chapter's mockups were approved the same day ("I reviewed
+it and it looks good"), with five decisions:
 
-- **Pages of their own, outside the exhibition:** `/stories/` (the stories page) and `/stories/<slug>/`,
-  static HTML written at build time, so they read whole without JavaScript; no React, no WebGL. The
-  site's fonts and colours (`fonts.css`, Chipno for his paragraphs), a dark desert ground (#110d0a), and
-  motion only as an addition (`story.ts`): each part rises once as it is reached, the opening's slow
-  parallax (a film behind the title when the story's `hero` is a clip: his Bell Rock, the artist,
-  2026-12-18: "use the video I sent as well as nice background"; approved the same day, "Approve film
-  opening"; shaded where the words stand, its Pause at the foot, under the bar on phones), a bar that
-  tucks away while reading down and returns with the section's name (a running head) on a solid band,
-  solid before the opening's foot reaches it, a gold reading line. Reduced motion: all in place and
-  still.
-- **Files:** his text verbatim in `src/content/stories/<slug>.json`; the page's pictures, films, display
-  lines (his own lines set apart in Bodoni italic), cover (the still for the stories page and search)
-  and card in `src/content/stories.ts` (`STORIES`);
-  the HTML and head (canonical, Open Graph article, Twitter, JSON-LD `BlogPosting`) in
-  `src/stories/render.ts`; `src/stories/story.ts` and `story.css`; the entry pages `stories/index.html`
-  and `stories/<slug>/index.html` (markers `<!--story-head-->`, `<!--story-body-->` filled by the
-  `stories()` plugin in vite.config.ts, which also makes every story a build input and adds them to the
-  sitemap); media beside each page in `public/stories/<slug>/` (`public/stories/.htaccess` serves `.mp4`
-  there as video; the site's own `.htaccess` serves it as audio), made by `docs/qa/story-media.py`, the
-  share picture by `docs/qa/story-share.cjs`; each story's licence record in `docs/licences/story-<slug>.md`.
-- **Reached from** the Menu's card (`FeaturedStory` in App.tsx, `content/featured.ts`; beside the
-  chapters on wide screens, after them on phones), the noscript page and the sitemap. Not on the
-  navigation's ring or HUD (the artist: "make sure not to touch the new design and sacred geometry
-  styling").
-- **Pictures:** his own photographs first; a picture still to come is a "Photograph to come"
-  placeholder naming what his brief asked for, and the build for becomingnn.com (with `VITE_SITE_URL`)
-  refuses to run while any remains (`pendingOf`). No generated imagery; no picture of him unless he
-  supplies or approves it; stock only with his approval, a licence record and an on-screen credit.
-  Films are silent loops that play in view and pause out of view, each with its own Pause / Play
-  (WCAG 2.2.2); with reduced motion they wait for Play.
-- **Publishing:** a story goes live only at his word, after his review of the built page;
-  `published` (its date) is set then.
+1. **Its place:** the eleventh of twelve (chapter id `life`), after The Breaking and before Still
+   becoming, "Chapter VI" above its title. The ring, the Menu, the reel and the guide follow `CHAPTERS`.
+2. **The sections still waiting for his photographs** (his career, beauty, battles, prayer) stand over
+   his Sedona films until the photographs come.
+3. **Its song:** his own Want Me To (`SCENES.life.music`), the one song of his that no chapter or world
+   opened on; then the programme carries on.
+4. **Voices:** the narrator reads the passages (fable, like the other stories; the signature is
+   `data-unspoken`, not read); the guide on the ring says the chapter's name and his subtitle in her
+   approved London voice (`STORY_LINE` `s12`, made like her other lines).
+5. **The separate page goes:** its address opens the chapter. `storyAddress()` in vite.config.ts writes
+   `/stories/` and `/stories/<slug>/` as small pages that carry the share tags (canonical, Open Graph
+   article, Twitter, the share picture) and send the visitor on to `/#life` (a script, not a meta
+   refresh, so link previews keep the card); without JavaScript they show the title, his subtitle and
+   byline and a link. The site's JSON-LD names the chapter as an Article. The Menu's picture card is
+   gone; the Menu marks the chapter NEW STORY (`.menu-new`).
+
+- **Files:** his text verbatim in `content/stories/the-life-i-am-still-becoming.json`;
+  `content/chapter-06.ts` (his paragraphs in passages, every line once and in order; `LIFE_STEPS`, 51
+  beats: the title, seven cards, 43 passages; `lifeTime`, The Breaking's pace; `MEDIA`, `FRAMES`, the
+  credits); `LifeChapter.tsx` (the document: The Breaking's opening and passages, I believe's section
+  cards, his signature under his last line); `gl/scenes/Life.tsx` (the stage); App.css "VI The Life I Am
+  Still Becoming"; the licence record `docs/licences/story-the-life-i-am-still-becoming.md`.
+- **The stage:** his two films of Sedona (Bell Rock; the red rock country) and his panorama at golden
+  hour fill the frame behind the words, never boxed, each section on its own framing of them (`FRAMES`,
+  the mockups' framings), shaded on the words' side (told.tsx's shade), a dusk under each card, breathing
+  slowly (a 3 to 6 % zoom over 23 s; the panorama drifting), changing through The Breaking's ink veil
+  (`workVeil`). Only the film on screen plays (silent loops, 720p unless the frame needs more than 900
+  pixels, never 1080p when saving data); both pause off the chapter and in a hidden tab. Reduced motion:
+  the posters, still; the stage then draws only when woken (Stage.tsx), so a new passage wakes it and
+  it draws on until its section's picture stands (else the close kept Bell Rock under the panorama's
+  credit; The Breaking and I believe still wait for the pointer to move, told to the artist 2026-12-18). The footage credit stands at the frame's lower right while a film shows, the
+  panorama's while it shows.
+- **The editorial edition:** the opening's cover (a still of Bell Rock), then each section a spread like
+  The Breaking's: a still of its film (`FRAMES[].still`, made by `docs/qa/story-media.py --still`)
+  sticky behind the words, the panorama under his last line (`data-ed-from`), the rail named by the
+  card's numeral and heading (`data-ed-label`). Inside the page's margins with 12vh between sections, as
+  The Breaking's (`.is-editorial .ch-life .brk`; without it the spread's own rule ran them edge to edge).
+  His opening has no heading to stand on its own first screen (`data-ed-untitled`): its picture steps back
+  as it comes in (editorial.ts) and his first words follow 45svh after it, so they are read over the dimmed
+  picture's whole screen (before, they came at the spread's top edge over the bright sky, 2026-12-18).
+- **Pictures:** his own photographs first; when one of the four comes it replaces its section's frame,
+  full screen, at his word. No generated imagery; no picture of him unless he supplies or approves it;
+  stock only with his approval, a licence record and an on-screen credit. What he confirms before it
+  goes live (the films' Envato licence, the panorama's maker) is in the licence record.
+- **Publishing:** the chapter goes live only at his word, after his review of the build.
 
 ## Architecture
 
@@ -1042,7 +1061,8 @@ src/
     Depth.tsx              Foreground bokeh + mid dust for gallery chapters;
                            parallax with the camera, never over a work's rect
     scenes/*.tsx           Film, Awakening, Prologue, Beginning, Create, Listen,
-                           Explore, Believe, Becoming — each its own THREE.Scene (Faith and
+                           Explore, Believe, Becoming, Life (Chapter VI's
+                           films) — each its own THREE.Scene (Faith and
                            Breaking share scenes/told.tsx)
                            and camera, its own composition and interaction
     shaders/               life.frag (every living work; recipes in
@@ -1172,7 +1192,7 @@ the real projected work.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
-  `#beginning-<1–26>` (one per passage), `#design-<1–64>`, `#breaking-<1–58>`, `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
+  `#beginning-<1–26>` (one per passage), `#design-<1–64>`, `#breaking-<1–58>`, `#life-<1–51>` (Chapter VI: the title, the cards and the passages), `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;
   set `window.__QA = true` before load to disable GSAP lag smoothing.
 - Performance budget: 60 fps on a 2020 integrated GPU at `medium`. The
   PerformanceMonitor steps quality down automatically; never raise the base

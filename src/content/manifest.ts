@@ -604,6 +604,25 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     camera: 'Per scene: travel through the desert, stillness in the treatment room, depth through the body, the world passing the still figure.',
     typography: 'His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Chipno).',
     transition: T,
+    preload: ['life', 'becoming'],
+  },
+  life: {
+    id: 'life',
+    // Chapter VI's music: his own Want Me To (the artist approved, 2026-12-18): the one song of his that no chapter or world opened on.
+    music: { ...WANT_ME_TO, note: 'Chapter VI opens on his Want Me To (approved 2026-12-18 with the chapter’s mockups), then the programme carries on. ' + WANT_ME_TO.note },
+    works: [],
+    video: {
+      src: 'stories/the-life-i-am-still-becoming/bell-rock-1080.mp4',
+      mobile: 'stories/the-life-i-am-still-becoming/bell-rock-720.mp4',
+      poster: 'stories/the-life-i-am-still-becoming/bell-rock-poster-1920.webp',
+      status: 'ready',
+      credit: 'Footage of Sedona, Arizona (Bell Rock; the red rock country), licensed through Envato Elements.',
+      note: 'Two aerial films sent by the artist, 2026-12-18, for this story (Bell Rock; the red rock formations), each a seamless silent loop at 1080p and 720p with its poster (docs/qa/story-media.py), and his panorama of Sedona at golden hour for the close. Behind his words full screen (gl/scenes/Life.tsx; the sections still waiting for his photographs stand over the films, his decision, 2026-12-18). Envato Elements origin inferred from the file names, to confirm with him; licence record docs/licences/story-the-life-i-am-still-becoming.md. Never presented as his own filming.',
+    },
+    ambience: synth('None: the music carries the chapter.'),
+    camera: 'At rest: the films carry the motion; each section on its own frame of them, breathing slowly, through the ink veil.',
+    typography: 'The Breaking’s opening and passages (Anton title, Chipno paragraphs, Bodoni statements) and I believe’s section cards (his number drawn in light, his heading in Bodoni italic).',
+    transition: T,
     preload: ['becoming'],
   },
   becoming: {

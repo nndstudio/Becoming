@@ -33,7 +33,8 @@ import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
 import { PAGES, type PageId } from './content/studio'
-import { FEATURED } from './content/featured'
+import { CHAPTER_VI, LIFE_STEPS, lifeTime } from './content/chapter-06'
+import { LifeChapter } from './LifeChapter'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
@@ -305,7 +306,7 @@ function ChapterReel({ still, onSkip }: { still: boolean; onSkip: () => void }) 
   const d = useDirector()
   const c = CHAPTERS[d.to]
   const film = d.to === 0
-  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : d.to === CHAPTER_INDEX.believe ? (d.beat + 1) / FAITH_STEPS.length : 1
+  const sub = d.to === CHAPTER_INDEX.beginning ? (d.beat + 1) / CHAPTER_II_STEPS.length : d.to === CHAPTER_INDEX.breaking ? (d.beat + 1) / BREAKING_STEPS.length : d.to === CHAPTER_INDEX.design ? (d.beat + 1) / DESIGN_STEPS.length : d.to === CHAPTER_INDEX.believe ? (d.beat + 1) / FAITH_STEPS.length : d.to === CHAPTER_INDEX.life ? (d.beat + 1) / LIFE_STEPS.length : 1
   const progress = (d.to + sub) / CHAPTERS.length
   return (
     <nav className={`reel${d.busy ? ' is-travelling' : ''}${film ? ' is-film' : ''}`} aria-label="Progress">
@@ -396,7 +397,15 @@ function Menu({
             <li key={ch.id} style={{ ['--i' as string]: i }}>
               <button onClick={goTo(i)} aria-current={i === d.to ? 'step' : undefined} {...sayName(ch.id)}>
                 <span className="menu-n">{pad(i + 1)}</span>
-                <span className="menu-t">{ch.nav}</span>
+                <span className="menu-t">
+                  {ch.nav}
+                  {/* The newest story (the approved mockup): a small tag in the chapter's sandstone. */}
+                  {ch.id === 'life' && (
+                    <span className="menu-new">
+                      <span className="sr-only">, </span>New story
+                    </span>
+                  )}
+                </span>
               </button>
               {i === CHAPTER_INDEX.beginning && (
                 <ol className="menu-worlds">
@@ -412,7 +421,6 @@ function Menu({
             </li>
           ))}
         </ol>
-        <FeaturedStory />
         <div className="menu-foot">
           {openNav && <button onClick={() => (onClose(), openNav())}>The navigation</button>}
           <a
@@ -461,34 +469,6 @@ function Menu({
         </div>
       </div>
     </dialog>
-  )
-}
-
-/**
- * The newest of his written stories (the artist, 2026-12-18: "Add a featured story card linking to the
- * full article"): its picture, title and subtitle, opening its own page (/stories/<slug>/).
- */
-function FeaturedStory() {
-  const at = `${import.meta.env.BASE_URL}${FEATURED.path}`
-  const set = (ext: string) => `${at}card-480.${ext} 480w, ${at}card-960.${ext} 960w`
-  return (
-    <a className="menu-story" href={at}>
-      <span className="menu-story-pic" aria-hidden="true">
-        <picture>
-          <source type="image/avif" srcSet={set('avif')} sizes="(min-width: 900px) 340px, 120px" />
-          <source type="image/webp" srcSet={set('webp')} sizes="(min-width: 900px) 340px, 120px" />
-          <img src={`${at}card-960.jpg`} alt="" width={1011} height={674} loading="lazy" decoding="async" />
-        </picture>
-      </span>
-      <span className="menu-story-words">
-        <span className="menu-story-k">A new story</span>
-        <span className="menu-story-t">{FEATURED.title}</span>
-        <span className="menu-story-s">{FEATURED.subtitle}</span>
-        <span className="menu-story-go" aria-hidden="true">
-          Read the story
-        </span>
-      </span>
-    </a>
   )
 }
 
@@ -713,6 +693,9 @@ function App() {
   /** Chapter IV, I believe: which beat and scene is in view. */
   const faithBeat = d.to === CHAPTER_INDEX.believe ? d.beat : 0
   const fth = FAITH_STEPS[faithBeat]
+  /** Chapter VI, The Life I Am Still Becoming: which beat and section is in view. */
+  const lifeBeat = d.to === CHAPTER_INDEX.life ? d.beat : 0
+  const lif = LIFE_STEPS[lifeBeat]
   const opening = useOpeningMovement(gl && d.to === 0)
   useLayoutEffect(() => setHost(root.current), [])
 
@@ -853,6 +836,14 @@ function App() {
     return () => window.clearTimeout(id)
   }, [gl, d.to, d.beat, d.busy, d.paused])
 
+  // The Life I Am Still Becoming reads itself the same way, at The Breaking's pace; its last beat stays.
+  useEffect(() => {
+    if (!gl || d.to !== CHAPTER_INDEX.life || d.busy || d.paused) return
+    if (d.beat >= LIFE_STEPS.length - 1) return
+    const id = window.setTimeout(() => advance(CHAPTER_INDEX.life, d.beat), lifeTime(LIFE_STEPS[d.beat]) * 1000)
+    return () => window.clearTimeout(id)
+  }, [gl, d.to, d.beat, d.busy, d.paused])
+
   // Beyond the Interface reads itself the same way; the design system, the
   // directory and the gateway wait for the visitor (designTime null).
   useEffect(() => {
@@ -977,6 +968,8 @@ function App() {
       ? WORLD_TONE[env]
       : d.to === CHAPTER_INDEX.breaking
         ? toneOf(artOf(brk))
+        : d.to === CHAPTER_INDEX.life
+          ? CHAPTERS[CHAPTER_INDEX.life].palette.accent
         : d.to === CHAPTER_INDEX.believe
           ? (toneOf(faithArtOf(fth)) ?? '#f2a93b')
           : d.to === CHAPTER_INDEX.awakening
@@ -1173,7 +1166,7 @@ function App() {
           atFilm={d.to === 0}
           motion={motion}
           soundOn={sound.enabled && !sound.blocked}
-          place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : d.to === CHAPTER_INDEX.believe && fth.kind !== 'title' ? CHAPTER_IV.sections[fth.scene - 1].title : undefined}
+          place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : d.to === CHAPTER_INDEX.believe && fth.kind !== 'title' ? CHAPTER_IV.sections[fth.scene - 1].title : d.to === CHAPTER_INDEX.life && lif.scene > 0 ? CHAPTER_VI.sections[lif.scene].heading ?? undefined : undefined}
           openNav={() => setNavOpen(true)}
         />
       )}
@@ -1483,6 +1476,9 @@ function App() {
           )
         })}
       </section>
+
+      {/* Chapter VI — The Life I Am Still Becoming: his story, over his Sedona films (LifeChapter.tsx, content/chapter-06.ts) */}
+      <LifeChapter section={sectionProps(CHAPTER_INDEX.life)} gl={gl} beat={lifeBeat} />
 
       {/* Still becoming: the four works of the story, then the collection in four bays */}
       <section {...sectionProps(CHAPTER_INDEX.becoming)}>

@@ -2,9 +2,6 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 import { readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
-import { pendingOf, problemsOf, STORIES } from './src/content/stories.ts'
-import { indexBody, indexHead, storyBody, storyHead } from './src/stories/render.ts'
 
 /** Every work the site shows, read from the content files: its file, size and description (its alt text). */
 function works() {
@@ -37,15 +34,10 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 function shareCard(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
-  let root = process.cwd()
   return {
     name: 'share-card',
-    configResolved(c) {
-      root = c.root
-    },
-    transformIndexHtml(html, ctx) {
-      // The exhibition's page only: the stories write their own (stories(), below).
-      if (!site || relative(root, ctx.filename) !== 'index.html') return html
+    transformIndexHtml(html) {
+      if (!site) return html
       const d = 'BECOMING is the interactive autobiography of Niels Nielsen, artist, musician and designer. A life told through art, sound and faith.'
       const niels = { '@id': `${site}/#niels` }
       const ld = {
@@ -54,6 +46,18 @@ function shareCard(): Plugin {
           { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'BECOMING', description: d, inLanguage: 'en', author: niels, publisher: niels },
           { '@type': 'Person', '@id': `${site}/#niels`, name: 'Niels Nielsen', jobTitle: ['Artist', 'Musician', 'Designer'], url: `${site}/`, sameAs: ['https://nnart.co/', 'https://nndesign.co/'] },
           { '@type': 'CreativeWork', '@id': `${site}/#becoming`, name: 'BECOMING', headline: 'BECOMING: an interactive autobiography', description: d, author: niels, creator: niels, inLanguage: 'en', image: `${site}/share-card.png`, url: `${site}/` },
+          // Chapter VI, his story (the artist, 2026-12-18), at its own address (storyAddress(), below).
+          {
+            '@type': 'Article',
+            '@id': `${site}/#life`,
+            headline: STORY.title,
+            description: STORY.subtitle,
+            author: niels,
+            inLanguage: 'en',
+            image: `${site}/stories/${STORY.slug}/share.jpg`,
+            url: `${site}/stories/${STORY.slug}/`,
+            isPartOf: { '@id': `${site}/#becoming` },
+          },
           {
             '@type': 'ImageGallery',
             '@id': `${site}/#collection`,
@@ -103,57 +107,76 @@ function shareCard(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n${storyUrls(site)}</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n</urlset>\n`,
       })
     },
   }
 }
 
-/** The stories in the sitemap: the stories page, then each story with its pictures. */
-function storyUrls(site: string) {
-  const at = (s: (typeof STORIES)[number]) => `${site}/stories/${s.text.slug}/`
-  const images = (s: (typeof STORIES)[number]) =>
-    [
-      `${s.cover.stem}-${Math.max(...s.cover.widths)}.jpg`,
-      ...[s.hero, ...s.figures.map((f) => f.figure.media)].flatMap((m) => (m.kind === 'clip' ? [`${m.stem}-poster-1920.jpg`] : [])),
-    ]
-      .map((f) => `    <image:image><image:loc>${esc(at(s) + f)}</image:loc></image:image>\n`)
-      .join('')
-  return (
-    `  <url>\n    <loc>${site}/stories/</loc>\n  </url>\n` +
-    STORIES.map((s) => `  <url>\n    <loc>${esc(at(s))}</loc>\n${s.published ? `    <lastmod>${s.published}</lastmod>\n` : ''}${images(s)}  </url>\n`).join('')
-  )
-}
+/** His story, Chapter VI (content/chapter-06.ts): its words, as he wrote them. */
+const STORY = JSON.parse(readFileSync(new URL('./src/content/stories/the-life-i-am-still-becoming.json', import.meta.url), 'utf8')) as { slug: string; title: string; subtitle: string; byline: string }
 
 /**
- * The stories (the artist, 2026-12-18, content/stories.ts): /stories/ and a page per story, each
- * written here from his words (src/stories/render.ts) into its HTML entry (stories/…/index.html) after
- * Vite has read it, so the pictures' addresses beside the page are left as written. A build for his
- * domain refuses a story with a photograph still to come.
+ * The story's own address (the artist approved, 2026-12-18: the separate story page goes and its address
+ * opens the chapter in the site): /stories/the-life-i-am-still-becoming/ is a small page that gives links
+ * the story's title, words and share picture (Open Graph, Twitter; public/stories/<slug>/share.jpg) and
+ * opens Chapter VI at once (/#life). /stories/ opens it too. Without JavaScript it shows the title and a link.
  */
-function stories(): Plugin {
+function storyAddress(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
-  let root = process.cwd()
+  const page = (up: string, path: string) => {
+    const url = site ? `${site}/${path}` : ''
+    const img = site ? `${site}/stories/${STORY.slug}/share.jpg` : ''
+    const tags = site
+      ? [
+          `<link rel="canonical" href="${url}" />`,
+          `<meta property="og:type" content="article" />`,
+          `<meta property="og:site_name" content="BECOMING" />`,
+          `<meta property="og:locale" content="en_US" />`,
+          `<meta property="og:url" content="${url}" />`,
+          `<meta property="og:title" content="${esc(STORY.title)}" />`,
+          `<meta property="og:description" content="${esc(STORY.subtitle)}" />`,
+          `<meta property="og:image" content="${img}" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+          `<meta property="og:image:alt" content="${esc(`${STORY.title}, Chapter VI of BECOMING by Niels Nielsen, over Sedona, Arizona, at golden hour`)}" />`,
+          `<meta property="article:author" content="Niels Nielsen" />`,
+          `<meta name="twitter:card" content="summary_large_image" />`,
+          `<meta name="twitter:title" content="${esc(STORY.title)}" />`,
+          `<meta name="twitter:description" content="${esc(STORY.subtitle)}" />`,
+          `<meta name="twitter:image" content="${img}" />`,
+        ]
+      : []
+    return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(STORY.title)} · BECOMING — Niels Nielsen</title>
+    <meta name="description" content="${esc(STORY.subtitle)}" />
+    <meta name="author" content="Niels Nielsen" />
+    <meta name="theme-color" content="#110d0a" />
+    ${tags.join('\n    ')}
+    <script>location.replace('${up}#life')</script>
+    <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#110d0a;color:#efe4d2;font:17px/1.5 Georgia,serif}main{max-width:34rem;padding:8vh 7vw}p{opacity:.86}a{color:#d9895b}</style>
+  </head>
+  <body>
+    <main>
+      <p>Chapter VI · BECOMING</p>
+      <h1>${esc(STORY.title)}</h1>
+      <p>${esc(STORY.subtitle)}</p>
+      <p>${esc(STORY.byline)}</p>
+      <p><a href="${up}#life">Read it in BECOMING</a></p>
+    </main>
+  </body>
+</html>
+`
+  }
   return {
-    name: 'stories',
-    configResolved(c) {
-      root = c.root
-    },
-    buildStart() {
-      const problems = STORIES.flatMap((s) => problemsOf(s).map((p) => `${s.text.title}: ${p}`))
-      if (problems.length) this.error(`The stories are not as written:\n  ${problems.join('\n  ')}`)
-      const pending = STORIES.flatMap((s) => pendingOf(s).map((p) => `${s.text.title}: ${p}`))
-      if (site && pending.length) this.error(`A story still has photographs to come, so it is not built for ${site}:\n  ${pending.join('\n  ')}`)
-    },
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        const page = relative(root, ctx.filename).replace(/\\/g, '/')
-        if (page === 'stories/index.html') return html.replace('<!--story-head-->', indexHead(STORIES, site)).replace('<!--story-body-->', indexBody(STORIES))
-        const story = STORIES.find((s) => page === `stories/${s.text.slug}/index.html`)
-        if (!story) return html
-        return html.replace('<!--story-head-->', storyHead(story, site)).replace('<!--story-body-->', storyBody(story))
-      },
+    name: 'story-address',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: `stories/${STORY.slug}/index.html`, source: page('../../', `stories/${STORY.slug}/`) })
+      this.emitFile({ type: 'asset', fileName: 'stories/index.html', source: page('../', 'stories/') })
     },
   }
 }
@@ -162,17 +185,9 @@ function stories(): Plugin {
 export default defineConfig({
   // BASE=./ builds a relocatable bundle (static hosts, previews, sub-paths).
   base: process.env.BASE ?? '/',
-  plugins: [react(), shareCard(), stories()],
+  plugins: [react(), shareCard(), storyAddress()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1200,
-    // The exhibition, the stories page and a page per story.
-    rolldownOptions: {
-      input: {
-        index: resolve(import.meta.dirname, 'index.html'),
-        stories: resolve(import.meta.dirname, 'stories/index.html'),
-        ...Object.fromEntries(STORIES.map((s) => [`story-${s.text.slug}`, resolve(import.meta.dirname, `stories/${s.text.slug}/index.html`)])),
-      },
-    },
   },
 })

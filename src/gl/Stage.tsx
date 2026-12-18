@@ -14,6 +14,7 @@ import { Prologue } from './scenes/Prologue'
 import { Beginning } from './scenes/Beginning'
 import { Story } from './scenes/Story'
 import { Breaking } from './scenes/Breaking'
+import { Life } from './scenes/Life'
 import { Faith } from './scenes/Faith'
 import { Design } from './scenes/Design'
 import { Gallery } from './scenes/Gallery'
@@ -41,10 +42,11 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   design: Design,
   believe: Faith, // IV — I believe, the artist's handoff (2026-12-11): his faith works under his words (scenes/Faith.tsx)
   breaking: Breaking,
+  life: Life, // VI — The Life I Am Still Becoming (the artist's story, 2026-12-18): his Sedona films under his words
   becoming: Gallery,
 }
 
-const NO_DEPTH = new Set(['film', 'beginning', 'design', 'believe', 'breaking', 'becoming'])
+const NO_DEPTH = new Set(['film', 'beginning', 'design', 'believe', 'breaking', 'life', 'becoming'])
 
 /** Scenes register here; the compositor renders whichever the director needs. */
 const registry: ({ scene: THREE.Scene; camera: THREE.PerspectiveCamera } | undefined)[] = []

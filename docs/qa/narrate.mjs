@@ -9,7 +9,8 @@
 //   node docs/qa/narrate.mjs --sample               one passage in every stock voice → scratch folder
 //   node docs/qa/narrate.mjs --voice <name>         generate the missing lines into public/narration/
 //   node docs/qa/narrate.mjs --voice <name> --only 5   the first five (a check)
-//   --scripture <name>   scripture (I believe's and The Breaking's) in another voice (the artist, 2026-12-12: fable, scripture sage)
+//   --scripture <name>   scripture (I believe's and The Breaking's) in another voice (the artist, 2026-12-12: fable, scripture sage);
+//                        without it, scripture keeps the voice narration.json records
 //
 // Auth: the environment's network secret for api.openai.com (no key in code),
 // or OPENAI_API_KEY in the environment. Needs ffmpeg.
@@ -57,8 +58,9 @@ async function passages() {
   await page.goto(DEV + '?gl=off', { waitUntil: 'networkidle' })
   const list = await page.$$eval(NARRATED, (els) => {
     // A passage's words as the site's spokenText takes them: without its drawings (the seals under the
-    // scripture carry the verse in Hebrew or Greek as svg text, which is neither keyed nor read).
-    els.forEach((e) => e.querySelectorAll('svg').forEach((s) => s.remove()))
+    // scripture carry the verse in Hebrew or Greek as svg text, which is neither keyed nor read) and without what
+    // is shown but not read ([data-unspoken]: his signature at Chapter VI's close).
+    els.forEach((e) => e.querySelectorAll('svg, [data-unspoken]').forEach((s) => s.remove()))
     // The licence note under a verse ("King James Version (public domain)") is small print, not read.
     return els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: [...e.querySelectorAll('.brk-translation')].reduce((t, n) => t.replace(n.innerText, ''), e.innerText) }))
   })
@@ -124,9 +126,11 @@ if (arg('--list')) {
   console.log('samples in', dir)
 } else if (typeof arg('--voice') === 'string') {
   const main = arg('--voice')
-  const scripture = typeof arg('--scripture') === 'string' ? arg('--scripture') : main
   const only = Number(arg('--only')) || Infinity
   const data = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { voice: '', lines: {} }
+  // Scripture keeps the voice the manifest records ("fable; scripture sage") unless --scripture names another, as
+  // --check reads it: without that, `--voice fable` began to remake the sage scripture in fable (2026-12-18).
+  const scripture = typeof arg('--scripture') === 'string' ? arg('--scripture') : (data.voice.split('; scripture ')[1] ?? main)
   data.voice = scripture === main ? main : `${main}; scripture ${scripture}`
   mkdirSync(OUT, { recursive: true })
   const tmp = mkdtempSync(join(tmpdir(), 'narration-'))
