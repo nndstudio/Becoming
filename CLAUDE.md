@@ -968,7 +968,7 @@ it and it looks good"), with five decisions:
 1. **Its place:** the eleventh of twelve (chapter id `life`), after The Breaking and before Still
    becoming, "Chapter VI" above its title. The ring, the Menu, the reel and the guide follow `CHAPTERS`.
 2. **The sections still waiting for his photographs** (his career, beauty, battles, prayer) stand over
-   his Sedona films until the photographs come.
+   his Sedona films until the photographs come. (They came the same day: **Pictures** below.)
 3. **Its song:** his own Want Me To (`SCENES.life.music`), the one song of his that no chapter or world
    opened on; then the programme carries on.
 4. **Voices:** the narrator reads the passages (fable, like the other stories; the signature is
@@ -987,28 +987,53 @@ it and it looks good"), with five decisions:
   credits); `LifeChapter.tsx` (the document: The Breaking's opening and passages, I believe's section
   cards, his signature under his last line); `gl/scenes/Life.tsx` (the stage); App.css "VI The Life I Am
   Still Becoming"; the licence record `docs/licences/story-the-life-i-am-still-becoming.md`.
-- **The stage:** his two films of Sedona (Bell Rock; the red rock country) and his panorama at golden
-  hour fill the frame behind the words, never boxed, each section on its own framing of them (`FRAMES`,
-  the mockups' framings), shaded on the words' side (told.tsx's shade), a dusk under each card, breathing
+- **The stage:** his two films of Sedona (Bell Rock; the red rock country), his panorama at golden hour
+  and his four pictures (**Pictures** below) fill the frame behind the words, never boxed, each section on
+  its own framing of them (`FRAMES`, the mockups' framings), shaded on the words' side (told.tsx's shade),
+  a dusk under each card, breathing
   slowly (a 3 to 6 % zoom over 23 s; the panorama drifting), changing through The Breaking's ink veil
   (`workVeil`). Only the film on screen plays (silent loops, 720p unless the frame needs more than 900
   pixels, never 1080p when saving data); both pause off the chapter and in a hidden tab. Reduced motion:
-  the posters, still; the stage then draws only when woken (Stage.tsx), so a new passage wakes it and
-  it draws on until its section's picture stands (else the close kept Bell Rock under the panorama's
-  credit; The Breaking and I believe still wait for the pointer to move, told to the artist 2026-12-18). The footage credit stands at the frame's lower right while a film shows, the
+  the posters, still; the stage then draws only when woken (Stage.tsx), so a new passage, the chapter's
+  mount (a link straight into it) and a picture that finishes loading each wake it, and it draws on
+  until its section's picture stands (else the close kept Bell Rock under the panorama's credit, and a
+  link straight to a section could, rarely, show no picture; The Breaking and I believe still wait for
+  the pointer to move, told to the artist 2026-12-18). The footage credit stands at the frame's lower right while a film shows, the
   panorama's while it shows.
 - **The editorial edition:** the opening's cover (a still of Bell Rock), then each section a spread like
-  The Breaking's: a still of its film (`FRAMES[].still`, made by `docs/qa/story-media.py --still`)
-  sticky behind the words, the panorama under his last line (`data-ed-from`), the rail named by the
+  The Breaking's: a still of its film (`FRAMES[].still`, made by `docs/qa/story-media.py --still`), its
+  photograph, or the lamps film playing, sticky behind the words, the panorama under his last line (`data-ed-from`), the rail named by the
   card's numeral and heading (`data-ed-label`). Inside the page's margins with 12vh between sections, as
   The Breaking's (`.is-editorial .ch-life .brk`; without it the spread's own rule ran them edge to edge).
   His opening has no heading to stand on its own first screen (`data-ed-untitled`): its picture steps back
   as it comes in (editorial.ts) and his first words follow 45svh after it, so they are read over the dimmed
   picture's whole screen (before, they came at the spread's top edge over the bright sky, 2026-12-18).
-- **Pictures:** his own photographs first; when one of the four comes it replaces its section's frame,
-  full screen, at his word. No generated imagery; no picture of him unless he supplies or approves it;
-  stock only with his approval, a licence record and an on-screen credit. His licence covers the films and
-  the panorama (the artist, 2026-12-18: "everything is under my license don't need to ask"); the licence record says so.
+- **Pictures:** his own photographs first; a new one replaces its section's frame, full screen, at his
+  word. No generated imagery; no picture of him unless he supplies or approves it; stock only with his
+  approval, a licence record and an on-screen credit. His licence covers everything he sends (the artist,
+  2026-12-18: "everything is under my license don't need to ask"); the licence record says so.
+  **His four pictures** (sent 2026-12-18; one mockup in both editions approved: "now I see it. Yes I
+  approve"): The career behind the person, a studio at night lit in blue, its TV (a news broadcast)
+  switched off by `docs/qa/story-screen-off.py` and nothing else changed; My relationship with beauty, a
+  white boxer ("here's beauty's photo"); The things I don't always talk about, his film of woven lamps at
+  night, **playing** in both editions (the artist: "the scene with candle lights is using the video …
+  background is a video not an image"), its loop beginning at the approved frame (`--clip …@10`); Making
+  a place for meditation and prayer, an open Bible. Made ready by `docs/qa/story-media.py` (`--photo`,
+  `--clip`). On a wide screen the boxer and the Bible stand at the right as tall as the frame, their left
+  edges dissolving into the dark under the words (`side`; uRect in Life.tsx's picture shader; in the
+  editorial edition the boxer, by a CSS mask, `figure[data-side]` in App.css); elsewhere each covers the
+  frame at its own point for wide and tall screens (`tall`, `ed`). Over them the frame's top and foot are
+  shaded too (`edges`: the mockups' shade, in CSS pixels from the edge), so the top bar, the credit and the
+  progress line read over a bright photograph. Credits: the lamps "Footage licensed through Envato
+  Elements.", the photographs "Photograph supplied by Niels Nielsen." (who supplied them, not who took
+  them). The picture shader decodes a film's frames itself (`uVideo`: three uploads video without the GPU's
+  sRGB decode, which MeshBasicMaterial makes up for and a ShaderMaterial does not; without it every film
+  was washed out). The stage keeps only the picture shown, the one wanted and the next on the GPU (`drop`:
+  a film unloaded, its textures freed), for phones' memory. Chapter VI's line masks let go of their lines
+  once they have arrived (`FREE` in useChapterText.ts) and take them again to leave: the masks cut the
+  words' shadow into dark bands over a bright photograph. The Breaking has the same bands, untouched.
+  In the editorial edition the lamps film plays muted and looping only while its spread is on screen
+  (editorial.ts; 1080p as on the stage), its poster with reduced motion.
 - **Publishing:** the chapter goes live only at his word, after his review of the build.
 
 ## Architecture

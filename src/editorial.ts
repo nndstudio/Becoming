@@ -199,6 +199,49 @@ export function startEditorial(root: HTMLElement, motion: boolean): () => void {
     root.querySelectorAll('[data-ed-near]').forEach((a) => a.removeAttribute('data-ed-near'))
   })
 
+  // Chapter VI's lamps (the artist, 2026-12-18: "background is a video not an image"): the film plays behind its words
+  // while its spread is on screen, silent and looping, the file to suit the screen as on the stage (1080p where the
+  // frame needs more than 900 pixels, never when saving data); with reduced motion it is its poster, the approved
+  // frame. A copy of a video is not muted by its markup (React sets the property), so it is muted here.
+  const films = [...root.querySelectorAll<HTMLVideoElement>('.ed-panel-art video')]
+  for (const v of films) {
+    v.muted = true
+    v.defaultMuted = true
+    v.loop = true
+    v.playsInline = true
+  }
+  if (films.length && motion) {
+    const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const hd = !save && Math.max(innerWidth * 0.5625, innerHeight) * Math.min(devicePixelRatio || 1, 2) > 900
+    const onScreen = new Set<HTMLVideoElement>()
+    const run = (v: HTMLVideoElement) => {
+      if (onScreen.has(v) && !document.hidden) {
+        if (!v.getAttribute('src')) v.src = (hd ? v.dataset.hd : v.dataset.sd) ?? ''
+        if (v.paused) void v.play().catch(() => undefined)
+      } else if (!v.paused) v.pause()
+    }
+    const io = new IntersectionObserver((es) =>
+      es.forEach((e) => {
+        const v = e.target as HTMLVideoElement
+        if (e.isIntersecting) onScreen.add(v)
+        else onScreen.delete(v)
+        run(v)
+      }),
+    )
+    films.forEach((v) => io.observe(v))
+    const vis = () => films.forEach(run)
+    document.addEventListener('visibilitychange', vis)
+    off.push(() => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', vis)
+      films.forEach((v) => {
+        v.pause()
+        v.removeAttribute('src')
+        v.load()
+      })
+    })
+  }
+
   // A spread with several works shows the one its passages have reached (with reduced motion too: it changes, it does not move).
   const multi = [...root.querySelectorAll<HTMLElement>('[data-ed-art]')].filter((a) => Number(a.dataset.edArt) > 1)
   const spreads = [...root.querySelectorAll<HTMLElement>('[data-ed-spread]')]

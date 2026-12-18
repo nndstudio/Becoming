@@ -413,7 +413,8 @@
   opacity: 1;
   scale: 1;
 }
-.is-editorial .ed-panel-art img {
+.is-editorial .ed-panel-art img,
+.is-editorial .ed-panel-art video {
   position: absolute;
   inset: -80px 0;
   width: 100%;

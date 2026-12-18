@@ -1265,6 +1265,44 @@
   max-width: 40rem;
   margin: 0 auto 1em;
 }
+/* His pictures in the spreads, as the approved mockups set them (LifeChapter.tsx Still): where each stands (--pos; on a
+   tall screen --pos-t), the white boxer side by side on a wide screen (as tall as the panel, at the right, its left edge
+   dissolving into the dark: --ar its shape, --fade how far), and a dusk under the card that lifts as the words come. */
+.is-editorial .ch-life .ed-panel-art img,
+.is-editorial .ch-life .ed-panel-art video {
+  object-position: var(--pos, 50% 50%);
+}
+.is-editorial .ch-life .ed-panel-art figure[data-side] img,
+.is-editorial .ch-life .ed-panel-art figure[data-side] video {
+  object-fit: contain;
+  object-position: 100% 50%;
+  -webkit-mask-image: linear-gradient(to right, transparent calc(100% - var(--ar) * (100svh + 160px)), #000 calc(100% - var(--ar) * (100svh + 160px) * (1 - var(--fade, 0.34))));
+  mask-image: linear-gradient(to right, transparent calc(100% - var(--ar) * (100svh + 160px)), #000 calc(100% - var(--ar) * (100svh + 160px) * (1 - var(--fade, 0.34))));
+}
+.is-editorial .ch-life .ed-panel-art figure[data-dusk]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 48% at 50% 54%, rgb(5 5 6 / var(--dusk, 0)), rgb(5 5 6 / calc(var(--dusk, 0) * 0.35)) 100%);
+  opacity: calc(1 - var(--ed-dim, 0));
+}
+@media (max-aspect-ratio: 85/100) {
+  .is-editorial .ch-life .ed-panel-art img,
+  .is-editorial .ch-life .ed-panel-art video {
+    object-position: var(--pos-t, var(--pos, 50% 50%));
+  }
+  .is-editorial .ch-life .ed-panel-art figure[data-side] img,
+  .is-editorial .ch-life .ed-panel-art figure[data-side] video {
+    object-fit: cover;
+    object-position: var(--pos-t, var(--pos, 50% 50%));
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .is-editorial .ch-life .ed-panel-art figure[data-dusk]::after {
+    --dusk: var(--dusk-t, 0);
+  }
+}
 @media (max-width: 699px) {
   .lif-cover img {
     object-position: 78% 50%;

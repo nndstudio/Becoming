@@ -63,26 +63,40 @@ const PLACES: Record<string, [heading: Mode, body: Mode]> = {
   // Chapter VI — The Life I Am Still Becoming: its title as The Breaking's, then his words rising, line by line
   life: ['letters', 'rise'],
 }
+/**
+ * Places whose lines leave their masks once they have arrived, and are masked again to leave: Chapter VI, over his
+ * photographs (2026-12-18), where a line's mask cut the words' shadow into dark bands; his approved mockups have them free.
+ */
+const FREE = new Set(['life'])
 const UNIT: Record<Mode, 'lines' | 'words' | 'chars'> = {
   rise: 'lines', ascend: 'lines', tremor: 'lines', scan: 'lines', light: 'lines',
   wave: 'words', strobe: 'words', converge: 'words', stamp: 'words', grow: 'chars', letters: 'chars',
 }
 
-function modeOf(node: HTMLElement): Mode {
+function placeOf(node: HTMLElement): string {
   const env = node.closest<HTMLElement>('.env')
-  const place = env ? (/env-(\w+)/.exec(env.className)?.[1] ?? '') : (node.closest<HTMLElement>('[data-place]')?.dataset.place ?? node.closest<HTMLElement>('[data-chapter]')?.dataset.chapter ?? '')
-  const pair = PLACES[place] ?? ['rise', 'rise']
+  return env ? (/env-(\w+)/.exec(env.className)?.[1] ?? '') : (node.closest<HTMLElement>('[data-place]')?.dataset.place ?? node.closest<HTMLElement>('[data-chapter]')?.dataset.chapter ?? '')
+}
+function modeOf(node: HTMLElement): Mode {
+  const pair = PLACES[placeOf(node)] ?? ['rise', 'rise']
   return /^H[1-6]$/.test(node.tagName) ? pair[0] : pair[1]
 }
 
 interface Run {
   mode: Mode
   targets: Element[]
+  /** Its line masks, where its place frees them once the line has arrived (FREE). */
+  masks?: HTMLElement[]
+}
+/** A run's lines held in their masks (to come and to leave), or free of them (arrived: their shadow whole). */
+function clip(r: Run, free: boolean) {
+  r.masks?.forEach((m) => (m.style.overflow = free ? 'visible' : 'clip'))
 }
 
 /** The resting, hidden state of a run. */
 function hide(r: Run) {
   const t = r.targets
+  clip(r, false)
   switch (r.mode) {
     case 'scan':
     case 'light':
@@ -104,8 +118,16 @@ function hide(r: Run) {
 }
 function settle(r: Run) {
   gsap.set(r.targets, { yPercent: 0, x: 0, scale: 1, scaleY: 1, autoAlpha: 1, filter: 'none', clipPath: 'none' })
+  clip(r, true)
 }
 function enter(r: Run, delay: number) {
+  const tw = arrive(r, delay)
+  if (r.masks) {
+    clip(r, false)
+    tw.eventCallback('onComplete', () => clip(r, true))
+  }
+}
+function arrive(r: Run, delay: number) {
   const t = r.targets
   const o = { delay, overwrite: true as const }
   switch (r.mode) {
@@ -139,6 +161,7 @@ function enter(r: Run, delay: number) {
 function exit(r: Run) {
   const t = r.targets
   const o = { overwrite: true as const, ease: 'power3.in' }
+  clip(r, false)
   switch (r.mode) {
     case 'scan':
     case 'light':
@@ -180,7 +203,8 @@ export function useChapterText(root: RefObject<HTMLElement | null>, active: bool
           const mode = modeOf(node)
           const unit = UNIT[mode]
           const split = SplitText.create(node, { type: unit === 'lines' ? 'lines' : `lines,${unit}`, mask: 'lines', linesClass: 'line' })
-          runs.push({ mode, targets: unit === 'lines' ? split.lines : unit === 'words' ? split.words : split.chars })
+          const masks = FREE.has(placeOf(node)) ? (split.masks as HTMLElement[]) : undefined
+          runs.push({ mode, targets: unit === 'lines' ? split.lines : unit === 'words' ? split.words : split.chars, masks })
         })
         const wipes = Array.from(root.querySelectorAll('[data-wipe]')).filter((n) => !inside(n))
         return { runs, wipes }
