@@ -964,9 +964,11 @@ The Life I Am Still Becoming, `/stories/the-life-i-am-still-becoming/`.
   site's fonts and colours (`fonts.css`, Chipno for his paragraphs), a dark desert ground (#110d0a), and
   motion only as an addition (`story.ts`): each part rises once as it is reached, the opening's slow
   parallax (a film behind the title when the story's `hero` is a clip: his Bell Rock, the artist,
-  2026-12-18: "use the video I sent as well as nice background"; shaded where the words stand, its Pause
-  at the foot, under the bar on phones), a bar that tucks away while reading down and returns with the section's name (a running
-  head) on a solid band, a gold reading line. Reduced motion: all in place and still.
+  2026-12-18: "use the video I sent as well as nice background"; approved the same day, "Approve film
+  opening"; shaded where the words stand, its Pause at the foot, under the bar on phones), a bar that
+  tucks away while reading down and returns with the section's name (a running head) on a solid band,
+  solid before the opening's foot reaches it, a gold reading line. Reduced motion: all in place and
+  still.
 - **Files:** his text verbatim in `src/content/stories/<slug>.json`; the page's pictures, films, display
   lines (his own lines set apart in Bodoni italic), cover (the still for the stories page and search)
   and card in `src/content/stories.ts` (`STORIES`);
