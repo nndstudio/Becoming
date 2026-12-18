@@ -142,8 +142,10 @@ body {
   right: 6.2vw;
 }
 .is-gl .ch-prologue .prologue-copy {
-  font-family: var(--f-ui);
+  font-family: var(--f-read);
+  font-weight: var(--w-read);
   font-size: var(--t-narrative);
+  text-wrap: pretty;
   line-height: 1.45;
   width: min(30ch, 34vw);
   bottom: 18vh;
@@ -196,9 +198,16 @@ body {
 }
 .passage p,
 .env-line p {
-  font-family: var(--f-ui);
+  font-family: var(--f-read);
   font-size: min(var(--t-narrative), 3.2vh);
   line-height: var(--lh-narrative);
+}
+/* His reading passages in Chipno (the artist, 2026-12-18): Regular, Medium on portrait screens
+   (--w-read), and no word left alone on a last line. Not the world's line, the statements, or the
+   chapel, hymn and echo, which are set in Bodoni. */
+.env:not(.env-chapel, .env-hymn, .env-echo) .passage:not(.env-line) p:not(.is-statement) {
+  font-weight: var(--w-read);
+  text-wrap: pretty;
 }
 @media (min-aspect-ratio: 85/100) {
 .passage p:not(.is-statement) {
@@ -322,10 +331,15 @@ body {
   margin: 14px 0 26px;
 }
 .is-gl .copy h2 + p {
-  font-family: var(--f-ui);
   font-size: min(var(--t-narrative), 3.1vh);
   line-height: 1.42;
   max-width: 30ch;
+}
+/* The closing words, in both editions: the reading voice. */
+.becoming-intro > p:not(.eyeline) {
+  font-family: var(--f-read);
+  font-weight: var(--w-read);
+  text-wrap: pretty;
 }
 
 /* I create: right of the two works, the heading growing out of its baseline. */

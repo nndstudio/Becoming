@@ -602,7 +602,7 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     video: noFootage('Eight scenes designed in code (gl/sets/Breaking.ts): symbolic, never documentary.'),
     ambience: synth('Sparse: the music steps back in the treatment and the quiet presence, and holds a silence before the light.'),
     camera: 'Per scene: travel through the desert, stillness in the treatment room, depth through the body, the world passing the still figure.',
-    typography: 'His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Space Grotesk).',
+    typography: 'His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Chipno).',
     transition: T,
     preload: ['becoming'],
   },

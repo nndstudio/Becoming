@@ -107,6 +107,8 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <h3>Typefaces</h3>
           <p>Archivo Black · Anton · Bodoni Moda · Space Grotesk · Frank Ruhl Libre · EB Garamond</p>
           <p className="credits-note">SIL Open Font License 1.1</p>
+          <p>Chipno by Attract Studio</p>
+          <p className="credits-note">Licensed through Envato Elements</p>
 
           <p className="credits-end">Still becoming.</p>
         </div>

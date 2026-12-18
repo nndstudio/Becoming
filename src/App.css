@@ -855,20 +855,27 @@
 }
 .brk-passage p {
   margin: 0 0 0.9em;
-  font-family: var(--f-ui);
+  font-family: var(--f-read);
   font-weight: 500;
   font-size: clamp(20px, 1.6vw, 28px);
   line-height: 1.5;
   user-select: text;
   -webkit-user-select: text;
 }
+/* His paragraphs in Chipno (the artist, 2026-12-18): Regular, Medium on portrait screens
+   (--w-read), no word left alone on a last line. The statements, in Bodoni, keep their weight. */
+.brk-passage p:not(.is-statement) {
+  font-weight: var(--w-read);
+  text-wrap: pretty;
+}
 /* The quiet presence, over Jesus is King: the largest, heaviest words of the chapter, so they read over the bright poster. */
 .brk-6 .brk-passage p:not(.is-statement),
 .brk-6 .brk-scripture blockquote p {
-  /* Heading-sized (the artist: "use an h3 styling … to make it stand out more"). */
-  font-family: var(--f-ui);
+  /* Heading-sized (the artist: "use an h3 styling … to make it stand out more"), in Chipno Bold. */
+  font-family: var(--f-read);
   font-style: normal;
   font-weight: 700;
+  text-wrap: pretty;
   font-size: clamp(26px, 2.5vw, 44px);
   line-height: 1.18;
   letter-spacing: -0.015em;
@@ -1309,12 +1316,19 @@
 /* The passages: one at a time, unhurried. */
 .fth-passage p {
   margin: 0 0 0.9em;
-  font-family: var(--f-ui);
+  font-family: var(--f-read);
   font-weight: 500;
   font-size: clamp(20px, 1.6vw, 28px);
   line-height: 1.5;
   user-select: text;
   -webkit-user-select: text;
+}
+/* His paragraphs in Chipno (the artist, 2026-12-18): Regular, Medium on portrait screens
+   (--w-read), no word left alone on a last line. The statements, litanies and scripture, in
+   Bodoni, keep their weight. */
+.fth-passage:not(.is-litany, .fth-scripture) p:not(.is-statement) {
+  font-weight: var(--w-read);
+  text-wrap: pretty;
 }
 .fth-passage p:last-child {
   margin-bottom: 0;
@@ -1984,8 +1998,9 @@
    blur, the heart of the paragraph lit in gold italic as it lands. */
 .dz-passage p {
   margin: 0 0 0.7em;
-  font-family: var(--f-ui);
-  font-weight: 500;
+  /* His paragraphs in Chipno (the artist, 2026-12-18): Regular, Medium on portrait screens. */
+  font-family: var(--f-read);
+  font-weight: var(--w-read);
   line-height: 1.28;
   letter-spacing: -0.01em;
   user-select: text;
@@ -3072,9 +3087,6 @@
   }
   .dz-signature {
     --top: 54px;
-  }
-  .dz-passage p {
-    font-weight: 600;
   }
   .dz-passage p.is-mid {
     font-size: 23px;
@@ -4431,7 +4443,7 @@
 .is-gl .story-text {
   margin-top: 26px !important;
   max-width: 36ch;
-  font: 400 clamp(17px, 1.2vw, 20px)/1.6 var(--f-ui);
+  font: var(--w-read) clamp(17px, 1.2vw, 20px)/1.6 var(--f-read);
   letter-spacing: 0.005em;
   text-wrap: pretty;
   opacity: 0.94;
@@ -4532,7 +4544,7 @@
   top: var(--pad-t);
 }
 .is-gl .ch-listen .story-text {
-  font-family: var(--f-story);
+  font-family: var(--f-read);
   font-size: clamp(19px, 1.35vw, 23px);
   line-height: 1.5;
 }

@@ -617,8 +617,11 @@
 .is-editorial .prologue-copy {
   align-self: flex-end;
   max-width: 30ch;
-  font-family: var(--f-story);
+  /* His words in Chipno, the reading voice (the artist, 2026-12-18). */
+  font-family: var(--f-read);
+  font-weight: var(--w-read);
   font-size: clamp(20px, 1.8vw, 30px);
+  text-wrap: pretty;
   line-height: 1.35;
 }
 
@@ -658,8 +661,10 @@
   margin: 0.1em 0 0.3em -0.04em;
 }
 .is-editorial .story-text {
-  font-family: var(--f-story);
+  font-family: var(--f-read);
+  font-weight: var(--w-read);
   font-size: clamp(19px, 1.6vw, 26px);
+  text-wrap: pretty;
   line-height: 1.4;
   max-width: 30ch;
 }

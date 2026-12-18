@@ -5,6 +5,7 @@
 //   dev server running:  npx vite --port 5199 --strictPort
 //   (in a cloud session, run node with NODE_USE_ENV_PROXY=1 so fetch goes through the proxy that adds the key)
 //   node docs/qa/narrate.mjs --list                 passages and keys, nothing generated
+//   node docs/qa/narrate.mjs --check                what --voice would make (nothing when every line is in place)
 //   node docs/qa/narrate.mjs --sample               one passage in every stock voice → scratch folder
 //   node docs/qa/narrate.mjs --voice <name>         generate the missing lines into public/narration/
 //   node docs/qa/narrate.mjs --voice <name> --only 5   the first five (a check)
@@ -54,10 +55,13 @@ async function passages() {
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(DEV + '?gl=off', { waitUntil: 'networkidle' })
-  const list = await page.$$eval(NARRATED, (els) =>
+  const list = await page.$$eval(NARRATED, (els) => {
+    // A passage's words as the site's spokenText takes them: without its drawings (the seals under the
+    // scripture carry the verse in Hebrew or Greek as svg text, which is neither keyed nor read).
+    els.forEach((e) => e.querySelectorAll('svg').forEach((s) => s.remove()))
     // The licence note under a verse ("King James Version (public domain)") is small print, not read.
-    els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: [...e.querySelectorAll('.brk-translation')].reduce((t, n) => t.replace(n.innerText, ''), e.innerText) }))
-  )
+    return els.map((e) => ({ chapter: e.closest('section.chapter')?.dataset.chapter ?? '', scripture: e.matches('.fth-scripture, .brk-scripture'), text: e.textContent ?? '', read: [...e.querySelectorAll('.brk-translation')].reduce((t, n) => t.replace(n.innerText, ''), e.innerText) }))
+  })
   await browser.close()
   const seen = new Set()
   return list
@@ -95,6 +99,16 @@ function master(wav, mp3) {
 
 const list = await passages()
 console.log(`${list.length} passages (${[...new Set(list.map((p) => p.chapter))].join(', ')})`)
+
+// His straight apostrophes are shown as true ones (src/content/typeset.ts), and the lines were made from his
+// words as written. As narrationOf() does, a passage keeps the line found by its words as written when not as
+// shown: their key, and the words its file is named for, so a change of typography alone makes nothing again.
+const kept = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')).lines : {}
+for (const p of list) {
+  if (kept[p.key] || !p.text.includes('’')) continue
+  const written = key(p.text.replace(/’/g, "'"))
+  if (kept[written]) Object.assign(p, { key: written, read: p.read.replace(/’/g, "'") })
+}
 
 if (arg('--list')) {
   for (const p of list) console.log(p.key, p.chapter, JSON.stringify(p.read.slice(0, 70)))
@@ -139,6 +153,16 @@ if (arg('--list')) {
   const used = new Set(Object.values(data.lines).map((l) => l.src.replace(/^narration\//, '')))
   for (const f of readdirSync(OUT)) if (f.endsWith('.mp3') && !used.has(f)) unlinkSync(join(OUT, f))
   console.log(`${made} made, ${Object.keys(data.lines).length} of ${list.length} passages narrated`)
+} else if (arg('--check')) {
+  // What --voice would make, without making it: each passage whose line or file is missing or out of date.
+  const data = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { voice: '', lines: {} }
+  const [main, scripture = main] = data.voice.split('; scripture ')
+  const stale = list.filter((p) => {
+    const src = `narration/${p.key}-${createHash('sha1').update((p.scripture ? scripture : main) + p.read).digest('hex').slice(0, 8)}.mp3`
+    return data.lines[p.key]?.src !== src || !existsSync(join(ROOT, 'public', src))
+  })
+  for (const p of stale) console.log('would make', p.key, p.chapter, JSON.stringify(p.read.slice(0, 70)))
+  console.log(`${list.length - stale.length} of ${list.length} passages have their line`)
 } else {
-  console.log('use --list, --sample or --voice <name>')
+  console.log('use --list, --check, --sample or --voice <name>')
 }

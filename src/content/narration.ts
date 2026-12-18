@@ -49,4 +49,12 @@ export function spokenText(el: Element | null | undefined) {
   return copy.textContent
 }
 
-export const narrationOf = (text: string | null | undefined) => (text ? NARRATION.lines[narrationKey(text)] : undefined)
+/**
+ * A passage's line. The lines were made from his words as written; a passage
+ * whose straight apostrophes are shown as true ones (typeset.ts) is found by
+ * its words as written when not as shown.
+ */
+export function narrationOf(text: string | null | undefined) {
+  if (!text) return undefined
+  return NARRATION.lines[narrationKey(text)] ?? (text.includes('’') ? NARRATION.lines[narrationKey(text.replace(/’/g, "'"))] : undefined)
+}

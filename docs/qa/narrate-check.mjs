@@ -15,7 +15,8 @@ const pick = process.env.ONLY ? all.filter((x) => new RegExp(process.env.ONLY).t
 const norm = (t) => t.toLowerCase().replace(/\bto day\b/g, 'today').replace(/labour/g, 'labor').replace(/['’]/g, '').replace(/[—–-]/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean)
 let bad = 0
 const one = async (x) => {
-  const l = d.lines[key(x.text)]
+  // As shown, or as written (his straight apostrophes are shown as true ones: src/content/typeset.ts).
+  const l = d.lines[key(x.text)] ?? d.lines[key(x.text.replace(/’/g, "'"))]
   const fd = new FormData()
   fd.append('model', 'gpt-4o-transcribe')
   fd.append('file', new Blob([readFileSync(new URL('../../public/' + l.src, import.meta.url))], { type: 'audio/mpeg' }), 'a.mp3')

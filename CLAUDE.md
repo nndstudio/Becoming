@@ -884,6 +884,12 @@ the best interactive sites of 2026. Since then:
   The passage's words are `spokenText` (its text without its svg drawings: the
   scripture seals' Hebrew and Greek bands are text and changed the key, so sage
   went silent; fixed 2026-12-12, all 14 scriptures found in both editions).
+  Words shown typeset (`content/typeset.ts`, 2026-12-18: wasn't as wasn’t) are
+  found by `narrationOf` as shown, else as written, so the lines made from his
+  files play unchanged. `narrate.mjs --check` lists the lines `--voice` would
+  make (none: 199 of 199, 2026-12-18); the tool reads a passage as
+  `spokenText` does, without its svg (until 2026-12-18 it kept the seals'
+  bands and would have remade the 14 scriptures).
 - **I believe and The Breaking at 50%** (the artist, 2026-12-12: "the levels of
   the background music of I believe and the breaking is at 50% … sacred but
   intense"): `audio.setPlace(0.5)` while there lifts the music to half (twice
@@ -1012,7 +1018,8 @@ src/
                            works are painted in as a bay arrives. DEV:
                            window.__seq = { act: 1–6, y: 0–1 } holds one act
   fonts.css / typography.css The type system (below) and its compositions
-  assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt
+  assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
+                           Chipno's record in docs/licences/chipno.md
   assets/brand/nn-mark.webp The artist's mark (Niels Art Studio), supplied
                            2026-12-10; drawn as a CSS mask in currentColor
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
@@ -1022,12 +1029,13 @@ docs/qa/                   settle.cjs + compare.py (fidelity), evidence.cjs
 
 ### Typography (the artist's direction, 2026-12-10)
 
-Four voices, tokens in `src/fonts.css`: **Archivo Black** (`--f-identity`:
+Five voices, tokens in `src/fonts.css`: **Archivo Black** (`--f-identity`:
 BECOMING, "Still becoming.", the first stage), **Anton** (`--f-chapter`:
 chapter headings, world titles, the monumental words drawn in the rooms),
 **Bodoni Moda** bold/italic (`--f-story`: statements, the chapel, the hymn,
-the echo, the works' headings) and **Space Grotesk** (`--f-ui`: narrative,
-navigation, labels). Sizes are clamp() tokens (`--t-title` 84–300,
+the echo, the works' headings, scripture, litanies, the worlds' lines),
+**Chipno** (`--f-read`: his paragraphs) and **Space Grotesk** (`--f-ui`:
+navigation, labels, the interface). Sizes are clamp() tokens (`--t-title` 84–300,
 `--t-chapter` 64–220, `--t-statement` 36–120, `--t-narrative` 17–28,
 `--t-label` 11–14, `--t-nav` 12–16). Every chapter and every Chapter II world
 has its own composition and its own reveal (`useChapterText` PLACES: light,
@@ -1035,6 +1043,23 @@ wave, strobe, converge, grow, tremor, scan, ascend, stamp, letters); the GL
 words (`createType`/`createGhost`) rise, sweep with light, tremble with the
 string and gather light in the shaft. Monumental words stand behind the works
 in depth, so a work always occludes them. Text never covers a work.
+
+**His paragraphs in Chipno** (the artist, 2026-12-17: "I'd also like to
+integrate this new font for paragraph font if possible"; the mockup approved
+2026-12-18, "Approve the font"): the prologue and the story chapters' words
+(Bodoni before in the editorial edition and I listen), Chapter II's
+passages, Beyond the Interface, I believe, The Breaking and the closing
+words, in both editions, at the sizes, leading and spacing they had. Regular
+(`--w-read` 400), Medium on portrait screens (500, where the words lie over
+the works); The Breaking's quiet presence in Chipno Bold (its verses too, in
+the exhibition); no word left alone on a last line (`text-wrap: pretty`).
+Statements, scripture, litanies, the worlds' lines and the editorial
+edition's display lines (`data-ed-read` 'c' and 'x') keep Bodoni. His
+straight apostrophes inside a word are shown as true ones
+(`content/typeset.ts`; Chipno's straight one is a plain tick); his files
+keep his text as written. Licensed by the artist through Envato Elements
+(`docs/licences/chipno.md`, with what he confirms before it goes live): his
+paragraphs only, never a form field or an image a visitor makes.
 
 ### Data flow
 
@@ -1127,7 +1152,8 @@ the real projected work.
   and confirms the rights. Kazukii — "Take Your Time" is a reference only until
   sync rights and a master are supplied. The Spotify embed is independent and
   not synchronised. Do not add third-party imagery or fonts without a licence record
-  (the four fonts are SIL OFL 1.1: `public/fonts/OFL-*.txt`).
+  (the OFL fonts: `public/fonts/OFL-*.txt`; Chipno, the artist's Envato
+  Elements licence: `docs/licences/chipno.md`, his paragraphs only).
 - Git: feature work on phase branches (e.g. `phase-02-living-pigments`);
   never merge to `main` without the artist's sign-off.
 - Environment: the artist's managed Mac must not have Node installed by us;

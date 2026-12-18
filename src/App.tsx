@@ -10,6 +10,7 @@ import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
 import { audio } from './audio/engine'
 import { NARRATED, NARRATION, spokenText } from './content/narration'
+import { typeset } from './content/typeset'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { BreakingSeal } from './BreakingSeal'
@@ -275,10 +276,10 @@ const sayName = (key: string) => ({
   onFocus: () => audio.sayName(key),
 })
 
-/** The author's line breaks, kept. */
+/** The author's line breaks, kept, and his straight apostrophes set as true ones (typeset). */
 const Lines = ({ text }: { text: string }) => (
   <>
-    {text.split('\n').map((l, j) => (
+    {typeset(text).split('\n').map((l, j) => (
       <Fragment key={j}>
         {j > 0 && <br />}
         {l}

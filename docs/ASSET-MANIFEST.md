@@ -19,7 +19,7 @@ No AI-generated, stock or invented footage, imagery or sound exists in this proj
 | explore | **ready** — Niels Nielsen with Direct and CloudNone, “Drifting” | missing | proposed | ornament | Rest; the light moves, not the camera. | Editorial copy beside the work. |
 | design | **ready** — CloudNone, “Sevilla (Demo 01)” | missing | proposed | nirvana | Rest; the environments move: light along the automotive floor, a corridor of the design system travelled through, grids becoming strings becoming ink. | His signature typography per scene; the brands as monumental Anton; the interface demonstrations in Space Grotesk; NN DESIGN. in Archivo Black. |
 | believe | **ready** — Mettaverse, “Regenerative Reset” | missing | proposed | king, lion | A slow rise while the visitor stays. | Editorial copy beside the work. |
-| breaking | **ready** — Mettaverse, “Regenerative Reset” | missing | proposed | 12 works | Per scene: travel through the desert, stillness in the treatment room, depth through the body, the world passing the still figure. | His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Space Grotesk). |
+| breaking | **ready** — Mettaverse, “Regenerative Reset” | missing | proposed | 12 works | Per scene: travel through the desert, stillness in the treatment room, depth through the body, the world passing the still figure. | His signature typography per scene (Anton, Archivo Black, Bodoni Moda), his narrative in passages (Chipno). |
 | becoming | **ready** — Pig&Dan, “Our Future (Beat Free Mix)” | missing | proposed | 63 works | The story works, then a sideways walk along four bays of the collection. | A closing line; quiet captions in the viewer. |
 
 ### Music notes
