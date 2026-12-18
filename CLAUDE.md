@@ -1044,7 +1044,9 @@ see beautiful visuals and just relax"; then "an extremely immersive experience w
 that include context such as "This is your safe space, close your eyes, let everyone and everything go. Be present and
 be at peace in this safe space". I want this section to be beyond explanation." The research, the working mockup and
 its measurements: `docs/research/research_notes/meditation-room.md`. The design was approved the same evening
-("Approve the meditation room") and is built as the mockup was, one change at a time, each for his review.
+("Approve the meditation room") and is built as the mockup was, one change at a time, each for his review. The
+room's build was approved the same night ("Approve room build", after its review board and working preview) and sent
+in update 31 for his hand upload.
 
 - **Its own page:** `meditation/index.html`, the build's second entry (`rolldownOptions.input` in vite.config.ts; the
   key `index` keeps the site's bundle named `index-*.js`, which the deploy script reads), served at `/meditation/`.
@@ -1090,7 +1092,7 @@ its measurements: `docs/research/research_notes/meditation-room.md`. The design 
   phone, four hours, reduced motion, the CSS light): mean difference under 0.04/255, identical with reduced motion
   and the CSS light.
 - **Next, each at his word:** the door from the site's menu (it touches the HUD's frame, so its own mockup first). The
-  room goes live only at his word.
+  room is live once he has uploaded update 31.
 
 ## Architecture
 

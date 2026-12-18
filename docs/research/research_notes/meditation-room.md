@@ -264,3 +264,7 @@ Measured on the build (`vite preview`, Chromium with software WebGL):
 Only his eye and ear can judge the rest: the room on his own iPhone (the ring switch on silent, the screen staying
 awake, the lock screen), the handovers between the songs, and the room's level beside the site's music at its default
 volume (the room sounds louder: by the numbers about 7 dB).
+
+His answer, 2026-12-18: "Approve room build". The build was fast-forwarded into phase-02-living-pigments; at his
+request it had already gone out in update 31 for his hand upload ("then when you're done send me the zip to upload until
+I hear back from dreamhost"). Next, at his word: the door from the site's menu, its own mockup first.
