@@ -211,3 +211,6 @@ Measured on the finished mockup:
 
 Only his eye and ear can judge the rest: whether it is beyond explanation, her delivery, the music, the five-minute
 length, whether the ember is felt with the eyes closed, and how it is on his own phone.
+
+His answer, 2026-12-18: "Approve the meditation room". Next, the room is built into the site one change at a time,
+each on a review branch for his review: first the room at its own address, exactly as the mockup.
