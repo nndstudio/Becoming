@@ -1,0 +1,2 @@
+# The stories' films are video (the site's root .htaccess serves .mp4 as audio, for the music).
+AddType video/mp4 .mp4

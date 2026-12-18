@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--story-head-->
+    <script>
+      // Motion only once the page's script runs; if it never does, everything shows (4 s).
+      document.documentElement.classList.add('js')
+      setTimeout(function () { var d = document.documentElement; if (!d.classList.contains('is-live')) d.classList.add('is-ready', 'reveal-all') }, 4000)
+    </script>
+  </head>
+  <body class="stories-page">
+    <!--story-body-->
+    <script type="module" src="/src/stories/story.ts"></script>
+  </body>
+</html>

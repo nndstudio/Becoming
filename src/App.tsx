@@ -33,6 +33,7 @@ import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
 import { PAGES, type PageId } from './content/studio'
+import { FEATURED } from './content/featured'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
@@ -411,6 +412,7 @@ function Menu({
             </li>
           ))}
         </ol>
+        <FeaturedStory />
         <div className="menu-foot">
           {openNav && <button onClick={() => (onClose(), openNav())}>The navigation</button>}
           <a
@@ -459,6 +461,34 @@ function Menu({
         </div>
       </div>
     </dialog>
+  )
+}
+
+/**
+ * The newest of his written stories (the artist, 2026-12-18: "Add a featured story card linking to the
+ * full article"): its picture, title and subtitle, opening its own page (/stories/<slug>/).
+ */
+function FeaturedStory() {
+  const at = `${import.meta.env.BASE_URL}${FEATURED.path}`
+  const set = (ext: string) => `${at}card-480.${ext} 480w, ${at}card-960.${ext} 960w`
+  return (
+    <a className="menu-story" href={at}>
+      <span className="menu-story-pic" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcSet={set('avif')} sizes="(min-width: 900px) 340px, 120px" />
+          <source type="image/webp" srcSet={set('webp')} sizes="(min-width: 900px) 340px, 120px" />
+          <img src={`${at}card-960.jpg`} alt="" width={1011} height={674} loading="lazy" decoding="async" />
+        </picture>
+      </span>
+      <span className="menu-story-words">
+        <span className="menu-story-k">A new story</span>
+        <span className="menu-story-t">{FEATURED.title}</span>
+        <span className="menu-story-s">{FEATURED.subtitle}</span>
+        <span className="menu-story-go" aria-hidden="true">
+          Read the story
+        </span>
+      </span>
+    </a>
   )
 }
 

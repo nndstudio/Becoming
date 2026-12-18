@@ -2,6 +2,9 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 import { readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
+import { pendingOf, problemsOf, STORIES } from './src/content/stories.ts'
+import { indexBody, indexHead, storyBody, storyHead } from './src/stories/render.ts'
 
 /** Every work the site shows, read from the content files: its file, size and description (its alt text). */
 function works() {
@@ -34,10 +37,15 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 function shareCard(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
+  let root = process.cwd()
   return {
     name: 'share-card',
-    transformIndexHtml(html) {
-      if (!site) return html
+    configResolved(c) {
+      root = c.root
+    },
+    transformIndexHtml(html, ctx) {
+      // The exhibition's page only: the stories write their own (stories(), below).
+      if (!site || relative(root, ctx.filename) !== 'index.html') return html
       const d = 'BECOMING is the interactive autobiography of Niels Nielsen, artist, musician and designer. A life told through art, sound and faith.'
       const niels = { '@id': `${site}/#niels` }
       const ld = {
@@ -95,8 +103,54 @@ function shareCard(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n${storyUrls(site)}</urlset>\n`,
       })
+    },
+  }
+}
+
+/** The stories in the sitemap: the stories page, then each story with its pictures. */
+function storyUrls(site: string) {
+  const at = (s: (typeof STORIES)[number]) => `${site}/stories/${s.text.slug}/`
+  const images = (s: (typeof STORIES)[number]) =>
+    [`${s.hero.stem}-${Math.max(...s.hero.widths)}.jpg`, ...s.figures.flatMap((f) => (f.figure.media.kind === 'clip' ? [`${f.figure.media.stem}-poster-1920.jpg`] : []))]
+      .map((f) => `    <image:image><image:loc>${esc(at(s) + f)}</image:loc></image:image>\n`)
+      .join('')
+  return (
+    `  <url>\n    <loc>${site}/stories/</loc>\n  </url>\n` +
+    STORIES.map((s) => `  <url>\n    <loc>${esc(at(s))}</loc>\n${s.published ? `    <lastmod>${s.published}</lastmod>\n` : ''}${images(s)}  </url>\n`).join('')
+  )
+}
+
+/**
+ * The stories (the artist, 2026-12-18, content/stories.ts): /stories/ and a page per story, each
+ * written here from his words (src/stories/render.ts) into its HTML entry (stories/…/index.html) after
+ * Vite has read it, so the pictures' addresses beside the page are left as written. A build for his
+ * domain refuses a story with a photograph still to come.
+ */
+function stories(): Plugin {
+  const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
+  let root = process.cwd()
+  return {
+    name: 'stories',
+    configResolved(c) {
+      root = c.root
+    },
+    buildStart() {
+      const problems = STORIES.flatMap((s) => problemsOf(s).map((p) => `${s.text.title}: ${p}`))
+      if (problems.length) this.error(`The stories are not as written:\n  ${problems.join('\n  ')}`)
+      const pending = STORIES.flatMap((s) => pendingOf(s).map((p) => `${s.text.title}: ${p}`))
+      if (site && pending.length) this.error(`A story still has photographs to come, so it is not built for ${site}:\n  ${pending.join('\n  ')}`)
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const page = relative(root, ctx.filename).replace(/\\/g, '/')
+        if (page === 'stories/index.html') return html.replace('<!--story-head-->', indexHead(STORIES, site)).replace('<!--story-body-->', indexBody(STORIES))
+        const story = STORIES.find((s) => page === `stories/${s.text.slug}/index.html`)
+        if (!story) return html
+        return html.replace('<!--story-head-->', storyHead(story, site)).replace('<!--story-body-->', storyBody(story))
+      },
     },
   }
 }
@@ -105,9 +159,17 @@ function shareCard(): Plugin {
 export default defineConfig({
   // BASE=./ builds a relocatable bundle (static hosts, previews, sub-paths).
   base: process.env.BASE ?? '/',
-  plugins: [react(), shareCard()],
+  plugins: [react(), shareCard(), stories()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1200,
+    // The exhibition, the stories page and a page per story.
+    rolldownOptions: {
+      input: {
+        index: resolve(import.meta.dirname, 'index.html'),
+        stories: resolve(import.meta.dirname, 'stories/index.html'),
+        ...Object.fromEntries(STORIES.map((s) => [`story-${s.text.slug}`, resolve(import.meta.dirname, `stories/${s.text.slug}/index.html`)])),
+      },
+    },
   },
 })

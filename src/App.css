@@ -4285,6 +4285,105 @@
   opacity: 0.55;
 }
 .menu :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+/* The newest of his written stories (FeaturedStory): beside the chapters on wide screens, under them
+   on narrow ones; its own page opens (/stories/<slug>/). Bodoni for his words, as on the page. */
+.menu-inner { grid-template-columns: minmax(0, 1fr) auto; }
+.menu-close,
+.menu-foot { grid-column: 1 / -1; }
+.menu-chapters { grid-column: 1; grid-row: 2; }
+.menu-story {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  display: grid;
+  gap: 18px;
+  width: clamp(260px, 23vw, 360px);
+  margin-right: 1vw;
+  color: inherit;
+  text-decoration: none;
+  animation: menu-row 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation-delay: 0.62s;
+}
+.still .menu-story { animation: none; }
+.menu-story-pic {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #1a140f;
+}
+.menu-story-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  transition: scale 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.menu-story:hover .menu-story-pic img,
+.menu-story:focus-visible .menu-story-pic img { scale: 1.04; }
+.still .menu-story-pic img { transition: none; }
+.menu-story-words { display: grid; gap: 8px; }
+.menu-story-k {
+  font-family: var(--f-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #cdb98a;
+}
+.menu-story-t {
+  font-family: var(--f-story);
+  font-size: clamp(24px, 1.9vw, 32px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #f3ead8;
+}
+.menu-story-s {
+  font-family: var(--f-story);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgb(243 234 216 / 0.7);
+}
+.menu-story-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-family: var(--f-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #cdb98a;
+}
+.menu-story-go::after {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.menu-story:hover .menu-story-go::after,
+.menu-story:focus-visible .menu-story-go::after { width: 60px; }
+@media (max-width: 899px) {
+  .menu-inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; }
+  .menu-chapters,
+  .menu-story { grid-column: 1; grid-row: auto; }
+  .menu-story {
+    grid-template-columns: minmax(96px, 150px) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    width: auto;
+    margin: 0;
+    padding-top: 18px;
+    border-top: 1px solid rgb(243 234 216 / 0.18);
+  }
+  .menu-story-t { font-size: 22px; }
+  .menu-story-go { display: none; }
+}
+@media (max-width: 520px) {
+  .menu-story-s { display: none; }
+}
 
 /* ---------- Chapter II: one cue, only where there are strings to play ------ */
 .strum-cue {
