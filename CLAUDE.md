@@ -793,7 +793,8 @@ the best interactive sites of 2026. Since then:
   stillness, gone at the first gesture, and retired after three gestures
   (localStorage `becoming.moved`).
 
-- **The editorial edition, rebuilt** (the artist, 2026-12-11: "the editorial
+- **The editorial edition, rebuilt** (superseded on 2026-12-19 by the redesign, `src/ed/`, in its own section
+  below; `src/editorial.ts`, `src/editorial.css` and `EditorialGuide` are kept, unrendered) (the artist, 2026-12-11: "the editorial
   edition of the website sucks now … seriously high quality editorial
   styling using parallax scrolls, scroll triggers and high quality and
   finished"; benchmarked on 2025's award-winning editorial sites, then made
@@ -1125,6 +1126,57 @@ in update 31 for his hand upload.
   imagined"), research first. The room grows with new meditation content over time, after research into meditation
   websites (the artist, 2026-12-19: "We can evolve this space with new meditation content as we go. Should research
   meditation websites to see what they do and we can evolve what they've done").
+
+## The editorial edition, redesigned (src/ed/)
+
+**The artist's direction (2026-12-18):** "I want it to flow better and rather than having square images, I want the
+look and feel to be the same as exhibition but also want to use some advanced gsap animations … It needs to feel
+seemless and each story needs to flow into it's own section effortlessly." White paper (his words, 2026-12-19: "the
+contrast of black - exhibition and white - editorial just makes for a beautiful transition"), the wheel kept, and his
+rule: "we do not use any picture frames, we only use artwork treatments across the e tire site" (no frames, boxes,
+mats, cut shapes, shadows or halos; faces, eyes and lettering keep their drawing). The desktop and phone boards were
+approved on 2026-12-19 ("Approve desktop board", "Approve phone board") and are built preview by preview, each
+stopping for his review: **Preview 1** the home page, entering I believe and reading it (A1–A4, C1–C3, D1);
+Preview 2 all twelve stories, story into story, the Menu; Preview 3 phone, reduced motion, polish and the zip. The
+exhibition, the HUD and the meditation room are not touched. Built on `editorial-build-2026-12-19`.
+
+- **One page that never reloads:** `?gl=off` renders `Edition` (App.tsx's early return, its own lazy chunk; three.js
+  only in the bloom's chunk). The home page (A1, A2): BECOMING drawn out of its construction lines, the wheel rising
+  under it, his portrait at its heart; scroll or swipe (GSAP Observer), the arrows or Page Up/Down turn the wheel one
+  story a step, the story's work printed into the heart, its name growing from Imbue's hairline to its Black, its
+  number on the song's beat with its note. Entering a story (A3, A4): the wheel slides to the left edge (computers) or
+  sinks to the foot (phones) and counts the passages; the address follows (`#believe`); stories not yet built say
+  "Opens in the next preview" (`open` in stories.ts). The Menu opens a story through the edition (`openStory`).
+- **Type (Couture, the artist's choice, 2026-12-19):** headings in Imbue (a condensed Didone, variable opsz 10–100,
+  wght 100–900), his words in Cormorant Garamond 500 (italic for leads, verses and H3), Greek in EB Garamond, labels in
+  Space Grotesk (H4–H6 at 16.96 px, his design-system direction). Numbers drawn as outlines from Imbue's own glyphs
+  (`docs/qa/ed-digits.py` with fontTools → `src/ed/digits.json`); headings break after their commas (`Clauses`).
+- **Files:** `Edition.tsx` (home, wheel, entering, the end's cream copy), `Story.tsx` (I believe: title, section
+  openings on his engraved seals, passages, scripture, the end), `wheel.ts` (the wheel in SVG wheel units; modes
+  'home', 'index' (a story, computers), 'foot' (a story, phones); colours from CSS variables on `.w`), `geo.ts`,
+  `frame.ts` (the boards' frames: u is CSS pixels per board pixel, 1440 × 900 and 390 × 844; `drawn` for object-fit),
+  `stories.ts`, `type.ts`, `art.ts` + `art.json`, `arrive.ts`, `bloom.ts`, `ed.css`.
+- **His works, treated** (`docs/qa/ed-treat.py`, from his washes, ink and clips: `docs/licences/editorial-washes-and-
+  clips.md`): every edge is one of his washes; the wheel's hearts, I believe's title printed through his drawing, the
+  works beside the reading (on phones below it), his wax seal pressed in gold, and the night, each with an arrival map
+  (`*-arr.webp`, from his clips by `docs/qa/ed-clips.py`). `bloom.ts` (three.js) climbs a threshold over that map in a
+  shader, wet then dry, as his clips bloom; it asks for the WebGL 2 context itself, so without WebGL the work fades in
+  quietly; it gives three a detached copy of the picture (three sizes mipmaps by an image's width, which for a page's
+  `<img>` is its size on screen) and draws it as the page's `<img>` does (object-fit, `drawn`). Reduced motion: the
+  still. Re-run `python3 -I docs/qa/ed-treat.py [hearts] [title] [panels] [seal] [night] [blooms]` after a change.
+- **The night at the end** (D1): his dark ink (`dark-4.jpg`, levels and tone as the boards' blotfx) through the
+  approved boards' own rise masks (`docs/qa/ed-washes/board/rise-low-d.png`, `-p.png`), 302 board pixels high (272 on
+  phones), drawn by cover from the top so it keeps its shape on any width (on a very wide screen it grows so Next
+  stands in solid night). Computers: a copy of the wheel in cream, masked by the night (`.ed-wheel-night`, z 4: over
+  the story's night, under the bar), shown a second into its bloom, so the next story's name glows in it. Phones: the
+  wheel at the foot turns cream in the night (`onNight`: `.w.is-night`, the foot's paper veil away).
+- **Phones** (the phone board): u = W / 390 under 600 px wide; the wheel waits at the foot with a fall of paper under
+  it; a section's first work arrives after its second passage (clear of its opening seal); nothing tappable in the
+  last 70 px; controls 44 px or more; Exhibition is in the Menu.
+- **QA** (2026-12-19, Preview 1): 1440 × 900 (and @2x), 1920 × 1080, 2560 × 1080, 1100 × 690, 390 × 844, 320 × 640,
+  reduced motion, and without WebGL: each frame placed as the boards place it and compared with them (the end's night
+  within 1/255 of the board's on average). In Playwright's phone emulation the page's height changes once (a URL bar),
+  so a scroll to the end can stop 21–24 px short: scroll again after 300 ms.
 
 ## Architecture
 

@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, WELCOME, type ArtworkId, type Chapter } from './content/story'
 import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
@@ -17,7 +17,6 @@ import { BreakingSeal } from './BreakingSeal'
 import { FaithSeal } from './FaithSeal'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
-import { startEditorial } from './editorial'
 import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
 import { useFilmTitles } from './hooks/useFilmTitles'
@@ -26,7 +25,7 @@ import { Navigator } from './Navigator'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { ScrollHint } from './ScrollHint'
-import { EditorialGuide, Guide } from './Guide'
+import { Guide } from './Guide'
 import { ChapterCard } from './ChapterCard'
 import { toneOf, WORLD_TONE } from './content/tone'
 import { RoomDoor } from './RoomDoor'
@@ -41,8 +40,8 @@ import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
-import './editorial.css'
 import markUrl from './assets/brand/nn-mark.webp'
+import type { EdApi, Start } from './ed/Edition'
 
 /** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -56,6 +55,8 @@ const LiveArt = lazy(() => import('./gl/LiveArt'))
 const DjPlayer = lazy(() => import('./DjPlayer').then((m) => ({ default: m.DjPlayer })))
 const Credits = lazy(() => import('./Credits').then((m) => ({ default: m.Credits })))
 const Watercolour = lazy(() => import('./Watercolour').then((m) => ({ default: m.Watercolour })))
+// The editorial edition (the approved boards, 2026-12-19): its own chunk, never downloaded by the exhibition.
+const Edition = lazy(() => import('./ed/Edition'))
 
 type Mode = 'gl' | 'editorial'
 
@@ -355,6 +356,7 @@ function Menu({
   openCredits,
   openStudio,
   openNav,
+  openStory,
   onRoom,
 }: {
   onClose: () => void
@@ -370,6 +372,8 @@ function Menu({
   openCredits: () => void
   openStudio: () => void
   openNav?: () => void
+  /** The editorial edition: a story is opened by the edition (src/ed/Edition.tsx), not scrolled to. */
+  openStory?: (i: number) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const d = useDirector()
@@ -388,7 +392,7 @@ function Menu({
   const goTo = (i: number, beat?: number) => (e: React.MouseEvent) => {
     const origin = originOf(e.currentTarget)
     onClose()
-    if (!gl) return document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
+    if (!gl) return openStory ? openStory(i) : document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto' })
     if (i === d.to && beat !== undefined) setBeat(beat)
     else go(i, { origin, beat })
   }
@@ -683,6 +687,9 @@ function App() {
     return () => removeEventListener('pageshow', back)
   }, [])
   const [creditsOpen, setCreditsOpen] = useState(false)
+  /** The editorial edition: where it opens (a link, or the chapter the exhibition was showing) and what it answers. */
+  const edStart = useRef<Start | null>(LINKED)
+  const edApi = useRef<EdApi | null>(null)
   /** The navigation (Navigator.tsx): after the opening, and from the Menu. */
   const [navOpen, setNavOpen] = useState(false)
   const closeNav = useCallback(() => setNavOpen(false), [])
@@ -750,7 +757,9 @@ function App() {
 
   // Where the film starts: a deep link, the awakening (reduced motion), or the film.
   // Reduced motion has no opening, so the navigation opens over the Awakening.
+  // The editorial edition opens itself (src/ed/Edition.tsx).
   useEffect(() => {
+    if (!gl) return
     const target = initialChapter()
     if (target) go(target.index, { instant: true, beat: target.beat })
     else if (!motion || !gl) {
@@ -932,6 +941,7 @@ function App() {
 
   const onStageReady = useCallback(() => setReady(true), [])
   const onStageFailure = useCallback((reason: string) => {
+    edStart.current = { index: director.to, beat: director.beat }
     setMode('editorial')
     setNotice(reason)
     setReady(true)
@@ -943,29 +953,28 @@ function App() {
   // Either way, the visitor arrives at the chapter they were in.
   const toggleEdition = () => {
     if (!caps.webgl) return
-    if (gl) readAt.current = d.to
+    if (gl) edStart.current = { index: d.to, beat: d.beat }
     setMode((m) => (m === 'gl' ? 'editorial' : 'gl'))
     setNotice(undefined)
   }
 
-  // From the editorial edition back to the exhibition, at the chapter being read (the artist, 2026-12-11: "make it easy … to switch back").
+  // From the editorial edition back to the exhibition, at the story and passage being read (the artist, 2026-12-11:
+  // "make it easy … to switch back").
   const forcedOff = /[?&]gl=(off|0)\b/.test(location.search)
   const toExhibition = () => {
-    const mid = innerHeight / 2
-    const at = [...document.querySelectorAll<HTMLElement>('section.chapter')].findIndex((c) => {
-      const r = c.getBoundingClientRect()
-      return r.top <= mid && r.bottom > mid
-    })
+    const w = edApi.current?.where() ?? { index: null, beat: 0 }
+    const at = w.index !== null && w.index > 0 ? w.index : null
+    const hash = at === null ? '' : `#${CHAPTERS[at].id}${w.beat > 0 ? `-${w.beat + 1}` : ''}`
     if (!caps.webgl) {
-      location.href = location.pathname + (at > 0 ? `#${CHAPTERS[at].id}` : '')
+      location.href = location.pathname + hash
       return
     }
     setMode('gl')
     setNotice(undefined)
     scrollTo(0, 0)
-    if (at > 0) {
-      history.replaceState(null, '', `#${CHAPTERS[at].id}`)
-      go(at, { instant: true })
+    if (at !== null) {
+      history.replaceState(null, '', hash)
+      go(at, { instant: true, beat: w.beat })
     }
   }
 
@@ -1018,57 +1027,53 @@ function App() {
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
-  // The guide in the editorial edition moves by passage or chapter (where the reader is lives in EditorialGuide).
-  const edGuide = useMemo(() => {
-    const behavior: ScrollBehavior = motion ? 'smooth' : 'auto'
-    // The passages and chapters in order; Back and Next bring the one before or after the middle of the screen to it.
-    const stops = () => [...document.querySelectorAll<HTMLElement>('section.chapter, [data-ed-read]')]
-    const centre = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect()
-      return el.matches('section') ? r.top : r.top + r.height / 2 - innerHeight / 2
-    }
-    const bring = (el?: HTMLElement) => el && scrollTo({ top: scrollY + centre(el), behavior })
-    return {
-      go: (i: number) => document.getElementById(CHAPTERS[i].id)?.scrollIntoView({ behavior }),
-      next: () => bring(stops().find((el) => centre(el) > 24)),
-      back: () => bring(stops().findLast((el) => centre(el) < -24)),
-      exhibition: caps.webgl || forcedOff ? () => toExhibition() : undefined,
-    }
-    // toExhibition reads the page when called
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [motion, caps.webgl, forcedOff])
-
-  const readAt = useRef<number | null>(null)
-  useEffect(() => {
-    if (gl || readAt.current === null) return
-    const id = CHAPTERS[readAt.current].id
-    readAt.current = null
-    const t = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
-    return () => cancelAnimationFrame(t)
-  }, [gl])
-
-  // The editorial edition's spreads, scroll triggers and parallax (editorial.ts).
-  useEffect(() => {
-    if (gl || !root.current) return
-    return startEditorial(root.current, motion)
-  }, [gl, motion])
-
-  // A link into a chapter (?gl=off#breaking, #beginning-5) opens the editorial edition there, once.
-  const linked = useRef(LINKED)
-  useEffect(() => {
-    const at = linked.current
-    linked.current = null
-    if (gl || !at) return
-    const t = requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const sec = document.getElementById(CHAPTERS[at.index].id)
-        const passage = at.beat > 0 ? [...(sec?.querySelectorAll<HTMLElement>('[data-movement]') ?? [])].find((e) => e.dataset.movement?.split(' ').includes(String(at.beat))) : undefined
-        if (passage) passage.scrollIntoView({ block: 'center' })
-        else sec?.scrollIntoView({ block: 'start' })
-      }),
+  // The editorial edition (the approved boards, 2026-12-19): its own page (src/ed/), the dialogs shared with the
+  // exhibition. The same <main> stays mounted either way, so the stage's event source holds.
+  if (!gl)
+    return (
+      <main ref={root} className={`is-ed ${motion ? 'motion' : 'still'}`}>
+        <Suspense fallback={null}>
+          <Edition
+            motion={motion}
+            paused={menuOpen || creditsOpen || !!studio || soundOpen || djOpen}
+            start={edStart.current}
+            root={root}
+            api={edApi}
+            menuOpen={menuOpen}
+            onMenu={() => setMenuOpen(true)}
+            onExhibition={caps.webgl || forcedOff ? toExhibition : undefined}
+          />
+        </Suspense>
+        {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
+        {djOpen && (
+          <Suspense fallback={null}>
+            <DjPlayer onClose={() => setDjOpen(false)} />
+          </Suspense>
+        )}
+        {menuOpen && (
+          <Menu
+            onClose={() => setMenuOpen(false)}
+            gl={false}
+            motion={motion}
+            setMotion={setMotion}
+            toggleEdition={toExhibition}
+            canEdition={caps.webgl || forcedOff}
+            openDj={() => (setSoundOpen(false), setDjOpen(true))}
+            openMusic={() => (setDjOpen(false), setSoundOpen(true))}
+            openCredits={() => setCreditsOpen(true)}
+            openStudio={() => setStudio(PAGES[0])}
+            openStory={(i) => edApi.current?.open(i)}
+            onRoom={() => setToRoom(true)}
+          />
+        )}
+        {(creditsOpen || studio) && (
+          <Suspense fallback={null}>
+            {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} motion={motion} />}
+            {studio && <Watercolour start={studio} onClose={() => setStudio(null)} />}
+          </Suspense>
+        )}
+      </main>
     )
-    return () => cancelAnimationFrame(t)
-  }, [gl])
 
   return (
     <main
@@ -1122,11 +1127,6 @@ function App() {
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div className="masthead-controls">
-          {!gl && (caps.webgl || forcedOff) && (
-            <button className="edition-switch" onClick={toExhibition}>
-              Exhibition<span className="sr-only">: return to the immersive edition</span>
-            </button>
-          )}
           {/* And the other way, in plain sight (the artist, 2026-12-11, on his phone: "editorial button isn't showing"). */}
           {gl && caps.webgl && (
             <button className="edition-switch" onClick={toggleEdition}>
@@ -1210,9 +1210,6 @@ function App() {
           place={d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].name : d.to === CHAPTER_INDEX.breaking && brk.kind !== 'title' ? CHAPTER_V.sections[brk.scene].title : d.to === CHAPTER_INDEX.believe && fth.kind !== 'title' ? CHAPTER_IV.sections[fth.scene - 1].title : d.to === CHAPTER_INDEX.life && lif.scene > 0 ? CHAPTER_VI.sections[lif.scene].heading ?? undefined : undefined}
           openNav={() => setNavOpen(true)}
         />
-      )}
-      {!gl && (
-        <EditorialGuide root={root} active={!menuOpen && !creditsOpen && !studio && !soundOpen && !djOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} moves={edGuide} />
       )}
       {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (

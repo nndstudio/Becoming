@@ -1,0 +1,556 @@
+/**
+ * A story in the editorial edition: I believe (the approved boards, desktop and phone, 2026-12-19: A4 its title, C1
+ * each section opening on its engraved seal, C2 his words in one calm column, C3 the scripture, D1 his declaration
+ * and the night rising into the next story). His text verbatim from content/chapter-04.json, every line once and in
+ * order (the first line of each section stands as its lead, under his heading, and opens the first passage).
+ *
+ * Beside the words (computers) his work for the passage being read, its edges his own washes, arriving through them
+ * (arrive.ts); on phones each work arrives below the passage where it begins. The wheel at the edge counts the
+ * passages (Edition.tsx, through `onWhere`); the narrator reads the passage being read (`ed-where`, as before). At the
+ * end the night rises from the foot; on phones the wheel stands in it, in cream (`onNight`).
+ * Calm by default; with reduced motion every block is its still.
+ */
+import { memo, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { gsap } from 'gsap'
+import { audio } from '../audio/engine'
+import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, faithArtOf, sectionArtAt } from '../content/faith'
+import { ARTWORKS, type ArtworkId } from '../content/story'
+import { typeset } from '../content/typeset'
+import { originalOf } from '../FaithSeal'
+import { sealMarkup } from './geo'
+import { night, panel, SEAL_GOLD, title as titleArt } from './art'
+import { arrive, layerIn } from './arrive'
+import { fontsReady, outlineFigures } from './type'
+import { STORIES } from './stories'
+
+const S = CHAPTER_IV.sections
+const LAST = S.length - 1
+const BELIEVE = STORIES.findIndex((s) => s.id === 'believe')
+const NEXT = BELIEVE + 1
+
+/** Where the reader is, for the wheel: the section's name under the story's, its passages as ticks, the one read lit. */
+export interface Where {
+  sub: string
+  n: number
+  at: number
+  /** The wheel steps back (scripture). */
+  dim: boolean
+  /** The story's beat being read (content/faith.ts FAITH_STEPS), kept when the layout changes. */
+  step: number
+}
+
+type Kind = 'title' | 'intro' | 'open' | 'pass' | 'verse' | 'litany' | 'close'
+interface Block {
+  kind: Kind
+  k: number
+  p: number
+  step: number
+  paras: number[]
+  /** The work beside the words (computers); '' for none. */
+  work: string
+  /** A work that begins here (phones: it arrives below the block). */
+  blot?: string
+  variant?: 'gold' | 'beside' | 'seal'
+  cite?: string
+  litany?: boolean
+}
+
+const litanyOf = (k: number, paras: number[]) => paras.every((i) => S[k].paragraphs[i].trim().split(/\s+/).length <= 3)
+
+const BLOCKS: Block[] = (() => {
+  const out: Block[] = [
+    { kind: 'title', k: -1, p: -1, step: 0, paras: [], work: '' },
+    { kind: 'intro', k: -1, p: -1, step: 0, paras: [], work: '' },
+  ]
+  S.forEach((s, k) => {
+    const card = FAITH_STARTS[k]
+    out.push({ kind: 'open', k, p: 0, step: card, paras: [], work: '' })
+    const arts = sectionArtAt(k)
+    s.passages.forEach((paras, p) => {
+      const step = card + 1 + p
+      const fs = FAITH_STEPS[step]
+      if (k === LAST && p === s.passages.length - 2) return void out.push({ kind: 'litany', k, p, step, paras, work: '' })
+      if (k === LAST && p === s.passages.length - 1)
+        return void out.push({ kind: 'close', k, p, step, paras, work: '', cite: s.paragraphs[paras[paras.length - 1]].replace(/^—\s*/, '') })
+      const work = faithArtOf(fs) ?? ''
+      const starts = arts.find((a) => a.at > 0 && a.at === paras[0])?.art
+      if (fs.kind === 'scripture') {
+        const cite = s.paragraphs[paras[paras.length - 1]].replace(/^—\s*/, '')
+        const variant = cite === '1 John 4:19' ? 'gold' : starts ? 'beside' : 'seal'
+        out.push({ kind: 'verse', k, p, step, paras, work: variant === 'beside' ? work : '', variant, cite, blot: variant === 'beside' ? starts : undefined })
+        return
+      }
+      const shown = p === 0 ? paras.filter((i) => i !== 0) : paras
+      if (!shown.length) return
+      out.push({ kind: 'pass', k, p, step, paras, work, litany: litanyOf(k, paras), blot: p === 0 ? work : starts })
+    })
+  })
+  // phones: a section's first work arrives below its second passage (the phone board's C2), clear of its opening seal
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1]
+    const b = out[i]
+    if (a.kind === 'pass' && a.p === 0 && a.blot && b.kind === 'pass' && b.k === a.k && !b.blot) {
+      b.blot = a.blot
+      a.blot = undefined
+    }
+  }
+  return out
+})()
+
+/** The text the narrator reads for a block (the passage as written: its key, content/narration.ts). */
+const spoken = (b: Block) => (b.kind === 'pass' || b.kind === 'verse' || b.kind === 'litany' || b.kind === 'close' ? b.paras.map((i) => S[b.k].paragraphs[i]).join('\n\n') : null)
+
+const whereOf = (b: Block): Where => {
+  if (b.k < 0) return { sub: '', n: 0, at: -1, dim: false, step: 0 }
+  const s = S[b.k]
+  return {
+    sub: `${s.number} · ${s.title}`,
+    n: s.passages.length,
+    at: b.p,
+    // scripture steps the wheel back (C3); at the end it stays, the night rising under it (D1)
+    dim: b.kind === 'verse',
+    step: b.step,
+  }
+}
+
+/** The first words of a passage in small caps (the board: "I began playing guitar"). */
+function Lead({ text }: { text: string }) {
+  const words = typeset(text).split(' ')
+  const n = Math.min(4, Math.max(1, words.length - 2))
+  return (
+    <>
+      <span className="sc">{words.slice(0, n).join(' ')}</span> {words.slice(n).join(' ')}
+    </>
+  )
+}
+
+/** A heading that breaks where its sense does: each clause kept whole on its line while it fits (the boards: "Before
+ * I Knew Him, / He Knew Me."). */
+function Clauses({ text }: { text: string }) {
+  const parts = typeset(text).split(/(?<=[,;:])\s+/)
+  return (
+    <>
+      {parts.map((c, i) => (
+        <span key={i} className="ed-clause">
+          {c}
+          {i < parts.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  )
+}
+
+/** The engraved seal (FaithSeal's figure, in ink on paper): its band carries the verse in the tongue it was first
+ * written in, copied from the texts (content/originals.ts). */
+function Seal({ id, R, cite }: { id: string; R: number; cite: string }) {
+  const o = originalOf(cite)
+  if (!o) return null
+  const m = sealMarkup(R, o.text, o.lang)
+  return (
+    <svg className="ed-seal" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} aria-hidden="true">
+      <defs>
+        <path id={id} d={m.ring} />
+      </defs>
+      <g dangerouslySetInnerHTML={{ __html: m.outer }} />
+      <text lang={o.lang === 'he' ? 'he' : 'grc'} fontSize={m.fs}>
+        <textPath href={`#${id}`} textLength={m.length} lengthAdjust="spacing">
+          {m.set}
+        </textPath>
+      </text>
+      <g dangerouslySetInnerHTML={{ __html: m.inner }} />
+    </svg>
+  )
+}
+
+/** The first scripture of a section: its seal carries it. */
+const firstCite = (k: number) => {
+  for (const ps of S[k].passages) {
+    const last = S[k].paragraphs[ps[ps.length - 1]]
+    if (last.startsWith('— ')) return last.replace(/^—\s*/, '')
+  }
+  return null
+}
+
+const alt = (work: string) => ARTWORKS[work as ArtworkId]?.alt ?? ''
+
+export const Story = memo(function Story({
+  phone,
+  motion,
+  root,
+  entering,
+  beat,
+  onWhere,
+  onNext,
+  onNight,
+}: {
+  phone: boolean
+  motion: boolean
+  root: RefObject<HTMLElement | null>
+  /** Coming in from the wheel: the title arrives (A3 → A4). */
+  entering: boolean
+  /** A link into the story (#believe-12): the beat to open at. */
+  beat: number | null
+  onWhere: (w: Where) => void
+  onNext: (index: number) => void
+  /** Phones: the night has risen under the wheel at the foot (D1), or gone back. */
+  onNight: (on: boolean) => void
+}) {
+  const ref = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLDivElement>(null)
+  const outlineRef = useRef<SVGSVGElement>(null)
+  const L = phone ? 'p' : 'd'
+  const T = titleArt(L)
+
+  // The title: his drawing printed through I BELIEVE, arriving along his wash from the left as the wheel comes in;
+  // 09 drawn in outline on the song's beat, his line rising after it.
+  useLayoutEffect(() => {
+    const host = titleRef.current
+    const el = ref.current
+    if (!host || !el) return
+    const come = entering && motion
+    const tl = gsap.timeline({ paused: !come })
+    const paths = outlineRef.current?.querySelectorAll('path') ?? []
+    const sub = el.querySelector('.ed-title-sub')
+    if (come) {
+      gsap.set(paths, { strokeDashoffset: 1 })
+      gsap.set(sub, { opacity: 0, y: 24 })
+      tl.call(() => void layerIn(host, T.src, T.arr, true, '', 2.6), [], 0.5)
+      const p = audio.pulse()
+      let at = 1.35
+      if (p) {
+        const step = p.beat * (p.beat < 0.45 ? 2 : 1)
+        at = 1.1 + p.next
+        while (at < 1.3) at += step
+      }
+      tl.call(() => audio.navNote(BELIEVE, 0.4), [], at)
+      tl.to(paths, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: 0.06 }, at)
+      tl.to(sub, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, at + 0.5)
+      tl.play()
+    } else {
+      layerIn(host, T.src, T.arr, false)
+      gsap.set(paths, { strokeDashoffset: 0 })
+    }
+    return () => {
+      tl.kill()
+      host.replaceChildren()
+    }
+    // the title arrives once, when the story opens (or the layout changes)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [L])
+
+  // Where the reader is: the block crossing 40 % of the screen's height.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const blocks = [...el.querySelectorAll<HTMLElement>('[data-b]')]
+    let current = -1
+    let shown = ''
+    let away = true
+    const show = (b: Block) => {
+      const host = panelRef.current
+      if (!host || phone) return
+      if (!b.work) {
+        if (!away) host.classList.add('is-away')
+        away = true
+        return
+      }
+      if (b.work !== shown) {
+        shown = b.work
+        const P = panel(b.work, 'd')
+        layerIn(host, P.src, P.arr, motion, alt(b.work))
+        // the next work, ready before it is needed
+        const later = BLOCKS.slice(BLOCKS.indexOf(b) + 1).find((x) => x.work && x.work !== b.work)
+        if (later) new Image().src = panel(later.work, 'd').src
+      }
+      if (away) host.classList.remove('is-away')
+      away = false
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const i = +(e.target as HTMLElement).dataset.b!
+          if (i === current) continue
+          current = i
+          const b = BLOCKS[i]
+          onWhere(whereOf(b))
+          show(b)
+          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: spoken(b) } }))
+        }
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    )
+    blocks.forEach((b) => io.observe(b))
+    return () => {
+      io.disconnect()
+      root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: null } }))
+    }
+  }, [phone, motion, onWhere, root])
+
+  // Each part arrives as it is reached: words rise, a section's number grows from Imbue's hairline to its Black on
+  // the song's beat, a seal turns in; his works on phones arrive through their washes. Seals turn only near the screen.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-rv]')]
+    const blots = [...el.querySelectorAll<HTMLElement>('.ed-blot')]
+    if (motion) {
+      for (const p of parts) {
+        const kind = p.dataset.rv
+        if (kind === 'num') gsap.set(p, { opacity: 0, fontWeight: 100 })
+        else if (kind === 'seal') gsap.set(p, { opacity: 0, rotate: -18, scale: 0.97 })
+        else gsap.set(p, { opacity: 0, y: 28 })
+      }
+    }
+    const reveal = (p: HTMLElement | SVGElement) => {
+      const kind = p.dataset.rv
+      if (kind === 'num') {
+        const b = audio.pulse()
+        const wait = b ? (b.next < 0.12 ? b.next + b.beat : b.next) : 0.15
+        gsap.to(p, { opacity: 1, duration: 0.5, delay: wait })
+        gsap.to(p, { fontWeight: 900, duration: 1.5, ease: 'power2.inOut', delay: wait })
+        window.setTimeout(() => audio.navNote(+(p.dataset.k ?? 0), 0.35), wait * 1000)
+      } else if (kind === 'seal') gsap.to(p, { opacity: 1, rotate: 0, scale: 1, duration: 2.2, ease: 'power3.out' })
+      else gsap.to(p, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', delay: +(p.dataset.d ?? 0) })
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          io.unobserve(e.target)
+          if (e.target.classList.contains('ed-blot')) {
+            const fig = e.target as HTMLElement
+            fig.dataset.t = String(performance.now())
+            const img = fig.querySelector('img')
+            if (img) void arrive(fig, img, fig.dataset.arr!, motion)
+          } else if (motion) reveal(e.target as HTMLElement)
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
+    )
+    if (motion) parts.forEach((p) => io.observe(p))
+    blots.forEach((b) => io.observe(b))
+    const turning = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-turning', e.isIntersecting)), { rootMargin: '40% 0px 40% 0px' })
+    if (motion) el.querySelectorAll('.ed-seal').forEach((s) => turning.observe(s))
+    return () => {
+      io.disconnect()
+      turning.disconnect()
+      gsap.killTweensOf(parts)
+    }
+  }, [motion, phone])
+
+  // A link to a passage: open there, once the faces are in (so it stays where it is put).
+  useEffect(() => {
+    if (beat === null || beat <= 0) return
+    const i = BLOCKS.reduce((best, b, j) => (b.step <= beat && b.kind !== 'title' && b.kind !== 'intro' ? j : best), 0)
+    let on = true
+    void fontsReady().then(() => {
+      const target = on ? ref.current?.querySelector<HTMLElement>(`[data-b="${i}"]`) : null
+      if (!target) return
+      const r = target.getBoundingClientRect()
+      scrollTo(0, scrollY + r.top + Math.min(r.height / 2, innerHeight * 0.2) - innerHeight * 0.4)
+    })
+    return () => {
+      on = false
+    }
+    // only on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const O = phone ? outlineFigures(STORIES[BELIEVE].n, 20, 92, 96) : outlineFigures(STORIES[BELIEVE].n, 376, 108, 128)
+
+  return (
+    <article ref={ref} className="ed-story" aria-labelledby="ed-story-title">
+      {!phone && <div ref={panelRef} className="ed-panel is-away" aria-hidden="true" />}
+
+      {/* A4: the title */}
+      <header className="ed-title" data-b={0}>
+        <div ref={titleRef} className="ed-title-art" role="img" aria-label="I BELIEVE, his drawing printed through the letters" />
+        <svg ref={outlineRef} className="ed-title-n" viewBox={phone ? '0 0 390 844' : '0 0 1440 900'} aria-hidden="true">
+          {O.digits.map((d, i) => (
+            <g key={i} transform={`translate(${d.x} ${d.y}) scale(${d.k})`} strokeWidth={(phone ? 1.3 : 1.5) / d.k}>
+              {d.paths.map((p, j) => (
+                <path key={j} d={p} pathLength={1} />
+              ))}
+            </g>
+          ))}
+        </svg>
+        <h2 id="ed-story-title" className="sr-only" tabIndex={-1}>
+          {STORIES[BELIEVE].n} {CHAPTER_IV.title}
+        </h2>
+        <p className="ed-title-sub">{CHAPTER_IV.subtitle}</p>
+      </header>
+
+      <section className="ed-intro" data-b={1}>
+        <p data-rv="rise">{typeset(CHAPTER_IV.intro)}</p>
+        <span className="ed-lab" data-rv="rise" data-d="0.15">
+          Scripture in the King James Version, as he quotes it
+        </span>
+      </section>
+
+      {S.map((s, k) => {
+        const cite = firstCite(k)
+        return (
+          <section key={s.id} className="ed-sec" aria-labelledby={`ed-${s.id}`}>
+            {BLOCKS.map((b, i) => {
+              if (b.k !== k) return null
+              if (b.kind === 'open')
+                return (
+                  <div key={i} className="ed-open" data-b={i}>
+                    {cite && (
+                      <div className="ed-open-seal" data-rv="seal">
+                        <Seal id={`ed-s${k}`} R={phone ? 160 : 330} cite={cite} />
+                      </div>
+                    )}
+                    <svg className="ed-open-n" viewBox={phone ? '-160 -160 320 320' : '-330 -330 660 660'} aria-hidden="true">
+                      <text data-rv="num" data-k={k} textAnchor="middle" x="0" y={phone ? 60.6 : 125} fontSize={phone ? 168 : 346.7} letterSpacing={phone ? 2 : 4}>
+                        {s.number}
+                      </text>
+                    </svg>
+                    <div className="ed-open-col">
+                      <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick" data-rv="rise">
+                        <span className="sr-only">{s.number}. </span>
+                        {s.title}
+                      </h3>
+                      {s.heading && (
+                        <p className="ed-h3" data-rv="rise" data-d="0.12">
+                          <Clauses text={s.heading} />
+                        </p>
+                      )}
+                      <p className="ed-lead" data-rv="rise" data-d="0.24">
+                        {typeset(s.paragraphs[0])}
+                      </p>
+                    </div>
+                  </div>
+                )
+              if (b.kind === 'pass') {
+                const shown = b.p === 0 ? b.paras.filter((x) => x !== 0) : b.paras
+                return (
+                  <div key={i} className="ed-pass" data-b={i}>
+                    <p className="ed-h4 ed-kick" aria-hidden="true">
+                      {s.number} · {s.title}
+                    </p>
+                    <span className="ed-lab ed-pn">
+                      Passage {b.p + 1} of {s.passages.length}
+                    </span>
+                    <div className={`ed-words${b.litany ? ' is-litany' : ''}`} data-rv="rise">
+                      {shown.map((x, j) => (
+                        <p key={x}>{j === 0 && !b.litany ? <Lead text={s.paragraphs[x]} /> : typeset(s.paragraphs[x])}</p>
+                      ))}
+                    </div>
+                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+                  </div>
+                )
+              }
+              if (b.kind === 'verse') {
+                const verse = b.paras.slice(0, -1).map((x) => s.paragraphs[x])
+                const len = verse.join(' ').length
+                return (
+                  <div key={i} className={`ed-verse-block is-${b.variant}`} data-b={i}>
+                    <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 90 ? ' is-long' : ''}`} data-rv="rise">
+                      {verse.map((v, j) => (
+                        <p key={j}>{typeset(v)}</p>
+                      ))}
+                      <cite className="cite">{b.cite}</cite>
+                    </blockquote>
+                    <div className="ed-verse-art" data-rv="seal">
+                      <Seal id={`ed-v${i}`} R={phone ? 160 : 310} cite={b.cite!} />
+                      {b.variant === 'gold' && <Gold motion={motion} />}
+                    </div>
+                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+                  </div>
+                )
+              }
+              return null
+            })}
+            {k === LAST && <End phone={phone} motion={motion} onNext={onNext} onNight={onNight} />}
+          </section>
+        )
+      })}
+    </article>
+  )
+})
+
+/** His work arriving below a passage on phones, its edges his washes. */
+function Blot({ work, motion }: { work: string; motion: boolean }) {
+  const P = panel(work, 'p')
+  return (
+    <figure className="ed-blot" data-arr={P.arr}>
+      <img src={P.src} alt={alt(work)} loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} />
+    </figure>
+  )
+}
+
+/** His wax seal pressed into the paper in gold, at the heart of the engraved seal (1 John 4:19). */
+function Gold({ motion }: { motion: boolean }) {
+  return (
+    <figure className="ed-verse-gold" data-arr={SEAL_GOLD.arr} ref={(el) => void (el && motion && el.classList.add('ed-blot'))}>
+      <img src={SEAL_GOLD.src} alt={alt('n51')} loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} />
+    </figure>
+  )
+}
+
+/** D1: his declaration read, Hebrews 13:8 held, and the night rising from the foot of the page into the next story. */
+function End({ phone, motion, onNext, onNight }: { phone: boolean; motion: boolean; onNext: (index: number) => void; onNight: (on: boolean) => void }) {
+  const lit = BLOCKS.findIndex((b) => b.kind === 'litany')
+  const close = BLOCKS.findIndex((b) => b.kind === 'close')
+  const s = S[LAST]
+  const L = BLOCKS[lit]
+  const C = BLOCKS[close]
+  const N = night(phone ? 'p' : 'd')
+  const next = STORIES[NEXT]
+  const edge = useRef<HTMLSpanElement>(null)
+
+  // Phones: once the night's solid ground has risen past the wheel's name at the foot, and has had a moment to arrive,
+  // the wheel stands in it in cream (the phone board's D1); scrolling back, it is ink on paper again.
+  useEffect(() => {
+    const el = edge.current
+    if (!phone || !el) return
+    let timer = 0
+    const io = new IntersectionObserver(
+      ([e]) => {
+        window.clearTimeout(timer)
+        if (!e.isIntersecting) return onNight(false)
+        const t = Number(el.parentElement?.dataset.t ?? 0)
+        const wait = motion ? Math.max(0, 900 - (t ? performance.now() - t : 0)) : 0
+        timer = window.setTimeout(() => onNight(true), wait)
+      },
+      { rootMargin: '0px 0px -13% 0px' },
+    )
+    io.observe(el)
+    return () => {
+      window.clearTimeout(timer)
+      io.disconnect()
+      onNight(false)
+    }
+  }, [phone, motion, onNight])
+
+  return (
+    <div className="ed-end">
+      <div className="ed-litany" data-b={lit}>
+        {L.paras.map((x) => (
+          <p key={x}>{typeset(s.paragraphs[x])}</p>
+        ))}
+      </div>
+      <blockquote className="ed-end-verse" data-b={close} data-rv="rise">
+        {C.paras.slice(0, -1).map((x) => (
+          <p key={x}>{typeset(s.paragraphs[x])}</p>
+        ))}
+        <cite className="cite">{C.cite}</cite>
+      </blockquote>
+      <figure className="ed-night ed-blot" data-arr={N.arr} aria-hidden="true">
+        <img src={N.src} alt="" loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} />
+        {phone && <span ref={edge} className="ed-night-edge" />}
+      </figure>
+      <button className="ed-next" onClick={() => onNext(NEXT)}>
+        <span className="ed-lab">Next</span>
+        <span className="ed-next-name">
+          <b>{next.n}</b>
+          {'\u2002'}
+          {next.name.toUpperCase()}
+        </span>
+      </button>
+    </div>
+  )
+}

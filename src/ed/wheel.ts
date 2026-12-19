@@ -1,0 +1,306 @@
+/**
+ * The editorial edition's wheel (the approved boards, 2026-12-19): the navigation's sacred geometry drawn in ink on
+ * paper, the twelve stories round its ring, a treated work at its heart. One wheel for the whole edition, never
+ * rebuilt: on the home page it turns with the visitor's scroll or swipe; inside a story it waits at the left edge
+ * (desktop) or the foot (phones) and counts the passages. Drawn as SVG in wheel units (geo.ts) and sized in CSS
+ * pixels, so its hairlines stay one pixel at any size (`vector-effect: non-scaling-stroke`, ed.css); moved by GSAP
+ * through `pose` and `apply()`, never by React.
+ */
+import { arcD, coreMarkup, dialMarkup, f, pol, RING, ringMarkup, split, topOffset } from './geo'
+import { STORIES } from './stories'
+import { faceOf, heart as heartArt, heartKind } from './art'
+import type { ChapterId } from '../content/story'
+
+const NS = 'http://www.w3.org/2000/svg'
+
+/** Where the wheel is: its centre in CSS pixels, its scale in CSS pixels per wheel unit, the ring's turn in degrees. */
+export interface Pose {
+  x: number
+  y: number
+  s: number
+  rot: number
+}
+
+/** Which names the ring carries: round the arc (home), out from 3 o'clock (a story, desktop), the one at the top
+ * with its neighbours' numbers (a story, phones), or none. */
+export type NameMode = 'home' | 'index' | 'foot' | 'none'
+
+const NAME_R = 124.5
+const HEART = 104
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+const mod = (a: number) => ((a % 360) + 360) % 360
+/** The angle between a and b, 0 to 180. */
+const apart = (a: number, b: number) => Math.abs(mod(a - b + 180) - 180)
+const n2 = (i: number) => String(i + 1).padStart(2, '0')
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+export class Wheel {
+  readonly el: HTMLDivElement
+  pose: Pose = { x: 0, y: 0, s: 1, rot: 0 }
+  /** 0 … 1: the index names' share against the home names' (they crossfade on entering a story). */
+  mix = { index: 0 }
+  private phone: boolean
+  private core: SVGSVGElement
+  private top: SVGSVGElement
+  private hearts: HTMLDivElement
+  private rotG: SVGGElement
+  private homeNames: { top: SVGGElement; foot: SVGGElement }[] = []
+  private indexNames: SVGGElement[] = []
+  private footNums: SVGGElement[] = []
+  private footName: SVGTextElement
+  private ticks: SVGGElement
+  private over: SVGGElement
+  private faceGrad: SVGRadialGradientElement
+  private diamonds: SVGRectElement[] = []
+  private sub: SVGTextElement
+  private B_CORE = 100
+  private B_TOP: number
+  private lastS = -1
+  private mode: NameMode = 'home'
+  active = -1
+  heartId: ChapterId | null = null
+  private passages: { n: number; at: number } | null = null
+
+  constructor(host: HTMLElement, phone: boolean, uid = 'w') {
+    this.phone = phone
+    this.B_TOP = phone ? 150 : 185
+    const el = document.createElement('div')
+    el.className = `w${phone ? ' is-phone' : ''}`
+    el.setAttribute('aria-hidden', 'true')
+    this.el = el
+
+    // Under the heart: the core geometry (Seed and Flower of Life, Metatron's cube, the Seal, the golden spiral).
+    this.core = this.svg('w-core', this.B_CORE)
+    this.core.innerHTML = `<g class="w-geo">${coreMarkup()}</g>`
+    el.append(this.core)
+
+    // The heart: the story's treated work (and its bloom), between the geometry and the ring.
+    this.hearts = document.createElement('div')
+    this.hearts.className = 'w-hearts'
+    el.append(this.hearts)
+
+    // Over the heart: the geometry again where a colour work has no face (masked at it), the dial, the ring and its
+    // diamonds, the names and the passages.
+    const B = this.B_TOP
+    const top = this.svg('w-top', B)
+    const size = phone ? 6.9 : 5.7
+    const arcs = [
+      [`${uid}-nm0`, NAME_R, false],
+      [`${uid}-nm1`, NAME_R + size * 1.16, false],
+      [`${uid}-nf0`, NAME_R + size * 0.72, true],
+      [`${uid}-nf1`, NAME_R + size * 1.88, true],
+    ] as const
+    top.innerHTML =
+      `<defs>${arcs.map(([id, r, foot]) => `<path id="${id}" d="${arcD(r, foot)}"/>`).join('')}` +
+      `<radialGradient id="${uid}-fr" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="69"><stop offset="0.48" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>` +
+      `<mask id="${uid}-face" maskUnits="userSpaceOnUse" x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}"><rect x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}" fill="url(#${uid}-fr)"/></mask></defs>` +
+      `<g class="w-over" mask="url(#${uid}-face)">${coreMarkup()}</g>` +
+      `<g class="w-dial">${dialMarkup(true)}</g>` +
+      `<g class="w-ring">${ringMarkup(true)}</g>` +
+      `<g class="w-rot"></g><g class="w-idx"></g><g class="w-ticks"></g>` +
+      `<text class="w-footname" text-anchor="middle" x="0" y="${f(-(RING + 5.8))}"></text>` +
+      `<text class="w-sub" x="${f(RING + 6.4)}" y="7.7"></text>`
+    this.top = top
+    el.append(top)
+    this.over = top.querySelector('.w-over') as SVGGElement
+    this.faceGrad = top.querySelector('radialGradient') as SVGRadialGradientElement
+    this.rotG = top.querySelector('.w-rot') as SVGGElement
+    this.ticks = top.querySelector('.w-ticks') as SVGGElement
+    this.footName = top.querySelector('.w-footname') as SVGTextElement
+    this.sub = top.querySelector('.w-sub') as SVGTextElement
+    const idx = top.querySelector('.w-idx') as SVGGElement
+
+    const dia = phone ? 3.2 : 2.4
+    STORIES.forEach((st, i) => {
+      const name = st.name.toUpperCase()
+      const lines = split(name)
+      // a diamond on the ring at the story's place
+      const d = document.createElementNS(NS, 'rect')
+      d.setAttribute('class', 'w-dia')
+      d.setAttribute('x', f(-dia / 2) + '')
+      d.setAttribute('y', f(-dia / 2) + '')
+      d.setAttribute('width', dia + '')
+      d.setAttribute('height', dia + '')
+      d.setAttribute('transform', `rotate(${i * 30}) translate(0 ${-RING}) rotate(45)`)
+      this.rotG.append(d)
+      this.diamonds.push(d)
+
+      // home: along the arc, upright on the upper half and along the foot on the lower
+      const g = document.createElementNS(NS, 'g')
+      g.setAttribute('class', 'w-name')
+      g.setAttribute('transform', `rotate(${i * 30})`)
+      const on = (id: string, r: number, foot: boolean, text: string) =>
+        `<text><textPath href="#${id}" startOffset="${topOffset(r, foot)}" text-anchor="middle">${esc(text)}</textPath></text>`
+      const [tA, tB, fA, fB] = arcs
+      const topHtml =
+        lines.length === 1 ? on(tA[0], tA[1], false, `${n2(i)}\u2002${lines[0]}`) : on(tB[0], tB[1], false, `${n2(i)}\u2002${lines[0]}`) + on(tA[0], tA[1], false, lines[1])
+      const footHtml =
+        lines.length === 1 ? on(fA[0], fA[1], true, `${n2(i)}\u2002${lines[0]}`) : on(fA[0], fA[1], true, `${n2(i)}\u2002${lines[0]}`) + on(fB[0], fB[1], true, lines[1])
+      g.innerHTML = `<g class="w-top-name">${topHtml}</g><g class="w-foot-name">${footHtml}</g>`
+      this.rotG.append(g)
+      this.homeNames.push({ top: g.firstChild as SVGGElement, foot: g.lastChild as SVGGElement })
+
+      // a story's index (desktop): out from the ring at 3 o'clock, sized for the story pose (k 3.9)
+      const ig = document.createElementNS(NS, 'g')
+      ig.setAttribute('class', 'w-iname')
+      const fs = 4.23
+      const x = RING + 5.64
+      ig.innerHTML =
+        lines.length === 1
+          ? `<text x="${f(x)}" y="0">${esc(`${n2(i)}\u2002${lines[0]}`)}</text>`
+          : `<text x="${f(x)}" y="${f(-fs * 0.56)}">${esc(`${n2(i)}\u2002${lines[0]}`)}</text><text x="${f(x + fs * 1.56)}" y="${f(fs * 0.62)}">${esc(lines[1])}</text>`
+      idx.append(ig)
+      this.indexNames.push(ig)
+
+      // phones in a story: the neighbours' numbers on the ring
+      const ng = document.createElementNS(NS, 'g')
+      ng.setAttribute('class', 'w-fnum')
+      ng.setAttribute('transform', `rotate(${i * 30})`)
+      ng.innerHTML = `<text x="0" y="${f(-(RING + 4.2))}" text-anchor="middle">${n2(i)}</text>`
+      this.rotG.append(ng)
+      this.footNums.push(ng)
+    })
+    host.append(el)
+  }
+
+  private svg(cls: string, B: number) {
+    const s = document.createElementNS(NS, 'svg')
+    s.setAttribute('class', cls)
+    s.setAttribute('viewBox', `${-B} ${-B} ${2 * B} ${2 * B}`)
+    return s
+  }
+
+  /** Which names show, and how the ring is dressed (the dial's degrees only on the home page on computers). */
+  setMode(mode: NameMode) {
+    this.mode = mode
+    this.el.dataset.mode = mode
+    this.apply(true)
+  }
+
+  setActive(i: number) {
+    if (i === this.active) return
+    const prev = this.active
+    this.active = i
+    const st = STORIES[i]
+    this.el.style.setProperty('--tone', st.tone)
+    this.el.style.setProperty('--tone-text', st.text)
+    this.diamonds.forEach((d, k) => d.classList.toggle('is-on', k === i))
+    this.homeNames.forEach((n, k) => (n.top.parentNode as SVGGElement).classList.toggle('is-on', k === i))
+    this.indexNames.forEach((n, k) => n.classList.toggle('is-on', k === i))
+    this.footNums.forEach((n, k) => n.classList.toggle('is-on', k === i))
+    // the index names grow from the active story's size (they are drawn at 21 px for it, 16.5 for the rest)
+    this.footName.textContent = `${st.n}\u2002${st.name.toUpperCase()}`
+    if (prev < 0) this.apply(true)
+  }
+
+  /** The label under the active name in a story (desktop): its section, "01 · The Foundation". */
+  setSub(text: string) {
+    this.sub.textContent = text
+    this.sub.setAttribute('y', split(STORIES[Math.max(0, this.active)].name.toUpperCase()).length > 1 ? '11.3' : '7.7')
+  }
+
+  /** The passages of the section being read, as ticks by the active story; the one being read in its colour. */
+  setPassages(p: { n: number; at: number } | null) {
+    const same = p && this.passages && p.n === this.passages.n
+    this.passages = p
+    if (!p) {
+      this.ticks.replaceChildren()
+      return
+    }
+    if (!same) {
+      const foot = this.mode === 'foot'
+      const [r1, r2] = foot ? [RING - 2.7, RING - 7.3] : [RING - 2.3, RING - 5.64]
+      const base = foot ? 0 : 90
+      let html = ''
+      for (let k = 0; k < p.n; k++) {
+        const a = base + (k - (p.n - 1) / 2) * 3.2
+        const [x1, y1] = pol(r1, a)
+        const [x2, y2] = pol(r2, a)
+        html += `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}"/>`
+      }
+      this.ticks.innerHTML = html
+    }
+    ;[...this.ticks.children].forEach((t, k) => t.classList.toggle('is-on', k === p.at))
+  }
+
+  /** The story's work at the heart: the old one fades, the new one arrives (bloom.ts when it can, else a fade). */
+  setHeart(id: ChapterId | null, arrive: (layer: HTMLDivElement, img: HTMLImageElement, arr: string) => Promise<void> | void) {
+    if (id === this.heartId) return
+    this.heartId = id
+    for (const old of [...this.hearts.children] as HTMLElement[]) {
+      old.classList.add('is-leaving')
+      window.setTimeout(() => old.remove(), 420)
+    }
+    const face = id ? faceOf(id) : null
+    const colour = !!id && heartKind(id) !== 'lines'
+    this.el.classList.toggle('has-colour', colour && !!face)
+    if (face) {
+      this.faceGrad.setAttribute('cx', String(face[0]))
+      this.faceGrad.setAttribute('cy', String(face[1]))
+    }
+    if (!id) return
+    const big = 2 * HEART * this.pose.s * Math.min(2, devicePixelRatio || 1) > 900
+    const art = heartArt(id, big)
+    const layer = document.createElement('div')
+    layer.className = 'w-heart'
+    const img = new Image()
+    img.alt = ''
+    img.decoding = 'async'
+    img.src = art.src
+    layer.append(img)
+    this.hearts.append(layer)
+    this.over.style.display = colour && face ? '' : 'none'
+    void arrive(layer, img, art.arr)
+  }
+
+  /** Puts the wheel where `pose` says; `force` redraws the names' fades even when nothing moved. */
+  apply(force = false) {
+    const { x, y, s, rot } = this.pose
+    this.el.style.transform = `translate(${f(x)}px, ${f(y)}px)`
+    if (s !== this.lastS) {
+      this.lastS = s
+      const size = (B: number, node: Element) => {
+        const px = 2 * B * s
+        ;(node as SVGSVGElement).style.width = (node as SVGSVGElement).style.height = `${f(px)}px`
+        ;(node as SVGSVGElement).style.left = (node as SVGSVGElement).style.top = `${f(-px / 2)}px`
+      }
+      size(this.B_CORE, this.core)
+      size(this.B_TOP, this.top)
+      const h = 2 * HEART * s
+      this.hearts.style.width = this.hearts.style.height = `${f(h)}px`
+      this.hearts.style.left = this.hearts.style.top = `${f(-h / 2)}px`
+    } else if (!force && rot === this.lastRot) return
+    this.lastRot = rot
+    this.rotG.setAttribute('transform', `rotate(${f(rot)})`)
+    const ix = this.mix.index
+    const mode = this.mode
+    for (let i = 0; i < 12; i++) {
+      const A = mod(i * 30 + rot)
+      // home: a name sits on the foot between 100° and 260°, crossfading over twenty degrees; phones show the names
+      // near the top only (±40°)
+      const foot = smooth(95, 105, A) * (1 - smooth(255, 265, A))
+      const near = this.phone ? 1 - smooth(34, 44, apart(A, 0)) : 1
+      // the home names are gone before the index names come (no two sets of names crossing as the wheel slides)
+      const home = mode === 'home' || mode === 'index' ? (1 - smooth(0, 0.4, ix)) * near : 0
+      const n = this.homeNames[i]
+      n.top.style.opacity = f(home * (1 - foot)) + ''
+      n.foot.style.opacity = f(home * foot) + ''
+      // a story (desktop): the names within 50° of 3 o'clock, radial
+      const g = this.indexNames[i]
+      const on = mode === 'index' ? smooth(0.55, 1, ix) * (1 - smooth(40, 50, apart(A, 90))) : 0
+      g.style.opacity = f(on) + ''
+      if (on > 0.001) g.setAttribute('transform', `rotate(${f(A - 90)})`)
+      // a story (phones): the neighbours' numbers within 35° of the top, the active one's name above them
+      const fn = mode === 'foot' && i !== this.active ? 1 - smooth(32, 40, apart(A, 0)) : 0
+      this.footNums[i].style.opacity = f(fn) + ''
+    }
+  }
+  private lastRot = NaN
+
+  destroy() {
+    this.el.remove()
+  }
+}

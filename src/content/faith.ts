@@ -125,6 +125,10 @@ export function faithArtOf(step: FaithStep): ArtworkId | null {
   return art
 }
 
+/** Each work of a section with the paragraph it begins at (the editorial edition changes its work there). */
+export const sectionArtAt = (k: number) =>
+  SECTION_ART[k].map((e) => ({ art: e.art, at: e.from ? CHAPTER_IV.sections[k].paragraphs.findIndex((p) => p.startsWith(e.from!)) : 0 }))
+
 /** The works of a section, in order (the editorial edition shows each). */
 export const sectionArt = (k: number) => SECTION_ART[k].map((e) => e.art)
 

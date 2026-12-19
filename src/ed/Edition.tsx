@@ -1,0 +1,845 @@
+/**
+ * The editorial edition (the approved boards, desktop and phone, 2026-12-19): one page that never reloads. The wheel,
+ * the paper and the music stay; only the story changes.
+ *
+ * - The home page. A1, the arrival: BECOMING drawn out of its construction lines, the wheel rising under it like the
+ *   sun, his portrait blooming at its heart. A2: the visitor's scroll or swipe (GSAP Observer), the arrow keys or Page
+ *   Up and Down turn the wheel one story a step; the story at the top prints its work into the heart, its name grows
+ *   from Imbue's hairline to its Black, his line follows, and its number turns on the song's beat with its note.
+ * - Entering a story (A3, A4): the wheel slides to the left edge (computers) or sinks to the foot (phones) and waits
+ *   there while the story is read, counting its passages (Story.tsx). The address follows (#believe), so Back and a
+ *   shared link work; the music follows the director.
+ *
+ * The wheel is moved by GSAP through its pose (wheel.ts), never by React, which holds only what is rendered. Calm by
+ * default; with reduced motion every screen is its still.
+ */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
+import { gsap } from 'gsap'
+import { Observer } from 'gsap/Observer'
+import { audio } from '../audio/engine'
+import { go } from '../director/director'
+import { CHAPTER_INDEX, WELCOME } from '../content/story'
+import { typeset } from '../content/typeset'
+import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
+import { Wheel, type Pose } from './wheel'
+import { STORIES } from './stories'
+import { arrive } from './arrive'
+import { construction, fitBlack, fontsReady } from './type'
+import { Story, type Where } from './Story'
+import markUrl from '../assets/brand/nn-mark.webp'
+import './ed.css'
+
+gsap.registerPlugin(Observer)
+
+/** What the rest of the site may ask of the edition (the Menu's list of stories). */
+export interface EdApi {
+  /** Story i: opened where it is built, else the home page turned to it. */
+  open: (i: number) => void
+  /** The story open or at the top of the wheel (null at the arrival) and the beat being read in it, for the exhibition. */
+  where: () => { index: number | null; beat: number }
+}
+
+/** Where the edition opens: a link into a story (#believe-12) or the chapter the exhibition was showing. */
+export interface Start {
+  index: number
+  beat: number
+}
+
+const BELIEVE = STORIES.findIndex((s) => s.id === 'believe')
+const HINT_KEY = 'becoming.edTurned'
+
+/** The approved boards' places for the wheel: its centre in board pixels, its scale, and how each is anchored. */
+type Spot = readonly [number, number, number, AX, AY]
+const SPOT = {
+  a1: [720, 850, 3.6, 'c', 'b'],
+  a2: [720, 488, 2.75, 'c', 'm'],
+  a3: [-70, 470, 3.3, 'l', 'm'],
+  index: [-330, 450, 3.9, 'l', 'm'],
+  pa1: [195, 640, 1.89, 'c', 'b'],
+  pa2: [195, 560, 1.89, 'c', 'm'],
+  pa3: [195, 930, 1.9, 'c', 'b'],
+  foot: [195, 1065, 2.6, 'c', 'b'],
+} as const satisfies Record<string, Spot>
+type SpotId = keyof typeof SPOT
+
+const poseAt = (F: Frame, id: SpotId, rot: number): Pose => {
+  const [x, y, s, ax, ay] = SPOT[id]
+  return { x: X(F, x, ax), y: Y(F, y, ay), s: s * F.u, rot }
+}
+
+/** The home page's place: 0 is the arrival (A1, the Awakening at the top); from 1 the stories turned to the top
+ * (A2), round and round (13 is the Awakening again). */
+const activeOf = (pos: number) => (pos === 0 ? 1 : pos % 12)
+const homeRot = (pos: number) => -30 * Math.max(1, pos)
+/** The place where story i is at the top, nearest the wheel's turn `rot`. */
+function posFor(i: number, rot: number) {
+  const base = ((i % 12) + 12) % 12
+  let p = base + 12 * Math.round((-rot / 30 - base) / 12)
+  while (p < 1) p += 12
+  return p
+}
+/** `r` by whole turns nearest `from`, so the wheel turns the short way. */
+const nearTurn = (r: number, from: number) => r + 360 * Math.round((from - r) / 360)
+/** The names round the home wheel reach this far from its centre (wheel units): a phone's A2 keeps them clear. */
+const NAMES_OUT = 140
+
+export default function Edition({
+  motion,
+  paused,
+  start,
+  root,
+  api,
+  menuOpen,
+  onMenu,
+  onExhibition,
+}: {
+  motion: boolean
+  /** A dialog is open over the edition (the Menu, the credits): the wheel does not turn. */
+  paused: boolean
+  start: Start | null
+  /** The page (App's main), where the narrator listens for the passage being read. */
+  root: RefObject<HTMLElement | null>
+  api: RefObject<EdApi | null>
+  menuOpen: boolean
+  onMenu: () => void
+  /** To the exhibition, at the story being read (App reads it from the api); absent where it cannot run. */
+  onExhibition?: () => void
+}) {
+  const edRef = useRef<HTMLDivElement>(null)
+  const homeRef = useRef<HTMLDivElement>(null)
+  const a1Ref = useRef<HTMLDivElement>(null)
+  const a2Ref = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLHeadingElement>(null)
+  const lineRef = useRef<HTMLParagraphElement>(null)
+  const countRef = useRef<HTMLSpanElement>(null)
+  const hintRef = useRef<HTMLParagraphElement>(null)
+  const storyRef = useRef<HTMLDivElement>(null)
+  const wheelHost = useRef<HTMLDivElement>(null)
+  const footRef = useRef<HTMLDivElement>(null)
+  const nightRef = useRef<HTMLDivElement>(null)
+  /** Copies the wheel into the night again (computers, at the end of a story), after it changes. */
+  const nightCopy = useRef<(() => void) | null>(null)
+  const wheelRef = useRef<Wheel | null>(null)
+
+  // Where it opens: a link into I believe opens the story at its passage; a link to another story turns the home
+  // page to it; otherwise the arrival.
+  const [first] = useState(() => {
+    const i = start?.index ?? -1
+    if (i >= 0 && STORIES[i]?.open) return { view: 'story' as const, pos: posFor(i, 0), beat: start!.beat > 0 ? start!.beat : null, story: i }
+    if (i > 1) return { view: 'home' as const, pos: posFor(i, 0), beat: null, story: BELIEVE }
+    return { view: 'home' as const, pos: 0, beat: null, story: BELIEVE }
+  })
+  const [view, setView] = useState<'home' | 'story'>(first.view)
+  const [pos, setPos] = useState(first.pos)
+  const [entering, setEntering] = useState(false)
+  const [beat, setBeat] = useState<number | null>(first.beat)
+  const [phone, setPhone] = useState(() => measure().phone)
+  const [typed, setTyped] = useState(false)
+  const sound = useSyncExternalStore(audio.subscribe, () => (audio.enabled ? (audio.blocked ? 'tap' : 'on') : 'off'))
+
+  const frames = useRef({ home: measure('home'), story: measure('story') })
+  const st = useRef({
+    pos: first.pos,
+    story: first.story,
+    busy: false,
+    queued: 0,
+    lastWheel: 0,
+    streamUsed: true,
+    touchUsed: false,
+    turned: 0,
+    arrived: false,
+    step: first.beat ?? 0,
+    countTimer: 0,
+    hintTimer: 0,
+    tl: null as gsap.core.Timeline | null,
+  })
+  const live = useRef({ motion, phone, view })
+  useLayoutEffect(() => {
+    live.current = { motion, phone, view }
+  })
+
+  /** A story's work at the heart, arriving as one of his clips blooms (arrive.ts). */
+  const heartIn = useCallback((layer: HTMLDivElement, img: HTMLImageElement, arr: string) => arrive(layer, img, arr, live.current.motion, 1.8), [])
+
+  /** The board pixel and the screen's spare room, for the CSS (ed.css): the home page's own on phones. */
+  const setVars = useCallback(() => {
+    const put = (el: HTMLElement | null, F: Frame) => {
+      if (!el) return
+      el.style.setProperty('--u', String(F.u))
+      el.style.setProperty('--ox', `${F.ox}px`)
+      el.style.setProperty('--oy', `${F.oy}px`)
+      el.style.setProperty('--cl', `${F.ox / 2}px`)
+    }
+    put(edRef.current, frames.current.story)
+    put(homeRef.current, frames.current.home)
+  }, [])
+
+  /** The wheel's place on the home page at `p`. On a phone the names keep clear of a tall story's words. */
+  const homePose = (p: number): Pose => {
+    const F = frames.current.home
+    const ph = live.current.phone
+    const pose = poseAt(F, ph ? (p ? 'pa2' : 'pa1') : p ? 'a2' : 'a1', homeRot(p))
+    const col = a2Ref.current
+    if (ph && p && col) {
+      const bottom = col.offsetTop + col.offsetHeight
+      const need = bottom + 14 + NAMES_OUT * pose.s
+      if (need > pose.y) {
+        pose.y = need
+        const low = F.H - 30 * F.u
+        if (pose.y > low) {
+          pose.s = Math.max(1.3 * F.u, (low - bottom - 14) / NAMES_OUT)
+          pose.y = bottom + 14 + NAMES_OUT * pose.s
+        }
+      }
+    }
+    return pose
+  }
+  /** The wheel's place beside a story: the left edge (computers), the foot (phones); the story at 3 o'clock or the top. */
+  const storyPose = (i: number, from: number): Pose =>
+    poseAt(frames.current.story, live.current.phone ? 'foot' : 'index', nearTurn(live.current.phone ? -30 * i : 90 - 30 * i, from))
+
+  // The edition owns the page while it is shown: paper, light colours, and no scroll on the home page.
+  useLayoutEffect(() => {
+    const h = document.documentElement
+    h.classList.add('ed-on')
+    const restore = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    return () => {
+      h.classList.remove('ed-on', 'ed-lock')
+      history.scrollRestoration = restore
+    }
+  }, [])
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('ed-lock', view === 'home')
+  }, [view])
+
+  // The music and the address of where it opens (the director carries the music, App.tsx).
+  useEffect(() => {
+    go(first.view === 'story' ? CHAPTER_INDEX.believe : CHAPTER_INDEX.awakening, { instant: true })
+  }, [first.view])
+
+  // The first state of the home page's layers (GSAP moves them from here).
+  useLayoutEffect(() => {
+    setVars()
+    const p = st.current.pos
+    gsap.set(a1Ref.current, { autoAlpha: p === 0 ? 1 : 0 })
+    gsap.set(a2Ref.current, { autoAlpha: p === 0 ? 0 : 1 })
+    if (first.view === 'story') gsap.set(homeRef.current, { autoAlpha: 0 })
+    if (countRef.current && p > 0) countRef.current.textContent = STORIES[activeOf(p)].n
+    let retired = false
+    try {
+      retired = !!localStorage.getItem(HINT_KEY)
+    } catch {
+      // private mode: shown
+    }
+    st.current.turned = retired ? 3 : 0
+    gsap.set(hintRef.current, { autoAlpha: retired || p === 0 ? 0 : 1 })
+    // only once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Couture's faces, then BECOMING is fitted and the arrival can begin.
+  useEffect(() => {
+    let on = true
+    void fontsReady().then(() => on && setTyped(true))
+    return () => {
+      on = false
+    }
+  }, [])
+  const fit = useMemo(() => (typed ? (phone ? fitBlack('BECOMING', 330, 128) : fitBlack('BECOMING', 700, 112)) : null), [typed, phone])
+  const B = phone ? { w: 390, h: 844, cx: 195, x0: 18, x1: 372, r: 4.5 } : { w: 1440, h: 900, cx: 720, x0: 40, x1: 1400, r: 5.5 }
+
+  // The wheel: one for the edition, made again only when the layout changes between computer and phone.
+  useLayoutEffect(() => {
+    const host = wheelHost.current
+    if (!host) return
+    const w = new Wheel(host, phone, 'w')
+    wheelRef.current = w
+    const s = st.current
+    if (live.current.view === 'story') {
+      w.setActive(s.story)
+      w.setMode(phone ? 'foot' : 'index')
+      w.mix.index = 1
+      Object.assign(w.pose, storyPose(s.story, 90))
+    } else {
+      w.setActive(activeOf(s.pos))
+      w.setMode('home')
+      const p = homePose(s.pos)
+      // the arrival brings it up from below the page
+      if (!s.arrived && live.current.motion && s.pos === 0) p.y += frames.current.home.H * 0.62
+      else w.setHeart(STORIES[activeOf(s.pos)].id, heartIn)
+      Object.assign(w.pose, p)
+    }
+    w.apply(true)
+    return () => {
+      gsap.killTweensOf([w.pose, w.mix])
+      w.destroy()
+      wheelRef.current = null
+    }
+    // the wheel follows the layout only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone])
+
+  // A1, the arrival (once, when the faces are in): the construction lines draw out from the centre, BECOMING grows
+  // from Imbue's hairline to its Black, the wheel rises like the sun and his portrait blooms at its heart.
+  useLayoutEffect(() => {
+    const s = st.current
+    const w = wheelRef.current
+    const el = edRef.current
+    if (!fit || !w || !el || s.arrived) return
+    s.arrived = true
+    if (live.current.view !== 'home' || s.pos !== 0 || !live.current.motion) {
+      if (live.current.view === 'home') w.setHeart(STORIES[activeOf(s.pos)].id, heartIn)
+      return
+    }
+    const target = homePose(0)
+    const a1 = el.querySelector('.ed-a1')!
+    const tl = gsap.timeline()
+    // every line starts at the centre (type.ts construction) and draws out to its end
+    tl.from(a1.querySelectorAll('.cl-l'), { attr: { x2: B.cx }, duration: 1.5, ease: 'power2.inOut' }, 0)
+    tl.from(a1.querySelectorAll('.cl-c, .cl-d'), { attr: { r: 0 }, duration: 0.7, ease: 'back.out(2)', stagger: 0.06 }, 0.95)
+    tl.from(a1.querySelectorAll('.cl-t'), { opacity: 0, duration: 0.3, stagger: { each: 0.01, from: 'center' } }, 1.05)
+    tl.fromTo(a1.querySelector('.ed-a1-title'), { fontWeight: 100, opacity: 0 }, { fontWeight: 900, opacity: 1, duration: 2.1, ease: 'power2.inOut' }, 0.35)
+    tl.from(a1.querySelector('.ed-a1-kick'), { opacity: 0, y: 12, duration: 1.1, ease: 'power3.out' }, 0.2)
+    tl.from(a1.querySelector('.ed-a1-welcome'), { opacity: 0, y: 16, duration: 1.3, ease: 'power3.out' }, 1.7)
+    tl.to(w.pose, { y: target.y, duration: 2.6, ease: 'expo.out', onUpdate: () => w.apply() }, 0.45)
+    tl.call(() => w.setHeart(STORIES[1].id, heartIn), [], 1.3)
+    s.tl = tl
+    // once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit])
+
+  /** The story at the top: its name grows from hairline to Black, his line follows; its number turns on the beat. */
+  const storyIn = (i: number, m: boolean) => {
+    const name = nameRef.current
+    const line = lineRef.current
+    const count = countRef.current
+    if (!name || !line || !count) return
+    window.clearTimeout(st.current.countTimer)
+    if (!m) {
+      count.textContent = STORIES[i].n
+      gsap.set([name, line, count], { clearProps: 'opacity,transform,fontWeight' })
+      audio.navNote(i, 0.4)
+      return
+    }
+    gsap.fromTo(name, { fontWeight: 100, opacity: 0.25 }, { fontWeight: 900, opacity: 1, duration: 1.1, ease: 'power2.out', overwrite: true })
+    gsap.fromTo(line, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.15, ease: 'power3.out', overwrite: true })
+    const b = audio.pulse()
+    const wait = b ? (b.next < 0.12 ? b.next + b.beat : b.next) : 0.12
+    st.current.countTimer = window.setTimeout(() => {
+      count.textContent = STORIES[i].n
+      gsap.fromTo(count, { opacity: 0.25 }, { opacity: 1, duration: 0.35, ease: 'power1.out' })
+      audio.navNote(i, 0.4)
+    }, wait * 1000)
+  }
+
+  /** Turns the home page to place `p` (one story a step). */
+  const stepTo = (p: number) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || p === s.pos || live.current.view !== 'home') return
+    const was = s.pos
+    const m = live.current.motion
+    s.tl?.progress(1)
+    s.pos = p
+    s.busy = true
+    const i = activeOf(p)
+    flushSync(() => setPos(p))
+    w.setActive(i)
+    w.setHeart(STORIES[i].id, heartIn)
+    const to = homePose(p)
+    const settle = () => {
+      s.busy = false
+      const q = s.queued
+      s.queued = 0
+      if (q) request(q)
+    }
+    if (m) gsap.to(w.pose, { ...to, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: settle })
+    else {
+      gsap.killTweensOf(w.pose)
+      Object.assign(w.pose, to)
+      w.apply()
+      settle()
+    }
+    // A1 and A2 cross over
+    if ((was === 0) !== (p === 0)) {
+      gsap.to(a1Ref.current, { autoAlpha: p === 0 ? 1 : 0, duration: m ? 0.5 : 0, delay: m && p === 0 ? 0.3 : 0, overwrite: true })
+      gsap.to(a2Ref.current, { autoAlpha: p === 0 ? 0 : 1, duration: m ? 0.6 : 0, delay: m && p !== 0 ? 0.25 : 0, overwrite: true })
+    }
+    if (p > 0) storyIn(i, m)
+    // the hint stands under A2 (never over the arrival's portrait) until the wheel has been turned three times
+    // (remembered)
+    s.turned++
+    gsap.to(hintRef.current, { autoAlpha: s.turned < 3 && p > 0 ? 1 : 0, duration: m ? 0.6 : 0, overwrite: true })
+    if (s.turned === 3) {
+      try {
+        localStorage.setItem(HINT_KEY, '1')
+      } catch {
+        // private mode
+      }
+    }
+  }
+
+  /** One step in `dir`, or the next one once the step under way has settled. */
+  const request = (dir: number) => {
+    const s = st.current
+    if (live.current.view !== 'home') return
+    if (s.busy) {
+      s.queued = dir
+      return
+    }
+    stepTo(Math.max(0, s.pos + dir))
+  }
+
+  /** Into story i (A3, A4): the home page leaves, the wheel slides to the edge, the story opens at its title (or at
+   * the passage of a link). */
+  const enter = (i: number, at: number | null = null, push = true) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || !STORIES[i]?.open || live.current.view === 'story') return
+    s.tl?.progress(1)
+    s.busy = true
+    s.queued = 0
+    s.story = i
+    s.step = at ?? 0
+    window.clearTimeout(s.countTimer)
+    if (push) history.pushState(null, '', `${location.pathname}${location.search}#${STORIES[i].id}${at ? `-${at + 1}` : ''}`)
+    go(i, { instant: true })
+    const m = live.current.motion
+    const ph = live.current.phone
+    gsap.to(homeRef.current, { autoAlpha: 0, duration: m ? 0.45 : 0, overwrite: true })
+    w.setHeart(null, heartIn)
+    flushSync(() => {
+      setView('story')
+      setEntering(m && !at)
+      setBeat(at)
+    })
+    if (!at) scrollTo(0, 0)
+    document.getElementById('ed-story-title')?.focus({ preventScroll: true })
+    const r0 = w.pose.rot
+    const end = storyPose(i, r0)
+    const done = () => {
+      s.busy = false
+    }
+    if (!m) {
+      gsap.killTweensOf([w.pose, w.mix])
+      Object.assign(w.pose, end)
+      w.mix.index = 1
+      w.setMode(ph ? 'foot' : 'index')
+      w.apply(true)
+      return done()
+    }
+    const mid = poseAt(frames.current.story, ph ? 'pa3' : 'a3', ph ? end.rot : nearTurn(35 - 30 * i, r0))
+    const tl = gsap.timeline({ onComplete: done })
+    tl.to(w.pose, { ...mid, duration: 1.0, ease: 'power2.inOut', onUpdate: () => w.apply() })
+    tl.to(w.pose, { ...end, duration: 1.2, ease: 'power3.inOut', onUpdate: () => w.apply() })
+    if (ph) {
+      tl.to(w.mix, { index: 1, duration: 0.6, ease: 'power1.out', onUpdate: () => w.apply(true) }, 0)
+      tl.call(() => w.setMode('foot'), [], 1.0)
+    } else {
+      w.setMode('index')
+      tl.fromTo(w.mix, { index: 0 }, { index: 1, duration: 1.4, ease: 'power1.inOut', onUpdate: () => w.apply(true) }, 0.5)
+    }
+    s.tl = tl
+  }
+
+  /** Back to the home page, turned to story `to` (the next story, or the one left), or to the arrival (null). */
+  const leave = (to: number | null, push = true) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || live.current.view !== 'story') return
+    s.tl?.kill()
+    s.busy = true
+    if (push) history.pushState(null, '', `${location.pathname}${location.search}`)
+    go(CHAPTER_INDEX.awakening, { instant: true })
+    const m = live.current.motion
+    const finish = () => {
+      const p = to === null ? 0 : posFor(to, w.pose.rot)
+      const i = activeOf(p)
+      s.pos = p
+      flushSync(() => {
+        setView('home')
+        setEntering(false)
+        setBeat(null)
+        setPos(p)
+      })
+      scrollTo(0, 0)
+      w.el.classList.remove('is-dim', 'is-night')
+      footRef.current?.classList.remove('is-away')
+      w.setSub('')
+      w.setPassages(null)
+      w.setActive(i)
+      w.setHeart(STORIES[i].id, heartIn)
+      gsap.set(a1Ref.current, { autoAlpha: p === 0 ? 1 : 0 })
+      gsap.set(a2Ref.current, { autoAlpha: p === 0 ? 0 : 1 })
+      gsap.set(hintRef.current, { autoAlpha: 0 })
+      if (p > 0) storyIn(i, m)
+      gsap.to(homeRef.current, { autoAlpha: 1, duration: m ? 0.7 : 0, delay: m ? 0.45 : 0, overwrite: true })
+      const target = homePose(p)
+      const done = () => {
+        s.busy = false
+        w.setMode('home')
+        w.apply(true)
+      }
+      if (!m) {
+        gsap.killTweensOf([w.pose, w.mix])
+        Object.assign(w.pose, target)
+        w.mix.index = 0
+        return done()
+      }
+      // a phone's names come back round the top; a computer's index names give way to them as it turns
+      if (live.current.phone) w.setMode('home')
+      const tl = gsap.timeline({ onComplete: done })
+      tl.to(w.pose, { ...target, duration: 1.3, ease: 'power3.inOut', onUpdate: () => w.apply() })
+      tl.to(w.mix, { index: 0, duration: 1.0, ease: 'power1.inOut', onUpdate: () => w.apply(true) }, 0.3)
+      s.tl = tl
+    }
+    if (m && storyRef.current) gsap.to(storyRef.current, { autoAlpha: 0, duration: 0.45, onComplete: finish })
+    else finish()
+  }
+
+  /** His mark: the home page (the arrival). */
+  const home = () => (live.current.view === 'story' ? leave(null) : stepTo(0))
+
+  const fns = useRef({ enter, leave, stepTo, request, home })
+  useLayoutEffect(() => {
+    fns.current = { enter, leave, stepTo, request, home }
+  })
+
+  // The Menu's stories.
+  useLayoutEffect(() => {
+    api.current = {
+      open: (i) => {
+        const f = fns.current
+        if (STORIES[i]?.open) {
+          if (live.current.view === 'story') scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+          else f.enter(i)
+        } else if (live.current.view === 'story') f.leave(i)
+        else f.stepTo(posFor(i, wheelRef.current?.pose.rot ?? 0))
+      },
+      where: () => {
+        const s = st.current
+        if (live.current.view === 'story') return { index: s.story, beat: s.step }
+        return { index: s.pos > 0 ? activeOf(s.pos) : null, beat: 0 }
+      },
+    }
+    return () => {
+      api.current = null
+    }
+  }, [api])
+
+  // Where the reader is (Story.tsx): the section under the story's name, its passages as ticks, the wheel stepping
+  // back for scripture.
+  const onWhere = useCallback((wh: Where) => {
+    st.current.step = wh.step
+    const w = wheelRef.current
+    if (!w) return
+    w.setSub(wh.sub)
+    w.setPassages(wh.n ? { n: wh.n, at: wh.at } : null)
+    w.el.classList.toggle('is-dim', wh.dim)
+    nightCopy.current?.()
+  }, [])
+  // Phones, at the end: the night has risen under the wheel at the foot. It stands in it in cream, and the fall of paper
+  // under it goes (the phone board's D1).
+  const onNight = useCallback((on: boolean) => {
+    wheelRef.current?.el.classList.toggle('is-night', on)
+    footRef.current?.classList.toggle('is-away', on)
+  }, [])
+  const onNext = useCallback((i: number) => fns.current.leave(i), [])
+
+  // Computers, at the end of a story: where the night has risen over the wheel at the edge, the wheel is drawn again in
+  // cream, a copy masked by the night itself (the board's D1: the next story's name lit in the night), shown once the
+  // night has bloomed in. Its place follows the night as the page scrolls; it is copied again when the wheel changes.
+  useEffect(() => {
+    const host = nightRef.current
+    const fig = view === 'story' && !phone ? storyRef.current?.querySelector<HTMLElement>('.ed-night') : null
+    const img = fig?.querySelector('img')
+    if (!host || !fig || !img) return
+    host.style.setProperty('--night', `url("${img.src}")`)
+    let near = false
+    let raf = 0
+    let poll = 0
+    const copy = () => {
+      const w = wheelRef.current
+      if (!near || !w) return
+      const c = w.el.cloneNode(true) as HTMLElement
+      c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'))
+      c.classList.add('is-night')
+      host.replaceChildren(c)
+    }
+    // the night as its <img> draws it (on a screen wider than the board's shape it covers, from the top)
+    const place = () => {
+      raf = 0
+      const r = fig.getBoundingClientRect()
+      const d = drawn(img, img.naturalWidth, img.naturalHeight, r.width, r.height)
+      host.style.setProperty('--nx', `${r.left + d.x}px`)
+      host.style.setProperty('--ny', `${r.top + d.y}px`)
+      host.style.setProperty('--nw', `${d.w}px`)
+      host.style.setProperty('--nh', `${d.h}px`)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(place)
+    }
+    // shown a second into the night's bloom (Story.tsx marks when it began), at once with reduced motion
+    const check = () => {
+      const t = Number(fig.dataset.t ?? 0)
+      if (t && (!live.current.motion || performance.now() - t > 1000)) {
+        place()
+        host.classList.add('is-on')
+        window.clearInterval(poll)
+      }
+    }
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting
+      window.clearInterval(poll)
+      if (near) {
+        copy()
+        place()
+        addEventListener('scroll', onScroll, { passive: true })
+        addEventListener('resize', onScroll)
+        poll = window.setInterval(check, 150)
+        check()
+      } else {
+        removeEventListener('scroll', onScroll)
+        removeEventListener('resize', onScroll)
+        host.classList.remove('is-on')
+        host.replaceChildren()
+      }
+    })
+    io.observe(fig)
+    nightCopy.current = copy
+    return () => {
+      io.disconnect()
+      window.clearInterval(poll)
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+      nightCopy.current = null
+      host.classList.remove('is-on')
+      host.replaceChildren()
+    }
+  }, [view, phone])
+
+  // Back and forward: the address says which story is open.
+  useEffect(() => {
+    const on = () => {
+      const m = /^#([a-z]+)(?:-(\d+))?$/.exec(location.hash)
+      const i = m ? STORIES.findIndex((x) => x.id === m[1]) : -1
+      const f = fns.current
+      if (i >= 0 && STORIES[i].open) {
+        if (live.current.view !== 'story') f.enter(i, m?.[2] ? +m[2] - 1 : null, false)
+      } else if (live.current.view === 'story') f.leave(st.current.story, false)
+      else f.stepTo(i > 1 ? posFor(i, wheelRef.current?.pose.rot ?? 0) : 0)
+    }
+    addEventListener('popstate', on)
+    return () => removeEventListener('popstate', on)
+  }, [])
+
+  // The home page turns with the wheel or a swipe (one story a gesture: a trackpad's long glide is one gesture until it
+  // has been still for 160 ms) and with the keys. Not while a dialog is open, nor in a story.
+  useEffect(() => {
+    if (view !== 'home' || paused) return
+    const s = st.current
+    const go1 = (self: Observer, dir: number) => {
+      const touch = /^(touch|pointer)/.test(self.event?.type ?? '')
+      if (touch) {
+        if (s.touchUsed) return
+        s.touchUsed = true
+      } else {
+        // a new gesture after 160 ms without a wheel frame (onWheel, called after this, records each frame)
+        if (performance.now() - s.lastWheel > 160) s.streamUsed = false
+        if (s.streamUsed) return
+        s.streamUsed = true
+      }
+      fns.current.request(dir)
+    }
+    const obs = Observer.create({
+      target: window,
+      type: 'wheel,touch',
+      wheelSpeed: -1,
+      tolerance: 12,
+      preventDefault: true,
+      onWheel: () => {
+        s.lastWheel = performance.now()
+      },
+      onPress: () => {
+        s.touchUsed = false
+      },
+      onUp: (self) => go1(self, 1),
+      onDown: (self) => go1(self, -1),
+      onLeft: (self) => go1(self, 1),
+      onRight: (self) => go1(self, -1),
+    })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest?.('input, textarea, select, [contenteditable]')) return
+      const control = !!t?.closest?.('button, a')
+      const f = fns.current
+      let dir = 0
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !control)) dir = 1
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') dir = -1
+      else if (e.key === 'Home') {
+        e.preventDefault()
+        return f.stepTo(0)
+      } else if (e.key === 'Enter' && !control && s.pos > 0) {
+        e.preventDefault()
+        return f.enter(activeOf(s.pos))
+      }
+      if (!dir) return
+      e.preventDefault()
+      f.request(dir)
+    }
+    addEventListener('keydown', onKey)
+    return () => {
+      obs.kill()
+      removeEventListener('keydown', onKey)
+      s.queued = 0
+    }
+  }, [view, paused])
+
+  // The screen's size: the frames, the wheel's place; the wheel made again when the layout changes.
+  useEffect(() => {
+    let raf = 0
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        frames.current = { home: measure('home'), story: measure('story') }
+        setVars()
+        const ph = frames.current.home.phone
+        if (ph !== live.current.phone) return setPhone(ph)
+        const w = wheelRef.current
+        const s = st.current
+        if (!w || s.busy) return
+        Object.assign(w.pose, live.current.view === 'home' ? homePose(s.pos) : storyPose(s.story, w.pose.rot))
+        w.apply(true)
+      })
+    }
+    addEventListener('resize', on)
+    return () => {
+      removeEventListener('resize', on)
+      cancelAnimationFrame(raf)
+    }
+    // reads refs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Nothing left running.
+  useEffect(
+    () => () => {
+      const s = st.current
+      s.tl?.kill()
+      window.clearTimeout(s.countTimer)
+      window.clearTimeout(s.hintTimer)
+    },
+    [],
+  )
+
+  const cur = STORIES[activeOf(pos)]
+  const cls = ['ed', phone ? 'is-phone' : '', view === 'story' ? 'is-story' : 'is-home', typed ? 'is-typed' : '', motion ? 'motion' : 'still'].filter(Boolean).join(' ')
+
+  return (
+    <div ref={edRef} className={cls} style={{ ['--mark' as string]: `url(${markUrl})` }}>
+      <h1 className="sr-only">Niels Nielsen, BECOMING: an interactive autobiography</h1>
+      <div className="ed-wheel" ref={wheelHost} />
+      {!phone && <div className="ed-wheel ed-wheel-night" ref={nightRef} aria-hidden="true" />}
+
+      {/* The home page: A1 the arrival, A2 a story at the top of the wheel */}
+      <div className="ed-home" ref={homeRef} inert={view !== 'home'}>
+        <div className="ed-a1" ref={a1Ref}>
+          <p className={phone ? 'ed-lab ed-a1-kick' : 'ed-h6 ed-a1-kick'}>
+            {phone ? (
+              <>
+                An interactive autobiography
+                <br />
+                Niels Nielsen
+              </>
+            ) : (
+              'An interactive autobiography\u2003·\u2003Niels Nielsen'
+            )}
+          </p>
+          <svg className="ed-board" viewBox={`0 0 ${B.w} ${B.h}`} aria-hidden="true">
+            {fit && <g dangerouslySetInnerHTML={{ __html: construction({ cx: B.cx, width: fit.width, cap: fit.cap, base: fit.base, x0: B.x0, x1: B.x1, r: B.r }) }} />}
+            {fit && (
+              <text className="ed-a1-title" x={B.cx} y={fit.base} fontSize={fit.size} textAnchor="middle">
+                BECOMING
+              </text>
+            )}
+          </svg>
+          <p className="ed-a1-welcome">
+            {WELCOME[0]} {WELCOME[1]}
+          </p>
+        </div>
+
+        <div className="ed-a2" ref={a2Ref} style={{ ['--tone' as string]: cur.tone }}>
+          <p className="ed-lab">
+            The stories{'\u2002·\u2002'}
+            <span ref={countRef} />
+            {' / 12'}
+          </p>
+          <h2 ref={nameRef} className={`ed-a2-name${cur.name.length > 15 ? ' is-long' : ''}`}>
+            {cur.name.toUpperCase()}
+          </h2>
+          <p ref={lineRef} className="ed-a2-line">
+            {typeset(cur.line)}
+          </p>
+          {cur.open ? (
+            <button className="ed-lab ed-go" onClick={() => fns.current.enter(cur.index)}>
+              Enter the story
+            </button>
+          ) : (
+            <p className="ed-lab ed-soon">Opens in the next preview</p>
+          )}
+        </div>
+
+        <p className="ed-lab ed-hint" ref={hintRef} aria-hidden="true">
+          {phone ? 'Swipe' : 'Scroll'} to turn the wheel
+        </p>
+        <p className="sr-only">Scroll, swipe or use the arrow keys to turn the wheel of stories.</p>
+        <p className="sr-only" aria-live="polite">
+          {pos > 0 ? `${cur.n} of 12, ${cur.name}${cur.open ? '' : '. It opens in the next preview.'}` : ''}
+        </p>
+      </div>
+
+      {view === 'story' && (
+        <div className="ed-reading" ref={storyRef}>
+          <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} />
+        </div>
+      )}
+
+      <div className="ed-veil" aria-hidden="true" />
+      {phone && <div ref={footRef} className="ed-footveil" aria-hidden="true" />}
+
+      <div className="ed-top">
+        <a
+          className="ed-mark"
+          href={`${location.pathname}${location.search}`}
+          aria-label="BECOMING, the home page"
+          onClick={(e) => {
+            e.preventDefault()
+            fns.current.home()
+          }}
+        />
+        <div className="ed-ctl">
+          {!phone && onExhibition && (
+            <button className="is-quiet" onClick={onExhibition}>
+              Exhibition<span className="sr-only">: return to the immersive edition</span>
+            </button>
+          )}
+          <button
+            data-sound-control=""
+            className={sound === 'on' ? undefined : 'is-quiet'}
+            aria-pressed={sound === 'on'}
+            onClick={() => (sound === 'on' ? audio.disable() : sound === 'tap' ? audio.retry() : void audio.enable())}
+          >
+            {sound === 'on' ? 'Sound on' : sound === 'tap' ? 'Tap for sound' : 'Sound off'}
+          </button>
+          <button onClick={onMenu} aria-expanded={menuOpen} aria-haspopup="dialog">
+            Menu
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

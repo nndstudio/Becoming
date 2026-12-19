@@ -1,0 +1,1154 @@
+/* ==========================================================================
+   The editorial edition (the approved boards, 2026-12-19): white paper, his ink, Couture (Imbue for the headings,
+   Cormorant Garamond for his words; Space Grotesk for labels). Every part is placed in the board's pixels times --u
+   (ed/frame.ts), anchored left, centre or right with --ox and top, middle or foot with --oy. No frames, boxes,
+   borders or shadows: every edge is one of his washes (public/ed/).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Imbue';
+  src: url('../assets/fonts/imbue.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Imbue Black';
+  src: url('../assets/fonts/imbue-black.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../assets/fonts/cormorant-garamond.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../assets/fonts/cormorant-garamond-italic.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html.ed-on,
+html.ed-on body {
+  background: #f6f4ef;
+  color-scheme: light;
+}
+html.ed-lock,
+html.ed-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.ed {
+  --ground: #f6f4ef;
+  --ink: #101010;
+  --line: #101010;
+  --soft: rgba(16, 16, 16, 0.62);
+  --faint: rgba(16, 16, 16, 0.16);
+  --amber: #f2a93b;
+  --amber-t: #9a5a08;
+  --cream: #ece7de;
+  --crimson: #b3262c;
+  --f-head: 'Imbue', 'Bodoni Moda', Georgia, serif;
+  --f-black: 'Imbue Black', 'Imbue', 'Bodoni Moda', Georgia, serif;
+  --f-words: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  --f-label: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  /* board pixels: --u CSS px each; the screen's spare width and height */
+  --u: 1;
+  --ox: 0px;
+  --oy: 0px;
+  --cl: calc(var(--ox) * 0.5);
+  position: relative;
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-words);
+  font-synthesis: none;
+}
+.ed ::selection {
+  background: rgba(242, 169, 59, 0.35);
+  color: var(--ink);
+}
+.ed button,
+.ed a {
+  cursor: pointer;
+}
+.ed button:focus-visible,
+.ed a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 6px;
+}
+.ed .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* the label voice (.lab), H4–H6 at 16.96 px (his design system, 2026-12-17) */
+.ed-lab {
+  font: 500 max(11px, calc(var(--u) * 11.5px)) / 1 var(--f-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.ed-h4 {
+  font: 600 max(13px, calc(var(--u) * 16.96px)) / 1.2 var(--f-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.ed-h6 {
+  font: 400 max(12px, calc(var(--u) * 16.96px)) / 1.2 var(--f-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ed .sc {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+.ed .cite {
+  font: 500 calc(var(--u) * 22px) / 1.2 var(--f-words);
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.09em;
+}
+
+/* ---- the top bar: his mark, then Exhibition, Sound, Menu (the boards' topbar) ---- */
+.ed-top {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto 0;
+  height: 0;
+}
+.ed-mark {
+  position: absolute;
+  left: 40px;
+  top: 30px;
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.ed-mark::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+}
+.ed-mark::before {
+  /* a 44 px target round the 30 px mark */
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.ed-ctl {
+  position: absolute;
+  right: 40px;
+  top: 41px;
+  display: flex;
+  gap: 34px;
+  align-items: center;
+}
+.ed-ctl button {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font: 500 11.5px/1 var(--f-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.ed-ctl button::before {
+  content: '';
+  position: absolute;
+  inset: -16px -12px;
+}
+.ed-ctl .is-quiet {
+  opacity: 0.62;
+}
+.ed.is-phone .ed-mark {
+  left: 20px;
+  top: 23px;
+  width: 26px;
+  height: 26px;
+}
+.ed.is-phone .ed-mark::after {
+  width: 26px;
+  height: 26px;
+}
+.ed.is-phone .ed-ctl {
+  right: 20px;
+  top: 31px;
+  gap: 22px;
+}
+/* the paper behind the bar while reading, so words never run under it */
+.ed-veil {
+  position: fixed;
+  z-index: 25;
+  inset: 0 0 auto 0;
+  height: 96px;
+  pointer-events: none;
+  background: linear-gradient(var(--ground) 52%, rgba(246, 244, 239, 0));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.ed.is-story .ed-veil {
+  opacity: 1;
+}
+/* phones: the wheel waits at the foot over the words, a fall of paper under it */
+.ed.is-phone.is-story .ed-wheel {
+  z-index: 5;
+}
+.ed-footveil {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--u) * 150px);
+  pointer-events: none;
+  background: linear-gradient(rgba(246, 244, 239, 0), var(--ground) 58%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.ed.is-story .ed-footveil {
+  opacity: 1;
+}
+.ed.is-story .ed-footveil.is-away {
+  opacity: 0;
+}
+
+/* ---- the wheel (ed/wheel.ts) ---- */
+.ed-wheel {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.w {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  --tone: var(--amber);
+  --tone-text: var(--amber-t);
+  --bw: 5.4px;
+}
+.w.is-phone {
+  --bw: 3.5px;
+}
+.w svg {
+  position: absolute;
+  overflow: visible;
+}
+.w svg * {
+  vector-effect: non-scaling-stroke;
+}
+.w circle,
+.w path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+.w.is-phone circle,
+.w.is-phone path {
+  stroke-width: 0.85px;
+}
+.w .w-band {
+  stroke-width: var(--bw);
+  stroke-linejoin: miter;
+}
+.w .w-gap {
+  stroke: var(--ground);
+  stroke-width: calc(var(--bw) * 0.6);
+  stroke-linejoin: miter;
+}
+.w .w-tick {
+  stroke-width: 0.85px;
+}
+.w .w-deg {
+  font: 500 3.2px var(--f-label);
+  fill: var(--ink);
+  fill-opacity: 0.8;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  transition: opacity 0.6s;
+}
+.w.is-phone .w-deg,
+.w[data-mode='index'] .w-deg,
+.w[data-mode='foot'] .w-deg {
+  opacity: 0;
+}
+.w .w-seed,
+.w .w-spiral {
+  transition: opacity 0.8s;
+}
+.w[data-mode='index'] .w-seed,
+.w[data-mode='index'] .w-spiral,
+.w[data-mode='foot'] .w-seed,
+.w[data-mode='foot'] .w-spiral {
+  opacity: 0;
+}
+.w .w-dia {
+  fill: var(--ground);
+  stroke: var(--line);
+  stroke-width: 1px;
+  transition: fill 0.5s;
+}
+.w .w-dia.is-on {
+  fill: var(--tone);
+  stroke: none;
+}
+.w .w-name text {
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-size: 5.7px;
+  letter-spacing: 0.42px;
+  fill: var(--ink);
+  fill-opacity: 0.84;
+  font-variation-settings: 'opsz' 20;
+}
+.w.is-phone .w-name text {
+  font-size: 6.9px;
+  letter-spacing: 0.4px;
+  font-variation-settings: 'opsz' 13;
+}
+.w .w-name.is-on text {
+  font-weight: 900;
+  fill: var(--tone-text);
+  fill-opacity: 1;
+}
+.w .w-iname text {
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-size: 4.23px;
+  letter-spacing: 0.26px;
+  fill: var(--ink);
+  fill-opacity: 0.55;
+  dominant-baseline: middle;
+  font-variation-settings: 'opsz' 17;
+}
+.w .w-iname.is-on text {
+  font-weight: 900;
+  font-size: 5.38px;
+  letter-spacing: 0.33px;
+  fill: var(--tone);
+  fill-opacity: 1;
+}
+.w .w-fnum text {
+  font: 800 4.6px var(--f-head);
+  letter-spacing: 0.3px;
+  fill: var(--ink);
+  fill-opacity: 0.55;
+}
+.w .w-footname {
+  font-family: var(--f-head);
+  font-weight: 900;
+  font-size: 6.9px;
+  letter-spacing: 0.35px;
+  fill: var(--tone-text);
+  font-variation-settings: 'opsz' 18;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.w[data-mode='foot'] .w-footname {
+  opacity: 1;
+}
+.w .w-sub {
+  font: 500 2.95px var(--f-label);
+  letter-spacing: 0.59px;
+  fill: var(--ink);
+  fill-opacity: 0.62;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.w[data-mode='index'] .w-sub {
+  opacity: 1;
+}
+.w .w-ticks path {
+  stroke: var(--line);
+  stroke-width: 1.4px;
+  stroke-opacity: 0.55;
+  transition: stroke 0.4s;
+}
+.w .w-ticks path.is-on {
+  stroke: var(--tone);
+  stroke-width: 3px;
+  stroke-opacity: 1;
+}
+.w {
+  transition: opacity 0.6s;
+}
+.w.is-dim {
+  opacity: 0.5;
+}
+/* computers, at the end: the wheel again in cream where the night has risen over it, a copy masked by the night
+   (Edition.tsx; the board's D1), over the story's night (z 3) and under the bar's paper */
+.ed-wheel-night {
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.9s;
+  -webkit-mask-image: var(--night);
+  mask-image: var(--night);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: var(--nw) var(--nh);
+  mask-size: var(--nw) var(--nh);
+  -webkit-mask-position: var(--nx) var(--ny);
+  mask-position: var(--nx) var(--ny);
+}
+.ed-wheel-night.is-on {
+  opacity: 1;
+}
+/* phones, at the end: the night has risen under the foot wheel, which stands in it in cream (the phone board's D1) */
+.w.is-night {
+  --line: var(--cream);
+  --ink: var(--cream);
+  --ground: #07080a;
+  --tone-text: #f2c27a;
+}
+.w[data-mode='foot'] circle,
+.w[data-mode='foot'] path {
+  transition: stroke 0.6s, fill 0.6s;
+}
+.w[data-mode='foot'] .w-spiral {
+  transition: stroke 0.6s, opacity 0.8s;
+}
+.w[data-mode='foot'] text {
+  transition: fill 0.6s, opacity 0.5s;
+}
+.w:not(.has-colour) .w-over {
+  display: none;
+}
+.w-hearts,
+.w-heart {
+  position: absolute;
+}
+.w-heart {
+  inset: 0;
+  transition: opacity 0.4s;
+}
+.w-heart.is-leaving {
+  opacity: 0;
+}
+.w-heart img,
+.w-heart canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- the home page: A1 (arrival) and A2 (turning the wheel) ---- */
+.ed-home {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ed-home a,
+.ed-home button {
+  pointer-events: auto;
+}
+.ed-board {
+  position: absolute;
+  left: var(--cl);
+  top: 0;
+  width: calc(var(--u) * 1440px);
+  height: calc(var(--u) * 900px);
+  overflow: visible;
+  pointer-events: none;
+}
+.ed.is-phone .ed-board {
+  width: calc(var(--u) * 390px);
+  height: calc(var(--u) * 844px);
+}
+/* nothing set in a fallback face: the type waits for Couture (type.ts fontsReady) */
+.ed:not(.is-typed) .ed-a1 > *,
+.ed:not(.is-typed) .ed-a2-name {
+  visibility: hidden;
+}
+.ed-board * {
+  vector-effect: non-scaling-stroke;
+}
+.ed-a1-kick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 96px);
+  text-align: center;
+  margin: 0;
+  color: var(--ink);
+}
+.ed-a1-title {
+  font-family: var(--f-head);
+  font-weight: 900;
+  font-variation-settings: 'opsz' 100;
+  fill: var(--ink);
+}
+.ed-cl line,
+.ed-cl circle {
+  stroke: var(--line);
+  fill: none;
+}
+.ed-cl .cl-l {
+  stroke-opacity: 0.42;
+}
+.ed-cl .cl-c {
+  stroke-opacity: 0.8;
+}
+.ed-cl .cl-t {
+  stroke-opacity: 0.55;
+}
+.ed-cl .is-dot {
+  fill: var(--line);
+  stroke: none;
+}
+.ed-a1-welcome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 328px);
+  margin: 0;
+  text-align: center;
+  font: italic 500 calc(var(--u) * 27px) / 1.3 var(--f-words);
+  color: var(--soft);
+}
+.ed-a2 {
+  position: absolute;
+  left: calc(var(--u) * 1130px + var(--cl));
+  top: calc(var(--u) * 350px + var(--oy) * 0.5);
+  width: calc(var(--u) * 280px);
+}
+.ed-a2 > * {
+  margin: 0;
+}
+.ed-a2 .ed-lab {
+  color: var(--soft);
+}
+.ed-a2-name {
+  margin-top: calc(var(--u) * 18px);
+  font: 900 calc(var(--u) * 76px) / 0.92 var(--f-head);
+  font-variation-settings: 'opsz' 100;
+  color: var(--tone, var(--amber));
+  text-wrap: balance;
+}
+.ed-a2-name.is-long {
+  font-size: calc(var(--u) * 58px);
+}
+.ed-a2-line {
+  margin-top: calc(var(--u) * 14px);
+  font: italic 500 calc(var(--u) * 27px) / 1.22 var(--f-words);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ed-go {
+  position: relative;
+  display: inline-block;
+  margin-top: calc(var(--u) * 28px);
+  padding: 0 0 7px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  border: 0;
+  color: var(--ink);
+}
+.ed-go:hover {
+  background-size: 100% 2px;
+}
+.ed-go::before {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+.ed-soon {
+  margin-top: calc(var(--u) * 28px);
+  color: var(--soft);
+}
+.ed-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 858px + var(--oy));
+  margin: 0;
+  text-align: center;
+  color: var(--soft);
+}
+.ed.is-phone .ed-a1-kick {
+  top: calc(var(--u) * 86px);
+  line-height: 1.45;
+}
+.ed.is-phone .ed-a1-welcome {
+  left: calc(var(--u) * 40px + var(--cl));
+  right: calc(var(--u) * 40px + var(--cl));
+  top: calc(var(--u) * 268px);
+  font-size: calc(var(--u) * 20px);
+}
+.ed.is-phone .ed-a2 {
+  left: calc(var(--u) * 24px + var(--cl));
+  right: calc(var(--u) * 24px + var(--cl));
+  width: auto;
+  top: calc(var(--u) * 84px);
+  text-align: center;
+}
+.ed.is-phone .ed-a2-name {
+  margin-top: calc(var(--u) * 14px);
+  font-size: calc(var(--u) * 60px);
+}
+.ed.is-phone .ed-a2-name.is-long {
+  font-size: calc(var(--u) * 44px);
+}
+.ed.is-phone .ed-a2-line {
+  margin-top: calc(var(--u) * 10px);
+  font-size: calc(var(--u) * 21px);
+  line-height: 1.25;
+}
+.ed.is-phone .ed-go,
+.ed.is-phone .ed-soon {
+  margin-top: calc(var(--u) * 20px);
+}
+.ed.is-phone .ed-hint {
+  top: calc(var(--u) * 800px + var(--oy));
+}
+
+/* ---- a story: I believe (A3, A4, C1–C3, the end) ---- */
+.ed-story {
+  position: relative;
+  z-index: 3;
+}
+.ed-panel {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: calc(var(--u) * 540px);
+  height: calc(var(--u) * 900px);
+  top: calc(var(--oy) * 0.5);
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+.ed-panel.is-away {
+  opacity: 0;
+}
+.ed-panel > div,
+.ed-panel img,
+.ed-panel canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-panel > div {
+  transition: opacity 0.6s;
+}
+.ed-panel > div.is-leaving {
+  opacity: 0;
+}
+.ed-title {
+  position: relative;
+  height: 100svh;
+  min-height: calc(var(--u) * 700px);
+}
+.ed-title-art {
+  position: absolute;
+  left: calc(var(--u) * 360px + var(--cl));
+  top: calc(var(--u) * 40px + var(--oy) * 0.5);
+  width: calc(var(--u) * 1080px);
+  height: calc(var(--u) * 600px);
+}
+.ed-title-art img,
+.ed-title-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-title-n {
+  position: absolute;
+  left: calc(var(--cl));
+  top: calc(var(--oy) * 0.5);
+  width: calc(var(--u) * 1440px);
+  height: calc(var(--u) * 900px);
+  overflow: visible;
+  pointer-events: none;
+}
+.ed-title-n path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-dasharray: 1 1;
+  stroke-linejoin: round;
+}
+.ed-title-sub {
+  position: absolute;
+  left: calc(var(--u) * 378px + var(--cl));
+  top: calc(var(--u) * 600px + var(--oy) * 0.5);
+  margin: 0;
+  font: italic 500 calc(var(--u) * 40px) / 1.2 var(--f-words);
+  color: var(--ink);
+}
+.ed-intro {
+  margin: 0 0 0 calc(var(--u) * 400px + var(--cl));
+  width: calc(var(--u) * 500px);
+  padding: calc(var(--u) * 40px) 0 calc(var(--u) * 200px);
+}
+.ed-intro p {
+  margin: 0;
+  font: italic 500 calc(var(--u) * 25px) / 1.36 var(--f-words);
+  color: rgba(16, 16, 16, 0.74);
+  text-wrap: pretty;
+}
+.ed-intro .ed-lab {
+  display: block;
+  margin-top: calc(var(--u) * 26px);
+  color: var(--soft);
+  letter-spacing: 0.16em;
+}
+
+/* C1: a section opens on its engraved seal, its number printed in amber at the heart */
+.ed-open {
+  position: relative;
+  height: max(100svh, calc(var(--u) * 760px));
+}
+.ed-open-seal {
+  position: absolute;
+  left: calc(var(--u) * 330px + var(--cl));
+  top: calc(50% - var(--u) * 330px);
+  width: calc(var(--u) * 660px);
+  height: calc(var(--u) * 660px);
+  overflow: visible;
+}
+.ed-open-n {
+  position: absolute;
+  left: calc(var(--u) * 330px + var(--cl));
+  top: calc(50% - var(--u) * 330px);
+  width: calc(var(--u) * 660px);
+  height: calc(var(--u) * 660px);
+  overflow: visible;
+}
+.ed-open-n text {
+  font-family: var(--f-head);
+  font-weight: 900;
+  fill: var(--amber);
+  font-variation-settings: 'opsz' 100;
+}
+.ed-open-col {
+  position: absolute;
+  left: calc(var(--u) * 1030px + var(--cl));
+  top: 50%;
+  width: calc(var(--u) * 372px);
+  transform: translateY(-50%);
+}
+.ed-open-col > * {
+  margin: 0;
+}
+.ed-kick {
+  color: var(--amber-t);
+}
+.ed-h3 {
+  margin-top: calc(var(--u) * 20px) !important;
+  font: italic 600 calc(var(--u) * 48px) / 1.04 var(--f-words);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ed-lead {
+  margin-top: calc(var(--u) * 26px) !important;
+  font: italic 500 calc(var(--u) * 25px) / 1.36 var(--f-words);
+  color: rgba(16, 16, 16, 0.74);
+  text-wrap: pretty;
+}
+
+/* the engraved seals (FaithSeal's figure, geo.ts sealMarkup) */
+.ed-seal circle,
+.ed-seal path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.ed-seal text {
+  fill: var(--ink);
+  font-family: 'EB Garamond', var(--f-words);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.ed-seal text[lang='he'] {
+  font-family: 'Frank Ruhl Libre', 'EB Garamond', serif;
+  letter-spacing: 0;
+}
+.ed-seal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ed.motion .ed-seal.is-turning {
+  animation: ed-turn 240s linear infinite;
+}
+@keyframes ed-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* C2: reading. His words in one calm column; the first words of each passage in small caps */
+.ed-sec {
+  position: relative;
+}
+.ed-pass {
+  position: relative;
+  margin: 0 0 0 calc(var(--u) * 400px + var(--cl));
+  width: calc(var(--u) * 500px);
+  padding: calc(var(--u) * 113px) 0;
+}
+.ed-pass > .ed-kick {
+  margin: 0;
+}
+.ed-pn {
+  display: block;
+  margin-top: calc(var(--u) * 14px);
+  color: var(--ink);
+  opacity: 0.62;
+}
+.ed-words {
+  margin-top: calc(var(--u) * 40px);
+  font: 500 calc(var(--u) * 25px) / 1.56 var(--f-words);
+  color: var(--ink);
+  text-wrap: pretty;
+  hyphens: none;
+}
+.ed-words p {
+  margin: 0;
+}
+.ed-words p + p {
+  text-indent: 1.5em;
+}
+.ed-words.is-litany p {
+  font-style: italic;
+  text-indent: 0;
+}
+
+/* C3: scripture */
+.ed-verse-block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(100svh, calc(var(--u) * 760px));
+}
+.ed-verse-art {
+  position: absolute;
+  left: calc(var(--u) * 775px + var(--cl));
+  top: calc(50% - var(--u) * 310px);
+  width: calc(var(--u) * 620px);
+  height: calc(var(--u) * 620px);
+  pointer-events: none;
+}
+.ed-verse-art .ed-verse-gold {
+  position: absolute;
+  left: 20%;
+  top: 20%;
+  width: 60%;
+  height: 60%;
+  margin: 0;
+}
+.ed-verse-gold img,
+.ed-verse-gold canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-verse-block.is-beside .ed-verse-art {
+  left: calc(var(--u) * 240px + var(--cl));
+}
+.ed-verse-block.is-beside .ed-seal {
+  opacity: 0.3;
+}
+.ed-verse {
+  position: relative;
+  width: calc(var(--u) * 440px);
+  margin: 0 0 0 calc(var(--u) * 330px + var(--cl));
+}
+.ed-verse p {
+  margin: 0;
+  font: italic 500 calc(var(--u) * 64px) / 1.06 var(--f-words);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ed-verse p + p {
+  margin-top: 0.3em;
+}
+.ed-verse.is-long p {
+  font-size: calc(var(--u) * 44px);
+  line-height: 1.12;
+}
+.ed-verse.is-longer p {
+  font-size: calc(var(--u) * 38px);
+  line-height: 1.14;
+}
+.ed-verse .cite {
+  display: block;
+  margin-top: calc(var(--u) * 32px);
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+/* the end: his declaration, Hebrews 13:8, the next story rising out of the night */
+.ed-clause {
+  display: inline-block;
+}
+.ed-end {
+  position: relative;
+  min-height: max(100svh, calc(var(--u) * 900px));
+}
+.ed-litany {
+  position: absolute;
+  left: calc(var(--u) * 400px + var(--cl));
+  top: calc(var(--u) * 124px);
+  margin: 0;
+  font: italic 500 calc(var(--u) * 28px) / 1.36 var(--f-words);
+  color: var(--ink);
+  opacity: 0.46;
+}
+.ed-litany p {
+  margin: 0;
+}
+.ed-end-verse {
+  position: absolute;
+  left: calc(var(--u) * 400px + var(--cl));
+  top: calc(var(--u) * 362px);
+  width: calc(var(--u) * 720px);
+  margin: 0;
+}
+.ed-end-verse p {
+  margin: 0;
+  font: italic 500 calc(var(--u) * 58px) / 1.08 var(--f-words);
+  color: var(--ink);
+}
+.ed-end-verse .cite {
+  display: block;
+  margin-top: calc(var(--u) * 26px);
+  opacity: 0.72;
+}
+.ed-end .ed-night {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  /* the board's 302, and on a very wide screen tall enough that the night drawn to the width (below) loses only its
+     solid foot, so Next stands in the night */
+  height: max(calc(var(--u) * 302px), calc(100vw * 302 / 1440 * 0.85));
+  margin: 0;
+  pointer-events: none;
+}
+/* on a screen wider than the board's shape the night keeps its own: it covers, from the top (the foot is solid night) */
+.ed-end .ed-night img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.ed-night-edge {
+  position: absolute;
+  left: 0;
+  top: 30%;
+  width: 1px;
+  height: 1px;
+}
+.ed-next {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--u) * 400px + var(--cl));
+  bottom: calc(var(--u) * 16px);
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 22px);
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--cream);
+}
+.ed-next .ed-lab {
+  opacity: 0.7;
+}
+.ed-next-name {
+  font: 400 calc(var(--u) * 34px) / 1 var(--f-black);
+  letter-spacing: 0.02em;
+}
+.ed-next-name b {
+  font-weight: 400;
+  color: var(--crimson);
+}
+
+/* phones: one column, the wheel at the foot, his works as blots below the words */
+.ed.is-phone .ed-title {
+  height: auto;
+  min-height: 100svh;
+}
+.ed.is-phone .ed-title-art {
+  left: calc(var(--cl));
+  top: calc(var(--u) * 90px);
+  width: calc(var(--u) * 390px);
+  height: calc(var(--u) * 446px);
+}
+.ed.is-phone .ed-title-n {
+  width: calc(var(--u) * 390px);
+  height: calc(var(--u) * 844px);
+  top: 0;
+}
+.ed.is-phone .ed-title-sub {
+  left: calc(var(--u) * 24px + var(--cl));
+  right: calc(var(--u) * 20px + var(--cl));
+  top: calc(var(--u) * 528px);
+  font-size: calc(var(--u) * 24px);
+}
+.ed.is-phone .ed-intro,
+.ed.is-phone .ed-pass {
+  margin-left: calc(var(--u) * 24px + var(--cl));
+  width: calc(var(--u) * 344px);
+}
+.ed.is-phone .ed-intro {
+  padding-top: 0;
+  padding-bottom: calc(var(--u) * 140px);
+}
+.ed.is-phone .ed-intro p {
+  font-size: calc(var(--u) * 21px);
+}
+.ed.is-phone .ed-open {
+  height: auto;
+  min-height: calc(var(--u) * 760px);
+  padding-bottom: calc(var(--u) * 60px);
+}
+.ed.is-phone .ed-open-seal,
+.ed.is-phone .ed-open-n {
+  left: calc(var(--u) * 35px + var(--cl));
+  top: calc(var(--u) * 130px);
+  width: calc(var(--u) * 320px);
+  height: calc(var(--u) * 320px);
+}
+.ed.is-phone .ed-open-col {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  margin: 0 0 0 calc(var(--u) * 24px + var(--cl));
+  padding-top: calc(var(--u) * 486px);
+  width: calc(var(--u) * 344px);
+}
+.ed.is-phone .ed-h3 {
+  margin-top: calc(var(--u) * 14px) !important;
+  font-size: calc(var(--u) * 34px);
+  line-height: 1.06;
+}
+.ed.is-phone .ed-lead {
+  margin-top: calc(var(--u) * 18px) !important;
+  font-size: calc(var(--u) * 21px);
+}
+.ed.is-phone .ed-pass {
+  padding: calc(var(--u) * 70px) 0;
+}
+.ed.is-phone .ed-words {
+  margin-top: calc(var(--u) * 24px);
+  font-size: calc(var(--u) * 20px);
+  line-height: 1.5;
+}
+.ed.is-phone .ed-pn {
+  margin-top: calc(var(--u) * 12px);
+}
+.ed-blot {
+  position: relative;
+  width: calc(var(--u) * 390px);
+  height: calc(var(--u) * 310px);
+  margin: calc(var(--u) * 30px) 0 0 calc(-1 * var(--u) * 24px);
+}
+.ed-blot img,
+.ed-blot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed.is-phone .ed-verse-block {
+  display: block;
+  min-height: 0;
+  padding: calc(var(--u) * 96px) 0 calc(var(--u) * 60px);
+}
+.ed.is-phone .ed-verse {
+  width: auto;
+  margin: 0 calc(var(--u) * 30px + var(--cl)) 0 calc(var(--u) * 24px + var(--cl));
+}
+.ed.is-phone .ed-verse p {
+  font-size: calc(var(--u) * 42px);
+  line-height: 1.04;
+}
+.ed.is-phone .ed-verse.is-long p {
+  font-size: calc(var(--u) * 30px);
+  line-height: 1.1;
+}
+.ed.is-phone .ed-verse.is-longer p {
+  font-size: calc(var(--u) * 26px);
+  line-height: 1.14;
+}
+.ed.is-phone .ed-verse .cite {
+  margin-top: calc(var(--u) * 22px);
+  font-size: calc(var(--u) * 19px);
+}
+.ed.is-phone .ed-verse-art,
+.ed.is-phone .ed-verse-block.is-beside .ed-verse-art {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: calc(var(--u) * 160px) auto 0;
+  width: calc(var(--u) * 320px);
+  height: calc(var(--u) * 320px);
+}
+.ed.is-phone .ed-end {
+  min-height: max(100svh, calc(var(--u) * 640px));
+}
+.ed.is-phone .ed-litany {
+  left: calc(var(--u) * 24px + var(--cl));
+  top: calc(var(--u) * 84px);
+  font-size: calc(var(--u) * 20px);
+}
+.ed.is-phone .ed-end-verse {
+  left: calc(var(--u) * 24px + var(--cl));
+  width: calc(var(--u) * 340px);
+  top: calc(var(--u) * 262px);
+}
+.ed.is-phone .ed-end-verse p {
+  font-size: calc(var(--u) * 36px);
+  line-height: 1.06;
+}
+.ed.is-phone .ed-end-verse .cite {
+  margin-top: calc(var(--u) * 20px);
+}
+.ed.is-phone .ed-end .ed-night {
+  height: calc(var(--u) * 272px);
+}
+.ed.is-phone .ed-next {
+  left: calc(var(--u) * 24px + var(--cl));
+  bottom: calc(var(--u) * 120px);
+  gap: calc(var(--u) * 14px);
+}
+.ed.is-phone .ed-next-name {
+  font-size: calc(var(--u) * 26px);
+}
+
+/* reduced motion: every screen is its still */
+.ed.still * {
+  transition: none !important;
+}
