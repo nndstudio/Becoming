@@ -1056,6 +1056,7 @@ function App() {
             menuOpen={menuOpen}
             onMenu={() => setMenuOpen(true)}
             onExhibition={caps.webgl || forcedOff ? toExhibition : undefined}
+            onStudio={() => setStudio(PAGES[0])}
           />
         </Suspense>
         {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
@@ -1071,7 +1072,7 @@ function App() {
               motion={motion}
               setMotion={setMotion}
               current={edApi.current?.where().index ?? null}
-              onChoose={(i) => edApi.current?.open(i)}
+              onChoose={(i, covered) => edApi.current?.open(i, covered)}
               onWheel={() => edApi.current?.wheel()}
               onCollection={() => edApi.current?.open(CHAPTER_INDEX.becoming)}
               onExhibition={caps.webgl || forcedOff ? toExhibition : undefined}

@@ -186,7 +186,8 @@ export class Wheel {
     this.active = i
     const st = STORIES[i]
     this.el.style.setProperty('--tone', st.tone)
-    this.el.style.setProperty('--tone-text', st.text)
+    this.el.style.setProperty('--tone-text-l', st.text)
+    this.el.style.setProperty('--tone-text-d', st.dark)
     this.diamonds.forEach((d, k) => d.classList.toggle('is-on', k === i))
     this.homeNames.forEach((n, k) => (n.top.parentNode as SVGGElement).classList.toggle('is-on', k === i))
     this.indexNames.forEach((n, k) => n.classList.toggle('is-on', k === i))

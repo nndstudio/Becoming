@@ -23,6 +23,8 @@ import { measure, type Frame } from './frame'
 import { coreMarkup } from './geo'
 import { fontsReady } from './type'
 import { STORIES } from './stories'
+import { isDark, riseInto } from './Turn'
+import { spreadIn, spreadOf } from './spread'
 import markUrl from '../assets/brand/nn-mark.webp'
 import './ed.css'
 
@@ -65,8 +67,9 @@ export interface MenuProps {
   setMotion: (f: (m: boolean) => boolean) => void
   /** The story open in the edition (null on the home page): marked for screen readers. */
   current: number | null
-  /** A story chosen: the Menu has closed, the edition opens it. */
-  onChoose: (i: number) => void
+  /** A story chosen: the edition opens it, then the Menu closes. `covered`: its colour, or its night, has spread out of
+   * its name over the Menu and covers the screen (the board's B2), so the edition opens it under the same colour. */
+  onChoose: (i: number, covered: boolean) => void
   /** The navigation: the home page's wheel, turned to the story being read. */
   onWheel: () => void
   onCollection: () => void
@@ -82,11 +85,15 @@ export default function Menu(props: MenuProps) {
   const { onClose, motion, setMotion, current, onChoose, onWheel, onCollection, onExhibition, openDj, openMusic, openCredits, onRoom } = props
   const ref = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  /** The chosen story's colour or night, spreading out of its name (B2). */
+  const coverRef = useRef<HTMLDivElement>(null)
   const doorRef = useRef<HTMLAnchorElement>(null)
   const flowerRef = useRef<HTMLSpanElement>(null)
   const roomRef = useRef<HTMLCanvasElement>(null)
   const [F, setF] = useState<Frame>(() => measure('story'))
   const [on, setOn] = useState<number | null>(null)
+  /** The story chosen, and how its name stands in the spread ('' its own colour, ' is-cream', ' is-ink'). */
+  const [chosen, setChosen] = useState<{ i: number; tone: string } | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [tight, setTight] = useState(false)
@@ -198,18 +205,29 @@ export default function Menu(props: MenuProps) {
     closing.current = true
     setOn(i)
     const body = bodyRef.current
-    if (!motion || !body) {
-      onClose()
-      return onChoose(i)
+    const cover = coverRef.current
+    if (!motion || !body || !cover) {
+      onChoose(i, false)
+      return onClose()
     }
-    const tl = gsap.timeline({
-      onComplete: () => {
+    // B2: the rest of the Menu steps back; the story's colour, or its night, spreads out of its name along his wash and
+    // covers the screen, its name standing in it; then the edition opens the story under the same colour.
+    const row = body.querySelector<HTMLElement>(`.edm-row[data-i="${i}"]`)
+    const r = row?.querySelector('.edm-nm')?.getBoundingClientRect()
+    const at = r ? { x: r.left + Math.min(r.width, 260) * 0.3, y: r.top + r.height * 0.55 } : { x: innerWidth / 3, y: innerHeight / 2 }
+    // its name stands in the spread: in its own colour in the night (B2), else in cream or ink on the colour
+    const key = riseInto('believe', STORIES[i].id)
+    setChosen({ i, tone: key === 'night' ? '' : isDark(spreadOf(key).colour) ? ' is-cream' : ' is-ink' })
+    const tl = gsap.timeline()
+    tl.to(body.querySelectorAll(`.edm-row:not([data-i="${i}"]), .edm-door, .edm-foot, .edm-credit, .edm-rule, .edm-lab, .edm-top`), { opacity: 0.55, duration: 0.4, ease: 'power1.out' }, 0)
+    tl.to(row?.querySelector('.edm-line') ?? [], { opacity: 0, duration: 0.3 }, 0)
+    void spreadIn(cover, key, at, true, phone, false, 1.4).then(() => {
+      if (row) gsap.to(row, { opacity: 0, duration: 0.3, delay: 0.25 })
+      window.setTimeout(() => {
+        onChoose(i, true)
         onClose()
-        onChoose(i)
-      },
+      }, 600)
     })
-    tl.to(body.querySelectorAll(`.edm-row:not([data-i="${i}"]), .edm-door, .edm-foot, .edm-credit, .edm-rule, .edm-lab`), { opacity: 0, duration: 0.45, ease: 'power1.in' }, 0)
-    tl.to(body.querySelector(`.edm-row[data-i="${i}"]`), { opacity: 0, duration: 0.35, ease: 'power1.in' }, 0.5)
   }
 
   // The door: the Menu goes quiet, the music fades, the room's light rises out of the door and opens to the room's door.
@@ -355,6 +373,7 @@ export default function Menu(props: MenuProps) {
       aria-label="Menu"
       onCancel={(e) => (e.preventDefault(), close())}
     >
+      <div className="edm-cover" ref={coverRef} aria-hidden="true" />
       <div className="edm-body" ref={bodyRef}>
         {top}
         <p className="edm-lab">The stories</p>
@@ -362,7 +381,7 @@ export default function Menu(props: MenuProps) {
           {STORIES.map((s, i) => (
             <li
               key={s.id}
-              className={`edm-row${on === i ? ' is-on' : ''}${places?.[i].up && !phone ? ' is-up' : ''}`}
+              className={`edm-row${on === i ? ' is-on' : ''}${places?.[i].up && !phone ? ' is-up' : ''}${chosen?.i === i ? ` is-chosen${chosen.tone}` : ''}`}
               data-i={i}
               style={{ ['--tone' as string]: s.text, ...(places && !phone ? { ['--lg' as string]: places[i].gap, ['--lw' as string]: places[i].max } : null) }}
             >

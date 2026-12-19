@@ -8,7 +8,9 @@
 # clips of a blot blooming from one drop does (the blooms step, below). src/ed/bloom.ts climbs a threshold over it in
 # a shader, wet first, then dry; with reduced motion or without WebGL the still is shown as it is.
 #
-# Usage (from the repo): python3 -I docs/qa/ed-treat.py [hearts] [title] [panels] [seal] [night] [blooms] [only=<id,id>] [--sheet DIR]
+# Usage (from the repo): python3 -I docs/qa/ed-treat.py [hearts] [title] [panels] [seal] [night] [spreads] [rises] [prints] [grounds]
+#   [cover] [blooms]
+#   [only=<id,id>] [--sheet DIR]   (spreads and their blooms by story id; panels by work id)
 #   hearts  the twelve works at the wheel's heart, in wheel units (public/ed/heart-<story>-1280|768.webp)
 #   title   I believe's title with his drawing printed through it (public/ed/title-believe-d|p.webp), from the
 #           letters docs/qa/ed-title.cjs sets in the browser (Node and Playwright)
@@ -220,6 +222,14 @@ WORKS = {
     'n52': ('collection/grey-drawing-patched-weathered-airship-hanging-niels-nielsen.webp', (0.44, 0.47)),
     'n41': ('collection/painting-road-running-towards-red-sandstone-niels-nielsen.webp', (0.5, 0.5)),
     'color': ('vibrant-magenta-cyan-yellow-portrait-flowing-niels-nielsen.jpg', (0.45, 0.46)),
+    'az01': ('arizona/painting-empty-road-running-through-red-niels-nielsen.webp', (0.5, 0.5)),
+    'az03': ('arizona/painting-desert-plain-distant-red-buttes-niels-nielsen.webp', (0.5, 0.5)),
+    'n39': ('collection/painting-saguaro-cacti-distant-buttes-night-niels-nielsen.webp', (0.5, 0.42)),
+    'n40': ('collection/painting-red-rock-butte-saguaro-full-niels-nielsen.webp', (0.5, 0.46)),
+    'n42': ('collection/charcoal-drawing-man-crying-out-hands-niels-nielsen.webp', (0.5, 0.4)),
+    'n44': ('collection/charcoal-drawing-gaunt-cracked-figure-looking-niels-nielsen.webp', (0.5, 0.4)),
+    'n45': ('collection/charcoal-drawing-cracked-seated-figure-bowed-niels-nielsen.webp', (0.5, 0.45)),
+    'n46': ('collection/figure-darkness-red-veins-light-branching-niels-nielsen.webp', (0.5, 0.45)),
 }
 BELL = os.path.join(ROOT, 'public', 'stories', 'the-life-i-am-still-becoming', 'bell-rock-still-a-1920.webp')
 
@@ -522,6 +532,16 @@ PANELS = {
     'n36': ('lines', 7, 1.0, None, 118),
     'n34': ('lines', 8, 1.0, (0.6, 0.5), 119),
     'king': ('colour', 9, 1.0, None, 120),
+    # Preview 2: the film's words (his Arizona paintings) and The Breaking's works, on its night
+    'az01': ('colour', 0, 1.0, None, 121),
+    'az03': ('colour', 1, 1.0, None, 122),
+    'n41': ('colour', 2, 1.0, None, 123),
+    'n46': ('colour', 3, 1.0, None, 124),
+    'n44': ('colour', 4, 1.0, None, 125),
+    'n45': ('colour', 5, 1.0, None, 126),
+    'n42': ('colour', 6, 1.0, None, 127),
+    'n39': ('colour', 7, 1.0, None, 128),
+    'n40': ('colour', 8, 1.0, None, 129),
 }
 # a work whose lettering would be cut at the panel's foot: its wash ends above the words (whole above y0, gone by y1)
 PANEL_FOOT = {('n35', 'd'): (500, 600), ('king', 'd'): (560, 660), ('n38', 'd'): (770, 830)}
@@ -703,6 +723,278 @@ def do_night():
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Preview 2 · the title spreads (the approved boards' E1, B3, E2, E3): each story's work beside its name, its edges his
+# wash, in the work's own frame and pixels (Tale.tsx places it by its shape: art.json 'spreads'). By kind, as the board
+# says: a colour work on a light ground, its colour carried out by his wash (E1); on a dark ground, its black running out
+# into the paper; a photograph printed into the paper (E2); The Breaking's road under dusk in the night (B3); his ink as
+# gold lines lifted from its paper for the stories told on black (E3). I create, The Breaking and The Life are the
+# board's own treatments, made again exactly (its scripts' seeds: ed4/blotfx.py nirvana, ed6/masks6.py road and bell).
+GOLD = np.array([0xd8, 0xc2, 0x8e], np.float32) / 255
+SPREAD_MAX = 1800           # the longest side of a spread's picture (his work's own pixels when smaller)
+
+
+def to_paper(im):
+    """A work on a ground of its own (paper, canvas) made to stand on this paper: its ground's colour (the median of the
+    light pixels round its edge) becomes PAPER; the change fades out below his lightest tones, so his colours stay."""
+    h, w = im.shape[:2]
+    m = max(4, round(0.04 * min(h, w)))
+    ring = np.concatenate([im[:m].reshape(-1, 3), im[-m:].reshape(-1, 3), im[:, :m].reshape(-1, 3), im[:, -m:].reshape(-1, 3)])
+    light = ring[ring.mean(-1) > 0.6]
+    ref = np.median(light, axis=0) if len(light) > 100 else np.percentile(im.reshape(-1, 3), 97, axis=0)
+    k = smooth((im.mean(-1) - 0.55) / 0.25)[..., None]
+    return np.clip(im + k * (im / np.maximum(ref, 0.3) * PAPER - im), 0, 1)
+
+
+def board_nirvana():
+    """E1 as approved: Colorful Nirvana on its black ground, the figure and her face whole; the black and the colour run
+    out into the paper along wash 5, turned upright and mirrored."""
+    seed(19)
+    im, _ = work('nirvana')
+    h, w = im.shape[:2]
+    D = fit(dens('wash-5'), h, w, None, True, 3)
+    wob = field(h, w, 6) * 0.22
+    base = blob(h, w, 0.66 * w, 0.42 * h, (0.38 * w, 0.64 * w), (0.20 * w, 0.33 * w), (0.28 * h, 0.41 * h), (0.24 * h, 0.53 * h))
+    base = np.clip(base + wob, 0, 1) * cap(h, w, 0.05 * w)
+    P = tooth(h, w)
+    Df = filled(D, 16)
+    sharp = edge(Df, base, P=P)
+    reach = blob(h, w, 0.66 * w, 0.42 * h, (0.46 * w, 0.66 * w), (0.26 * w, 0.34 * w), (0.34 * h, 0.42 * h), (0.32 * h, 0.55 * h))
+    reach = np.clip(reach + wob, 0, 1) * cap(h, w, 0.035 * w)
+    wash_a = 0.7 * D ** 0.85 * edge(Df, reach, 0.03, P)
+    a = sharp + wash_a * (1 - sharp)
+    soft = blur(im, 18)
+    rgb = (im * sharp[..., None] + soft * (wash_a * (1 - sharp))[..., None]) / np.maximum(a, 1e-4)[..., None]
+    return rgb, a
+
+
+def board_road():
+    """B3 as approved: his road painting under dusk, the night over it from the left and the top as his ink (wash 2,
+    mirrored): first his darkest splatter, then his blooms, then his pale wash as a grey veil (alpha: the painting)."""
+    seed(67)
+    im, _ = work('n41')
+    h, w = im.shape[:2]
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    rgb = im * (0.26 + 0.74 * smooth(Y / h / 0.66))[..., None]
+    wob = field(h, w, 6) * 0.2
+    paint = np.clip(smooth(X / (0.46 * w)) * smooth((Y + 0.02 * h) / (0.32 * h)) + wob * 0.5, 0, 1) * cap(h, w, 30, 'lt')
+    base_n = 1 - paint
+    P = tooth(h, w)
+    Df = filled(fit(calm(dens('wash-2')), h, w, None, True, 0), 12)
+    m = edge(Df, base_n, 0.012, P)
+    body = np.maximum(edge(Df, base_n, 0.012, P, shift=0.3), np.clip(0.18 + 1.05 * Df, 0, 1))
+    return rgb, 1 - m * body
+
+
+def board_bell():
+    """E2 as approved: Bell Rock printed into the paper (its sky becomes paper), the land's left and top edges his wash
+    1, only the sky's pale blue carried out as a wash."""
+    seed(68)
+    im, _ = work('bell')
+    h, w = im.shape[:2]
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    rgb0 = 1 - (1 - im) * 0.94
+    wob = field(h, w, 6) * 0.2
+    base = np.clip(smooth((X - 0.10 * w) / (0.26 * w)) * smooth(Y / (0.2 * h)) + wob * 0.5, 0, 1) * cap(h, w, 50, 'lt')
+    P = tooth(h, w)
+    D = filled(fit(calm(dens('wash-1')), h, w, None, False, 0), 12)
+    sharp = edge(D, base, 0.015, P)
+    reach = np.clip(smooth((X - 0.05 * w) / (0.26 * w)) * smooth((Y + 0.04 * h) / (0.2 * h)) + wob * 0.5, 0, 1) * cap(h, w, 30, 'lt')
+    soft = blur(rgb0, 14)
+    wash_a = 0.6 * D ** 0.9 * edge(D, reach, 0.03, P) * smooth((soft.mean(-1) - 0.6) / 0.22)
+    a = sharp + wash_a * (1 - sharp)
+    rgb = (rgb0 * sharp[..., None] + soft * (wash_a * (1 - sharp))[..., None]) / np.maximum(a, 1e-4)[..., None]
+    return rgb, a, sharp
+
+
+# The others, by the same rule as the board's portrait and Nirvana: whole round the work's heart (its focus; the inner
+# reach, as fractions of its width left and right, of its height up and down), gone by the outer reach, the outline
+# wandering, every edge one of his.
+SPREADS = {
+    # story: (work, kind, wash (name, box, flip, rot), focus, inner (l, r, u, d), outer (l, r, u, d), seed)
+    'film': ('az02', 'colour', ('wash-1', (600, 0, 1933, 1333), False, 0), (0.5, 0.46), (0.3, 0.3, 0.3, 0.3), (0.5, 0.5, 0.46, 0.54), 301),
+    'prologue': ('n56', 'paper', ('wash-2', (420, 0, 1531, 1333), False, 0), (0.48, 0.54), (0.32, 0.32, 0.36, 0.3), (0.5, 0.52, 0.54, 0.46), 303),
+    'beginning': ('n26', 'paper', ('wash-5', (300, 170, 1800, 1170), False, 0), (0.5, 0.45), (0.38, 0.38, 0.42, 0.42), (0.5, 0.5, 0.47, 0.55), 304),
+    'listen': ('ink', 'lines', ('wash-1', (0, 170, 2000, 1157), True, 0), None, None, None, 306),
+    'explore': ('ornament', 'colour', ('wash-2', (600, 0, 1933, 1333), True, 0), (0.5, 0.52), (0.24, 0.24, 0.26, 0.24), (0.42, 0.42, 0.46, 0.44), 307),
+    'design': ('n52', 'gold', None, None, None, None, 308),
+    'becoming': ('n49', 'gold', None, None, None, None, 310),
+}
+
+
+def spread_of(story):
+    """A story's spread: (rgb, alpha, the alpha of its sharp part, its ground)."""
+    if story == 'create':
+        rgb, a = board_nirvana()
+        return rgb, a, a, PAPER
+    if story == 'breaking':
+        rgb, a = board_road()
+        return rgb, a, a, NIGHT_INK
+    if story == 'life':
+        return (*board_bell(), PAPER)
+    if story == 'awakening':
+        rgb, a = portrait_still()[:2]
+        return rgb, a, a, PAPER
+    wid, kind, wash, focus, inner, outer, sd = SPREADS[story]
+    seed(sd)
+    im, _ = work(wid)
+    h, w = im.shape[:2]
+    if kind in ('lines', 'gold'):
+        # his drawing's lines without their paper; whole but for his wash at the very edge of the sheet
+        la = line_alpha(im, blk=max(8, round(w / 160)))
+        if wash:
+            name, box, flip, rot = wash
+            D = filled(calm(fit(dens(name), h, w, box, flip, rot)), 0.01 * w)
+            base = np.clip(cap(h, w, 0.09 * min(h, w)) + field(h, w, 6) * 0.3, 0, 1)
+            a = la * edge(D, base, 0.012, tooth(h, w))
+        else:
+            a = la * cap(h, w, 0.02 * w)     # as the board's lion (E3): the lines lifted whole
+        rgb = np.broadcast_to(INK if kind == 'lines' else GOLD, (h, w, 3)).copy()
+        return rgb, a, a, (PAPER if kind == 'lines' else NIGHT_INK)
+    if kind == 'paper':
+        im = to_paper(im)
+    name, box, flip, rot = wash
+    D = fit(dens(name), h, w, box, flip, rot)
+    fx, fy = focus[0] * w, focus[1] * h
+    wob = field(h, w, 6) * 0.18
+    sides = lambda r: ((r[0] * w, ), (r[1] * w, ), (r[2] * h, ), (r[3] * h, ))   # noqa: E731
+    i, o = sides(inner), sides(outer)
+    base = blob(h, w, fx, fy, i[0] + o[0], i[1] + o[1], i[2] + o[2], i[3] + o[3])
+    base = np.clip(base + wob, 0, 1) * cap(h, w, 0.05 * w)
+    reach = blob(h, w, fx, fy, *((a + 0.08 * w, b + 0.04 * w) if k < 2 else (a + 0.08 * h, b + 0.04 * h) for k, (a, b) in
+                                   enumerate(zip((i[0] + i[1] + i[2] + i[3])[0::1], (o[0] + o[1] + o[2] + o[3])[0::1]))))
+    reach = np.clip(reach + wob, 0, 1) * cap(h, w, 0.035 * w)
+    P = tooth(h, w)
+    Df = filled(D, 0.01 * w)
+    sharp = edge(Df, base, P=P)
+    wash_a = 0.72 * D ** 0.85 * edge(Df, reach, 0.03, P)
+    a = sharp + wash_a * (1 - sharp)
+    soft = blur(im, max(6, round(0.011 * w)))
+    rgb = (im * sharp[..., None] + soft * (wash_a * (1 - sharp))[..., None]) / np.maximum(a, 1e-4)[..., None]
+    return rgb, a, sharp, PAPER
+
+
+SPREAD_STORIES = ['film', 'awakening', 'prologue', 'beginning', 'create', 'listen', 'explore', 'design', 'breaking', 'life', 'becoming']
+
+
+def do_spreads(only):
+    out = {}
+    for story in SPREAD_STORIES:
+        if only and story not in only:
+            continue
+        rgb, a, sharp, ground = spread_of(story)
+        h, w = a.shape
+        k = min(1.0, SPREAD_MAX / max(h, w))
+        size = (round(w * k), round(h * k))
+        im = save_rgba(f'spread-{story}', rgb, a, size if k < 1 else None)
+        sheet_add(f'spread {story}', im, ground)
+        if story == 'life':
+            # the film plays printed into the paper by the land's own edge (its sharp part; a mask, alpha only, at a
+            # quarter of its pixels), over the still, whose pale wash of sky carries on round it
+            mask_png('spread-life-mask', sharp, (w // 2, h // 2))
+        out[story] = {'img': [im.width, im.height]}
+    return out
+
+
+# The rises between stories (the boards: "The next story's colour or night spreads across the paper along your wash,
+# as in B2 and D1 to D2"): the night's own shape (night-d|p.webp, the board's rise), in the next story's colour as a
+# wash with the tooth of his paper in it, or the paper itself rising out of the night or the black (dawn).
+RISES = {'magenta': '#e7137d', 'pink': '#f31183', 'sienna': '#9a4521', 'grey': '#3b3a35', 'red': '#b3261e', 'amber': '#f2a93b',
+         'sand': '#d9895b', 'dawn': '#f6f4ef'}
+
+
+def foot_of(im):
+    """The colour of a rise's solid foot (its last rows, where the page carries on in that colour, flat: its tooth
+    there is under one level), as #rrggbb."""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)[-8:].reshape(-1, 3).mean(0)
+    return '#' + ''.join(f'{int(round(c)):02x}' for c in a)
+
+
+def do_rises():
+    out = {'night': {'tone': '#07080a', 'foot': foot_of(Image.open(os.path.join(OUT, 'night-d.webp')))}}
+    for key, hexc in RISES.items():
+        tone = np.array([int(hexc[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+        for L in ('d', 'p'):
+            src = np.asarray(Image.open(os.path.join(OUT, f'night-{L}.webp')).convert('RGBA')).astype(np.float32) / 255
+            rgb, a = src[..., :3], src[..., 3]
+            v = rgb.mean(-1)
+            lo, hi = np.percentile(v, 2), np.percentile(v, 99.5)
+            t = np.clip((v - lo) / max(1e-4, hi - lo), 0, 1)
+            k = 0.035 if key == 'dawn' else 0.16
+            col = tone * (1 - k + k * t)[..., None]
+            im = save_rgba(f'rise-{key}-{L}', col, a)
+            sheet_add(f'rise {key} {L}', im, NIGHT_INK if key == 'dawn' else PAPER)
+            if L == 'd':
+                out[key] = {'tone': hexc, 'foot': foot_of(im)}
+    return out
+
+
+# The ground of a night story (the boards' B3: "the night ground t-night-tooth"), the night's own ground, for a page
+# that is all night; drawn to cover the screen.
+def do_grounds():
+    G = night_ground(1920, 1200)
+    im = Image.fromarray((np.clip(G, 0, 1) * 255 + 0.5).astype(np.uint8))
+    path = os.path.join(OUT, 'ground-night.webp')
+    im.save(path, 'WEBP', quality=84, method=6)
+    print(f'ground-night.webp {im.width}x{im.height} {os.path.getsize(path) // 1024} KB')
+    return {'night': [im.width, im.height], 'foot': foot_of(im)}
+
+
+# The spread between stories (the boards' B2 and D2: "The next story's colour or night spreads across the paper along
+# your wash"): one map of his clip 2 blooming from its drop at the centre of twice the screen each way, broken along his
+# wash 2 (computers 16:10, phones 390:844), as the blooms step makes them. src/ed/spread.ts cuts the screen's part round
+# the point the spread starts from (a story's name in the Menu, Next) and levels it, so it covers the screen at its end.
+def do_cover():
+    out = {}
+    for L, (w, h) in {'d': (720, 450), 'p': (390, 844)}.items():
+        if L == 'p':
+            w, h = 296, 640
+        region = np.ones((h, w), np.float32)
+        D = calm(fit(dens('wash-2'), h, w, flip=(L == 'p')))
+        arr = bloom_map(region, [((w / 2, h / 2), '2', L == 'p')], 1.08, D, 6.0 if L == 'd' else 2.5)
+        save_grey(f'cover-{L}-arr', arr, (w, h))
+        SHEET.append((f'cover {L}', Image.fromarray((arr * 255).astype(np.uint8)).resize((min(420, w), round(min(420, w) * h / w)))))
+        out[L] = [w, h]
+    return out
+
+
+# Masks for what is printed into the paper as the page is read (alpha only, for CSS mask-image): Chapter VI's films and
+# photographs beside his words ('print-d', the reading's panel, 540 x 900; 'print-p', phones, 390 x 310), and the
+# gallery's works on black ('print-g': each work nearly whole, only its outer edge his wash).
+def mask_png(name, a, size=None):
+    im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), 'L')
+    if size:
+        im = im.resize(size, Image.LANCZOS)
+    rgba = Image.merge('RGBA', (im, im, im, im))
+    path = os.path.join(OUT, name + '.webp')
+    rgba.save(path, 'WEBP', quality=88, method=6, alpha_quality=88)
+    print(f'{name}.webp {im.width}x{im.height} {os.path.getsize(path) // 1024} KB')
+    SHEET.append((name, im.convert('RGB').resize((min(420, im.width), round(min(420, im.width) * im.height / im.width)))))
+
+
+def do_prints():
+    seed(401)
+    W, H = 540, 900                                           # the panel, board pixels; drawn at 2x
+    yy, xx = np.mgrid[0:2 * H, 0:2 * W].astype(np.float32) / 2
+    wob = field(2 * H, 2 * W, 6)
+    base = lin(xx + wob * 60, 10, 240) * lin(yy + field(2 * H, 2 * W, 5) * 40, 30, 200) * lin(yy + wob * 40, 890, 720)
+    D = fit(dens('wash-2'), 2 * H, 2 * W, (0, 0, 800, 1333), True)
+    mask_png('print-d', edge(filled(calm(D), 11), base * cap(2 * H, 2 * W, 60, 'ltb'), 0.012, tooth(2 * H, 2 * W)))
+    W, H = 390, 310
+    yy, xx = np.mgrid[0:2 * H, 0:2 * W].astype(np.float32) / 2
+    d = np.sqrt(((xx - 205) / 1.05) ** 2 + ((yy - 160) * 1.1) ** 2) + field(2 * H, 2 * W, 7) * 60
+    base = smooth((300 - d) / 160)
+    D = fit(dens('wash-4'), 2 * H, 2 * W, (300, 500, 1300, 1294), False)
+    mask_png('print-p', edge(filled(calm(D), 8), base * cap(2 * H, 2 * W, 24), 0.012, tooth(2 * H, 2 * W)))
+    W = H = 640
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    sq = np.maximum(np.abs(xx - W / 2), np.abs(yy - H / 2)) / (W / 2)
+    base = smooth((0.97 - sq - field(H, W, 6) * 0.12) / 0.2)
+    D = fit(dens('wash-3'), H, W, (500, 170, 1500, 1170), False)
+    mask_png('print-g', edge(filled(calm(D), 6), base, 0.02, tooth(H, W)))
+    return {'d': [540, 900], 'p': [390, 310]}
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # The blooms (his clips of a blot blooming from one drop, sent 19 Dec 2026; "Use the blotches", to blotches and clips
 # for every work and story): every piece arrives as one of his clips blooms. docs/qa/ed-clips.py made a map of each
 # clip (when its paint reaches each point); here its drop is set at the piece's heart, its blot scaled to hold most
@@ -720,7 +1012,12 @@ HEART_CLIPS = {   # story: (clip, mirrored)
     'create': ('6', False), 'listen': ('7', False), 'explore': ('8', False), 'design': ('1', True),
     'believe': ('2', True), 'breaking': ('8', True), 'life': ('4', True), 'becoming': ('3', True),
 }
-PANEL_CLIPS = ['7', '2', '4', '1', '3', '6', '8']    # by the work's place in PANELS, mirrored on the second round
+PANEL_CLIPS = ['7', '2', '4', '1', '3', '6', '8']
+SPREAD_DROP = {   # story: where its spread's bloom starts (fractions of its picture): its heart, or where it is whole
+    'film': (0.5, 0.46), 'awakening': (0.45, 0.46), 'prologue': (0.48, 0.54), 'beginning': (0.5, 0.45),
+    'create': (0.66, 0.42), 'listen': (0.3, 0.42), 'explore': (0.5, 0.52), 'design': (0.44, 0.47),
+    'breaking': (0.78, 0.82), 'life': (0.72, 0.62), 'becoming': (0.36, 0.42),
+}    # by the work's place in PANELS, mirrored on the second round
 
 
 def clip(name):
@@ -781,9 +1078,9 @@ def alpha_of(name, size):
     return np.asarray(Image.open(os.path.join(OUT, name + '.webp')).convert('RGBA').split()[3].resize(size, Image.BILINEAR)).astype(np.float32) / 255
 
 
-def write_bloom(name, arr, label, img=None):
+def write_bloom(name, arr, label, img=None, ground=PAPER):
     save_grey(name + '-arr', arr, (arr.shape[1], arr.shape[0]))
-    bloom_sheet(label, os.path.join(OUT, (img or name) + '.webp'), arr)
+    bloom_sheet(label, os.path.join(OUT, (img or name) + '.webp'), arr, ground)
 
 
 def do_blooms(only):
@@ -826,6 +1123,19 @@ def do_blooms(only):
             wname, box, flip = VARIANTS[vi][0 if L == 'd' else 1]
             arr = bloom_map(alpha_of(name, (mw, mh)), [((px * mw / bw, py * mh / bh), cl, fl)], 0.6, calm(fit(dens(wname), mh, mw, box, flip)))
             write_bloom(name, arr, name)
+    for story in SPREAD_STORIES:
+        if only and story not in only:
+            continue
+        name = f'spread-{story}'
+        if not os.path.exists(os.path.join(OUT, name + '.webp')):
+            continue
+        W0, H0 = Image.open(os.path.join(OUT, name + '.webp')).size
+        k = 360 / max(W0, H0)
+        mw, mh = round(W0 * k), round(H0 * k)
+        fx, fy = SPREAD_DROP[story]
+        cl, fl = HEART_CLIPS[story]
+        arr = bloom_map(alpha_of(name, (mw, mh)), [((fx * mw, fy * mh), cl, fl)], 0.62)
+        write_bloom(name, arr, name, None, NIGHT_INK if story in ('design', 'breaking', 'becoming') else PAPER)
     if not only or 'seal' in only:
         arr = bloom_map(alpha_of('seal-n51', (256, 256)), [((128, 128), '6', False)], 0.72)
         write_bloom('seal-n51', arr, 'seal n51')
@@ -870,7 +1180,7 @@ if __name__ == '__main__':
         if a.startswith('only='):
             only = set(a[5:].split(','))
             args.remove(a)
-    want = set(args) or {'hearts', 'title', 'panels', 'seal', 'night', 'blooms'}
+    want = set(args) or {'hearts', 'title', 'panels', 'seal', 'night', 'spreads', 'rises', 'prints', 'grounds', 'cover', 'blooms'}
     os.makedirs(OUT, exist_ok=True)
     meta = json.load(open(JSON_OUT)) if os.path.exists(JSON_OUT) else {}
     if 'hearts' in want:
@@ -885,6 +1195,16 @@ if __name__ == '__main__':
         meta['seal'] = do_seal()
     if 'night' in want:
         meta['night'] = do_night()
+    if 'spreads' in want:
+        meta.setdefault('spreads', {}).update(do_spreads(only))
+    if 'rises' in want:
+        meta['rises'] = do_rises()
+    if 'grounds' in want:
+        meta['grounds'] = do_grounds()
+    if 'prints' in want:
+        meta['prints'] = do_prints()
+    if 'cover' in want:
+        meta['cover'] = do_cover()
     if 'blooms' in want:
         META_FACE.update({k: v['face'] for k, v in meta.get('hearts', {}).items() if v.get('face') and v['face'] != [0, 0]})
         do_blooms(only)

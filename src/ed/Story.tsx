@@ -18,15 +18,16 @@ import { ARTWORKS, type ArtworkId } from '../content/story'
 import { typeset } from '../content/typeset'
 import { originalOf } from '../FaithSeal'
 import { sealMarkup } from './geo'
-import { night, panel, SEAL_GOLD, title as titleArt } from './art'
+import { panel, SEAL_GOLD, title as titleArt } from './art'
 import { arrive, layerIn } from './arrive'
 import { fontsReady, outlineFigures } from './type'
 import { STORIES } from './stories'
+import { Carry, Rise } from './Turn'
+import type { Pt } from './spread'
 
 const S = CHAPTER_IV.sections
 const LAST = S.length - 1
 const BELIEVE = STORIES.findIndex((s) => s.id === 'believe')
-const NEXT = BELIEVE + 1
 
 /** Where the reader is, for the wheel: the section's name under the story's, its passages as ticks, the one read lit. */
 export interface Where {
@@ -114,7 +115,7 @@ const whereOf = (b: Block): Where => {
 }
 
 /** The first words of a passage in small caps (the board: "I began playing guitar"). */
-function Lead({ text }: { text: string }) {
+export function Lead({ text }: { text: string }) {
   const words = typeset(text).split(' ')
   const n = Math.min(4, Math.max(1, words.length - 2))
   return (
@@ -126,7 +127,7 @@ function Lead({ text }: { text: string }) {
 
 /** A heading that breaks where its sense does: each clause kept whole on its line while it fits (the boards: "Before
  * I Knew Him, / He Knew Me."). */
-function Clauses({ text }: { text: string }) {
+export function Clauses({ text }: { text: string }) {
   const parts = typeset(text).split(/(?<=[,;:])\s+/)
   return (
     <>
@@ -142,7 +143,7 @@ function Clauses({ text }: { text: string }) {
 
 /** The engraved seal (FaithSeal's figure, in ink on paper): its band carries the verse in the tongue it was first
  * written in, copied from the texts (content/originals.ts). */
-function Seal({ id, R, cite }: { id: string; R: number; cite: string }) {
+export function Seal({ id, R, cite }: { id: string; R: number; cite: string }) {
   const o = originalOf(cite)
   if (!o) return null
   const m = sealMarkup(R, o.text, o.lang)
@@ -171,7 +172,7 @@ const firstCite = (k: number) => {
   return null
 }
 
-const alt = (work: string) => ARTWORKS[work as ArtworkId]?.alt ?? ''
+export const alt = (work: string) => ARTWORKS[work as ArtworkId]?.alt ?? ''
 
 export const Story = memo(function Story({
   phone,
@@ -182,6 +183,7 @@ export const Story = memo(function Story({
   onWhere,
   onNext,
   onNight,
+  onZone,
 }: {
   phone: boolean
   motion: boolean
@@ -191,9 +193,12 @@ export const Story = memo(function Story({
   /** A link into the story (#believe-12): the beat to open at. */
   beat: number | null
   onWhere: (w: Where) => void
-  onNext: (index: number) => void
+  /** Into the next story (Turn.tsx): `scrolled` when the page carried on into it. */
+  onNext: (index: number, from: Pt | null) => void
   /** Phones: the night has risen under the wheel at the foot (D1), or gone back. */
-  onNight: (on: boolean) => void
+  onNight: (on: boolean, dark: boolean) => void
+  /** The page carrying on into the next story has reached the top of the screen (its colour), or left it. */
+  onZone: (colour: string | null) => void
 }) {
   const ref = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -468,12 +473,13 @@ export const Story = memo(function Story({
           </section>
         )
       })}
+      <Carry phone={phone} from={BELIEVE} onNext={onNext} onZone={onZone} />
     </article>
   )
 })
 
 /** His work arriving below a passage on phones, its edges his washes. */
-function Blot({ work, motion }: { work: string; motion: boolean }) {
+export function Blot({ work, motion }: { work: string; motion: boolean }) {
   const P = panel(work, 'p')
   return (
     <figure className="ed-blot" data-arr={P.arr}>
@@ -491,41 +497,24 @@ function Gold({ motion }: { motion: boolean }) {
   )
 }
 
-/** D1: his declaration read, Hebrews 13:8 held, and the night rising from the foot of the page into the next story. */
-function End({ phone, motion, onNext, onNight }: { phone: boolean; motion: boolean; onNext: (index: number) => void; onNight: (on: boolean) => void }) {
+/** D1: his declaration read, Hebrews 13:8 held, and the next story's night rising from the foot of the page into it
+ * (Turn.tsx; on phones the wheel stands in it, in cream). */
+function End({
+  phone,
+  motion,
+  onNext,
+  onNight,
+}: {
+  phone: boolean
+  motion: boolean
+  onNext: (index: number, from: Pt | null) => void
+  onNight: (on: boolean, dark: boolean) => void
+}) {
   const lit = BLOCKS.findIndex((b) => b.kind === 'litany')
   const close = BLOCKS.findIndex((b) => b.kind === 'close')
   const s = S[LAST]
   const L = BLOCKS[lit]
   const C = BLOCKS[close]
-  const N = night(phone ? 'p' : 'd')
-  const next = STORIES[NEXT]
-  const edge = useRef<HTMLSpanElement>(null)
-
-  // Phones: once the night's solid ground has risen past the wheel's name at the foot, and has had a moment to arrive,
-  // the wheel stands in it in cream (the phone board's D1); scrolling back, it is ink on paper again.
-  useEffect(() => {
-    const el = edge.current
-    if (!phone || !el) return
-    let timer = 0
-    const io = new IntersectionObserver(
-      ([e]) => {
-        window.clearTimeout(timer)
-        if (!e.isIntersecting) return onNight(false)
-        const t = Number(el.parentElement?.dataset.t ?? 0)
-        const wait = motion ? Math.max(0, 900 - (t ? performance.now() - t : 0)) : 0
-        timer = window.setTimeout(() => onNight(true), wait)
-      },
-      { rootMargin: '0px 0px -13% 0px' },
-    )
-    io.observe(el)
-    return () => {
-      window.clearTimeout(timer)
-      io.disconnect()
-      onNight(false)
-    }
-  }, [phone, motion, onNight])
-
   return (
     <div className="ed-end">
       <div className="ed-litany" data-b={lit}>
@@ -539,18 +528,7 @@ function End({ phone, motion, onNext, onNight }: { phone: boolean; motion: boole
         ))}
         <cite className="cite">{C.cite}</cite>
       </blockquote>
-      <figure className="ed-night ed-blot" data-arr={N.arr} aria-hidden="true">
-        <img src={N.src} alt="" loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} />
-        {phone && <span ref={edge} className="ed-night-edge" />}
-      </figure>
-      <button className="ed-next" onClick={() => onNext(NEXT)}>
-        <span className="ed-lab">Next</span>
-        <span className="ed-next-name">
-          <b>{next.n}</b>
-          {'\u2002'}
-          {next.name.toUpperCase()}
-        </span>
-      </button>
+      <Rise phone={phone} motion={motion} from={BELIEVE} onNext={onNext} onNight={onNight} />
     </div>
   )
 }

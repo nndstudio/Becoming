@@ -7,8 +7,11 @@
  *   Up and Down turn the wheel one story a step; the story at the top prints its work into the heart, its name grows
  *   from Imbue's hairline to its Black, his line follows, and its number turns on the song's beat with its note.
  * - Entering a story (A3, A4): the wheel slides to the left edge (computers) or sinks to the foot (phones) and waits
- *   there while the story is read, counting its passages (Story.tsx). The address follows (#believe), so Back and a
- *   shared link work; the music follows the director.
+ *   there while the story is read, counting its passages (Story.tsx for I believe, Tale.tsx for the other eleven). The
+ *   address follows (#believe), so Back and a shared link work; the music follows the director.
+ * - Story into story (B2, D2): the next story's colour, or its night, spreads over the page (spread.ts) from Next, from
+ *   its name in the Menu, or as the page carries on past the end; the wheel turns to it; the story opens out of it.
+ *   Night stories (The Breaking) stand on his dark paper, Beyond the Interface and Still becoming on black.
  *
  * The wheel is moved by GSAP through its pose (wheel.ts), never by React, which holds only what is rendered. Calm by
  * default; with reduced motion every screen is its still.
@@ -25,8 +28,12 @@ import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
 import { Wheel, type Pose } from './wheel'
 import { STORIES } from './stories'
 import { arrive } from './arrive'
+import { GROUND_NIGHT } from './art'
 import { construction, fitBlack, fontsReady } from './type'
 import { Story, type Where } from './Story'
+import { Tale } from './Tale'
+import { groundOf, isDark, riseInto } from './Turn'
+import { preloadSpread, spreadIn, spreadOut, spreadOf, type Pt } from './spread'
 import markUrl from '../assets/brand/nn-mark.webp'
 import './ed.css'
 
@@ -34,8 +41,9 @@ gsap.registerPlugin(Observer)
 
 /** What the rest of the site may ask of the edition (the Menu's list of stories). */
 export interface EdApi {
-  /** Story i: opened where it is built, else the home page turned to it. */
-  open: (i: number) => void
+  /** Story i, its colour spreading from its name in the Menu (B2); `covered`: the Menu's spread already covers the
+   * screen. */
+  open: (i: number, covered?: boolean) => void
   /** The story open or at the top of the wheel (null at the arrival) and the beat being read in it, for the exhibition. */
   where: () => { index: number | null; beat: number }
   /** The navigation (the Menu): the home page's wheel, turned to the story being read. */
@@ -95,6 +103,7 @@ export default function Edition({
   menuOpen,
   onMenu,
   onExhibition,
+  onStudio,
 }: {
   motion: boolean
   /** A dialog is open over the edition (the Menu, the credits): the wheel does not turn. */
@@ -107,8 +116,18 @@ export default function Edition({
   onMenu: () => void
   /** To the exhibition, at the story being read (App reads it from the api); absent where it cannot run. */
   onExhibition?: () => void
+  /** I create: his watercolour studio. */
+  onStudio?: () => void
 }) {
   const edRef = useRef<HTMLDivElement>(null)
+  /** Classes the page sets on itself between renders (a turn, the zone, a picture under the wheel): written into the
+   * className React gives it too, so a render never drops one. */
+  const flags = useRef(new Set<string>())
+  const flag = useCallback((name: string, on: boolean) => {
+    if (on) flags.current.add(name)
+    else flags.current.delete(name)
+    edRef.current?.classList.toggle(name, on)
+  }, [])
   const homeRef = useRef<HTMLDivElement>(null)
   const a1Ref = useRef<HTMLDivElement>(null)
   const a2Ref = useRef<HTMLDivElement>(null)
@@ -120,6 +139,8 @@ export default function Edition({
   const wheelHost = useRef<HTMLDivElement>(null)
   const footRef = useRef<HTMLDivElement>(null)
   const nightRef = useRef<HTMLDivElement>(null)
+  /** The next story's colour or night spreading over the page (spread.ts). */
+  const coverRef = useRef<HTMLDivElement>(null)
   /** Copies the wheel into the night again (computers, at the end of a story), after it changes. */
   const nightCopy = useRef<(() => void) | null>(null)
   const wheelRef = useRef<Wheel | null>(null)
@@ -128,14 +149,18 @@ export default function Edition({
   // page to it; otherwise the arrival.
   const [first] = useState(() => {
     const i = start?.index ?? -1
-    if (i >= 0 && STORIES[i]?.open) return { view: 'story' as const, pos: posFor(i, 0), beat: start!.beat > 0 ? start!.beat : null, story: i }
-    if (i > 1) return { view: 'home' as const, pos: posFor(i, 0), beat: null, story: BELIEVE }
+    // the opening film and the Awakening open as stories only by name (#film); from the exhibition's first screens, the
+    // arrival
+    const named = i >= 0 && new RegExp(`^#${STORIES[i].id}(-\\d+)?$`).test(location.hash)
+    if (i >= 0 && STORIES[i]?.open && (i > 1 || named)) return { view: 'story' as const, pos: posFor(i, 0), beat: start!.beat > 0 ? start!.beat : null, story: i }
     return { view: 'home' as const, pos: 0, beat: null, story: BELIEVE }
   })
   const [view, setView] = useState<'home' | 'story'>(first.view)
   const [pos, setPos] = useState(first.pos)
   const [entering, setEntering] = useState(false)
   const [beat, setBeat] = useState<number | null>(first.beat)
+  /** The story on the page (its index in STORIES). */
+  const [shown, setShown] = useState(first.story)
   const [phone, setPhone] = useState(() => measure().phone)
   const [typed, setTyped] = useState(false)
   const sound = useSyncExternalStore(audio.subscribe, () => (audio.enabled ? (audio.blocked ? 'tap' : 'on') : 'off'))
@@ -154,7 +179,11 @@ export default function Edition({
     step: first.beat ?? 0,
     countTimer: 0,
     hintTimer: 0,
+    /** When the wheel turns cream within a spread, or back. */
+    nightTimer: 0,
     tl: null as gsap.core.Timeline | null,
+    /** The colour at the top of the screen as the page carries on into the next story (Carry), or null. */
+    zone: null as string | null,
   })
   const live = useRef({ motion, phone, view })
   useLayoutEffect(() => {
@@ -216,10 +245,21 @@ export default function Edition({
     document.documentElement.classList.toggle('ed-lock', view === 'home')
   }, [view])
 
+  // The page's ground: his paper, The Breaking's night (his dark paper), or the black of Beyond the Interface and Still
+  // becoming; the page behind it too, so nothing shows paper as it scrolls.
+  const ground = view === 'story' ? groundOf(STORIES[shown].id) : 'paper'
+  useLayoutEffect(() => {
+    const h = document.documentElement
+    h.classList.toggle('ed-g-night', ground === 'night')
+    h.classList.toggle('ed-g-black', ground === 'black')
+    return () => h.classList.remove('ed-g-night', 'ed-g-black')
+  }, [ground])
+
   // The music and the address of where it opens (the director carries the music, App.tsx).
   useEffect(() => {
-    go(first.view === 'story' ? CHAPTER_INDEX.believe : CHAPTER_INDEX.awakening, { instant: true })
-  }, [first.view])
+    go(first.view === 'story' ? first.story : CHAPTER_INDEX.awakening, { instant: true })
+    preloadSpread()
+  }, [first.view, first.story])
 
   // The first state of the home page's layers (GSAP moves them from here).
   useLayoutEffect(() => {
@@ -394,35 +434,17 @@ export default function Edition({
     stepTo(Math.max(0, s.pos + dir))
   }
 
-  /** Into story i (A3, A4): the home page leaves, the wheel slides to the edge, the story opens at its title (or at
-   * the passage of a link). */
-  const enter = (i: number, at: number | null = null, push = true) => {
+  /** The wheel from the home page to its place beside story i (A3): a slide to the left edge (computers) or a sink to
+   * the foot (phones). */
+  const slideIn = (i: number, m: boolean) => {
     const w = wheelRef.current
     const s = st.current
-    if (!w || !STORIES[i]?.open || live.current.view === 'story') return
-    s.tl?.progress(1)
-    s.busy = true
-    s.queued = 0
-    s.story = i
-    s.step = at ?? 0
-    window.clearTimeout(s.countTimer)
-    if (push) history.pushState(null, '', `${location.pathname}${location.search}#${STORIES[i].id}${at ? `-${at + 1}` : ''}`)
-    go(i, { instant: true })
-    const m = live.current.motion
+    if (!w) return
     const ph = live.current.phone
-    gsap.to(homeRef.current, { autoAlpha: 0, duration: m ? 0.45 : 0, overwrite: true })
-    w.setHeart(null, heartIn)
-    flushSync(() => {
-      setView('story')
-      setEntering(m && !at)
-      setBeat(at)
-    })
-    if (!at) scrollTo(0, 0)
-    document.getElementById('ed-story-title')?.focus({ preventScroll: true })
     const r0 = w.pose.rot
     const end = storyPose(i, r0)
     const done = () => {
-      s.busy = false
+      if (!coverRef.current?.childElementCount) s.busy = false
     }
     if (!m) {
       gsap.killTweensOf([w.pose, w.mix])
@@ -446,6 +468,134 @@ export default function Edition({
     s.tl = tl
   }
 
+  /** The spread over the screen (spread.ts) into story i from story `from` (-1: the home page, on paper), and the wheel
+   * in cream within it where it is dark. Resolves once it covers the screen. */
+  const spreadTo = (i: number, from: number, at: Pt | null, fade = false) => {
+    const host = coverRef.current
+    const ed = edRef.current
+    const w = wheelRef.current
+    if (!host || !ed || !w) return Promise.resolve()
+    const m = live.current.motion
+    const key = riseInto(from < 0 ? 'believe' : STORIES[from].id, STORIES[i].id)
+    const dark = isDark(spreadOf(key).colour)
+    flag('is-turning', true)
+    flag('is-turning-dark', dark)
+    window.clearTimeout(st.current.nightTimer)
+    st.current.nightTimer = window.setTimeout(() => {
+      w.el.classList.toggle('is-night', dark)
+      w.el.classList.toggle('is-dawn', !dark)
+    }, m && at ? 650 : 0)
+    return spreadIn(host, key, at, m, live.current.phone, fade)
+  }
+  /** The story opens out of the spread. */
+  const spreadAway = () => {
+    const host = coverRef.current
+    const ed = edRef.current
+    const w = wheelRef.current
+    if (!host || !ed) return
+    const m = live.current.motion
+    // the wheel takes the story's own colours as the spread lifts
+    window.clearTimeout(st.current.nightTimer)
+    st.current.nightTimer = window.setTimeout(() => w?.el.classList.remove('is-night', 'is-dawn'), m ? 750 : 0)
+    spreadOut(host, m, () => {
+      flag('is-turning', false)
+      flag('is-turning-dark', false)
+      st.current.busy = false
+    })
+  }
+
+  /** Story i on the page, at its title or the passage of a link: the address, the music, the page, the wheel's words. */
+  const swapTo = (i: number, at: number | null, push: boolean) => {
+    const w = wheelRef.current
+    const s = st.current
+    s.story = i
+    s.step = at ?? 0
+    if (push) history.pushState(null, '', `${location.pathname}${location.search}#${STORIES[i].id}${at ? `-${at + 1}` : ''}`)
+    go(i, { instant: true })
+    zoneTo(null)
+    flushSync(() => {
+      setShown(i)
+      setView('story')
+      setEntering(live.current.motion && !at)
+      setBeat(at)
+    })
+    if (!at) scrollTo(0, 0)
+    w?.el.classList.remove('is-dim')
+    footRef.current?.classList.remove('is-away')
+    w?.setSub('')
+    w?.setPassages(null)
+    w?.setActive(i)
+    document.getElementById('ed-story-title')?.focus({ preventScroll: true })
+  }
+
+  /** Into story i from the home page: the home page leaves, the wheel slides to the edge, the story opens at its title
+   * (or at the passage of a link) (A3, A4). Into a night or black story, or from the Menu, the story's colour or night
+   * spreads over the page first (`from`: where it starts; 'covered': the Menu's spread already covers the screen). */
+  const enter = (i: number, at: number | null = null, push = true, from: Pt | 'covered' | null = null) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || !STORIES[i]?.open || live.current.view === 'story' || s.busy) return
+    s.tl?.progress(1)
+    s.busy = true
+    s.queued = 0
+    window.clearTimeout(s.countTimer)
+    const m = live.current.motion
+    const dark = groundOf(STORIES[i].id) !== 'paper'
+    if (m && (from === 'covered' || dark)) {
+      let point: Pt | null = null
+      if (from && from !== 'covered') point = from
+      else if (!from) {
+        const r = nameRef.current?.getBoundingClientRect()
+        point = r ? { x: r.left + r.width * 0.3, y: r.top + r.height / 2 } : null
+      }
+      gsap.to(homeRef.current, { autoAlpha: 0, duration: 0.6, delay: 0.5, overwrite: true })
+      w.setHeart(null, heartIn)
+      slideIn(i, m)
+      void spreadTo(i, -1, point).then(() => {
+        swapTo(i, at, push)
+        spreadAway()
+      })
+      return
+    }
+    gsap.to(homeRef.current, { autoAlpha: 0, duration: m ? 0.45 : 0, overwrite: true })
+    w.setHeart(null, heartIn)
+    swapTo(i, at, push)
+    slideIn(i, m)
+  }
+
+  /** Story into story (the boards' D2, and B2 from the Menu): the next story's colour or night spreads over the page
+   * from Next (`from`), stands at once where the page carried on into it ('scrolled') or the Menu's spread covers the
+   * screen ('covered'), comes in quickly for Back and Forward ('back'); the wheel turns to it at the edge; the story
+   * opens out of it. */
+  const turn = (i: number, from: Pt | 'covered' | 'scrolled' | 'back', at: number | null = null, push = true) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || live.current.view !== 'story' || s.busy) return
+    if (i === s.story) return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+    s.tl?.kill()
+    s.busy = true
+    s.queued = 0
+    const m = live.current.motion
+    const was = s.story
+    // the wheel turns to the next story as its colour spreads (D2: 09 to 10)
+    w.setSub('')
+    w.setPassages(null)
+    w.el.classList.remove('is-dim')
+    w.setActive(i)
+    const end = storyPose(i, w.pose.rot)
+    if (m) gsap.to(w.pose, { ...end, duration: 1.4, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply() })
+    else {
+      gsap.killTweensOf(w.pose)
+      Object.assign(w.pose, end)
+      w.apply(true)
+    }
+    const point = typeof from === 'object' ? from : null
+    void spreadTo(i, from === 'covered' ? -1 : was, point, from === 'back').then(() => {
+      swapTo(i, at, push)
+      spreadAway()
+    })
+  }
+
   /** Back to the home page, turned to story `to` (the next story, or the one left), or to the arrival (null). */
   const leave = (to: number | null, push = true) => {
     const w = wheelRef.current
@@ -467,7 +617,8 @@ export default function Edition({
         setPos(p)
       })
       scrollTo(0, 0)
-      w.el.classList.remove('is-dim', 'is-night')
+      zoneTo(null)
+      w.el.classList.remove('is-dim', 'is-night', 'is-dawn')
       footRef.current?.classList.remove('is-away')
       w.setSub('')
       w.setPassages(null)
@@ -504,21 +655,28 @@ export default function Edition({
   /** His mark: the home page (the arrival). */
   const home = () => (live.current.view === 'story' ? leave(null) : stepTo(0))
 
-  const fns = useRef({ enter, leave, stepTo, request, home })
+  const fns = useRef({ enter, turn, leave, stepTo, request, home })
   useLayoutEffect(() => {
-    fns.current = { enter, leave, stepTo, request, home }
+    fns.current = { enter, turn, leave, stepTo, request, home }
   })
 
   // The Menu's stories.
   useLayoutEffect(() => {
     api.current = {
-      open: (i) => {
+      open: (i, covered = false) => {
         const f = fns.current
-        if (STORIES[i]?.open) {
-          if (live.current.view === 'story') scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
-          else f.enter(i)
-        } else if (live.current.view === 'story') f.leave(i)
-        else f.stepTo(posFor(i, wheelRef.current?.pose.rot ?? 0))
+        if (!STORIES[i]?.open) return
+        if (live.current.view === 'story') {
+          if (i === st.current.story) {
+            // the Menu's spread lifts off the story being read
+            if (covered && coverRef.current && live.current.motion) {
+              void spreadTo(i, -1, null).then(spreadAway)
+            }
+            return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+          }
+          return f.turn(i, covered ? 'covered' : 'back')
+        }
+        f.enter(i, null, true, covered ? 'covered' : null)
       },
       where: () => {
         const s = st.current
@@ -549,11 +707,26 @@ export default function Edition({
   }, [])
   // Phones, at the end: the night has risen under the wheel at the foot. It stands in it in cream, and the fall of paper
   // under it goes (the phone board's D1).
-  const onNight = useCallback((on: boolean) => {
-    wheelRef.current?.el.classList.toggle('is-night', on)
+  const onNight = useCallback((on: boolean, dark: boolean) => {
+    if (flags.current.has('is-turning')) return
+    wheelRef.current?.el.classList.toggle('is-night', on && dark)
+    wheelRef.current?.el.classList.toggle('is-dawn', on && !dark)
     footRef.current?.classList.toggle('is-away', on)
   }, [])
-  const onNext = useCallback((i: number) => fns.current.leave(i), [])
+  /** Phones: a story's title picture under the wheel at the foot (Tale.tsx). */
+  const onOver = useCallback((on: boolean) => flag('is-over', on), [flag])
+  /** Next, or the page carried on past the end (`from` null): into the next story (D2). */
+  const onNext = useCallback((i: number, from: Pt | null) => fns.current.turn(i, from ?? 'scrolled'), [])
+  /** The page carrying on into the next story has reached the top of the screen (its colour), or left it: the bar and
+   * the veil give way to it, the bar in cream where it is dark. */
+  const zoneTo = useCallback(
+    (colour: string | null) => {
+      st.current.zone = colour
+      flag('is-zone', !!colour)
+      flag('is-zone-dark', !!colour && isDark(colour))
+    },
+    [flag],
+  )
 
   // Computers, at the end of a story: where the night has risen over the wheel at the edge, the wheel is drawn again in
   // cream, a copy masked by the night itself (the board's D1: the next story's name lit in the night), shown once the
@@ -561,6 +734,8 @@ export default function Edition({
   useEffect(() => {
     const host = nightRef.current
     const fig = view === 'story' && !phone ? storyRef.current?.querySelector<HTMLElement>('.ed-night') : null
+    // the copy is cream where the rise is dark (the night, a deep colour), ink where it is light (the paper, amber)
+    host?.classList.toggle('is-light', !!fig?.classList.contains('is-light'))
     const img = fig?.querySelector('img')
     if (!host || !fig || !img) return
     host.style.setProperty('--night', `url("${img.src}")`)
@@ -584,6 +759,8 @@ export default function Edition({
       host.style.setProperty('--ny', `${r.top + d.y}px`)
       host.style.setProperty('--nw', `${d.w}px`)
       host.style.setProperty('--nh', `${d.h}px`)
+      // and the page carrying on in its colour below it (Carry)
+      host.style.setProperty('--zy', `${r.bottom - 1}px`)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(place)
@@ -626,7 +803,7 @@ export default function Edition({
       host.classList.remove('is-on')
       host.replaceChildren()
     }
-  }, [view, phone])
+  }, [view, phone, shown])
 
   // Back and forward: the address says which story is open.
   useEffect(() => {
@@ -635,7 +812,9 @@ export default function Edition({
       const i = m ? STORIES.findIndex((x) => x.id === m[1]) : -1
       const f = fns.current
       if (i >= 0 && STORIES[i].open) {
-        if (live.current.view !== 'story') f.enter(i, m?.[2] ? +m[2] - 1 : null, false)
+        const at = m?.[2] ? +m[2] - 1 : null
+        if (live.current.view !== 'story') f.enter(i, at, false)
+        else if (i !== st.current.story) f.turn(i, 'back', at, false)
       } else if (live.current.view === 'story') f.leave(st.current.story, false)
       else f.stepTo(i > 1 ? posFor(i, wheelRef.current?.pose.rot ?? 0) : 0)
     }
@@ -739,16 +918,20 @@ export default function Edition({
       s.tl?.kill()
       window.clearTimeout(s.countTimer)
       window.clearTimeout(s.hintTimer)
+      window.clearTimeout(s.nightTimer)
     },
     [],
   )
 
   const cur = STORIES[activeOf(pos)]
-  const cls = ['ed', phone ? 'is-phone' : '', view === 'story' ? 'is-story' : 'is-home', typed ? 'is-typed' : '', motion ? 'motion' : 'still'].filter(Boolean).join(' ')
+  const cls = ['ed', phone ? 'is-phone' : '', view === 'story' ? 'is-story' : 'is-home', ground === 'paper' ? '' : `is-g-${ground}`, typed ? 'is-typed' : '', motion ? 'motion' : 'still', ...flags.current]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div ref={edRef} className={cls} style={{ ['--mark' as string]: `url(${markUrl})` }}>
       <h1 className="sr-only">Niels Nielsen, BECOMING: an interactive autobiography</h1>
+      {ground === 'night' && <div className="ed-ground" style={{ backgroundImage: `url(${GROUND_NIGHT})` }} aria-hidden="true" />}
       <div className="ed-wheel" ref={wheelHost} />
       {!phone && <div className="ed-wheel ed-wheel-night" ref={nightRef} aria-hidden="true" />}
 
@@ -791,13 +974,15 @@ export default function Edition({
           <p ref={lineRef} className="ed-a2-line">
             {typeset(cur.line)}
           </p>
-          {cur.open ? (
-            <button className="ed-lab ed-go" onClick={() => fns.current.enter(cur.index)}>
-              Enter the story
-            </button>
-          ) : (
-            <p className="ed-lab ed-soon">Opens in the next preview</p>
-          )}
+          <button
+            className="ed-lab ed-go"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              fns.current.enter(cur.index, null, true, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
+            }}
+          >
+            Enter the story
+          </button>
         </div>
 
         <p className="ed-lab ed-hint" ref={hintRef} aria-hidden="true">
@@ -805,15 +990,34 @@ export default function Edition({
         </p>
         <p className="sr-only">Scroll, swipe or use the arrow keys to turn the wheel of stories.</p>
         <p className="sr-only" aria-live="polite">
-          {pos > 0 ? `${cur.n} of 12, ${cur.name}${cur.open ? '' : '. It opens in the next preview.'}` : ''}
+          {pos > 0 ? `${cur.n} of 12, ${cur.name}` : ''}
         </p>
       </div>
 
       {view === 'story' && (
         <div className="ed-reading" ref={storyRef}>
-          <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} />
+          {shown === BELIEVE ? (
+            <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} onZone={zoneTo} />
+          ) : (
+            <Tale
+              key={shown}
+              index={shown}
+              phone={phone}
+              motion={motion}
+              root={root}
+              entering={entering}
+              beat={beat}
+              onWhere={onWhere}
+              onNext={onNext}
+              onNight={onNight}
+              onZone={zoneTo}
+              onOver={onOver}
+              onStudio={onStudio}
+            />
+          )}
         </div>
       )}
+      <div className="ed-cover" ref={coverRef} aria-hidden="true" />
 
       <div className="ed-veil" aria-hidden="true" />
       {phone && <div ref={footRef} className="ed-footveil" aria-hidden="true" />}

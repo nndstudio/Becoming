@@ -239,12 +239,12 @@ export function DesignChapter({ section, gl, beat }: Props) {
   )
 }
 
-type ExhibitProps = { className: string; 'data-movement': number; inert: boolean | undefined }
+export type ExhibitProps = { className: string; 'data-movement': number; inert: boolean | undefined }
 
 const GROUP_LABEL: Record<string, string> = { automotive: 'Automotive', fashion: 'Fashion, apparel and retail', culture: 'Entertainment and lifestyle', humanity: 'Healthcare, insurance, energy and public service' }
 
 /** The brands as monumental type, one after another, each a link to the organization's current site. */
-function Brands({ group, ...p }: ExhibitProps & { group: string }) {
+export function Brands({ group, ...p }: ExhibitProps & { group: string }) {
   const names = CHAPTER_III.brandMoments[group] ?? []
   return (
     <div {...p} style={{ '--n': names.length } as CSSProperties}>
@@ -272,7 +272,7 @@ function Brands({ group, ...p }: ExhibitProps & { group: string }) {
 }
 
 /** One of his case studies, its contribution as he described it, and the way to it. */
-function Case({ study, ...p }: ExhibitProps & { study: CaseStudy }) {
+export function Case({ study, ...p }: ExhibitProps & { study: CaseStudy }) {
   return (
     <div {...p}>
       <p className="eyeline" data-wipe="">
@@ -367,7 +367,7 @@ function Comparison() {
 }
 
 /** The architecture of imagination: his disciplines as a slowly turning structure in depth, not a list of cards. */
-function Disciplines(p: ExhibitProps) {
+export function Disciplines(p: ExhibitProps) {
   const n = CHAPTER_III.disciplines.length
   return (
     <div {...p}>
@@ -388,7 +388,7 @@ function Disciplines(p: ExhibitProps) {
 }
 
 /** Every organization, by industry; current sites and historical projects told apart; the disclosure he wrote. */
-function Directory(p: ExhibitProps) {
+export function Directory(p: ExhibitProps) {
   const [k, setK] = useState(0)
   const id = useId()
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -470,7 +470,7 @@ function Directory(p: ExhibitProps) {
 }
 
 /** The gateway: NN DESIGN. as a monumental, dimensional link to his professional site. */
-function Gateway(p: ExhibitProps) {
+export function Gateway(p: ExhibitProps) {
   const gw = CHAPTER_III.gateway
   return (
     <div {...p}>

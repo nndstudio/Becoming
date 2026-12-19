@@ -19,25 +19,27 @@ export interface EdStory {
   tone: string
   /** The same colour deepened for small type on paper (labels; 4.5:1 or more). */
   text: string
+  /** The same colour lightened for type on a night or black ground. */
+  dark: string
   /** The treated work at the wheel's heart: public/ed/heart-<id>-<768|1280>.webp, with its arrival map. */
   heart: string
-  /** Built in this preview: the others open in the next. */
+  /** Built: it opens from the wheel (all twelve since Preview 2). */
   open: boolean
 }
 
-const TONE: Record<ChapterId, [string, string]> = {
-  film: ['#e7137d', '#b80b62'],
-  awakening: ['#e7137d', '#b80b62'],
-  prologue: ['#f31183', '#b80b62'],
-  beginning: ['#9a4521', '#9a4521'],
-  create: ['#f31183', '#b80b62'],
-  listen: ['#3b3a35', '#3b3a35'],
-  explore: ['#b3261e', '#b3261e'],
-  design: ['#cdb98a', '#7a6633'],
-  believe: ['#f2a93b', '#9a5a08'],
-  breaking: ['#b3262c', '#b3262c'],
-  life: ['#d9895b', '#a8542a'],
-  becoming: ['#e7137d', '#b80b62'],
+const TONE: Record<ChapterId, [string, string, string]> = {
+  film: ['#e7137d', '#b80b62', '#f45aa5'],
+  awakening: ['#e7137d', '#b80b62', '#f45aa5'],
+  prologue: ['#f31183', '#b80b62', '#f45aa5'],
+  beginning: ['#9a4521', '#9a4521', '#e39a6c'],
+  create: ['#f31183', '#b80b62', '#f45aa5'],
+  listen: ['#3b3a35', '#3b3a35', '#cfc9bd'],
+  explore: ['#b3261e', '#b3261e', '#ee8a80'],
+  design: ['#cdb98a', '#7a6633', '#cdb98a'],
+  believe: ['#f2a93b', '#9a5a08', '#f2c27a'],
+  breaking: ['#b3262c', '#b3262c', '#e8a39b'],
+  life: ['#d9895b', '#a8542a', '#e9b08c'],
+  becoming: ['#e7137d', '#b80b62', '#f45aa5'],
 }
 
 /** His line: the guide's words for the story after its name ("I believe. | Faith. | Grace. …"). */
@@ -55,8 +57,9 @@ export const STORIES: EdStory[] = CHAPTERS.map((c, index) => ({
   line: lineOf(c.id),
   tone: TONE[c.id][0],
   text: TONE[c.id][1],
+  dark: TONE[c.id][2],
   heart: c.id,
-  open: c.id === 'believe',
+  open: true,
 }))
 
 export const storyOf = (id: string | null | undefined) => STORIES.find((s) => s.id === id)

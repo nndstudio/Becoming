@@ -16,6 +16,10 @@ type Meta = {
   panelBox: Record<'d' | 'p', [number, number, number, number]>
   seal: { img: [number, number] }
   night: Record<'d' | 'p', [number, number]>
+  spreads: Partial<Record<ChapterId, { img: [number, number] }>>
+  rises: Record<RiseKey, { tone: string; foot: string }>
+  prints: Record<'d' | 'p', [number, number]>
+  grounds: { night: [number, number]; foot: string }
 }
 export const META = ART as unknown as Meta
 
@@ -46,3 +50,29 @@ export const SEAL_GOLD: Treated = { src: `${BASE}seal-n51.webp`, arr: `${BASE}se
 /** The night rising at the end of a story into the next: his dark ink, its edge the approved boards' own rise (board
  * pixels in META.night: a band across the foot of the page; docs/qa/ed-treat.py `night`). */
 export const night = (L: 'd' | 'p'): Treated => ({ src: `${BASE}night-${L}.webp`, arr: `${BASE}night-${L}-arr.webp` })
+
+/** A story's title spread: its work treated by kind (docs/qa/ed-treat.py `spreads`), at its own size in pixels. */
+export const spread = (id: ChapterId): Treated & { img: [number, number] } => ({
+  src: `${BASE}spread-${id}.webp`,
+  arr: `${BASE}spread-${id}-arr.webp`,
+  img: META.spreads[id]?.img ?? [1, 1],
+})
+/** The Life's film printed into the paper by its spread's own edge (alpha only, for a CSS mask). */
+export const LIFE_MASK = `${BASE}spread-life-mask.webp`
+
+/** What rises at the end of a story into the next (the boards' D1 and D2): the night, the next story's colour, or the
+ * paper (dawn) out of a night or black story. `foot` is the solid colour the page carries on in, under its edge. */
+export type RiseKey = 'night' | 'magenta' | 'pink' | 'sienna' | 'grey' | 'red' | 'amber' | 'sand' | 'dawn'
+export const rise = (key: RiseKey, L: 'd' | 'p'): Treated & { foot: string } =>
+  key === 'night'
+    ? { ...night(L), foot: META.rises.night.foot }
+    : { src: `${BASE}rise-${key}-${L}.webp`, arr: `${BASE}night-${L}-arr.webp`, foot: META.rises[key].foot }
+
+/** Masks for what is printed into the paper as it is read: Chapter VI's films and photographs beside his words
+ * (computers, phones) and the gallery's works on black. */
+export const PRINT = { d: `${BASE}print-d.webp`, p: `${BASE}print-p.webp`, g: `${BASE}print-g.webp` }
+
+/** The ground of a night story (the boards' B3): his darkest ink with the tooth of his paper. */
+export const GROUND_NIGHT = `${BASE}ground-night.webp`
+/** The spread between stories: his clip blooming from its drop at the centre of twice the screen (spread.ts). */
+export const COVER_ARR = { d: `${BASE}cover-d-arr.webp`, p: `${BASE}cover-p-arr.webp` }

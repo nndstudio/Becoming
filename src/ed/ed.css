@@ -60,6 +60,8 @@ html.ed-lock body {
   --amber-t: #9a5a08;
   --cream: #ece7de;
   --crimson: #b3262c;
+  --ground-0: rgba(246, 244, 239, 0);
+  --words-soft: rgba(16, 16, 16, 0.74);
   --f-head: 'Imbue', 'Bodoni Moda', Georgia, serif;
   --f-black: 'Imbue Black', 'Imbue', 'Bodoni Moda', Georgia, serif;
   --f-words: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
@@ -206,7 +208,7 @@ html.ed-lock body {
   inset: 0 0 auto 0;
   height: 96px;
   pointer-events: none;
-  background: linear-gradient(var(--ground) 52%, rgba(246, 244, 239, 0));
+  background: linear-gradient(var(--ground) 52%, var(--ground-0));
   opacity: 0;
   transition: opacity 0.4s;
 }
@@ -225,7 +227,7 @@ html.ed-lock body {
   bottom: 0;
   height: calc(var(--u) * 150px);
   pointer-events: none;
-  background: linear-gradient(rgba(246, 244, 239, 0), var(--ground) 58%);
+  background: linear-gradient(var(--ground-0), var(--ground) 58%);
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -252,7 +254,7 @@ html.ed-lock body {
   width: 0;
   height: 0;
   --tone: var(--amber);
-  --tone-text: var(--amber-t);
+  --tone-text: var(--tone-text-l, var(--amber-t));
   --bw: 5.4px;
 }
 .w.is-phone {
@@ -426,7 +428,7 @@ html.ed-lock body {
   --line: var(--cream);
   --ink: var(--cream);
   --ground: #07080a;
-  --tone-text: #f2c27a;
+  --tone-text: var(--tone-text-d, #f2c27a);
 }
 .w[data-mode='foot'] circle,
 .w[data-mode='foot'] path {
@@ -713,7 +715,7 @@ html.ed-lock body {
 .ed-intro p {
   margin: 0;
   font: italic 500 calc(var(--u) * 25px) / 1.36 var(--f-words);
-  color: rgba(16, 16, 16, 0.74);
+  color: var(--words-soft);
   text-wrap: pretty;
 }
 .ed-intro .ed-lab {
@@ -772,7 +774,7 @@ html.ed-lock body {
 .ed-lead {
   margin-top: calc(var(--u) * 26px) !important;
   font: italic 500 calc(var(--u) * 25px) / 1.36 var(--f-words);
-  color: rgba(16, 16, 16, 0.74);
+  color: var(--words-soft);
   text-wrap: pretty;
 }
 
@@ -994,7 +996,11 @@ html.ed-lock body {
 }
 .ed-next-name b {
   font-weight: 400;
-  color: var(--crimson);
+  color: var(--next, var(--crimson));
+}
+/* Next in a light rise (the paper, out of a night or black story; amber) is set in ink */
+.ed-next.is-light {
+  color: #101010;
 }
 
 /* phones: one column, the wheel at the foot, his works as blots below the words */
@@ -1149,6 +1155,636 @@ html.ed-lock body {
 }
 .ed.is-phone .ed-next-name {
   font-size: calc(var(--u) * 26px);
+}
+
+/* ==========================================================================
+   The other eleven stories (Tale.tsx; the boards' B3, D2, E1–E3), their grounds, and the way from one into the next
+   (Turn.tsx, spread.ts): the next story's colour or night spreading over the page along his wash.
+   ========================================================================== */
+
+/* the grounds: paper; the night (The Breaking: his dark paper's tooth under everything, the boards' NIGHT); black
+   (Beyond the Interface and Still becoming, the boards' GALLERY: gold lines, cream words) */
+html.ed-on.ed-g-night,
+html.ed-on.ed-g-night body {
+  background: #07080a;
+  color-scheme: dark;
+}
+html.ed-on.ed-g-black,
+html.ed-on.ed-g-black body {
+  background: #050505;
+  color-scheme: dark;
+}
+.ed.is-g-night {
+  --ground: #07080a;
+  --ground-0: rgba(7, 8, 10, 0);
+  --ink: var(--cream);
+  --line: var(--cream);
+  --soft: rgba(236, 231, 222, 0.66);
+  --faint: rgba(236, 231, 222, 0.16);
+  --words-soft: rgba(236, 231, 222, 0.74);
+}
+.ed.is-g-black {
+  --ground: #050505;
+  --ground-0: rgba(5, 5, 5, 0);
+  --ink: #f1ece0;
+  --line: #cdb98a;
+  --soft: rgba(241, 236, 224, 0.7);
+  --faint: rgba(205, 185, 138, 0.2);
+  --words-soft: rgba(241, 236, 224, 0.74);
+}
+.ed-ground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #07080a;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+/* on a dark ground the wheel's names take the story's colour for the dark (wheel.ts --tone-text-d) */
+.ed.is-g-night .w,
+.ed.is-g-black .w {
+  --tone-text: var(--tone-text-d, #f2c27a);
+}
+/* the paper risen under the wheel (out of a night or black story; Edition.tsx onNight, spreadTo): it stands in it in ink */
+.ed .w.is-dawn,
+.ed-wheel-night.is-light .w.is-night {
+  --line: #101010;
+  --ink: #101010;
+  --ground: #f6f4ef;
+  --tone-text: var(--tone-text-l, var(--amber-t));
+}
+
+/* computers: the wheel's cream copy also stands in the page carried on below the rise (Carry, from --zy down) */
+.ed-wheel-night {
+  -webkit-mask-image: var(--night), linear-gradient(transparent var(--zy, 300vh), #000 var(--zy, 300vh));
+  mask-image: var(--night), linear-gradient(transparent var(--zy, 300vh), #000 var(--zy, 300vh));
+  -webkit-mask-size: var(--nw) var(--nh), 100% 100%;
+  mask-size: var(--nw) var(--nh), 100% 100%;
+  -webkit-mask-position: var(--nx) var(--ny), 0 0;
+  mask-position: var(--nx) var(--ny), 0 0;
+}
+
+/* the spread over the whole screen (spread.ts): the edition's, and the Menu's own inside its dialog (B2) */
+.ed-cover,
+.edm-cover {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.ed-cover {
+  z-index: 8;
+}
+.edm-cover {
+  z-index: 4;
+}
+.ed.is-turning .ed-cover {
+  pointer-events: auto;
+}
+.ed-cover > div,
+.edm-cover > div,
+.ed-cover img,
+.edm-cover img,
+.ed-cover canvas,
+.edm-cover canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ed-cover.is-night img,
+.edm-cover.is-night img {
+  object-fit: cover;
+}
+.edm-row.is-chosen {
+  position: relative;
+  z-index: 5;
+}
+.edm-row.is-chosen.is-cream .edm-nm,
+.edm-row.is-chosen.is-cream .edm-num {
+  color: var(--cream);
+}
+.edm-row.is-chosen.is-ink .edm-nm,
+.edm-row.is-chosen.is-ink .edm-num {
+  color: #101010;
+}
+/* while it spreads the wheel turns in it, above it (in cream where it is dark); the veils give way */
+.ed.is-turning .ed-wheel {
+  z-index: 9;
+}
+.ed.is-turning .ed-wheel-night.is-on {
+  opacity: 0;
+  transition: none;
+}
+.ed.is-story.is-turning .ed-veil,
+.ed.is-story.is-zone .ed-veil,
+.ed.is-story.is-turning .ed-footveil {
+  opacity: 0;
+}
+.ed-mark,
+.ed-ctl button {
+  transition: color 0.5s;
+}
+.ed.is-turning-dark .ed-top,
+.ed.is-zone-dark .ed-top {
+  --ink: var(--cream);
+}
+.ed.is-turning:not(.is-turning-dark) .ed-top,
+.ed.is-zone:not(.is-zone-dark) .ed-top {
+  --ink: #101010;
+}
+
+/* the end of a story and the page carried on in the rise (Turn.tsx) */
+.ed-end.is-tale {
+  min-height: max(72svh, calc(var(--u) * 600px));
+}
+.ed-turn {
+  position: relative;
+  height: 100svh;
+  margin-top: -1px;
+}
+.ed-turn-end {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* ---- a story's title spread (E1, E2, B3, and each story by its kind) ---- */
+.ed-tale {
+  overflow-x: clip;
+}
+.ed-spread {
+  position: relative;
+}
+.ed-spread-art,
+.ed-spread-film {
+  position: absolute;
+  pointer-events: none;
+}
+.ed-spread-art > div,
+.ed-spread-art img,
+.ed-spread-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-spread-art > div {
+  transition: opacity 0.6s;
+}
+.ed-spread-art > div.is-leaving {
+  opacity: 0;
+}
+/* E2: the film plays printed into the paper, through the still's own wash */
+.ed-spread-film {
+  object-fit: cover;
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+.ed-spread-n {
+  position: absolute;
+  left: var(--cl);
+  overflow: visible;
+  pointer-events: none;
+}
+.ed-spread-n path {
+  fill: none;
+  stroke-dasharray: 1 1;
+  stroke-linejoin: round;
+}
+.ed-spread:not(.is-typed) .ed-spread-n,
+.ed-spread:not(.is-typed) .ed-spread-col {
+  visibility: hidden;
+}
+.ed-spread-col {
+  position: absolute;
+}
+.ed-spread-col > p,
+.ed-spread-col > h2 {
+  margin: 0;
+}
+.ed-spread-col .ed-spread-kick {
+  margin-bottom: calc(var(--u) * 18px);
+  color: var(--amber-t);
+}
+.ed-spread-name {
+  font-family: var(--f-head);
+  font-weight: 900;
+  font-variation-settings: 'opsz' 100;
+  line-height: 0.9;
+}
+.ed-spread-name:focus {
+  outline: none;
+}
+.ed-nl {
+  display: block;
+  white-space: nowrap;
+}
+.ed-spread-col .ed-spread-sub {
+  margin-top: calc(var(--u) * 24px);
+  font: italic 500 var(--sub) / 1.25 var(--f-words);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ed-spread-col .ed-spread-lead {
+  margin-top: calc(var(--u) * 28px);
+  font: italic 500 var(--lead) / 1.3 var(--f-words);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ed-spread-col .ed-spread-by {
+  margin-top: calc(var(--u) * 22px);
+  color: var(--ink);
+}
+.ed-spread-col.is-e2 .ed-spread-name {
+  line-height: 0.94;
+}
+.ed-spread-col.is-e2 .ed-spread-sub {
+  max-width: calc(var(--u) * 500px);
+  line-height: 1.28;
+}
+.ed-spread-col.is-b3 .ed-spread-name {
+  line-height: 1;
+}
+.ed-spread-col.is-b3 .ed-spread-sub {
+  margin-top: calc(var(--u) * 34px);
+  line-height: 1.2;
+}
+
+/* ---- a section's opening (C1, by story) ---- */
+.ed-open-col .ed-sig {
+  margin-top: calc(var(--u) * 22px);
+  font: 400 calc(var(--u) * 36px) / 1.02 var(--f-black);
+  letter-spacing: 0.012em;
+  color: var(--ink);
+}
+.ed-sig span {
+  display: block;
+}
+.ed-open-col .ed-after {
+  font-style: italic;
+}
+/* The Breaking: his seal behind the scene's number, in the state the story has reached (BreakingSeal.tsx) */
+.ed-bseal {
+  isolation: isolate;
+  pointer-events: none;
+}
+.ed-bseal .brk-seal.is-card {
+  width: 100%;
+  opacity: 0.7;
+}
+.ed.motion .ed-bseal .bs-turn {
+  animation: ed-turn 240s linear infinite;
+}
+
+/* the film's statements (You are entering / BECOMING NN) */
+.ed-state {
+  position: relative;
+  margin: 0 0 0 calc(var(--u) * 400px + var(--cl));
+  width: calc(var(--u) * 560px);
+  padding: calc(var(--u) * 120px) 0;
+}
+.ed-state > p {
+  margin: 0;
+}
+.ed-state-kick {
+  color: var(--amber-t);
+}
+.ed-state .ed-state-kick + .ed-state-line {
+  margin-top: calc(var(--u) * 18px);
+}
+.ed-state-line {
+  font: 400 calc(var(--u) * 66px) / 0.94 var(--f-black);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ed-tale-intro {
+  padding: calc(var(--u) * 40px) 0 calc(var(--u) * 80px);
+}
+.ed-signoff {
+  margin: 0 0 0 calc(var(--u) * 400px + var(--cl));
+  padding: calc(var(--u) * 30px) 0 calc(var(--u) * 140px);
+  font: italic 500 calc(var(--u) * 30px) / 1.3 var(--f-words);
+  color: var(--ink);
+}
+
+/* Chapter VI's pictures printed into the paper beside the words (computers) and below them (phones) */
+.ed-panel.is-print {
+  mix-blend-mode: multiply;
+}
+.ed-panel .ed-print {
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+.ed-panel .ed-print > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ed-pblot {
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+}
+.ed-pblot img,
+.ed-pblot video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- the exhibits ---- */
+.ed-ex {
+  position: relative;
+  margin: 0 0 0 calc(var(--u) * 400px + var(--cl));
+  width: calc(var(--u) * 720px);
+  padding: calc(var(--u) * 90px) 0;
+}
+/* I create: into the watercolour studio */
+.ed-studio-go {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 20px);
+  padding: 0 0 calc(var(--u) * 12px);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  border: 0;
+  color: var(--amber);
+  font: 400 calc(var(--u) * 58px) / 1 var(--f-black);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.ed-studio-go::before {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+.ed-studio-go:hover {
+  background-size: 100% 2px;
+}
+.ed-studio-go:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Beyond the Interface: his opening, in Couture on black, DESIGN. in his gold */
+.ed-dopen > * {
+  margin: 0;
+}
+.ed-dopen-crumb {
+  color: var(--soft);
+}
+.ed-dopen-words {
+  margin-top: calc(var(--u) * 26px) !important;
+  font: 400 calc(var(--u) * 104px) / 0.9 var(--f-black);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.ed-dopen-words span {
+  display: block;
+}
+.ed-dopen-words .is-gold {
+  color: var(--amber);
+}
+.ed-dopen-stats {
+  display: flex;
+  gap: calc(var(--u) * 64px);
+  margin-top: calc(var(--u) * 46px) !important;
+}
+.ed-dopen-stats dt {
+  font: 400 calc(var(--u) * 58px) / 1 var(--f-black);
+  color: var(--amber);
+}
+.ed-dopen-stats dd {
+  max-width: calc(var(--u) * 230px);
+  margin: calc(var(--u) * 12px) 0 0;
+  color: var(--soft);
+  line-height: 1.5;
+}
+.ed-dopen-line {
+  margin-top: calc(var(--u) * 40px) !important;
+  font: italic 500 calc(var(--u) * 30px) / 1.25 var(--f-words);
+  color: var(--ink);
+}
+.ed-dopen-link {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 12px);
+  margin-top: calc(var(--u) * 44px) !important;
+  padding-bottom: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(var(--amber), var(--amber)) 0 100% / 100% 1px no-repeat;
+}
+.ed-dopen-link:hover {
+  background-size: 100% 2px;
+}
+.ed-dopen-site {
+  font: 400 calc(var(--u) * 40px) / 1 var(--f-black);
+  letter-spacing: 0.03em;
+}
+.ed-dopen-link .ed-lab {
+  color: var(--soft);
+}
+/* his exhibits (DesignChapter.tsx's own), set in Couture: Imbue for their headings, Cormorant for his words */
+.ed-dz {
+  --f-chapter: var(--f-black);
+  --f-identity: var(--f-black);
+  --f-story: var(--f-words);
+  --f-read: var(--f-words);
+  --f-ui: var(--f-label);
+  color: var(--ink);
+}
+.ed-dz .dz-exhibit {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.ed-dz .dz-work img {
+  -webkit-mask: var(--print-g) center / 100% 100% no-repeat;
+  mask: var(--print-g) center / 100% 100% no-repeat;
+}
+
+/* ---- Still becoming: the gallery on black (E3) ---- */
+.ed-ex.ed-gal {
+  margin: 0;
+  width: auto;
+  padding: calc(var(--u) * 40px) 0 calc(var(--u) * 120px);
+}
+.ed-gal-item {
+  width: fit-content;
+  margin: 0 0 calc(var(--u) * 150px) calc(var(--u) * 440px + var(--cl));
+}
+.ed-gal-item.is-right {
+  margin-left: auto;
+  margin-right: calc(var(--u) * 80px + var(--cl));
+}
+.ed-gal-work {
+  position: relative;
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+.ed-gal-work img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ed-gal-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: calc(var(--u) * 400px);
+  margin: calc(var(--u) * 20px) 0 0 calc(var(--u) * 22px);
+}
+.ed-gal-kick {
+  color: var(--line);
+}
+.ed-gal-d {
+  margin-top: calc(var(--u) * 12px);
+  font: 500 max(16px, calc(var(--u) * 19px)) / 1.45 var(--f-words);
+  color: var(--soft);
+}
+.ed-gal-go {
+  position: relative;
+  margin-top: calc(var(--u) * 16px);
+  padding: 0 0 6px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.ed-gal-go::before {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+/* a work whole, on black */
+.ed-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 96px 40px 96px;
+  background: #050505;
+}
+.ed-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.ed-viewer-close {
+  position: absolute;
+  left: 50%;
+  bottom: max(30px, calc(env(safe-area-inset-bottom) + 18px));
+  translate: -50% 0;
+  min-height: 44px;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  color: #f1ece0;
+}
+
+/* phones */
+.ed.is-phone.is-over .ed-footveil {
+  opacity: 0;
+}
+.ed.is-phone.is-over .w {
+  --line: var(--cream);
+  --ink: var(--cream);
+  --ground: #07080a;
+  --tone-text: var(--tone-text-d, #f2c27a);
+}
+.ed.is-phone .ed-spread-col .ed-spread-kick {
+  margin-bottom: calc(var(--u) * 12px);
+}
+.ed.is-phone .ed-spread-col .ed-spread-lead,
+.ed.is-phone .ed-spread-col .ed-spread-sub {
+  margin-top: calc(var(--u) * 16px);
+}
+.ed.is-phone .ed-spread-col .ed-spread-by {
+  margin-top: calc(var(--u) * 16px);
+  line-height: 1.45;
+}
+.ed.is-phone .ed-spread-col.is-e2 .ed-spread-sub {
+  margin-top: calc(var(--u) * 18px);
+}
+.ed.is-phone .ed-spread-col.is-b3 .ed-spread-name {
+  line-height: 0.84;
+}
+.ed.is-phone .ed-spread-col.is-b3 .ed-spread-sub {
+  max-width: calc(var(--u) * 336px);
+  margin-top: calc(var(--u) * 12px);
+  line-height: 1.22;
+}
+.ed.is-phone .ed-open-col .ed-sig {
+  font-size: calc(var(--u) * 30px);
+}
+.ed.is-phone .ed-state {
+  margin-left: calc(var(--u) * 24px + var(--cl));
+  width: calc(var(--u) * 342px);
+  padding: calc(var(--u) * 70px) 0;
+}
+.ed.is-phone .ed-state-line {
+  font-size: calc(var(--u) * 46px);
+}
+.ed.is-phone .ed-signoff {
+  margin-left: calc(var(--u) * 24px + var(--cl));
+  padding-bottom: calc(var(--u) * 100px);
+  font-size: calc(var(--u) * 23px);
+}
+.ed.is-phone .ed-ex {
+  margin-left: calc(var(--u) * 24px + var(--cl));
+  width: calc(var(--u) * 342px);
+  padding: calc(var(--u) * 60px) 0;
+}
+.ed.is-phone .ed-ex.ed-gal {
+  margin: 0;
+  width: auto;
+}
+.ed.is-phone .ed-studio-go {
+  font-size: calc(var(--u) * 40px);
+}
+.ed.is-phone .ed-dopen-words {
+  font-size: calc(var(--u) * 64px);
+}
+.ed.is-phone .ed-dopen-stats {
+  gap: calc(var(--u) * 28px);
+}
+.ed.is-phone .ed-dopen-stats dt {
+  font-size: calc(var(--u) * 44px);
+}
+.ed.is-phone .ed-dopen-line {
+  font-size: calc(var(--u) * 22px);
+}
+.ed.is-phone .ed-dopen-site {
+  font-size: calc(var(--u) * 30px);
+}
+.ed.is-phone .ed-gal-item,
+.ed.is-phone .ed-gal-item.is-right {
+  margin: 0 0 calc(var(--u) * 110px) calc(var(--u) * 12px + var(--cl));
+}
+.ed.is-phone .ed-gal-col {
+  margin-left: calc(var(--u) * 12px);
+  max-width: calc(var(--u) * 330px);
+}
+.ed.is-phone .ed-viewer {
+  padding: 80px 12px 96px;
 }
 
 /* reduced motion: every screen is its still */

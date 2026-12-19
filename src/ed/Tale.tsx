@@ -1,0 +1,941 @@
+/**
+ * The other eleven stories in the editorial edition (the approved boards, desktop and phone, 2026-12-19), each from
+ * its tale (tales.ts): a title spread, the work printed into the paper beside its name, by its kind (E1 a colour work
+ * beside its name; E2 a photograph or film printed into the paper; B3 a night story opening in the dark; on black, his
+ * ink as gold lines), then its sections (an opening, his passages in one calm column, his works beside them: the same
+ * reading as I believe, Story.tsx), and its end, rising into the next story (Turn.tsx).
+ *
+ * Where the reader is goes to the wheel (`onWhere`) and to the narrator (`ed-where`), as in I believe. Calm by default;
+ * with reduced motion every block is its still.
+ */
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { gsap } from 'gsap'
+import { audio } from '../audio/engine'
+import { ART_BASE, ARTWORKS, COLLECTION_IDS, type ArtworkId } from '../content/story'
+import { CHAPTER_III, caseOf } from '../content/design'
+import { FRAMES, LIFE_DIR, MEDIA, type LifeFrameKey } from '../content/chapter-06'
+import { typeset } from '../content/typeset'
+import { BreakingSeal } from '../BreakingSeal'
+import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
+import { SystemDemo } from '../SystemDemo'
+import { LIFE_MASK, PRINT, panel, spread } from './art'
+import { arrive, layerIn } from './arrive'
+import { fitBlack, fontsReady, outlineFigures } from './type'
+import { STORIES } from './stories'
+import { taleOf, type Tale as TaleData, type TBlock } from './tales'
+import { Blot, Clauses, Lead, Seal, alt, type Where } from './Story'
+import { Carry, Rise } from './Turn'
+import type { Pt } from './spread'
+
+const LIFE = import.meta.env.BASE_URL + LIFE_DIR
+/** The stories whose title picture runs down to the foot of a phone's screen, under the wheel. */
+const OVER = new Set(['breaking', 'life'])
+
+/** A box in board pixels (its height from the picture's own shape when not given). */
+type Box = { x: number; y: number; w: number; h?: number }
+/** A title spread's composition, in board pixels (the boards' E1, E2, B3; the stacked spreads for wide works). */
+interface Comp {
+  art: Box | null
+  num: { x: number; top: number; cap: number } | null
+  col: { left: number; top: number; width: number }
+  /** The name's largest size; it is fitted to the column. */
+  max: number
+  /** Its lines broken at its last space (OPENING / FILM). */
+  split?: boolean
+  sub: number
+  lead: number
+  /** The spread's own height, at least the screen's. */
+  h: number
+}
+
+const D: Partial<Record<string, Comp>> = {
+  // E1 as approved: Colorful Nirvana, her black running out into the paper
+  create: { art: { x: 770.4, y: 72.4, w: 720, h: 1080 }, num: { x: 402, top: 176, cap: 112 }, col: { left: 400, top: 326, width: 400 }, max: 118, sub: 30, lead: 28, h: 1180 },
+  film: { art: { x: 790, y: 100, w: 640 }, num: { x: 402, top: 176, cap: 112 }, col: { left: 400, top: 326, width: 340 }, max: 118, split: true, sub: 30, lead: 26, h: 900 },
+  awakening: { art: { x: 740, y: 60, w: 700 }, num: { x: 402, top: 176, cap: 112 }, col: { left: 400, top: 326, width: 320 }, max: 118, sub: 30, lead: 26, h: 900 },
+  prologue: { art: { x: 800, y: 50, w: 620 }, num: { x: 402, top: 176, cap: 112 }, col: { left: 400, top: 326, width: 360 }, max: 112, sub: 30, lead: 24, h: 900 },
+  explore: { art: { x: 760, y: 80, w: 680 }, num: { x: 402, top: 176, cap: 112 }, col: { left: 400, top: 326, width: 340 }, max: 118, sub: 30, lead: 26, h: 900 },
+  // the wide works over their words, the number beside the name (as the board's D2)
+  listen: { art: { x: 400, y: 56, w: 1000 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 592, width: 660 }, max: 118, sub: 30, lead: 26, h: 900 },
+  beginning: { art: { x: 470, y: 40, w: 880 }, num: { x: 402, top: 664, cap: 112 }, col: { left: 620, top: 656, width: 700 }, max: 100, sub: 30, lead: 26, h: 900 },
+  design: { art: { x: 560, y: 30, w: 780 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 592, width: 700 }, max: 84, sub: 30, lead: 26, h: 900 },
+  becoming: { art: { x: 520, y: 30, w: 800 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 596, width: 700 }, max: 100, sub: 30, lead: 26, h: 900 },
+  // B3 as approved: the road under dusk, the night spreading over it
+  // (the name's line box stands 26 board pixels above its capitals, which the board sets at 303)
+  breaking: { art: { x: 440, y: -10, w: 1000, h: 1000 }, num: { x: 376, top: 92, cap: 150 }, col: { left: 372, top: 274, width: 880 }, max: 400, sub: 36, lead: 36, h: 990 },
+  // E2 as approved: Bell Rock printed into the paper, the film playing in it
+  life: { art: { x: 160, y: 192.75, w: 1300, h: 731.25 }, num: null, col: { left: 400, top: 118, width: 600 }, max: 100, sub: 27, lead: 27, h: 924 },
+}
+const P: Partial<Record<string, Comp>> = {
+  create: { art: { x: 100, y: 40, w: 293, h: 440 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 500, width: 342 }, max: 84, sub: 22, lead: 20, h: 844 },
+  film: { art: { x: 110, y: 60, w: 280 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 380, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 760 },
+  awakening: { art: { x: 112, y: 50, w: 280 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 380, width: 342 }, max: 84, sub: 22, lead: 20, h: 760 },
+  prologue: { art: { x: 132, y: 40, w: 258 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 390, width: 342 }, max: 84, sub: 22, lead: 20, h: 780 },
+  explore: { art: { x: 100, y: 60, w: 290 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 390, width: 342 }, max: 84, sub: 22, lead: 20, h: 760 },
+  listen: { art: { x: -6, y: 90, w: 402 }, num: { x: 20, top: 316, cap: 84 }, col: { left: 24, top: 430, width: 342 }, max: 84, sub: 22, lead: 20, h: 760 },
+  beginning: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 370, cap: 84 }, col: { left: 24, top: 484, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 800 },
+  design: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 380, cap: 84 }, col: { left: 24, top: 494, width: 342 }, max: 64, sub: 22, lead: 20, h: 820 },
+  becoming: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 376, cap: 84 }, col: { left: 24, top: 490, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 820 },
+  breaking: { art: { x: -162, y: 312, w: 600, h: 600 }, num: { x: 20, top: 90, cap: 112 }, col: { left: 24, top: 218, width: 348 }, max: 111, split: true, sub: 23, lead: 23, h: 912 },
+  life: { art: { x: -368, y: 402, w: 800, h: 450 }, num: null, col: { left: 24, top: 88, width: 344 }, max: 50, sub: 20, lead: 20, h: 860 },
+}
+
+/** Every block of the page in order, as the wheel and the narrator follow them. */
+interface Flat {
+  kind: 'title' | 'open' | 'block' | 'signoff'
+  sec: number
+  block?: TBlock
+  /** Its place among the section's passages (-1 for none) and how many there are. */
+  p: number
+  n: number
+  step: number
+  /** Phones: a picture of Chapter VI printed below it (its frame changes here). */
+  frame?: LifeFrameKey
+}
+
+const passages = (bs: TBlock[]) => bs.filter((b) => b.kind === 'pass' || b.kind === 'state')
+function flatten(t: TaleData): Flat[] {
+  const out: Flat[] = [{ kind: 'title', sec: -1, p: -1, n: 0, step: 0 }]
+  let frame: LifeFrameKey | undefined = t.title.media
+  const push = (b: TBlock, sec: number, ps: TBlock[]) => {
+    const f: Flat = { kind: 'block', sec, block: b, p: ps.indexOf(b), n: ps.length, step: b.step }
+    if (b.media && b.media !== frame) f.frame = frame = b.media
+    out.push(f)
+  }
+  const ip = passages(t.intro)
+  t.intro.forEach((b) => push(b, -1, ip))
+  t.sections.forEach((s, k) => {
+    const ps = passages(s.blocks)
+    out.push({ kind: 'open', sec: k, p: -1, n: ps.length, step: s.step })
+    s.blocks.forEach((b) => push(b, k, ps))
+  })
+  if (t.signoff) out.push({ kind: 'signoff', sec: t.sections.length - 1, p: -1, n: 0, step: out[out.length - 1].step })
+  return out
+}
+
+const spokenOf = (f: Flat) => (f.block?.spoken ? (f.block.say ?? f.block.paras.join('\n\n')) : null)
+
+/** A still of Chapter VI's frame, at least `want` pixels wide where there is one. */
+function stillOf(k: LifeFrameKey, want: number) {
+  const f = FRAMES[k]
+  const m = MEDIA[f.media]
+  const widths = m.kind === 'still' ? (m.widths ?? [m.w]) : f.still.endsWith('-poster') ? [1920] : [960, 1920]
+  const w = widths.find((x) => x >= want) ?? widths[widths.length - 1]
+  return `${LIFE}${f.still}-${w}.webp`
+}
+/** Where a frame is held in a box of this shape. */
+function focusOf(k: LifeFrameKey, tall: boolean) {
+  const f = FRAMES[k] as (typeof FRAMES)[LifeFrameKey] & { tall?: { x: number; y: number }; ed?: { wide?: { x: number; y: number }; tall?: { x: number; y: number } } }
+  const p = (tall ? (f.ed?.tall ?? f.tall) : f.ed?.wide) ?? { x: f.x, y: f.y }
+  return `${(p.x * 100).toFixed(1)}% ${(p.y * 100).toFixed(1)}%`
+}
+const filmOf = (k: LifeFrameKey) => (FRAMES[k].media === 'lamps' ? `${LIFE}woven-lamps-720.mp4` : null)
+
+/** The beat nearest after `at` seconds from now (the song's, from music-map.json; else `at`). */
+function beatAt(at: number) {
+  const p = audio.pulse()
+  if (!p) return at + 0.25
+  const step = p.beat * (p.beat < 0.45 ? 2 : 1)
+  let t = at - 0.2 + p.next
+  while (t < at) t += step
+  return t
+}
+
+const px = (v: number) => `calc(var(--u) * ${+v.toFixed(2)}px)`
+const left = (v: number) => `calc(var(--u) * ${+v.toFixed(2)}px + var(--cl))`
+const top = (v: number, phone: boolean) => (phone ? px(v) : `calc(var(--u) * ${+v.toFixed(2)}px + var(--oy) * 0.5)`)
+
+export const Tale = memo(function Tale({
+  index,
+  phone,
+  motion,
+  root,
+  entering,
+  beat,
+  onWhere,
+  onNext,
+  onNight,
+  onZone,
+  onOver,
+  onStudio,
+}: {
+  /** The story (its index in STORIES). */
+  index: number
+  phone: boolean
+  motion: boolean
+  root: RefObject<HTMLElement | null>
+  /** Coming in (from the wheel or the story before): the title arrives. */
+  entering: boolean
+  /** A link into the story (#breaking-12): the beat to open at. */
+  beat: number | null
+  onWhere: (w: Where) => void
+  onNext: (index: number, from: Pt | null) => void
+  onNight: (on: boolean, dark: boolean) => void
+  onZone: (colour: string | null) => void
+  /** Phones: the title's picture stands under the wheel at the foot (it stands in it in cream, the paper's fall away). */
+  onOver: (on: boolean) => void
+  /** I create: the watercolour studio. */
+  onStudio?: () => void
+}) {
+  const st = STORIES[index]
+  const tale = taleOf(st.id)!
+  const flat = useMemo(() => flatten(tale), [tale])
+  const ref = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [typed, setTyped] = useState(false)
+  const [viewing, setViewing] = useState<ArtworkId | null>(null)
+
+  useEffect(() => {
+    let on = true
+    void fontsReady().then(() => on && setTyped(true))
+    return () => {
+      on = false
+    }
+  }, [])
+
+  // Where the reader is: the block crossing 40 % of the screen's height (as in I believe).
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const blocks = [...el.querySelectorAll<HTMLElement>('[data-b]')]
+    let current = -1
+    let shown = ''
+    let away = true
+    const show = (f: Flat) => {
+      const host = panelRef.current
+      if (!host || phone) return
+      const b = f.block
+      const want = b?.media ? `m:${b.media}` : b?.work ? `w:${b.work}` : ''
+      if (!want) {
+        if (!away) host.classList.add('is-away')
+        away = true
+        return
+      }
+      if (want !== shown) {
+        shown = want
+        if (b!.media) printIn(host, b!.media, motion)
+        else {
+          const Pn = panel(b!.work, 'd')
+          layerIn(host, Pn.src, Pn.arr, motion, alt(b!.work))
+          const later = flat.slice(flat.indexOf(f) + 1).find((x) => x.block?.work && x.block.work !== b!.work)
+          if (later) new Image().src = panel(later.block!.work, 'd').src
+        }
+      }
+      if (away) host.classList.remove('is-away')
+      away = false
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const i = +(e.target as HTMLElement).dataset.b!
+          if (i === current) continue
+          current = i
+          const f = flat[i]
+          onWhere(whereOf(tale, f))
+          show(f)
+          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: spokenOf(f) } }))
+        }
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    )
+    blocks.forEach((b) => io.observe(b))
+    return () => {
+      io.disconnect()
+      root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: null } }))
+    }
+  }, [phone, motion, onWhere, root, flat, tale])
+
+  // Each part arrives as it is reached (as in I believe): words rise, a section's number grows from Imbue's hairline to
+  // its Black on the song's beat, a seal turns in; works on phones arrive through their washes.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const parts = [...el.querySelectorAll<HTMLElement | SVGElement>('[data-rv]')]
+    const blots = [...el.querySelectorAll<HTMLElement>('.ed-blot')]
+    if (motion) {
+      for (const p of parts) {
+        const kind = p.dataset.rv
+        if (kind === 'num') gsap.set(p, { opacity: 0, fontWeight: 100 })
+        else if (kind === 'seal') gsap.set(p, { opacity: 0, rotate: -18, scale: 0.97 })
+        else gsap.set(p, { opacity: 0, y: 28 })
+      }
+    }
+    const reveal = (p: HTMLElement | SVGElement) => {
+      const kind = p.dataset.rv
+      if (kind === 'num') {
+        const b = audio.pulse()
+        const wait = b ? (b.next < 0.12 ? b.next + b.beat : b.next) : 0.15
+        gsap.to(p, { opacity: 1, duration: 0.5, delay: wait })
+        gsap.to(p, { fontWeight: 900, duration: 1.5, ease: 'power2.inOut', delay: wait })
+        window.setTimeout(() => audio.navNote(+(p.dataset.k ?? 0), 0.35), wait * 1000)
+      } else if (kind === 'seal') gsap.to(p, { opacity: 1, rotate: 0, scale: 1, duration: 2.2, ease: 'power3.out' })
+      else gsap.to(p, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', delay: +(p.dataset.d ?? 0) })
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          io.unobserve(e.target)
+          if (e.target.classList.contains('ed-blot')) {
+            const fig = e.target as HTMLElement
+            fig.dataset.t = String(performance.now())
+            const img = fig.querySelector('img')
+            if (img && fig.dataset.arr) void arrive(fig, img, fig.dataset.arr, motion)
+            else if (img) img.style.opacity = ''
+          } else if (motion) reveal(e.target as HTMLElement)
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
+    )
+    if (motion) parts.forEach((p) => io.observe(p))
+    blots.forEach((b) => io.observe(b))
+    const turning = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-turning', e.isIntersecting)), { rootMargin: '40% 0px 40% 0px' })
+    if (motion) el.querySelectorAll('.ed-seal').forEach((s) => turning.observe(s))
+    // Chapter VI's lamps play only while on screen
+    const films = new IntersectionObserver((entries) =>
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement
+        if (e.isIntersecting && motion) void v.play().catch(() => {})
+        else v.pause()
+      }),
+    )
+    el.querySelectorAll('video.ed-film').forEach((v) => films.observe(v))
+    return () => {
+      io.disconnect()
+      turning.disconnect()
+      films.disconnect()
+      gsap.killTweensOf(parts)
+    }
+  }, [motion, phone, typed])
+
+  // A link to a passage: open there, once the faces are in.
+  useEffect(() => {
+    if (beat === null || beat <= 0 || !typed) return
+    const i = flat.reduce((best, f, j) => (f.step <= beat && f.kind !== 'title' ? j : best), 0)
+    const target = ref.current?.querySelector<HTMLElement>(`[data-b="${i}"]`)
+    if (!target) return
+    const r = target.getBoundingClientRect()
+    scrollTo(0, scrollY + r.top + Math.min(r.height / 2, innerHeight * 0.2) - innerHeight * 0.4)
+    // only on arrival, once set
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed])
+
+  const ground = tale.ground
+  const lastSec = tale.sections.length - 1
+  // the story's colour stands where I believe has its amber (numbers, kicks, the studio), for paper or for the dark
+  const tones = {
+    '--amber': st.tone,
+    '--amber-t': ground === 'paper' ? st.text : st.dark,
+    '--print-g': `url(${PRINT.g})`,
+  } as CSSProperties
+
+  return (
+    <article ref={ref} className={`ed-story ed-tale is-${ground}`} style={tones} data-story={st.id} aria-labelledby="ed-story-title">
+      {!phone && (
+        <div
+          ref={panelRef}
+          className={`ed-panel is-away${tale.id === 'life' ? ' is-print' : ''}`}
+          style={tale.id === 'life' ? ({ '--mask': `url(${PRINT.d})` } as CSSProperties) : undefined}
+          aria-hidden="true"
+        />
+      )}
+
+      <Spread tale={tale} index={index} phone={phone} motion={motion} entering={entering} typed={typed} onOver={onOver} />
+
+      {tale.intro.length > 0 && (
+        <div className="ed-sec ed-tale-intro">
+          {flat.map((f, i) => (f.kind === 'block' && f.sec < 0 ? <BlockView key={i} i={i} f={f} tale={tale} phone={phone} motion={motion} onStudio={onStudio} onView={setViewing} /> : null))}
+        </div>
+      )}
+
+      {tale.sections.map((s, k) => (
+        <section key={s.id} className="ed-sec" aria-labelledby={`ed-${s.id}`}>
+          {flat.map((f, i) => {
+            if (f.sec !== k) return null
+            if (f.kind === 'open') return <Opening key={i} i={i} tale={tale} k={k} index={index} phone={phone} />
+            if (f.kind === 'block') return <BlockView key={i} i={i} f={f} tale={tale} phone={phone} motion={motion} onStudio={onStudio} onView={setViewing} />
+            return null
+          })}
+          {k === lastSec && tale.signoff && (
+            <p className="ed-signoff" data-b={flat.length - 1} data-rv="rise" data-unspoken="">
+              {tale.signoff}
+            </p>
+          )}
+        </section>
+      ))}
+
+      <div className="ed-end is-tale">
+        <Rise phone={phone} motion={motion} from={index} onNext={onNext} onNight={onNight} />
+      </div>
+      <Carry phone={phone} from={index} onNext={onNext} onZone={onZone} />
+
+      {viewing && <Viewer id={viewing} onClose={() => setViewing(null)} />}
+    </article>
+  )
+})
+
+/** Where the reader is, for the wheel: the section under the story's name, its passages as ticks. */
+function whereOf(t: TaleData, f: Flat): Where {
+  if (f.kind === 'title') return { sub: '', n: 0, at: -1, dim: false, step: 0 }
+  const s = f.sec >= 0 ? t.sections[f.sec] : null
+  const sub = s ? [s.number, s.kick].filter(Boolean).join(' · ') : ''
+  return { sub, n: f.n > 1 ? f.n : 0, at: f.p, dim: f.block?.kind === 'verse', step: f.step }
+}
+
+/** A picture of Chapter VI printed into the paper beside the words (computers): a new layer over the last, which goes. */
+function printIn(host: HTMLElement, k: LifeFrameKey, motion: boolean) {
+  for (const old of [...host.children] as HTMLElement[]) {
+    if (old.classList.contains('is-leaving')) continue
+    old.classList.add('is-leaving')
+    old.querySelector('video')?.pause()
+    window.setTimeout(() => old.remove(), 900)
+  }
+  const layer = document.createElement('div')
+  layer.className = 'ed-print'
+  const film = motion ? filmOf(k) : null
+  const pos = focusOf(k, true)
+  if (film) {
+    const v = document.createElement('video')
+    v.muted = true
+    v.loop = true
+    v.playsInline = true
+    v.poster = stillOf(k, 1200)
+    v.src = film
+    v.style.objectPosition = pos
+    v.setAttribute('aria-hidden', 'true')
+    layer.append(v)
+    void v.play().catch(() => {})
+  } else {
+    const img = new Image()
+    img.decoding = 'async'
+    img.alt = MEDIA[FRAMES[k].media].alt
+    img.src = stillOf(k, 1200)
+    img.style.objectPosition = pos
+    layer.append(img)
+  }
+  if (motion) {
+    layer.style.opacity = '0'
+    host.append(layer)
+    gsap.to(layer, { opacity: 1, duration: 1.1, ease: 'power1.inOut' })
+  } else host.append(layer)
+}
+
+/** The title spread. */
+function Spread({
+  tale,
+  index,
+  phone,
+  motion,
+  entering,
+  typed,
+  onOver,
+}: {
+  tale: TaleData
+  index: number
+  phone: boolean
+  motion: boolean
+  entering: boolean
+  typed: boolean
+  onOver: (on: boolean) => void
+}) {
+  const st = STORIES[index]
+  const C = (phone ? P : D)[tale.id]!
+  const ref = useRef<HTMLElement>(null)
+  const artRef = useRef<HTMLDivElement>(null)
+  const numRef = useRef<SVGSVGElement>(null)
+  const filmRef = useRef<HTMLVideoElement>(null)
+  const S = tale.title.work ? spread(tale.id) : tale.id === 'life' ? spread('life') : null
+  const art = C.art && S ? { ...C.art, h: C.art.h ?? (C.art.w * S.img[1]) / S.img[0] } : null
+  const night = tale.ground === 'night'
+  const dark = tale.ground !== 'paper'
+
+  // the name's lines, fitted to the column, all at one size
+  const lines = useMemo(() => {
+    const ls = tale.title.name.flatMap((l) => {
+      if (!C.split || tale.title.name.length > 1 || !l.t.includes(' ')) return [l]
+      const at = l.t.lastIndexOf(' ')
+      return [{ ...l, t: l.t.slice(0, at) }, { ...l, t: l.t.slice(at + 1) }]
+    })
+    if (!typed) return { ls, size: C.max }
+    const size = Math.min(C.max, ...ls.map((l) => fitBlack(l.t, C.col.width, 0).size))
+    return { ls, size: Math.floor(size * 10) / 10 }
+  }, [tale, C, typed])
+
+  // The arrival: the work blooms in along his wash; the number draws itself on the song's beat with its note; the name
+  // grows from Imbue's hairline to its Black; his words rise after it.
+  useLayoutEffect(() => {
+    const host = artRef.current
+    const el = ref.current
+    if (!el || !typed) return
+    const come = entering && motion
+    const paths = numRef.current?.querySelectorAll('path') ?? []
+    const name = el.querySelectorAll('.ed-nl')
+    const rest = el.querySelectorAll('[data-tr]')
+    const artIn = (m: boolean) => {
+      if (!host || !S) return
+      const layer = layerIn(host, S.src, S.arr, m, tale.id === 'life' ? '' : alt(tale.title.work), 2.6)
+      if (tale.id === 'life') layer.dataset.still = ''
+    }
+    const tl = gsap.timeline({ paused: !come })
+    if (come) {
+      if (paths.length) gsap.set(paths, { strokeDashoffset: 1 })
+      gsap.set(name, { fontWeight: 100, opacity: 0 })
+      gsap.set(rest, { opacity: 0, y: 20 })
+      if (filmRef.current) gsap.set(filmRef.current, { opacity: 0 })
+      tl.call(() => artIn(true), [], 0.45)
+      const at = beatAt(1.15)
+      tl.call(() => audio.navNote(index, 0.4), [], at)
+      if (paths.length) tl.to(paths, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: 0.06 }, at)
+      tl.to(name, { opacity: 1, duration: 0.6, stagger: 0.12 }, at + (paths.length ? 0.35 : 0))
+      tl.to(name, { fontWeight: 900, duration: 1.6, ease: 'power2.inOut', stagger: 0.12 }, at + (paths.length ? 0.35 : 0))
+      tl.to(rest, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1 }, at + 0.8)
+      if (filmRef.current) tl.to(filmRef.current, { opacity: 1, duration: 1.6, ease: 'power1.inOut' }, 3.1)
+      tl.play()
+    } else {
+      artIn(false)
+      if (paths.length) gsap.set(paths, { strokeDashoffset: 0 })
+    }
+    return () => {
+      tl.kill()
+      host?.replaceChildren()
+    }
+    // the title arrives once, when the story opens (or the layout changes)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone, typed])
+
+  // Phones (the phone board's B3 and E2): while the title's picture runs under the wheel at the foot, the wheel stands in
+  // it in cream, with no fall of paper under it.
+  useEffect(() => {
+    const el = artRef.current
+    if (!phone || !el || !OVER.has(tale.id)) return
+    let raf = 0
+    let was: boolean | null = null
+    const check = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const on = r.bottom > innerHeight - 30 && r.top < innerHeight - 160
+      if (on !== was) onOver((was = on))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+      onOver(false)
+    }
+  }, [phone, tale.id, onOver])
+
+  // The Life's film plays in its print while the spread is on screen.
+  useEffect(() => {
+    const v = filmRef.current
+    if (!v) return
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting && motion ? void v.play().catch(() => {}) : v.pause()))
+    io.observe(v)
+    return () => io.disconnect()
+  }, [motion])
+
+  const O = C.num ? outlineFigures(st.n, C.num.x, C.num.top, C.num.cap) : null
+  const bw = phone ? 390 : 1440
+  const bh = phone ? 844 : 900
+  const numColour = night ? 'var(--cream)' : dark ? st.tone : st.tone
+  const nameColour = night ? 'var(--cream)' : dark ? 'var(--ink)' : tale.title.name.some((l) => l.tone) ? 'var(--ink)' : st.tone
+  const toneColour = dark ? st.tone : tale.id === 'life' ? st.text : st.tone
+  const T = tale.title
+  const b3 = tale.id === 'breaking'
+  const e2 = tale.id === 'life'
+
+  return (
+    <header ref={ref} className={`ed-spread is-${tale.id}${typed ? ' is-typed' : ''}`} data-b={0} style={{ minHeight: `max(100svh, ${px(C.h)})` }}>
+      {art && (
+        <div
+          ref={artRef}
+          className="ed-spread-art"
+          style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h) }}
+          role={e2 ? undefined : 'img'}
+          aria-label={e2 ? undefined : alt(T.work)}
+        />
+      )}
+      {e2 && art && (
+        <video
+          ref={filmRef}
+          className="ed-spread-film"
+          style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h), ['--mask' as string]: `url(${LIFE_MASK})` }}
+          src={`${LIFE}bell-rock-720.mp4`}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        />
+      )}
+      {O && (
+        <svg ref={numRef} className="ed-spread-n" viewBox={`0 0 ${bw} ${bh}`} style={{ width: px(bw), height: px(bh), top: phone ? 0 : 'calc(var(--oy) * 0.5)' }} aria-hidden="true">
+          {O.digits.map((d, i) => (
+            <g key={i} transform={`translate(${d.x} ${d.y}) scale(${d.k})`} strokeWidth={(phone ? 1.25 : 1.45) / d.k} stroke={numColour}>
+              {d.paths.map((p, j) => (
+                <path key={j} d={p} pathLength={1} />
+              ))}
+            </g>
+          ))}
+        </svg>
+      )}
+      <div
+        className={`ed-spread-col${b3 ? ' is-b3' : ''}${e2 ? ' is-e2' : ''}`}
+        style={{ left: left(C.col.left), top: top(C.col.top, phone), width: px(C.col.width), ['--sub' as string]: px(C.sub), ['--lead' as string]: px(C.lead) }}
+      >
+        {T.kick && !b3 && !e2 && (
+          <p className="ed-h4 ed-spread-kick" data-tr="">
+            {T.kick}
+          </p>
+        )}
+        <h2 id="ed-story-title" className="ed-spread-name" tabIndex={-1} style={{ fontSize: px(lines.size), color: nameColour }}>
+          <span className="sr-only">
+            {st.n} {b3 || e2 ? `${T.kick}. ` : ''}
+          </span>
+          {lines.ls.map((l, i) => (
+            <span key={i} className="ed-nl" style={l.tone ? { color: toneColour } : undefined}>
+              {l.t}
+            </span>
+          ))}
+        </h2>
+        {T.sub && (
+          <p className="ed-spread-sub" data-tr="">
+            {typeset(T.sub)}
+          </p>
+        )}
+        {T.lead && (
+          <p className={b3 ? 'ed-spread-sub' : 'ed-spread-lead'} data-tr="">
+            {typeset(T.lead)}
+          </p>
+        )}
+        {T.by && (
+          <p className="ed-h6 ed-spread-by" data-tr="">
+            {phone
+              ? T.by.split(' | ').map((x, i) => (
+                  <span key={i} className="ed-nl">
+                    {x}
+                  </span>
+                ))
+              : T.by}
+          </p>
+        )}
+      </div>
+    </header>
+  )
+}
+
+/** A section's opening (the board's C1, by story): its number growing from Imbue's hairline to its Black on the beat,
+ * over The Breaking's seal in its scenes; its name, then his heading or his signature typography and his line. */
+function Opening({ i, tale, k, index, phone }: { i: number; tale: TaleData; k: number; index: number; phone: boolean }) {
+  const s = tale.sections[k]
+  const breaking = tale.id === 'breaking'
+  const R = phone ? 160 : 330
+  const long = s.number.length > 2
+  return (
+    <div className={`ed-open is-${tale.id}`} data-b={i}>
+      {breaking && (
+        <div className="ed-open-seal ed-bseal" data-rv="seal">
+          <BreakingSeal scene={k} kind="card" />
+        </div>
+      )}
+      {s.number && (
+        <svg className="ed-open-n" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} aria-hidden="true">
+          <text
+            data-rv="num"
+            data-k={index}
+            textAnchor="middle"
+            x="0"
+            y={phone ? (long ? 44 : 60.6) : long ? 90 : 125}
+            fontSize={phone ? (long ? 120 : 168) : long ? 250 : 346.7}
+            letterSpacing={phone ? 2 : 4}
+          >
+            {s.number}
+          </text>
+        </svg>
+      )}
+      <div className="ed-open-col">
+        <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick" data-rv="rise">
+          {s.number && <span className="sr-only">{s.number}. </span>}
+          {s.kick}
+        </h3>
+        {s.heading && (
+          <p className="ed-h3" data-rv="rise" data-d="0.12">
+            <Clauses text={s.heading} />
+          </p>
+        )}
+        {s.sig && (
+          <p className="ed-sig" data-rv="rise" data-d="0.12" data-unspoken="">
+            {s.sig.map((l, j) => (
+              <span key={j}>{l}</span>
+            ))}
+          </p>
+        )}
+        {s.after && (
+          <p className="ed-lead ed-after" data-rv="rise" data-d="0.24">
+            {typeset(s.after)}
+          </p>
+        )}
+        {s.lead && (
+          <p className="ed-lead" data-rv="rise" data-d="0.24">
+            {typeset(s.lead)}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** A block of his words, a statement, a verse or an exhibit. */
+function BlockView({
+  i,
+  f,
+  tale,
+  phone,
+  motion,
+  onStudio,
+  onView,
+}: {
+  i: number
+  f: Flat
+  tale: TaleData
+  phone: boolean
+  motion: boolean
+  onStudio?: () => void
+  onView: (id: ArtworkId) => void
+}) {
+  const b = f.block!
+  const s = f.sec >= 0 ? tale.sections[f.sec] : null
+  const label = s ? [s.number, s.kick].filter(Boolean).join(' · ') : ''
+  if (b.kind === 'pass') {
+    const litany = b.paras.length > 2 && b.paras.every((p) => p.trim().split(/\s+/).length <= 3)
+    return (
+      <div className="ed-pass" data-b={i}>
+        {label && (
+          <p className="ed-h4 ed-kick" aria-hidden="true">
+            {label}
+          </p>
+        )}
+        {f.n > 1 && (
+          <span className="ed-lab ed-pn">
+            Passage {f.p + 1} of {f.n}
+          </span>
+        )}
+        <div className={`ed-words${litany ? ' is-litany' : ''}`} data-rv="rise">
+          {b.paras.map((x, j) => (
+            <p key={j}>{j === 0 && !litany ? <Lead text={x} /> : typeset(x)}</p>
+          ))}
+        </div>
+        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+        {phone && f.frame && <PrintBlot k={f.frame} motion={motion} />}
+      </div>
+    )
+  }
+  if (b.kind === 'state') {
+    const [first, ...rest] = b.paras
+    return (
+      <div className="ed-state" data-b={i}>
+        {rest.length ? (
+          <>
+            <p className="ed-h4 ed-state-kick" data-rv="rise">
+              {first}
+            </p>
+            {rest.map((x, j) => (
+              <p key={j} className="ed-state-line" data-rv="rise" data-d="0.12">
+                {x}
+              </p>
+            ))}
+          </>
+        ) : (
+          <p className="ed-state-line" data-rv="rise">
+            {first}
+          </p>
+        )}
+        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+      </div>
+    )
+  }
+  if (b.kind === 'verse') {
+    const len = b.paras.join(' ').length
+    return (
+      <div className="ed-verse-block is-seal" data-b={i}>
+        <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 90 ? ' is-long' : ''}`} data-rv="rise">
+          {b.paras.map((v, j) => (
+            <p key={j}>{typeset(v)}</p>
+          ))}
+          <cite className="cite">{b.cite}</cite>
+        </blockquote>
+        <div className="ed-verse-art" data-rv="seal">
+          <Seal id={`ed-t${i}`} R={phone ? 160 : 310} cite={b.cite!} />
+        </div>
+      </div>
+    )
+  }
+  return <Exhibit i={i} b={b} tale={tale} phone={phone} motion={motion} onStudio={onStudio} onView={onView} />
+}
+
+/** Phones: a picture of Chapter VI printed into the paper below his words, where its frame changes. */
+function PrintBlot({ k, motion }: { k: LifeFrameKey; motion: boolean }) {
+  const film = motion ? filmOf(k) : null
+  const pos = focusOf(k, false)
+  return (
+    <figure className="ed-blot ed-pblot" style={{ ['--mask' as string]: `url(${PRINT.p})` }}>
+      {film ? (
+        <video className="ed-film" src={film} poster={stillOf(k, 960)} muted loop playsInline preload="none" style={{ objectPosition: pos }} aria-hidden="true" />
+      ) : (
+        <img src={stillOf(k, 960)} alt={MEDIA[FRAMES[k].media].alt} loading="lazy" decoding="async" style={{ objectPosition: pos, ...(motion ? { opacity: 0 } : null) }} />
+      )}
+    </figure>
+  )
+}
+
+/** The exhibits: I create's watercolour studio; Beyond the Interface's opening and its exhibits (his brands, case
+ * studies, disciplines, the design system, the directory, the gateway: DesignChapter.tsx's own, set in Couture on
+ * black); the gallery. */
+function Exhibit({
+  i,
+  b,
+  tale,
+  phone,
+  motion,
+  onStudio,
+  onView,
+}: {
+  i: number
+  b: TBlock
+  tale: TaleData
+  phone: boolean
+  motion: boolean
+  onStudio?: () => void
+  onView: (id: ArtworkId) => void
+}) {
+  const [kind, id = ''] = (b.ex ?? '').split(':')
+  if (kind === 'studio')
+    return (
+      <div className="ed-ex ed-studio" data-b={i}>
+        <button className="ed-studio-go" data-rv="rise" onClick={onStudio} disabled={!onStudio}>
+          <span className="ed-studio-name">Paint in watercolour</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    )
+  if (kind === 'opening') return <DesignOpening i={i} />
+  if (kind === 'gallery') return <Gallery i={i} phone={phone} motion={motion} onView={onView} />
+  const props = { className: `dz-exhibit dz-${kind} is-current`, 'data-movement': b.step, inert: undefined }
+  let ex = null
+  if (kind === 'brands') ex = <Brands {...props} group={id} />
+  else if (kind === 'case') {
+    const c = caseOf(id)
+    ex = c ? <Case {...props} study={c} /> : null
+  } else if (kind === 'disciplines') ex = <Disciplines {...props} />
+  else if (kind === 'system') ex = <SystemDemo {...props} />
+  else if (kind === 'directory') ex = <Directory {...props} />
+  else if (kind === 'gateway') ex = <Gateway {...props} />
+  if (!ex) return null
+  return (
+    <div className={`ed-ex ed-dz is-${kind}`} data-b={i} data-story={tale.id}>
+      {ex}
+    </div>
+  )
+}
+
+/** Beyond the Interface opens on his own mock-up (2026-12-11): ART. MUSIC. DESIGN., his figures, his line and NNDESIGN.CO,
+ * set in Couture in his gold on black. */
+function DesignOpening({ i }: { i: number }) {
+  const O = CHAPTER_III.opening
+  return (
+    <div className="ed-ex ed-dopen" data-b={i}>
+      <p className="ed-h6 ed-dopen-crumb" data-rv="rise">
+        {O.crumb.join(' / ')}
+      </p>
+      <p className="ed-dopen-words" data-rv="rise" data-d="0.1">
+        {O.words.map((w, j) => (
+          <span key={w} className={j === O.words.length - 1 ? 'is-gold' : undefined}>
+            {w}
+          </span>
+        ))}
+      </p>
+      <dl className="ed-dopen-stats" data-rv="rise" data-d="0.2">
+        {O.stats.map((s) => (
+          <div key={s.label}>
+            <dt>{s.value}</dt>
+            <dd className="ed-lab">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="ed-dopen-line" data-rv="rise" data-d="0.3">
+        {O.line}
+      </p>
+      <a className="ed-dopen-link" href={O.link.url} target="_blank" rel="noopener noreferrer" data-rv="rise" data-d="0.4">
+        <span className="ed-dopen-site">{O.link.label}</span>
+        <span className="ed-lab">
+          {O.link.caption} <span aria-hidden="true">↗</span>
+        </span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  )
+}
+
+/** Still becoming: the gallery on black (the board's E3), every work printed into the black, nearly whole (only its
+ * outer edge his wash), its words beside it and the work whole a tap away. */
+function Gallery({ i, phone, motion, onView }: { i: number; phone: boolean; motion: boolean; onView: (id: ArtworkId) => void }) {
+  return (
+    <div className="ed-ex ed-gal" data-b={i}>
+      <h3 className="sr-only">The collection</h3>
+      {COLLECTION_IDS.map((id, k) => {
+        const a = ARTWORKS[id]
+        const r = a.width / a.height
+        // the work as large as its place allows: 820 x 560 board pixels on computers, the width on phones
+        const [mw, mh] = phone ? [366, 440] : [820, 560]
+        const w = Math.min(mw, mh * r)
+        const h = w / r
+        return (
+          <figure key={id} className={`ed-gal-item${k % 2 ? ' is-right' : ''}`}>
+            <div className="ed-gal-work" style={{ width: px(w), height: px(h), ['--mask' as string]: `url(${PRINT.g})` }}>
+              <img src={`${ART_BASE}${a.file}`} alt={a.alt} loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} onLoad={(e) => motion && gsap.to(e.currentTarget, { opacity: 1, duration: 1.2, ease: 'power1.inOut' })} />
+            </div>
+            <figcaption className="ed-gal-col">
+              <span className="ed-lab ed-gal-kick">Still becoming</span>
+              <span className="ed-gal-d">{a.alt}</span>
+              <button className="ed-lab ed-gal-go" onClick={() => onView(id)}>
+                View the whole work
+              </button>
+            </figcaption>
+          </figure>
+        )
+      })}
+    </div>
+  )
+}
+
+/** A work whole, on black, over the page (Escape or Close). */
+function Viewer({ id, onClose }: { id: ArtworkId; onClose: () => void }) {
+  const a = ARTWORKS[id]
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    close.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    addEventListener('keydown', onKey)
+    return () => {
+      removeEventListener('keydown', onKey)
+      back?.focus?.()
+    }
+  }, [onClose])
+  return (
+    <div className="ed-viewer" role="dialog" aria-modal="true" aria-label={a.alt}>
+      <img src={`${ART_BASE}${a.file}`} alt={a.alt} />
+      <button ref={close} className="ed-lab ed-viewer-close" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  )
+}
+
+export type { CSSProperties }
