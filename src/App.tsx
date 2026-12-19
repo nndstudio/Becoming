@@ -660,10 +660,14 @@ function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly Ar
   )
 }
 
+/** A review build may open on the editorial edition, the exhibition still a tap away in place (VITE_START=editorial;
+ * a link's own ?gl= still decides). The site's own build leaves it unset. */
+const START_EDITORIAL = import.meta.env.VITE_START === 'editorial' && !/[?&]gl=/.test(location.search)
+
 function App() {
   const root = useRef<HTMLElement>(null)
   const [caps] = useState(detectCapabilities)
-  const [mode, setMode] = useState<Mode>(caps.webgl ? 'gl' : 'editorial')
+  const [mode, setMode] = useState<Mode>(caps.webgl && !START_EDITORIAL ? 'gl' : 'editorial')
   const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
   const [soundOpen, setSoundOpen] = useState(false)

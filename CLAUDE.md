@@ -1177,6 +1177,11 @@ exhibition, the HUD and the meditation room are not touched. Built on `editorial
   reduced motion, and without WebGL: each frame placed as the boards place it and compared with them (the end's night
   within 1/255 of the board's on average). In Playwright's phone emulation the page's height changes once (a URL bar),
   so a scroll to the end can stop 21–24 px short: scroll again after 300 ms.
+- **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
+  `BASE=./ VITE_START=editorial npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
+  place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
+  artifact's version holds at most 512 files, so the preview leaves out what its preview does not show (Preview 1: the
+  other chapters' narrator lines, the `.htaccess` files, the story pages that only carry share tags).
 
 ## Architecture
 
