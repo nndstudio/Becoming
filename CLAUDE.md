@@ -1097,7 +1097,8 @@ in update 31 for his hand upload.
   built; `assets/index-BRQZ_ATa.js`), and the live room plays: Enter, his first words at 20 s, Regenerative Reset, and
   the handover to Shattered Promise over the CDN's range requests. The next zip is diffed against update 31.
 - **The door from the Menu** (the artist, 2026-12-18: "Start door mockup"; the mockup approved 2026-12-19: "Yes. Just
-  tested it and it's good."; research, measurements and build in §7 of the research notes): `RoomDoor.tsx`,
+  tested it and it's good."; the build approved the same day ("Yes", after its review board) and sent in update 32 for
+  his hand upload; research, measurements and build in §7 of the research notes): `RoomDoor.tsx`,
   `door/light.ts`, App.css "The door to the meditation room". In the Menu of both editions, beside the chapters on a
   wide screen (from 1000 px and 7:5), after them on phones: the room's own light (`meditation/frag.ts`, compiled with
   `DOOR`) round the flower of life, "The meditation room" over it as the room's door has it, his first line beneath.
@@ -1116,12 +1117,14 @@ in update 31 for his hand upload.
   motion), and the reduced-motion dissolve mixes two stored pictures (drawn twice a frame, it held a slow GPU's page
   2.8 s). Firefox does not hold the old page while the next paints: the room's bare dark may show for two or three
   frames. The HUD and the Menu's own layout are untouched. QA: `?qa` (always in dev) exposes `__door`.
-- **Next, each at his word:** his review of the door's build (review branch `meditation-door-2026-12-19`, byte for byte
-  the measured mockup); then the editorial edition's total redesign (the artist, 2026-12-19: "Move forward then we
-  need to begin total re design of the editorial version. It needs a lot of work"), its review first. The room grows
-  with new meditation content over time, after research into meditation websites (the artist, 2026-12-19: "We can
-  evolve this space with new meditation content as we go. Should research meditation websites to see what they do
-  and we can evolve what they've done").
+- **Next, each at his word:** the editorial edition's total redesign (the artist, 2026-12-19: "Move forward then we
+  need to begin total re design of the editorial version. It needs a lot of work"), its review first; then the new
+  intro (the artist, 2026-12-17: "re think the intro so it matches the geomtric sacred geometry but give it a way more
+  realistic and dynamic presence. something that will immediately capture our audience"; 2026-12-19: "needs to be far
+  more intense dynamic captivating . Not just an intro but almost a visual nirvana that can't be replicated or
+  imagined"), research first. The room grows with new meditation content over time, after research into meditation
+  websites (the artist, 2026-12-19: "We can evolve this space with new meditation content as we go. Should research
+  meditation websites to see what they do and we can evolve what they've done").
 
 ## Architecture
 

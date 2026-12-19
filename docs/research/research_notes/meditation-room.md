@@ -406,7 +406,7 @@ the real door, then the real room). His answer: "Yes. Just tested it and it's go
 space with new meditation content as we go. Should research meditation websites to see what they do and we can evolve
 what they've done."
 
-### 7.6 The build (2026-12-19), for his review
+### 7.6 The build (2026-12-19)
 
 Built on review branch `meditation-door-2026-12-19` from the mockup's code, unchanged but for its comments: the site's
 pages, scripts and styles (25 files) are byte for byte the mockup's build that was measured above. `npm run build` and
@@ -414,3 +414,14 @@ pages, scripts and styles (25 files) are byte for byte the mockup's build that w
 shared), the door's block in `src/App.css`, the Menu in `src/App.tsx`, `src/gl/Stage.tsx` (`rest`),
 `src/audio/engine.ts` (`leave`, `back`), `src/audio/dj.ts` (`resume`), `src/meditation/main.ts`, `light.ts` and
 `room.css` (arriving through the door).
+
+Checked on the upload build (built with `VITE_SITE_URL`, byte for byte the mockup's source built the same way):
+computer and phone, both editions and calm motion, through the door into the room, its note read, with no errors;
+Back with the story's song and with the DJ set, restored from the back-forward cache and playing on. Shown to him as a
+board ("The door to the meditation room — build review"). Asked "Do you approve the door build for update 32?", he
+answered: "Yes". Fast-forwarded into `phase-02-living-pigments` the same day.
+
+Update 32, for his hand upload: 14 files, 0.6 MB, diffed against update 31, which becomingnn.com served that day
+(`assets/index-BRQZ_ATa.js`): twelve new files in `assets/`, `index.html` and `meditation/index.html` changed, no
+hidden files. Laid over a copy of update 31 it gives the tested build byte for byte (439 files); update 31's thirteen
+old files in `assets/` stay on the server, referenced by nothing.
