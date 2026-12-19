@@ -181,3 +181,68 @@ Lawyers; Igloo Inc is listed too.
 The discussion; then the design concepts as mockups in both editions, computer and phone: the home page into the
 Awakening, one seam between two stories, a story loading from the Menu, a scene's reading, the gallery. Then his
 approval of the design flows, then the build, one change at a time.
+
+## 7. Combining Immersive Garden, Inkwell and Lando Norris (his pick, 2026-12-19)
+
+The artist, after the findings: "We can borrow from immersive garden but inkwell has some very nice visuals and Landon
+Norris has nice bold type and motion. How can we combine all 3 into our editorial design"; then "Think of a way we can
+combine and create an immersive visual experience borrowing from all 3 of these sites . That's what we need".
+
+### What each does, as their pages say (read again 2026-12-19)
+
+- **Immersive Garden, the David Whyte Experience**
+  ([project page](https://immersive-g.com/projects/david-whyte-experience)): "dynamically rendered watercolor paintings
+  representing key moments in Whyte's life, mirroring the fluidity of his poetry"; "Through 3D WebGL visuals and custom
+  sound design, the site created a multi-sensory experience". How the paintings move, the type and the navigation are
+  not described.
+- **Inkwell** ([case study](https://www.awwwards.com/inkwell-a-scroll-driven-narrative-for-ais-most-stealth-player.html)):
+  "gradients (soft, atmospheric tones that nod to Inkwell's Los Angeles homebase)"; "the site uses geometric structures
+  to anchor key moments"; "The rotating wheel in the hero section" is "a central motif, signaling complexity and systems
+  thinking"; "isometric compositions" that "break from the typical full-bleed format"; "Each scroll section became a
+  scene. The transitions, the motion, even the pacing were designed like a movie"; physics by RapierJS "to support the
+  scroll-driven dynamics"; "a static pathfinder … shows you where you are in the narrative—but it doesn't let you
+  jump forward or back"; "Subtle hover effects bring interactivity without spectacle". Its palette and type are not given
+  (its Awwwards site page did not load).
+- **Lando Norris** ([Awwwards](https://www.awwwards.com/sites/lando-norris)): two colours, #D2FF00 and #111112 (an
+  electric lime on near-black); "dynamic interactions, bold visuals"; tags 3D, Gestures / Interaction, WebGL, GSAP. Its
+  typefaces and the mechanics of its motion are not given.
+
+### The concept: one turning wheel, one living painting, one bold voice
+
+Three layers, one from each, each made his own:
+
+1. **The structure, from Inkwell: the wheel.** Inkwell's rotating wheel signals "systems thinking"; ours is his sacred
+   geometry, the ring of his twelve stories in the navigation's language (the HUD itself untouched). It builds itself by
+   compass from one point of light while the page loads (Immersive Garden's 00 to 100, made a construction: I PUNCTUM …
+   VIII SPIRAL), turns with the scroll, and locks on each story's marker on the beat of its song. It is the pathfinder
+   too, at the top, and unlike Inkwell's it lets the visitor jump. Each story is one scene, paced like a film; each key
+   moment is anchored by its geometry (I believe's seals, the Temple's plan, The Breaking's seal, whose pieces drift and
+   close with real physics). Soft atmospheric gradients, as Inkwell's nod to Los Angeles, come from each work's own
+   colours (`content/palettes.ts`) and Arizona's light at the visitor's hour (`content/localtime.ts`).
+2. **The world, from Immersive Garden: the living painting.** Behind everything, one stage where his works live full
+   screen by their own recipes (never boxed); between stories one work runs into the next like wet watercolour,
+   scrubbed by the scroll (the exhibition's ink, with the `wash` treatment's bleeding colour); the music crosses over and
+   the narrator reads. Theirs are paintings made for the site; his are the story itself.
+3. **The voice, from Lando Norris: bold type and one electric colour.** Near-black ground and one electric colour per
+   story, drawn from the work on screen as the guide's colour already is (`content/tone.ts`: the colour portrait's
+   magenta in I create; the design chapter keeps its gold), never a borrowed lime. Monumental titles in Archivo Black and Anton move with the scroll: they slice,
+   slide and scale, and their letters open as windows onto the living painting, growing until it fills the screen. Works
+   and type lean to the pointer. The reading itself stays calm: Chipno in one column, statements in Bodoni.
+
+The flow the mockups would show:
+
+- **The opening:** black; a point of gold light; the wheel constructs itself as the page loads; BECOMING lands huge with
+  the welcome; scrolling turns the wheel, the letters of BECOMING become windows onto the living colour portrait and
+  grow until it fills the screen: the Awakening.
+- **A story arriving** (by scroll, the Menu or a link): the wheel turns to its marker and locks on the beat; its title
+  strikes in its electric colour, then opens onto its living world. From the Menu, no scrolling through other stories.
+- **Inside a story:** one held scene, his work alive in its own gradients; passages through the calm column; key lines
+  in bold type crossing the screen; the section's geometry anchoring its key moment.
+- **Between stories:** the painting runs like watercolour into the next work, the music crosses, the wheel turns a notch.
+- **The gallery:** the wheel becomes a dial of his works, one notch a work, each whole, alive, its name in bold type.
+- **Phones:** the same three layers, the wheel small at the top, the type sized to the screen.
+
+Better than each: Immersive Garden's paintings were made for the site, his works are his life; Inkwell's geometry is
+decoration and its pathfinder cannot jump, his geometry carries scripture and the wheel takes the visitor anywhere;
+Lando Norris's bold type carries slogans and scored 7.00 for accessibility, his carries his own story with the
+browser's own scroll, every word readable and reduced motion answered.
