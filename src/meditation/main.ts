@@ -74,6 +74,20 @@ const doorReady = Promise.all([voiceBytes, fontsReady]).then(() => {
   enterBtn.disabled = false
 })
 
+/** Arriving through the door in the site's Menu (RoomDoor.tsx), its circle has already drawn itself there: here it
+ * opens whole, so the way in ends on the picture it began (Enter still waits for her lines). */
+const THROUGH_DOOR = (() => {
+  try {
+    const at = Number(sessionStorage.getItem('becoming.door'))
+    sessionStorage.removeItem('becoming.door')
+    return at > 0 && Date.now() - at < 10000
+  } catch {
+    return false
+  }
+})()
+// without WebGL the door went into the dark: the room's CSS light rises out of it (room.css)
+if (THROUGH_DOOR) document.documentElement.classList.add('through-door')
+
 // ---------------------------------------------------------------------------------------------------------------
 // The session.
 let entered = false
@@ -297,7 +311,7 @@ $('leave').addEventListener('click', () => {
 let shareShown = false
 function frame(t: number, isIn: boolean, tPre: number) {
   const L = isIn ? lightAt(t, true) : { ...lightAt(0, false), b: breathAt(tPre, 0) }
-  light.draw(isIn ? t : tPre, L, load, ready)
+  light.draw(isIn ? t : tPre, L, load, ready || THROUGH_DOOR)
   words.draw(t, isIn)
   const settled = isIn && t > SETTLED
   const show = isIn && (settled || performance.now() < quietUntil)
@@ -335,7 +349,15 @@ function loop(now: number) {
   }
   lastDraw = now
   draws++
-  frame(t, entered, now / 1000)
+  frame(t, entered, preTime(now))
+}
+
+/** The door's own clock before Enter (its breath, its slow drift): from the page's start, or, arriving through the
+ * door, from its first frame, which is the picture the way in ended on. */
+let pre0 = -1
+function preTime(now: number) {
+  if (pre0 < 0) pre0 = THROUGH_DOOR ? now : 0
+  return (now - pre0) / 1000
 }
 
 if (STILL || FRAMES) {
@@ -345,6 +367,9 @@ if (STILL || FRAMES) {
     root.dataset.ready = '1'
   })
 } else {
+  // the first picture is drawn now, as the script first runs, not a frame later: arriving through the door, it is the
+  // door's last picture (browsers that hold the last page until the next one paints show no dark page between them)
+  frame(sessionTime(), entered, preTime(performance.now()))
   requestAnimationFrame(loop)
   if (AUTO) void doorReady.then(enter)
 }

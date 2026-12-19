@@ -635,6 +635,37 @@ class AudioEngine {
     this.notify()
   }
 
+  /**
+   * The door to the meditation room (the approved door, 2026-12-19): everything the site is playing fades out as the
+   * visitor goes in, over the way in, and nothing more is said.
+   */
+  leave(seconds: number) {
+    this.silence()
+    this.unsay()
+    if (!this.ctx) return
+    const now = this.ctx.currentTime
+    for (const g of [this.bus?.gain, this.ambOut?.gain]) {
+      if (!g) continue
+      g.cancelScheduledValues(now)
+      g.setValueAtTime(g.value, now)
+      g.setTargetAtTime(0, now, seconds / 4)
+    }
+  }
+
+  /** Back from the room (the page brought back from the browser's memory): the sound comes back where it was. */
+  back() {
+    if (!this.ctx || !this.enabled) return
+    void this.ctx.resume().catch(() => {})
+    const now = this.ctx.currentTime
+    this.bus?.gain.cancelScheduledValues(now)
+    this.bus?.gain.setTargetAtTime(1, now, 0.5)
+    this.ambOut?.gain.cancelScheduledValues(now)
+    this.ambOut?.gain.setTargetAtTime(1, now, 0.8)
+    // the browser paused the song as it set the page aside: it plays on from where it was (unless the story was paused)
+    const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (s && s.el.paused && !director.paused && !this.djOn) this.start(s.el)
+  }
+
   /** The DJ takes the floor (scene music fades out) or gives it back. */
   duck(on: boolean) {
     if (on === this.djOn) return

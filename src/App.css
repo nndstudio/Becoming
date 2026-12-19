@@ -4524,6 +4524,132 @@
   white-space: nowrap;
 }
 
+/* ---------- The door to the meditation room (approved mockup, 2026-12-19) ---------- */
+/* The room's own light round the flower of life (door/light.ts), the room's name over it as the room's door has it,
+   his first line beneath. Beside the chapters on wide screens, its foot on the last chapter's line; after them on
+   tall ones, before the foot. The light reaches past the door's edge: the Menu never scrolls sideways for it. */
+.menu { overflow-x: hidden; }
+.menu-body { align-self: center; }
+.room-door {
+  --door-d: min(74vw, 330px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: max-content;
+  max-width: 100%;
+  margin: 11vh auto 5vh;
+  color: #f3ead8;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.room-door-disc {
+  position: relative;
+  display: block;
+  width: var(--door-d);
+  height: var(--door-d);
+  border-radius: 50%;
+}
+.room-door-disc canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 150%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+}
+/* Without WebGL: the flower in gold hairlines over the room's mist, as the room's own CSS light. */
+.room-door-flower {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(205 185 138 / 0.3);
+  stroke-width: 1px;
+}
+.room-door-flower .is-door {
+  stroke: #cdb98a;
+  filter: drop-shadow(0 0 5px rgb(205 185 138 / 0.55));
+}
+.room-door-disc:not(.has-gl) {
+  background: radial-gradient(closest-side, var(--door-shaft, #a9c4ff55) 0%, var(--door-sky, #0a1a44) 38%, transparent 100%);
+}
+.room-door-disc.has-gl .room-door-flower { display: none; }
+.room-door-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--door-d) / 3 - 27px);
+  text-align: center;
+  padding-left: 0.34em;
+  white-space: nowrap;
+  font: 500 11px/1 var(--f-ui);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgb(243 233 214 / 0.86);
+  text-shadow:
+    0 0 3px #050403,
+    0 0 10px #050403,
+    0 0 18px #050403;
+  pointer-events: none;
+}
+.room-door-line {
+  font-family: var(--f-story);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.1;
+  color: #f3ead8;
+  text-shadow: 0 0 28px rgb(255 226 178 / 0.2);
+  transition: text-shadow 0.8s ease;
+}
+.room-door:hover .room-door-line,
+.room-door:focus-visible .room-door-line { text-shadow: 0 0 26px rgb(255 226 178 / 0.55); }
+.menu .room-door:focus-visible { outline: none; }
+.room-door:focus-visible .room-door-disc::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px solid rgb(243 234 216 / 0.7);
+}
+/* The way in: the Menu goes quiet while the door's light becomes the screen. */
+.menu.is-leaving .menu-close,
+.menu.is-leaving .menu-chapters,
+.menu.is-leaving .menu-foot,
+.menu.is-leaving .room-door-label,
+.menu.is-leaving .room-door-line {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.7s ease,
+    transform 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* without WebGL the door goes into the dark with the Menu; the room's light rises out of it (room.css) */
+.menu.is-leaving .room-door-disc:not(.has-gl) {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.menu.is-leaving .menu-chapters { transform: translateX(-1.4vw); }
+.still .menu.is-leaving .menu-chapters { transform: none; }
+@media (min-width: 1000px) and (min-aspect-ratio: 7/5) {
+  /* in the open field beside the chapters, which keep their whole width: never nearer the longest title (its size
+     follows the screen's height) than a quarter of the door */
+  .menu-body { position: relative; }
+  .room-door {
+    --door-d: min(37vh, 26vw, 420px, calc(91.8vw - 71.7vh - 184px));
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+  }
+}
+
 /* ---------- Chapter II: one cue, only where there are strings to play ------ */
 .strum-cue {
   position: fixed;

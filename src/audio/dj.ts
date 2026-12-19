@@ -187,6 +187,14 @@ class DJ {
     this.notify()
   }
 
+  /** Back from the meditation room (the page brought back from the browser's memory, which paused it): the set plays on. */
+  resume() {
+    if (!this.playing) return
+    this.decks.forEach((d, i) => {
+      if (d.index >= 0 && d.el.paused && (i === this.live || this.fade)) void d.el.play().catch(() => undefined)
+    })
+  }
+
   /** The crossfader by hand (stops an automatic fade). */
   setFader(x: number) {
     this.fade = null
@@ -247,6 +255,8 @@ class DJ {
 }
 
 export const dj = new DJ()
+// a page brought back from the browser's memory (as from the meditation room) was paused there: the set plays on
+addEventListener('pageshow', (e) => e.persisted && dj.resume())
 
 if (import.meta.env.DEV) {
   ;(window as unknown as { __dj: unknown }).__dj = dj

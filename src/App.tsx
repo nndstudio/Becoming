@@ -29,6 +29,7 @@ import { ScrollHint } from './ScrollHint'
 import { EditorialGuide, Guide } from './Guide'
 import { ChapterCard } from './ChapterCard'
 import { toneOf, WORLD_TONE } from './content/tone'
+import { RoomDoor } from './RoomDoor'
 import { StudioLogo } from './StudioLogo'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
@@ -354,8 +355,11 @@ function Menu({
   openCredits,
   openStudio,
   openNav,
+  onRoom,
 }: {
   onClose: () => void
+  /** The door to the meditation room was chosen: the way in has begun. */
+  onRoom: () => void
   gl: boolean
   motion: boolean
   setMotion: (f: (m: boolean) => boolean) => void
@@ -369,6 +373,8 @@ function Menu({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const d = useDirector()
+  /** Going through the door to the meditation room: the Menu goes quiet and waits (the approved door, 2026-12-19). */
+  const [leaving, setLeaving] = useState(false)
   useLayoutEffect(() => {
     const el = ref.current!
     const back = document.activeElement as HTMLElement | null
@@ -387,11 +393,18 @@ function Menu({
     else go(i, { origin, beat })
   }
   return (
-    <dialog ref={ref} className="menu" aria-label="Menu" onCancel={(e) => (e.preventDefault(), onClose())} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog
+      ref={ref}
+      className={leaving ? 'menu is-leaving' : 'menu'}
+      aria-label="Menu"
+      onCancel={(e) => (e.preventDefault(), !leaving && onClose())}
+      onClick={(e) => e.target === ref.current && !leaving && onClose()}
+    >
       <div className="menu-inner">
         <button className="menu-close" onClick={onClose}>
           Close
         </button>
+        <div className="menu-body">
         <ol className="menu-chapters">
           {CHAPTERS.map((ch, i) => (
             <li key={ch.id} style={{ ['--i' as string]: i }}>
@@ -421,6 +434,15 @@ function Menu({
             </li>
           ))}
         </ol>
+        {/* The door to the meditation room (approved mockup, 2026-12-19): its own page, through the room's own light. */}
+        <RoomDoor
+          motion={motion}
+          onLeave={() => {
+            setLeaving(true)
+            onRoom()
+          }}
+        />
+        </div>
         <div className="menu-foot">
           {openNav && <button onClick={() => (onClose(), openNav())}>The navigation</button>}
           <a
@@ -643,6 +665,23 @@ function App() {
   const [soundOpen, setSoundOpen] = useState(false)
   const [djOpen, setDjOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  /** On the way into the meditation room: the stage behind the Menu rests, so the door's light has the screen's whole
+   * graphics power for the way in (the approved door, 2026-12-19). */
+  const [toRoom, setToRoom] = useState(false)
+  // Back from the meditation room (its Leave, or the browser's Back) to this page as it was left: the Menu closed and
+  // the sound back (the approved door, 2026-12-19). A page loaded afresh opens as any visit does.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => {
+      const root = document.documentElement
+      if (!e.persisted || !root.classList.contains('left-for-room')) return
+      root.classList.remove('left-for-room')
+      setMenuOpen(false)
+      setToRoom(false)
+      audio.back()
+    }
+    addEventListener('pageshow', back)
+    return () => removeEventListener('pageshow', back)
+  }, [])
   const [creditsOpen, setCreditsOpen] = useState(false)
   /** The navigation (Navigator.tsx): after the opening, and from the Menu. */
   const [navOpen, setNavOpen] = useState(false)
@@ -1060,6 +1099,7 @@ function App() {
             <Stage
               tier={caps.tier}
               reduced={!motion}
+              rest={toRoom}
               eventSource={host}
               onReady={onStageReady}
               onFailure={onStageFailure}
@@ -1139,6 +1179,7 @@ function App() {
           openCredits={() => setCreditsOpen(true)}
           openStudio={() => setStudio(PAGES[0])}
           openNav={gl ? () => setNavOpen(true) : undefined}
+          onRoom={() => setToRoom(true)}
         />
       )}
       {(creditsOpen || studio) && (

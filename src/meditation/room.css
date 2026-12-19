@@ -61,6 +61,15 @@ canvas,
 .no-gl canvas {
   display: none;
 }
+/* Without WebGL, arriving through the site's door (which faded into the dark with the Menu): the light rises out of it. */
+.no-gl.through-door #fallback {
+  animation: fb-rise 0.9s ease-out both;
+}
+@keyframes fb-rise {
+  from {
+    opacity: 0;
+  }
+}
 #fallback i {
   position: absolute;
   inset: -20%;

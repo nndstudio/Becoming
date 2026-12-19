@@ -268,3 +268,149 @@ volume (the room sounds louder: by the numbers about 7 dB).
 His answer, 2026-12-18: "Approve room build". The build was fast-forwarded into phase-02-living-pigments; at his
 request it had already gone out in update 31 for his hand upload ("then when you're done send me the zip to upload until
 I hear back from dreamhost"). Next, at his word: the door from the site's menu, its own mockup first.
+
+## 7. The door from the site's Menu (2026-12-18 and 19)
+
+His words: the approved board for the room promised "Its own address, becomingnn.com/meditation, with a door from the
+site's menu. The HUD and its sacred geometry stay untouched." On 2026-12-18: "Start door mockup".
+
+### 7.1 The question
+
+Two pages: the site (React, its 3D stage, its music) and the room (plain script and one light). The door must take the
+visitor from one to the other without a cut, without the site's weight following them into the room, and Back must
+return them to the site as they left it, music playing.
+
+### 7.2 Outside research (read for this note)
+
+- **Cross-document view transitions** (Chrome 126+, Safari 18.2+: [caniuse](https://caniuse.com/cross-document-view-transitions),
+  [Chrome docs](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)) capture the old page
+  as a still picture and animate it into the new page. The door is a living light: a still would stop its breath at the
+  click, and what has to continue is the room's own first frame. Not used.
+- **A router with a canvas that persists** (the precedents, 7.3): the canvas outlives the page change because no page
+  change happens: the next page's content is fetched and swapped in. Not used: it keeps the site's whole stage, its
+  textures and its music alive under the room, which is exactly what a phone cannot spare (CLAUDE.md, iOS memory).
+- **Paint holding:** for a same-site navigation Chrome keeps the old page on screen until the new one has painted, or a
+  timeout passes ([Chrome blog](https://developer.chrome.com/blog/paint-holding)); since Chrome 111 first paint is
+  reported when it is actually presented ([changelog](https://chromium.googlesource.com/chromium/src/+/main/docs/speed/metrics_changelog/2023_03_lcp_fcp.md)).
+  Firefox does not hold paint ([Bugzilla 1714769](https://bugzilla.mozilla.org/show_bug.cgi?id=1714769), WONTFIX).
+  Safari's behaviour is not documented; WebKit waits for its "visually non-empty" milestone, so it should behave like
+  Chrome here (reasoned, not verified).
+  → The room draws its first picture as its script first runs, not a frame later: where paint is held, the door's last
+  picture stays until the room's first replaces it.
+  → Firefox may show the room's bare page (#050403, almost the door's own dark) between its first paint and its first
+  light: in Chromium without paint holding the page painted at 296 ms, its script was compiled at 330 and its light
+  drawn at 341, so about 45 ms, two or three frames. A known limitation; a first picture inlined in the room's HTML was
+  considered and left out (weight on every visit for one browser's three frames).
+- **The back-forward cache** ([web.dev](https://web.dev/articles/bfcache)): a page left by an ordinary link is kept,
+  frozen, and restored whole on Back (`pageshow` with `persisted`). Measured in a windowed Chromium (headless Chromium
+  turns the cache off): the site came back from it, its Menu closed and its sound switch as it was, but its song paused:
+  Chrome pauses media elements when it sets a page aside and does not resume them. → On return the engine plays the
+  song on from where it was (unless the visitor had paused the story) and the DJ set plays on.
+- **Prerendering** ([Speculation Rules, MDN](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API))
+  would run the room's page, its light and its sound graph in the background every time the Menu opens. Not used.
+  Instead the door fetches the room's page, script and style and her four phrases (about 200 kB) 1.2 s after the Menu
+  opens, once a visit and never when the visitor saves data, so they are in the cache when the door is chosen.
+- **Sound on an iPhone:** an audio element starts only from a tap in its own page (the site already unlocks its songs on
+  the first tap: CLAUDE.md, "Phones start every song"). The tap on the door does not carry into the room's page, so the
+  room keeps its own Enter: the way in ends on the room's door with Enter offered, as a visitor arriving by its address
+  finds it.
+
+Found in building it (measured here):
+
+- **A Chrome layout fault:** when the door's canvas becomes fixed to the screen inside the Menu's dialog, Chrome kept
+  its old place and size (500 px square at the screen's corner instead of 1440 × 900) with reduced motion: every time in
+  a test of six, never with motion. Its inline style was right; only its box was stale, so the way in was drawn into a
+  small box and the door seemed to vanish at the click. Fixed: the canvas's box is made anew in the same moment
+  (hidden, laid out, shown again; nothing is drawn in between): full screen every time, both modes, computer and phone.
+  Nothing animates the canvas in CSS; the reduced-motion dissolve is drawn in WebGL.
+- **The dissolve and a slow GPU:** drawn as the light itself twice a frame, the reduced-motion dissolve gave a software
+  renderer more than it could draw in time, and the browser could not leave the page until that work was done (a
+  trace: the switch to the room's page waited on the GPU destroying the door's light). The room opened 2.8 s after the
+  door's last picture at real pace. Now each picture is drawn once, the door as chosen and the room's door, and the two
+  are mixed (one texture read per pixel); the last frame is still the room's door drawn whole. At real pace the room's
+  page now starts 0.06 s after the door asks for it on a computer and 0.04 s on a phone (with motion: 0.2 s and 0.1 s).
+- **The seam:** the room rounds its canvas to whole pixels (390 × 1.05 = 409.5 → 409). Going in, the door works in the
+  room's own measure (half the canvas's shorter side, in its pixels) and ends on the canvas's centre, so its last
+  picture is the room's first to the pixel.
+
+### 7.3 Precedents, observed (not to copy)
+
+| Work | What it does | Why it works | Where it falls short | Three times better, in his language |
+|---|---|---|---|---|
+| Building Persistent Page Transitions with WebGPU and Vanilla JavaScript (Ben Paine, Codrops, 2026-06-30: [article](https://tympanus.net/codrops/2026/06/30/building-persistent-page-transitions-with-webgpu-and-vanilla-javascript/)) | A persistent WebGPU scene, DOM tracking and a small vanilla router | One scene that never reloads, so a transition can run through the page change | The pages are fetched and swapped, not loaded; everything the scene holds stays in memory; Back is the router's | Two real pages; the hand-off is exact because both draw the same light, not because one canvas survives |
+| Building a Scroll-Revealed WebGL Gallery with GSAP, Three.js, Astro and Barba.js (Codrops, 2026-02-02: [article](https://tympanus.net/codrops/2026/02/02/building-a-scroll-revealed-webgl-gallery-with-gsap-three-js-astro-and-barba-js/)) | Images revealed by a shader on scroll; a click carries one into its full-size page; Barba.js runs the navigation, WebGL planes follow the HTML images | The reveal and the move into the detail page read as one gesture | Every link is intercepted to stage a page load; a gallery's effect, not a place | The door is a link the browser follows (a new tab, a copied address, a share all work), and the gesture carries on as the room's own light |
+| Building Seamless 3D Transitions with Webflow, GSAP and Three.js (Codrops, 2026-03-18: [article](https://tympanus.net/codrops/2026/03/18/building-seamless-3d-transitions-with-webflow-gsap-and-three-js/)) | The canvas sits outside the Barba container "so it never gets swapped": "a persistent 3D scene that never reloads … moving through a single space" | One space, never a jump | One page pretending to be many | The room is its own small page (its own script, not the site's stage) and still the visitor never sees the seam |
+
+(The three articles' own pages refuse automated reading; what they do is taken from their published summaries, not
+their code.)
+
+### 7.4 The door
+
+- **In the Menu**, in both editions: the room's own light (its shader, `src/meditation/frag.ts`, compiled with `DOOR`)
+  round the flower of life (19 circles and the circle round them, its centre circle the way in), "The meditation room"
+  over it as the room's door has it, and his first line beneath: "This is your safe space,". On a wide screen
+  (from 1000 px and 7:5) it stands beside the chapters, its foot on the last chapter's line; on phones after the
+  chapters, before the settings. The HUD is untouched; the Menu's own layout is unchanged (its height and its foot's
+  place, against update 31).
+- **At rest** it breathes with the room's breath (4 s in, 6 s out); a pointer resting on it holds the breath in; the
+  light leans a little towards a moving pointer; its circle draws itself round as the Menu opens; it follows the
+  visitor's hour (dawn rose, day sand, evening gold, night moonlight blue). While the Menu is open the room is fetched
+  quietly (above).
+- **Going in** (1.8 s): the Menu goes quiet, the site's music fades with the way in (`audio.leave`) and its 3D stage
+  stops drawing (`Stage` `rest`); the door travels to the centre and opens to the size of the room's door, the light
+  settling to the room's dark before Enter. The room's page opens on that picture: its circle already whole, its clock
+  already running, Enter offered.
+- **Reduced motion** (0.75 s): nothing travels: the door stays where it is and the room's door comes up over it.
+- **Without WebGL:** the flower in gold hairlines over the room's mist (CSS). Going in, the door goes into the dark with
+  the Menu (0.7 s) and the room's own CSS light rises out of it (0.9 s): a CSS door cannot become the room's light, so
+  the two meet in the dark rather than cut from one to the other.
+- **Back:** the site as it was, the Menu closed, its song (`audio.back`) or the DJ set (`dj.resume`) playing on.
+- **A link:** it opens in a new tab or copies like any link; the keys reach it (19 presses of Tab from the Menu's
+  opening); its name is "The meditation room" and his line.
+
+What the room needs for it (proposed with the door, approved with it):
+
+- Arriving through the door (`becoming.door` in the tab's session storage, read once, valid 10 s), the room's circle
+  is whole from its first frame and its clock starts at that frame, so the door's picture carries on unbroken. Arriving
+  by its address, the room is exactly as it was.
+- Its first picture is drawn as its script first runs, before the first animation frame.
+- Without WebGL, arriving through the door, its CSS light rises out of the dark (0.9 s) instead of being there at once.
+- The room's shader text is unchanged (checked: identical); the door's own lines are compiled only into the door. The
+  room now loads its own script (18.6 kB) and the light it shares with the door (11.5 kB): about 30 kB in two requests,
+  where it loaded 25 kB and two small shared files in three.
+
+### 7.5 Measured (the mockup, 2026-12-19)
+
+| Check | Computer 1440 × 900 | Phone 390 × 844 @2 |
+|---|---|---|
+| The seam with motion: the door's last picture against the room's first (mean / largest difference, of 255) | 0.51 / 4 | 0.57 / 10 |
+| The seam with reduced motion | 0.50 / 2 | 0.49 / 3 |
+| For comparison, the room's own next three frames, each against the one before | 0.51–0.52 / 6–13 | 0.52–0.54 / 6–13 |
+| The room's page starts after the door asks for it (real pace), motion / reduced | 0.21 s / 0.06 s | 0.12 s / 0.04 s |
+| The door's canvas fills the screen at the way in (runs) | 3 of 3, both modes | 3 of 3, both modes |
+| By the keys: Tabs from the Menu's opening to the door; its name | 19; "The meditation room This is your safe space," | 19; the same |
+| Enter on the door opens the room, the door's note read (editorial edition) | yes, 0.20 s old | yes, 0.10 s old |
+| Without WebGL: brightest pixel at rest → in the dark → the room's light (of 255) | 243 → 11 → 206 | 235 → 7 → 202 |
+| Back with the story's song playing (windowed Chromium, the back-forward cache on) | restored, the Menu closed, the song playing on | |
+| Back with the DJ set playing | restored, the Menu closed, the set playing on | |
+| The Menu's own layout (scroll height, the foot's place) against update 31 | unchanged (995 px; the foot at 866) | |
+| Errors in the console, every run | none | none |
+| Type check, build, lint (107 files) | pass | |
+
+The seam is measured on the light alone, frame by frame (each moment held still and captured), in Chromium's software
+renderer; the timings at real pace in the same renderer, so a real GPU should be faster. Back was checked in Chrome
+only; Safari keeps pages for Back too.
+
+Shown to him on 2026-12-19 as a board ("The door to the meditation room — mockup") and a working look (the Menu with
+the real door, then the real room). His answer: "Yes. Just tested it and it's good." He added: "We can evolve this
+space with new meditation content as we go. Should research meditation websites to see what they do and we can evolve
+what they've done."
+
+### 7.6 The build (2026-12-19), for his review
+
+Built on review branch `meditation-door-2026-12-19` from the mockup's code, unchanged but for its comments: the site's
+pages, scripts and styles (25 files) are byte for byte the mockup's build that was measured above. `npm run build` and
+`npm run lint` pass. Files: `src/RoomDoor.tsx`, `src/door/light.ts`, `src/meditation/frag.ts` (the room's shader, now
+shared), the door's block in `src/App.css`, the Menu in `src/App.tsx`, `src/gl/Stage.tsx` (`rest`),
+`src/audio/engine.ts` (`leave`, `back`), `src/audio/dj.ts` (`resume`), `src/meditation/main.ts`, `light.ts` and
+`room.css` (arriving through the door).

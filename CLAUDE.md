@@ -1050,8 +1050,9 @@ in update 31 for his hand upload.
 
 - **Its own page:** `meditation/index.html`, the build's second entry (`rolldownOptions.input` in vite.config.ts; the
   key `index` keeps the site's bundle named `index-*.js`, which the deploy script reads), served at `/meditation/`.
-  Plain TypeScript and CSS (`src/meditation/`): none of React, three or the stage, 25 kB of script (11 gzipped) and
-  5 kB of CSS, sharing `localtime` and `music-map` with the site. The site's `index.html`, the HUD and `.htaccess` are
+  Plain TypeScript and CSS (`src/meditation/`): none of React, three or the stage. Its own script (18.6 kB) and one
+  file shared with the site (11.5 kB: its light, `frag.ts`, which the Menu's door draws too, with `localtime` and
+  `music-map`), 12.6 kB gzipped together, and 5 kB of CSS. The site's `index.html`, the HUD and `.htaccess` are
   unchanged.
 - **Files:** `content/meditation.ts` (plain data, read by vite.config.ts too: his four phrases verbatim, `ROOM_LINES`;
   `ROOM_WORDS`; her voice, `ROOM_VOICE`; the three songs, `ROOM_MUSIC`); `session.ts` (the timeline: everything is a
@@ -1095,8 +1096,32 @@ in update 31 for his hand upload.
   build (index.html, the room's page and scripts, her four phrases, the share picture and the sitemap byte for byte as
   built; `assets/index-BRQZ_ATa.js`), and the live room plays: Enter, his first words at 20 s, Regenerative Reset, and
   the handover to Shattered Promise over the CDN's range requests. The next zip is diffed against update 31.
-- **Next, each at his word:** the door from the site's menu, its own mockup first (begun at his word, 2026-12-18:
-  "Start door mockup").
+- **The door from the Menu** (the artist, 2026-12-18: "Start door mockup"; the mockup approved 2026-12-19: "Yes. Just
+  tested it and it's good."; research, measurements and build in §7 of the research notes): `RoomDoor.tsx`,
+  `door/light.ts`, App.css "The door to the meditation room". In the Menu of both editions, beside the chapters on a
+  wide screen (from 1000 px and 7:5), after them on phones: the room's own light (`meditation/frag.ts`, compiled with
+  `DOOR`) round the flower of life, "The meditation room" over it as the room's door has it, his first line beneath.
+  It breathes with the room's breath (4 s in, 6 s out), holds it under a resting pointer, leans to a moving one and
+  follows the visitor's hour. A plain link to `meditation/` (a new tab, a copied address, the keys: 19 presses of Tab).
+  While the Menu is open it fetches the room's page, script, style and her four phrases, once a visit, after 1.2 s,
+  never when saving data. Going in (1.8 s; 0.75 s with reduced motion, nothing travelling): the Menu goes quiet
+  (`.menu.is-leaving`), the site's music fades (`audio.leave`), the stage stops drawing (`Stage` `rest`), the door
+  travels to the centre and opens to the room's door, then `becoming.door` in sessionStorage and `location.assign`.
+  The room reads that note once (valid 10 s, `THROUGH_DOOR` in meditation/main.ts) and opens on the same picture:
+  its circle whole, its clock from its first frame, its first picture drawn as its script first runs; without WebGL
+  the door goes dark with the Menu and the room's CSS light rises out of it (`.through-door`). Back, or the room's
+  Leave, brings the site back from the back-forward cache (`pageshow` persisted): the Menu closed, the song playing on
+  (`audio.back`; Chrome pauses media as it sets a page aside) or the DJ set (`dj.resume`). Two faults found in
+  building it, kept fixed: the canvas's box is rebuilt as it goes full screen (Chrome kept a stale box with reduced
+  motion), and the reduced-motion dissolve mixes two stored pictures (drawn twice a frame, it held a slow GPU's page
+  2.8 s). Firefox does not hold the old page while the next paints: the room's bare dark may show for two or three
+  frames. The HUD and the Menu's own layout are untouched. QA: `?qa` (always in dev) exposes `__door`.
+- **Next, each at his word:** his review of the door's build (review branch `meditation-door-2026-12-19`, byte for byte
+  the measured mockup); then the editorial edition's total redesign (the artist, 2026-12-19: "Move forward then we
+  need to begin total re design of the editorial version. It needs a lot of work"), its review first. The room grows
+  with new meditation content over time, after research into meditation websites (the artist, 2026-12-19: "We can
+  evolve this space with new meditation content as we go. Should research meditation websites to see what they do
+  and we can evolve what they've done").
 
 ## Architecture
 
@@ -1173,6 +1198,8 @@ src/
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
   meditation/              The meditation room, a page of its own (meditation/index.html,
                            /meditation/): no React, no three (see its section above)
+  RoomDoor.tsx / door/     The door to the room in the Menu (its light: door/light.ts,
+                           sharing meditation/frag.ts with the room)
 docs/qa/                   settle.cjs + compare.py (fidelity), evidence.cjs
                            (behaviour), sheets and evidence/
 ```

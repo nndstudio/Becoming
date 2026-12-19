@@ -184,6 +184,8 @@ class StageBoundary extends Component<{ onError: (reason: string) => void; child
 interface StageProps {
   tier: QualityTier
   reduced: boolean
+  /** Hidden behind something that needs the graphics power (the way into the meditation room): draw only when asked. */
+  rest?: boolean
   eventSource: HTMLElement
   onReady: () => void
   onFailure: (reason: string) => void
@@ -191,7 +193,7 @@ interface StageProps {
 }
 
 /** The persistent rendering environment: one canvas, eight scenes. */
-export default function Stage({ tier: initialTier, reduced, eventSource, onReady, onFailure, onTierChange }: StageProps) {
+export default function Stage({ tier: initialTier, reduced, rest, eventSource, onReady, onFailure, onTierChange }: StageProps) {
   const [tier, setTier] = useState<QualityTier>(initialTier)
   const [pinned] = useState(() => new URLSearchParams(window.location.search).has('quality'))
   const changeTier = (next: QualityTier) => {
@@ -215,7 +217,7 @@ export default function Stage({ tier: initialTier, reduced, eventSource, onReady
         className="stage-canvas"
         flat
         dpr={tierDpr(tier)}
-        frameloop={reduced ? 'demand' : 'always'}
+        frameloop={reduced || rest ? 'demand' : 'always'}
         eventSource={eventSource}
         eventPrefix="client"
         gl={{ antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }}
