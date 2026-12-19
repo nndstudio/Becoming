@@ -225,9 +225,10 @@ Three layers, one from each, each made his own:
    the narrator reads. Theirs are paintings made for the site; his are the story itself.
 3. **The voice, from Lando Norris: bold type and one electric colour.** Near-black ground and one electric colour per
    story, drawn from the work on screen as the guide's colour already is (`content/tone.ts`: the colour portrait's
-   magenta in I create; the design chapter keeps its gold), never a borrowed lime. Monumental titles in Archivo Black and Anton move with the scroll: they slice,
-   slide and scale, and their letters open as windows onto the living painting, growing until it fills the screen. Works
-   and type lean to the pointer. The reading itself stays calm: Chipno in one column, statements in Bodoni.
+   magenta in I create; the design chapter keeps its gold), never a borrowed lime. Monumental titles in Archivo Black
+   and Anton move with the scroll: they slice, slide and scale, and their letters open as windows onto the living
+   painting, growing until it fills the screen. Works and type lean to the pointer. The reading itself stays calm:
+   Chipno in one column, statements in Bodoni.
 
 The flow the mockups would show:
 
