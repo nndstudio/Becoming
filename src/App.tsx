@@ -57,6 +57,9 @@ const Credits = lazy(() => import('./Credits').then((m) => ({ default: m.Credits
 const Watercolour = lazy(() => import('./Watercolour').then((m) => ({ default: m.Watercolour })))
 // The editorial edition (the approved boards, 2026-12-19): its own chunk, never downloaded by the exhibition.
 const Edition = lazy(() => import('./ed/Edition'))
+/** The edition's own Menu (the approved boards' B1), fetched once the edition is shown. */
+const loadEdMenu = () => import('./ed/Menu')
+const EdMenu = lazy(loadEdMenu)
 
 type Mode = 'gl' | 'editorial'
 
@@ -1031,6 +1034,13 @@ function App() {
             : null
   const className = [gl ? 'is-gl' : 'is-editorial', motion ? 'motion' : 'still', ready && marked ? 'is-ready' : ''].join(' ')
 
+  // The edition's Menu is fetched while the edition settles, so it opens at once.
+  useEffect(() => {
+    if (gl) return
+    const id = window.setTimeout(() => void loadEdMenu(), 2500)
+    return () => window.clearTimeout(id)
+  }, [gl])
+
   // The editorial edition (the approved boards, 2026-12-19): its own page (src/ed/), the dialogs shared with the
   // exhibition. The same <main> stays mounted either way, so the stage's event source holds.
   if (!gl)
@@ -1055,20 +1065,22 @@ function App() {
           </Suspense>
         )}
         {menuOpen && (
-          <Menu
-            onClose={() => setMenuOpen(false)}
-            gl={false}
-            motion={motion}
-            setMotion={setMotion}
-            toggleEdition={toExhibition}
-            canEdition={caps.webgl || forcedOff}
-            openDj={() => (setSoundOpen(false), setDjOpen(true))}
-            openMusic={() => (setDjOpen(false), setSoundOpen(true))}
-            openCredits={() => setCreditsOpen(true)}
-            openStudio={() => setStudio(PAGES[0])}
-            openStory={(i) => edApi.current?.open(i)}
-            onRoom={() => setToRoom(true)}
-          />
+          <Suspense fallback={null}>
+            <EdMenu
+              onClose={() => setMenuOpen(false)}
+              motion={motion}
+              setMotion={setMotion}
+              current={edApi.current?.where().index ?? null}
+              onChoose={(i) => edApi.current?.open(i)}
+              onWheel={() => edApi.current?.wheel()}
+              onCollection={() => edApi.current?.open(CHAPTER_INDEX.becoming)}
+              onExhibition={caps.webgl || forcedOff ? toExhibition : undefined}
+              openDj={() => (setSoundOpen(false), setDjOpen(true))}
+              openMusic={() => (setDjOpen(false), setSoundOpen(true))}
+              openCredits={() => setCreditsOpen(true)}
+              onRoom={() => setToRoom(true)}
+            />
+          </Suspense>
         )}
         {(creditsOpen || studio) && (
           <Suspense fallback={null}>

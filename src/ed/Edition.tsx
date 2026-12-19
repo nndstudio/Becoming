@@ -38,6 +38,8 @@ export interface EdApi {
   open: (i: number) => void
   /** The story open or at the top of the wheel (null at the arrival) and the beat being read in it, for the exhibition. */
   where: () => { index: number | null; beat: number }
+  /** The navigation (the Menu): the home page's wheel, turned to the story being read. */
+  wheel: () => void
 }
 
 /** Where the edition opens: a link into a story (#believe-12) or the chapter the exhibition was showing. */
@@ -522,6 +524,11 @@ export default function Edition({
         const s = st.current
         if (live.current.view === 'story') return { index: s.story, beat: s.step }
         return { index: s.pos > 0 ? activeOf(s.pos) : null, beat: 0 }
+      },
+      wheel: () => {
+        const s = st.current
+        if (live.current.view === 'story') fns.current.leave(s.story)
+        else if (s.pos === 0) fns.current.stepTo(1)
       },
     }
     return () => {

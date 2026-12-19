@@ -49,7 +49,8 @@ html.ed-lock body {
   overscroll-behavior: none;
 }
 
-.ed {
+.ed,
+.edm {
   --ground: #f6f4ef;
   --ink: #101010;
   --line: #101010;
@@ -68,6 +69,8 @@ html.ed-lock body {
   --ox: 0px;
   --oy: 0px;
   --cl: calc(var(--ox) * 0.5);
+}
+.ed {
   position: relative;
   min-height: 100svh;
   background: var(--ground);
@@ -1150,5 +1153,518 @@ html.ed-lock body {
 
 /* reduced motion: every screen is its still */
 .ed.still * {
+  transition: none !important;
+}
+
+/* ==========================================================================
+   The Menu (the approved boards' B1, desktop and phone, 2026-12-19): on paper, the twelve stories in Imbue's regular
+   weight, the one under the pointer or the finger growing to its Black in the story's colour with his line, the door
+   to the meditation room in a warm light, the board's quiet foot. Placed in the board's pixels (--u): computers on one
+   screen, the rows from the left, the door from the right, both centred in the height; phones scroll.
+   ========================================================================== */
+.edm {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-words);
+  font-synthesis: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.edm::backdrop {
+  background: var(--ground, #f6f4ef);
+}
+.edm button,
+.edm a {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.edm button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+.edm button:focus-visible,
+.edm a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 6px;
+}
+.edm-body {
+  position: relative;
+  min-height: 100%;
+}
+
+/* the top bar: his mark, then Exhibition, Sound and Close (as the edition's own) */
+.edm-top {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto 0;
+  height: 0;
+}
+.edm-mark {
+  position: absolute;
+  left: 40px;
+  top: 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.edm-mark::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+}
+.edm-mark::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.edm-ctl {
+  position: absolute;
+  right: 40px;
+  top: 41px;
+  display: flex;
+  gap: 34px;
+  align-items: center;
+}
+.edm-ctl button,
+.edm-foot button,
+.edm-foot a,
+.edm-credit {
+  position: relative;
+  font: 500 11.5px/1 var(--f-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.edm-ctl button::before,
+.edm-foot button::before,
+.edm-foot a::before,
+.edm-credit::before {
+  content: '';
+  position: absolute;
+  inset: -16px -12px;
+}
+.edm-ctl .is-quiet {
+  opacity: 0.62;
+}
+
+/* the stories */
+.edm-lab {
+  position: absolute;
+  left: calc(var(--u) * 120px);
+  top: calc(var(--u) * 106px + var(--oy) / 2);
+  margin: 0;
+  color: var(--soft);
+  font: 500 max(11px, calc(var(--u) * 11.5px)) / 1 var(--f-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.edm-rows {
+  position: absolute;
+  left: calc(var(--u) * 120px);
+  top: calc(var(--u) * 150px + var(--oy) / 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.edm-row {
+  display: flex;
+  align-items: baseline;
+  height: calc(var(--u) * 54px);
+  white-space: nowrap;
+  transition: opacity 0.45s ease;
+}
+.edm-rows.has-on .edm-row:not(.is-on) {
+  opacity: 0.42;
+}
+.edm-row button {
+  display: inline-flex;
+  align-items: baseline;
+}
+.edm-num {
+  display: inline-block;
+  width: calc(var(--u) * 50px);
+  color: var(--soft);
+  transition: color 0.45s ease;
+}
+.edm-nm {
+  font: 400 calc(var(--u) * 39px) / 1 var(--f-head);
+  letter-spacing: 0.012em;
+  color: var(--ink);
+  transition:
+    font-weight 0.5s cubic-bezier(0.3, 0, 0.2, 1),
+    color 0.45s ease;
+}
+.edm-row.is-on .edm-nm {
+  font-weight: 900;
+  color: var(--tone);
+}
+.edm-row.is-on .edm-num {
+  color: var(--tone);
+}
+.edm-new {
+  margin-left: calc(var(--u) * 18px);
+  color: #9a5a08;
+  position: relative;
+  top: calc(var(--u) * -15px);
+}
+.edm-line {
+  margin-left: calc(var(--u) * var(--lg, 26) * 1px);
+  max-width: calc(var(--u) * var(--lw, 9999) * 1px);
+  white-space: normal;
+  font: italic 500 calc(var(--u) * 25px) / 1.1 var(--f-words);
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(calc(var(--u) * -10px), calc(-1 * var(--up, 0px)));
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.edm-row.is-on .edm-line {
+  opacity: 1;
+  transform: translate(0, calc(-1 * var(--up, 0px)));
+  transition-delay: 0.08s;
+}
+
+/* the door to the meditation room: the flower of life in amber hairlines in a warm light, the room's name over it and
+   his first line beneath; it breathes as the room does (4 s in, 6 s out) and holds its breath under the pointer */
+.edm-door {
+  position: absolute;
+  --dx: calc(var(--u) * 1150px + var(--ox));
+  --dy: calc(var(--u) * 392px + var(--oy) / 2);
+  left: calc(var(--dx) - var(--u) * 260px);
+  top: calc(var(--dy) - var(--u) * 260px);
+  width: calc(var(--u) * 520px);
+  height: calc(var(--u) * 520px);
+  display: block;
+}
+.edm-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 169, 59, 0.3), rgba(231, 19, 125, 0.07) 42%, rgba(246, 244, 239, 0) 68%);
+  animation: edm-glow 10s ease-in-out infinite;
+}
+.edm-flower {
+  position: absolute;
+  left: calc(50% - var(--u) * 162px);
+  top: calc(50% - var(--u) * 162px);
+  width: calc(var(--u) * 324px);
+  height: calc(var(--u) * 324px);
+  border-radius: 50%;
+}
+.edm-flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #b8741a;
+  opacity: 0.9;
+  animation: edm-breath 10s ease-in-out infinite;
+  transition: transform 1.2s ease;
+}
+.edm-flower circle {
+  stroke-dasharray: 1;
+}
+.edm-door.is-held .edm-flower svg,
+.edm-door:focus-visible .edm-flower svg {
+  animation: none;
+  transform: scale(1.035);
+}
+.edm-door.is-held .edm-glow,
+.edm-door:focus-visible .edm-glow {
+  animation: none;
+  opacity: 1;
+}
+@keyframes edm-breath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.035);
+  }
+}
+@keyframes edm-glow {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.edm-door:focus-visible {
+  outline: none;
+}
+.edm-door-lab {
+  position: absolute;
+  left: calc(var(--u) * 60px);
+  right: calc(var(--u) * 60px);
+  top: calc(var(--u) * 64px);
+  text-align: center;
+  font: 400 max(12px, calc(var(--u) * 16.96px)) / 1.2 var(--f-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.edm-door-line {
+  position: absolute;
+  left: calc(var(--u) * 40px);
+  right: calc(var(--u) * 40px);
+  top: calc(var(--u) * 432px);
+  text-align: center;
+  font: italic 500 calc(var(--u) * 31px) / 1.2 var(--f-words);
+  white-space: nowrap;
+}
+
+/* the foot: a hairline, the board's quiet row, the music's credit at the right */
+.edm-rule {
+  position: absolute;
+  left: calc(var(--u) * 120px);
+  right: calc(var(--u) * 120px);
+  top: calc(var(--u) * 808px + var(--oy) / 2);
+  height: 1px;
+  background: var(--faint);
+}
+.edm-foot {
+  position: absolute;
+  left: calc(var(--u) * 120px);
+  right: calc(var(--u) * 120px);
+  top: calc(var(--u) * 846px + var(--oy) / 2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px calc(var(--u) * 30px);
+}
+.edm .edm-credit {
+  margin-left: auto;
+  color: var(--soft);
+}
+/* a row too short for it (Menu.tsx): the credit at the hairline's right end, above it */
+.edm.is-tight .edm-credit {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--u) * 38px + 14px);
+}
+
+/* the way into the room: the Menu goes quiet while the room's light rises out of the door (door/light.ts) */
+.edm-room {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.edm.is-leaving .edm-room {
+  visibility: visible;
+}
+.edm-room.is-dark {
+  background: #0b0908;
+  animation: edm-dark 0.7s ease both;
+}
+@keyframes edm-dark {
+  from {
+    opacity: 0;
+  }
+}
+.edm.is-leaving .edm-top,
+.edm.is-leaving .edm-lab,
+.edm.is-leaving .edm-rows,
+.edm.is-leaving .edm-rule,
+.edm.is-leaving .edm-foot,
+.edm.is-leaving .edm-credit,
+.edm.is-leaving .edm-door-lab,
+.edm.is-leaving .edm-door-line {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+/* phones (the phone board): the stories from the top, his line beneath the one under the finger, the door after the
+   hairline, then the foot; the Menu scrolls, nothing tappable in the last 70 px */
+.edm.is-phone {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.edm.is-phone .edm-body {
+  max-width: calc(var(--u) * 390px);
+  margin: 0 auto;
+  padding: calc(var(--u) * 80px) 0 max(96px, calc(env(safe-area-inset-bottom) + 84px));
+}
+.edm.is-phone .edm-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70px;
+  background: linear-gradient(var(--ground) 62%, rgba(246, 244, 239, 0));
+}
+.edm.is-phone .edm-mark {
+  left: 20px;
+  top: 23px;
+  width: 26px;
+  height: 26px;
+}
+.edm.is-phone .edm-mark::after {
+  width: 26px;
+  height: 26px;
+}
+.edm.is-phone .edm-ctl {
+  right: 20px;
+  top: 31px;
+  gap: 22px;
+}
+.edm.is-phone .edm-lab,
+.edm.is-phone .edm-rows,
+.edm.is-phone .edm-rule,
+.edm.is-phone .edm-door,
+.edm.is-phone .edm-foot {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+}
+.edm.is-phone .edm-lab {
+  margin-left: calc(var(--u) * 22px);
+}
+/* the rows 40 apart, as the board sets them (names from 105, the numbers on their baseline), with room kept beneath
+   them for one line, so the hairline stands at 620 whether a story is under the finger or not */
+.edm.is-phone .edm-rows {
+  margin: calc(var(--u) * 8.5px) 0 0 calc(var(--u) * 22px);
+  min-height: calc(var(--u) * 508px);
+}
+.edm.is-phone .edm-row {
+  display: block;
+  height: auto;
+}
+.edm.is-phone .edm-row button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  height: calc(var(--u) * 40px);
+  padding-top: calc(var(--u) * 7.5px);
+}
+/* a 44 px target on a 40 px row: the target reaches two pixels over each neighbour */
+.edm.is-phone .edm-row button::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(var(--u) * 20px - 22px)) 0;
+}
+.edm.is-phone .edm-num {
+  width: calc(var(--u) * 36px);
+}
+.edm.is-phone .edm-nm {
+  font-size: calc(var(--u) * 25px);
+  letter-spacing: 0.01em;
+}
+.edm.is-phone .edm-new {
+  margin-left: calc(var(--u) * 8px);
+  font-size: max(9px, calc(var(--u) * 9.5px));
+  top: calc(var(--u) * -11px);
+}
+/* his line opens beneath the name under the finger (28 board pixels for one line), the rows below making room */
+.edm.is-phone .edm-line {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0 calc(var(--u) * 16px) 0 calc(var(--u) * 36px);
+  max-width: none;
+  font-size: calc(var(--u) * 19px);
+  white-space: normal;
+  transform: none;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.4s ease;
+}
+.edm.is-phone .edm-line > span {
+  overflow: hidden;
+  min-height: 0;
+}
+.edm.is-phone .edm-row.is-on .edm-line {
+  grid-template-rows: 1fr;
+}
+.edm.is-phone .edm-row.is-on .edm-line > span {
+  padding-bottom: calc(var(--u) * 7px);
+}
+.edm.is-phone .edm-rule {
+  margin: calc(var(--u) * 12px) calc(var(--u) * 22px) 0;
+  width: auto;
+}
+.edm.is-phone .edm-door {
+  display: block;
+  width: 100%;
+  height: calc(var(--u) * 212px);
+  margin-top: calc(var(--u) * 13px);
+}
+.edm.is-phone .edm-glow {
+  inset: auto;
+  left: calc(50% - var(--u) * 120px);
+  top: calc(var(--u) * -28px);
+  width: calc(var(--u) * 240px);
+  height: calc(var(--u) * 240px);
+}
+.edm.is-phone .edm-flower {
+  left: calc(50% - var(--u) * 68.4px);
+  top: calc(var(--u) * 23.6px);
+  width: calc(var(--u) * 136.8px);
+  height: calc(var(--u) * 136.8px);
+}
+.edm.is-phone .edm-door-lab {
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.edm.is-phone .edm-door-line {
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 166px);
+  font-size: calc(var(--u) * 22px);
+}
+.edm.is-phone .edm-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 calc(var(--u) * 16px);
+  margin: calc(var(--u) * 30px) calc(var(--u) * 22px) 0;
+}
+.edm.is-phone .edm-foot button,
+.edm.is-phone .edm-foot a,
+.edm.is-phone .edm-credit {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.edm.is-phone .edm-foot button::before,
+.edm.is-phone .edm-foot a::before,
+.edm.is-phone .edm-credit::before {
+  inset: 0 -8px;
+}
+.edm.is-phone .edm-credit {
+  grid-column: 1 / -1;
+  margin: calc(var(--u) * 10px) 0 0;
+}
+.edm.still *,
+.edm.still *::before,
+.edm.still *::after {
+  animation: none !important;
   transition: none !important;
 }
