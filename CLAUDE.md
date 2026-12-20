@@ -706,11 +706,18 @@ the best interactive sites of 2026. Since then:
   angular BNN on four backplates, Vesica Trinity, Seed of Life, Crystalline
   Octagon and Rose Window, each at three levels of detail; "Please review";
   "You can also review and add any necessary changes to them so make sure
-  they're high quality"). The Seed's build stays as the base the new mark
-  takes over (the same places, layers and scripts); nothing of it was shown
-  in a preview or uploaded. Next: his review of the seals in place, his
-  choice, the build, then an animation for each edition and Temple Axis as
-  an animated ornament, each mockup first.
+  they're high quality"). **All four, in turn** (the artist, the same day:
+  "use all 4 logo versions and have logo change every 3 days"; "I'll be
+  creating more evolved design for the logo next week but let's use these
+  for now"): the four are the mark for now, three days each, by the
+  visitor's own calendar as the seal of the day counts (`sealDay` in
+  seals.ts), day 1 the day it goes live; a shared link's picture cannot
+  follow the days and keeps one. Build the marks as a list of his files, so
+  his evolved designs replace them without a rebuild. The Seed's build stays
+  as the base the new mark takes over (the same places, layers and scripts);
+  nothing of it was shown in a preview or uploaded. Next: his approval of the
+  board of the four in place, the build, then an animation for each edition
+  and Temple Axis as an animated ornament, each mockup first.
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;
