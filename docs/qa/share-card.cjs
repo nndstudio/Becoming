@@ -1,7 +1,8 @@
 // The site's share card (public/share-card.png, 1200 × 630, Open Graph and Twitter; shareCard() in vite.config.ts):
-// his mark, 01 Seed, in cream with a gold glow on black, a warm light behind it (the card approved with the Seed,
-// 2026-12-20). The mark is 452 px tall with BNN 3 px wide, heavier than in the top bar, so it still reads as a small
-// link preview; his other lines keep his file's proportion (seed-mark.cjs).
+// his mark in cream with a gold glow on black, a warm light behind it (the board he approved, 2026-12-20). The
+// logos take their turn on the site every three days, but a picture made once cannot follow the days, and the
+// services that show link previews keep it for days or weeks: it keeps one logo (SHARE in marks.cjs), 452 px tall
+// at his Desktop level of detail (his own level for 160 px and more), drawn as he drew it (marks.cjs).
 //
 //   node docs/qa/share-card.cjs
 //
@@ -10,18 +11,17 @@
 const { chromium } = require('playwright')
 const { execFileSync } = require('node:child_process')
 const path = require('node:path')
-const seed = require('./seed-mark.cjs')
+const { mark, SHARE } = require('./marks.cjs')
 
 const root = path.resolve(__dirname, '../..')
 const SIZE = 452
-const HAIR = 3
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 body { background: radial-gradient(ellipse 46% 62% at 50% 50%, #2b1d0e 0%, #17110a 45%, #0b0a09 100%); display: grid; place-items: center; color: #f1e9dc; }
 .m { filter: drop-shadow(0 0 6px rgba(242, 169, 59, 0.75)) drop-shadow(0 0 22px rgba(242, 169, 59, 0.35)); }
 .m svg { display: block; overflow: visible; }
-</style></head><body><div class="m">${seed(HAIR, SIZE)}</div></body></html>`
+</style></head><body><div class="m">${mark(SHARE, 'Desktop', SIZE)}</div></body></html>`
 
 ;(async () => {
   const b = await chromium.launch()

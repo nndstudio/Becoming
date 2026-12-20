@@ -10,7 +10,7 @@
 const { chromium } = require('playwright')
 const fs = require('node:fs')
 const path = require('node:path')
-const seed = require('./seed-mark.cjs')
+const { mark, SHARE } = require('./marks.cjs')
 
 const root = path.resolve(__dirname, '../..')
 const [slug, photo, focus = '50% 60%', kicker = 'Chapter VI'] = process.argv.slice(2)
@@ -20,9 +20,9 @@ if (!slug || !photo) {
 }
 const story = JSON.parse(fs.readFileSync(path.join(root, 'src/content/stories', `${slug}.json`), 'utf8'))
 const file = (p) => 'file://' + path.resolve(root, p)
-// His mark, the Seed, beside his name: 54 px with BNN 1.2 px wide, the finest that still reads on a picture drawn
-// once at 1200 px (heavier lines close up the letters); its row is centred where the old mark's was.
-const MARK = { size: 54, hair: 1.2 }
+// His mark beside his name: the one logo the share pictures keep (SHARE in marks.cjs), 54 px, at his Mobile level
+// of detail, the boldest, for a picture drawn once at 1200 px; its row is centred where the mark before it was.
+const MARK = 54
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '’')
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -42,7 +42,7 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 h1 { max-width: 620px; margin: 22px auto 0; font: 400 80px/1.04 'Bodoni Moda'; letter-spacing: -0.018em; text-wrap: balance; text-shadow: 0 2px 30px rgb(17 13 10 / .6); }
 </style></head><body><div class="card">
 <div class="photo"><img src="${file(photo)}" alt=""></div>
-<div class="top"><span class="mark">${seed(MARK.hair, MARK.size)}</span><span>Niels Nielsen / Becoming</span></div>
+<div class="top"><span class="mark">${mark(SHARE, 'Mobile', MARK)}</span><span>Niels Nielsen / Becoming</span></div>
 <div class="words"><div class="kicker">${esc(kicker)}</div><h1>${esc(story.title)}</h1></div>
 </div></body></html>`
 
