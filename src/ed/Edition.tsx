@@ -34,7 +34,7 @@ import { Story, type Where } from './Story'
 import { Tale } from './Tale'
 import { groundOf, isDark, riseInto, type Night } from './Turn'
 import { preloadSpread, spreadIn, spreadOut, spreadOf, type Pt } from './spread'
-import markUrl from '../assets/brand/nn-mark.webp'
+import { Seed } from '../Seed'
 import './ed.css'
 
 gsap.registerPlugin(Observer)
@@ -988,7 +988,7 @@ export default function Edition({
     .join(' ')
 
   return (
-    <div ref={edRef} className={cls} style={{ ['--mark' as string]: `url(${markUrl})` }}>
+    <div ref={edRef} className={cls}>
       <h1 className="sr-only">Niels Nielsen, BECOMING: an interactive autobiography</h1>
       {ground === 'night' && <div className="ed-ground" style={{ backgroundImage: `url(${GROUND_NIGHT})` }} aria-hidden="true" />}
       <div className="ed-wheel" ref={wheelHost} />
@@ -1091,7 +1091,9 @@ export default function Edition({
             e.preventDefault()
             fns.current.home()
           }}
-        />
+        >
+          <Seed />
+        </a>
         <div className="ed-ctl">
           {!phone && onExhibition && (
             <button className="is-quiet" onClick={onExhibition}>

@@ -664,10 +664,11 @@ the best interactive sites of 2026. Since then:
   the poster art" for the shared link; "make my logo animated through the
   entire website … cool effects using my logo so it actually integrates into
   my art"): the share card is `public/share-card.png` (1200×630, his mark in
-  cream with a gold glow on black, made from nn-mark.webp; `shareCard()` in
-  vite.config.ts). In the masthead (`.brand-mark`, typography.css) a light
-  travels round the mark every 6 s and it turns 120° (its own symmetry) per
-  chapter, and on hover. The seal (`.seal` in App.tsx): on the Awakening,
+  cream with a gold glow on black, made by `docs/qa/share-card.cjs`;
+  `shareCard()` in vite.config.ts). In the masthead (`.brand-mark`,
+  typography.css) a light travels round the mark every 6 s (his first mark,
+  three-fold, also turned 120° per chapter and on hover; since 2026-12-20
+  the mark has letters and stays upright). The seal (`.seal` in App.tsx): on the Awakening,
   the story chapters and The Breaking's works, his mark is drawn by the
   sweep of light into the top right of the work and blended into it
   (overlay on the whole group, since a fixed element blends as one: it
@@ -682,6 +683,34 @@ the best interactive sites of 2026. Since then:
   3.2 s while the stage loads; none with reduced motion. The guide's colour follows the story
   (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
   light).
+- **His new mark** (the artist, 2026-12-20: "let's bring in my new logos for
+  the website now and get the new logo into both versions"). **Under way,
+  not settled.** First he chose 01 Seed of his BECOMING NN sacred-geometry
+  marks ("I want to use seed logo for now and use temple axis as part of
+  some of the ornate designs in the background animated"; "decrease the
+  pixel line weight a bit because it isn't readable at lower resolution")
+  and approved a board of it in place ("Yes"). It was built: `Seed.tsx`
+  draws his file (`assets/brand/becoming-nn-seed.svg`, copied unchanged) as
+  inline SVG in currentColor on his drawing's own bounds, its lines held at
+  CSS-pixel widths whatever its size (`vector-effect: non-scaling-stroke`;
+  BNN `--hair` wide, 0.75 px in the bars, his other lines in his file's own
+  ratio). Every place that drew the old mask now holds it: the exhibition's
+  masthead (48 px, 40 on phones; upright), the seal in a work's corner, the
+  opening mark, the chapter cards (their layers coloured by `color`, their
+  light and sweep by the `--cm-cone` masks alone), and the editorial
+  edition's top bar and Menu (`.ed-mark`, `.edm-mark`: 48 px, 40 on phones,
+  centred on the controls' line, a round focus ring, 44 px to touch). The
+  share pictures carry it (`docs/qa/seed-mark.cjs`, `share-card.cjs`,
+  `room-share.cjs`, `story-share.cjs`). **The same day he sent an updated
+  logo for both editions, "BECOMING NN - Four Sacred Seals"** (a bold,
+  angular BNN on four backplates, Vesica Trinity, Seed of Life, Crystalline
+  Octagon and Rose Window, each at three levels of detail; "Please review";
+  "You can also review and add any necessary changes to them so make sure
+  they're high quality"). The Seed's build stays as the base the new mark
+  takes over (the same places, layers and scripts); nothing of it was shown
+  in a preview or uploaded. Next: his review of the seals in place, his
+  choice, the build, then an animation for each edition and Temple Axis as
+  an animated ornament, each mockup first.
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;
@@ -746,7 +775,7 @@ the best interactive sites of 2026. Since then:
   itself uses; the artist, 2026-12-11: the mark and signature were the wrong
   way round). Its animation (the artist: "create an animation for that one
   also"): every 8 s a stroke of gold ink writes along it (`--ns-p`), and on
-  hover the signature is written again. His three-fold mark stays in the
+  hover the signature is written again. His own mark stays in the
   masthead. Reduced motion: still. The HUD's
   own styling is untouched.
 - **The hearts beat** (the artist: "add animations to the heart beat in the
@@ -1139,8 +1168,10 @@ approved on 2026-12-19 ("Approve desktop board", "Approve phone board") and are 
 stopping for his review: **Preview 1** the home page, entering I believe and reading it (A1–A4, C1–C3, D1; approved,
 2026-12-19: "Looks amazing", and "Be sure the mobile menu matches as well"); **Preview 2** all twelve stories, story into
 story, the Menu (B1–B3, D1, D2, E1–E3; built 2026-12-20 for his review); Preview 3 phone, reduced motion, polish and the
-zip. The exhibition, the HUD and the meditation room are not touched. Built on `editorial-build-2026-12-19`. At the very
-end (the artist, 2026-12-19): his new BECOMING NN logo in both editions, with an animation for each, mockup first.
+zip. The exhibition, the HUD and the meditation room are not touched. Built on `editorial-build-2026-12-19`. His new
+BECOMING NN logo goes into both editions, with an animation for each, mockup first (the artist, 2026-12-19: "At the very
+end"; 2026-12-20, testing Preview 2: "First and foremost let's bring in my new logos for the website now"): see "His new
+mark" above.
 
 - **One page that never reloads:** `?gl=off` renders `Edition` (App.tsx's early return, its own lazy chunk; three.js
   only in the bloom's chunk). The home page (A1, A2): BECOMING drawn out of its construction lines, the wheel rising
@@ -1298,8 +1329,11 @@ src/
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
                            Chipno's record in docs/licences/chipno.md
-  assets/brand/nn-mark.webp The artist's mark (Niels Art Studio), supplied
-                           2026-12-10; drawn as a CSS mask in currentColor
+  Seed.tsx                 His mark as inline SVG in currentColor (see "His new
+                           mark"), from assets/brand/becoming-nn-seed.svg, his file
+  assets/brand/nn-mark.webp His first mark (Niels Art Studio), supplied
+                           2026-12-10; kept, no longer drawn (only the old,
+                           unrendered editorial.ts names it)
   scenes/LivingPigments.tsx Superseded first experiment (29c68d2), unused
   meditation/              The meditation room, a page of its own (meditation/index.html,
                            /meditation/): no React, no three (see its section above)

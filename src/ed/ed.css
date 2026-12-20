@@ -136,29 +136,23 @@ html.ed-lock body {
   inset: 0 0 auto 0;
   height: 0;
 }
+/* His mark, the Seed (Seed.tsx; the artist, 2026-12-20, and the board he approved): 48 px tall on a computer,
+   40 on a phone, its centre on the controls' line (their labels from 41 px: 46.75; 36.75 on phones). Round, so
+   its focus ring is a circle; its target at least 44 px. */
 .ed-mark {
   position: absolute;
   left: 40px;
-  top: 30px;
-  width: 30px;
-  height: 30px;
+  top: 22.75px;
+  width: 48px;
+  height: 48px;
   color: var(--ink);
-  display: grid;
-  place-items: center;
-}
-.ed-mark::after {
-  content: '';
-  width: 30px;
-  height: 30px;
-  background: currentColor;
-  mask: var(--mark) center / contain no-repeat;
-  -webkit-mask: var(--mark) center / contain no-repeat;
+  display: block;
+  border-radius: 50%;
 }
 .ed-mark::before {
-  /* a 44 px target round the 30 px mark */
   content: '';
   position: absolute;
-  inset: -7px;
+  inset: -2px;
 }
 .ed-ctl {
   position: absolute;
@@ -188,13 +182,9 @@ html.ed-lock body {
 }
 .ed.is-phone .ed-mark {
   left: 20px;
-  top: 23px;
-  width: 26px;
-  height: 26px;
-}
-.ed.is-phone .ed-mark::after {
-  width: 26px;
-  height: 26px;
+  top: 16.75px;
+  width: 40px;
+  height: 40px;
 }
 .ed.is-phone .ed-ctl {
   right: 20px;
@@ -2098,27 +2088,20 @@ dialog.ed-viewer::backdrop {
   inset: 0 0 auto 0;
   height: 0;
 }
+/* the Seed as in the bar (.ed-mark) */
 .edm-mark {
   position: absolute;
   left: 40px;
-  top: 30px;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-}
-.edm-mark::after {
-  content: '';
-  width: 30px;
-  height: 30px;
-  background: currentColor;
-  mask: var(--mark) center / contain no-repeat;
-  -webkit-mask: var(--mark) center / contain no-repeat;
+  top: 22.75px;
+  width: 48px;
+  height: 48px;
+  display: block;
+  border-radius: 50%;
 }
 .edm-mark::before {
   content: '';
   position: absolute;
-  inset: -7px;
+  inset: -2px;
 }
 .edm-ctl {
   position: absolute;
@@ -2406,13 +2389,9 @@ dialog.ed-viewer::backdrop {
 }
 .edm.is-phone .edm-mark {
   left: 20px;
-  top: 23px;
-  width: 26px;
-  height: 26px;
-}
-.edm.is-phone .edm-mark::after {
-  width: 26px;
-  height: 26px;
+  top: 16.75px;
+  width: 40px;
+  height: 40px;
 }
 .edm.is-phone .edm-ctl {
   right: 20px;

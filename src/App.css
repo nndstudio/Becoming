@@ -8151,7 +8151,7 @@
 .cc-mark {
   display: grid;
   width: clamp(44px, 4.4vw, 72px);
-  aspect-ratio: 507 / 458;
+  aspect-ratio: 1;
   color: var(--cc-ink);
   margin-bottom: clamp(4px, 1vh, 12px);
 }
@@ -8160,7 +8160,7 @@
   width: 100%;
 }
 .cc-mark .cm-light {
-  background: var(--cc-accent);
+  color: var(--cc-accent);
   filter: drop-shadow(0 0 8px var(--cc-accent));
 }
 .guide:has(.guide-drop.is-falling) .guide-offer,

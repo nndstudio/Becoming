@@ -15,7 +15,7 @@ import gsap from 'gsap'
 import { CHAPTERS } from './content/story'
 import { director, on } from './director/director'
 import { audio } from './audio/engine'
-import markUrl from './assets/brand/nn-mark.webp'
+import { Seed } from './Seed'
 
 const LEAD = 0.75 // s: the ink covers the frame before anything lands
 
@@ -119,9 +119,13 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
       ))}
       <div className="cc-type">
         {/* His mark, drawn by the sweep of light as the number lands. */}
-        <span className="cc-mark" style={{ ['--mark' as string]: `url(${markUrl})` }}>
-          <span className="nn-mark cm-draw" />
-          <span className="nn-mark cm-light" />
+        <span className="cc-mark">
+          <span className="nn-mark cm-draw">
+            <Seed />
+          </span>
+          <span className="nn-mark cm-light">
+            <Seed />
+          </span>
         </span>
         <span className="cc-num">{String(k).padStart(2, '0')}</span>
         <span className="cc-name">

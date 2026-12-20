@@ -12,6 +12,7 @@ const { chromium } = require('playwright')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const seed = require('./seed-mark.cjs')
 
 const root = path.resolve(__dirname, '../..')
 const [room = 'http://localhost:4173/meditation/', at = '9', hour = '22'] = process.argv.slice(2)
@@ -19,6 +20,9 @@ const lines = fs.readFileSync(path.join(root, 'src/content/meditation.ts'), 'utf
 if (!lines) throw new Error('ROOM_LINES not found in src/content/meditation.ts')
 const line = lines[1]
 const file = (p) => 'file://' + path.resolve(root, p)
+// His mark, the Seed, beside his name: 54 px with BNN 1.2 px wide, the finest that still reads on a picture drawn
+// once at 1200 px (heavier lines close up the letters); its row is centred where the old mark's was.
+const MARK = { size: 54, hair: 1.2 }
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 const card = (light) => `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -27,16 +31,16 @@ const card = (light) => `<!doctype html><html><head><meta charset="utf-8"><style
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #050403; }
 .card { position: relative; width: 1200px; height: 630px; color: #f3e9d6; background: url('${light}') center / cover; }
 .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 470px 150px at 50% 52%, rgb(4 5 10 / .72), rgb(4 5 10 / .45) 55%, transparent 100%); }
-.top { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 14px;
+.top { position: absolute; left: 56px; top: 32px; display: flex; align-items: center; gap: 14px;
   font: 700 15px/1 'Space Grotesk'; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 12px rgb(0 0 0 / .8); }
-.mark { width: 34px; aspect-ratio: 507 / 458; background: currentColor;
-  -webkit-mask: url('${file('src/assets/brand/nn-mark.webp')}') center / contain no-repeat; mask: url('${file('src/assets/brand/nn-mark.webp')}') center / contain no-repeat; }
+.mark { display: block; flex: none; filter: drop-shadow(0 1px 6px rgb(0 0 0 / .8)); }
+.mark svg { display: block; overflow: visible; }
 .words { position: absolute; left: 80px; right: 80px; top: 50%; transform: translateY(-46%); text-align: center; }
 .kicker { font: 600 15px/1 'Space Grotesk'; letter-spacing: .26em; text-transform: uppercase; color: #cdb98a; text-shadow: 0 1px 14px rgb(0 0 0 / .9); }
 h1 { margin: 20px 0 0; font: italic 400 80px/1.05 'Bodoni Moda'; letter-spacing: -0.01em;
   text-shadow: 0 0 26px rgb(255 236 200 / .22), 0 2px 30px rgb(4 5 10 / .9); }
 </style></head><body><div class="card"><div class="shade"></div>
-<div class="top"><span class="mark"></span><span>Niels Nielsen / Becoming</span></div>
+<div class="top"><span class="mark">${seed(MARK.hair, MARK.size)}</span><span>Niels Nielsen / Becoming</span></div>
 <div class="words"><div class="kicker">The meditation room</div><h1>${esc(line)}</h1></div>
 </div></body></html>`
 

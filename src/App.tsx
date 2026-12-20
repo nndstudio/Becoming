@@ -40,12 +40,16 @@ import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
-import markUrl from './assets/brand/nn-mark.webp'
+import { Seed } from './Seed'
 import type { EdApi, Start } from './ed/Edition'
 
-/** The artist's mark (Niels Art Studio), drawn in the scene's ink colour. */
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
-const Mark = ({ className = '' }: { className?: string }) => <span className={`nn-mark ${className}`} aria-hidden="true" style={{ ['--mark' as string]: `url(${markUrl})` }} />
+/** His mark, the Seed (Seed.tsx), in the scene's ink colour: one layer of the curtain's, the masthead's or the seal's. */
+const Mark = ({ className = '' }: { className?: string }) => (
+  <span className={`nn-mark ${className}`} aria-hidden="true">
+    <Seed />
+  </span>
+)
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
@@ -1133,9 +1137,9 @@ function App() {
 
       <header className="masthead">
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
-          {/* His mark, alive: a light travels round it, and it turns a third
-              of a turn (its own symmetry) with every chapter. */}
-          <span className="brand-mark" style={{ ['--turn' as string]: `${d.to * 120}deg` }}>
+          {/* His mark, alive: a light travels round it. Upright, so BNN always reads (the Seed, 2026-12-20; the mark
+              before it turned a third of a turn with every chapter). */}
+          <span className="brand-mark">
             <Mark />
             <Mark className="bm-light" />
             <Mark className="mk-ghost is-a" />
