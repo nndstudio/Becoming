@@ -1221,7 +1221,12 @@ end (the artist, 2026-12-19): his new BECOMING NN logo in both editions, with an
   `BASE=./ VITE_START=editorial npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
   artifact's version holds at most 512 files, so the preview leaves out what its preview does not show (Preview 1: the
-  other chapters' narrator lines, the `.htaccess` files, the story pages that only carry share tags).
+  other chapters' narrator lines, the `.htaccess` files, the story pages that only carry share tags; Preview 2: the
+  narrator's opening passages of each narrated story, shared evenly, with every picture, song and film). Open the
+  built preview from its own files before sending it: in a build with a relative base a `url()` in a CSS variable
+  (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
+  are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
+  gallery's prints were missing from the built preview, though the dev server showed them.
 
 ## Architecture
 

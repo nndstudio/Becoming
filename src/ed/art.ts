@@ -6,7 +6,11 @@
 import ART from './art.json'
 import type { ChapterId } from '../content/story'
 
-const BASE = import.meta.env.BASE_URL + 'ed/'
+// Absolute: these pictures are also named in CSS variables (`--mask: url(…)`), and a relative url() there is found from
+// the stylesheet that uses the variable (assets/ in a build with a relative base, such as the working preview)
+const BASE = typeof document === 'undefined'
+  ? import.meta.env.BASE_URL + 'ed/'
+  : new URL(import.meta.env.BASE_URL + 'ed/', document.baseURI).href
 
 type Meta = {
   heartUnits: number
