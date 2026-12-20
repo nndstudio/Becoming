@@ -188,6 +188,8 @@ export class Wheel {
     this.el.style.setProperty('--tone', st.tone)
     this.el.style.setProperty('--tone-text-l', st.text)
     this.el.style.setProperty('--tone-text-d', st.dark)
+    // the name in the night (the end's cream copy): its own colour where that reads on the night, else its light one
+    this.el.style.setProperty('--tone-night', onNight(st.tone) >= 4.5 ? st.tone : st.dark)
     this.diamonds.forEach((d, k) => d.classList.toggle('is-on', k === i))
     this.homeNames.forEach((n, k) => (n.top.parentNode as SVGGElement).classList.toggle('is-on', k === i))
     this.indexNames.forEach((n, k) => n.classList.toggle('is-on', k === i))
@@ -304,4 +306,14 @@ export class Wheel {
   destroy() {
     this.el.remove()
   }
+}
+
+/** Contrast of a colour on the night (#080a0b), as WCAG measures it. */
+function onNight(hex: string) {
+  const n = parseInt(hex.slice(1), 16)
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) / (0.0031 + 0.05)
 }

@@ -1216,6 +1216,27 @@ html.ed-on.ed-g-black body {
   --tone-text: var(--tone-text-l, var(--amber-t));
 }
 
+/* the copy's markers filled with the rise itself (the night, the paper, a story's colour); in a story's colour the chosen
+   name and its marks stand in the copy's own cream or ink (Edition.tsx, is-colour) */
+.ed .ed-wheel-night .w.is-night {
+  --ground: var(--rise, #07080a);
+}
+.ed-wheel-night.is-colour .w .w-iname.is-on text,
+.ed-wheel-night.is-colour .w .w-name.is-on text {
+  fill: var(--ink);
+}
+.ed-wheel-night.is-colour .w .w-dia.is-on {
+  fill: var(--ink);
+}
+.ed-wheel-night.is-colour .w .w-ticks path.is-on {
+  stroke: var(--ink);
+}
+.ed-wheel-night.is-light:not(.is-colour) .w .w-iname.is-on text {
+  fill: var(--tone-text);
+}
+.ed-wheel-night:not(.is-light):not(.is-colour) .w .w-iname.is-on text {
+  fill: var(--tone-night, var(--tone));
+}
 /* computers: the wheel's cream copy also stands in the page carried on below the rise (Carry, from --zy down) */
 .ed-wheel-night {
   -webkit-mask-image: var(--night), linear-gradient(transparent var(--zy, 300vh), #000 var(--zy, 300vh));
@@ -1343,9 +1364,70 @@ html.ed-on.ed-g-black body {
 }
 /* E2: the film plays printed into the paper, through the still's own wash */
 .ed-spread-film {
-  object-fit: cover;
   -webkit-mask: var(--mask) center / 100% 100% no-repeat;
   mask: var(--mask) center / 100% 100% no-repeat;
+}
+.ed-spread-film > video,
+.ed-spread-film > .ed-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-spread-film > video {
+  object-fit: cover;
+}
+/* E2, below the first screen: the paper takes Bell Rock's foot along his wash 1, as it took its left and top edges (a
+   mask --foot-h of the picture's height, slid up by --foot; Tale.tsx). The film keeps its own wash too. */
+.ed-spread.is-life {
+  --foot: 0;
+}
+.ed-spread.is-life .ed-spread-art {
+  -webkit-mask: var(--foot-mask) 0 calc(var(--foot) * 100%) / 100% var(--foot-h) no-repeat;
+  mask: var(--foot-mask) 0 calc(var(--foot) * 100%) / 100% var(--foot-h) no-repeat;
+}
+.ed-spread.is-life .ed-spread-film {
+  -webkit-mask:
+    var(--foot-mask) 0 calc(var(--foot) * 100%) / 100% var(--foot-h) no-repeat,
+    var(--mask) center / 100% 100% no-repeat;
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--foot-mask) 0 calc(var(--foot) * 100%) / 100% var(--foot-h) no-repeat,
+    var(--mask) center / 100% 100% no-repeat;
+  mask-composite: intersect;
+}
+/* The Sedona films as an old print (the artist, 2026-12-20: "a retro vintage styling for the Sedona video as well with
+   some grain to it"): warm and faded, the blacks lifted, the grain moving at twelve frames a second; the still under
+   the film and the poster before it take the same print. Still with reduced motion (the grain stays, unmoving). */
+.is-vintage video,
+.is-vintage img,
+.is-vintage canvas {
+  filter: var(--vintage);
+}
+.ed {
+  --vintage: sepia(0.18) saturate(1.12) contrast(0.84) brightness(1.06) hue-rotate(-4deg);
+}
+.ed-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: 0 0 / 256px 256px repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  animation: ed-grain 0.66s steps(1) infinite;
+}
+.ed.still .ed-grain {
+  animation: none;
+}
+@keyframes ed-grain {
+  0% { background-position: 0 0; }
+  12.5% { background-position: -83px 41px; }
+  25% { background-position: 57px -112px; }
+  37.5% { background-position: -141px -29px; }
+  50% { background-position: 109px 88px; }
+  62.5% { background-position: -36px 133px; }
+  75% { background-position: 151px -64px; }
+  87.5% { background-position: -97px -151px; }
 }
 .ed-spread-n {
   position: absolute;
@@ -1481,8 +1563,9 @@ html.ed-on.ed-g-black body {
   mix-blend-mode: multiply;
 }
 .ed-panel .ed-print {
-  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
-  mask: var(--mask) center / 100% 100% no-repeat;
+  /* a little short of the panel's foot, so its credit (below) stands on the paper under it */
+  -webkit-mask: var(--mask) top center / 100% 94% no-repeat;
+  mask: var(--mask) top center / 100% 94% no-repeat;
 }
 .ed-panel .ed-print > * {
   position: absolute;
@@ -1503,6 +1586,59 @@ html.ed-on.ed-g-black body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* What is printed: stock credited as licensed (as in the exhibition), his photographs as supplied by him. A quiet line in
+   the label voice, in sentence case, on the paper, never over the picture. */
+.ed-credit {
+  margin: 0;
+  font: 400 max(10px, calc(var(--u) * 11px)) / 1.4 var(--f-label);
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  opacity: 0.6;
+}
+.ed-spread-credit {
+  position: absolute;
+  z-index: 2;
+}
+.ed-live-label {
+  text-align: right;
+  white-space: nowrap;
+}
+/* his work's generated motion in its spread, in the work's own sharp part (spread-<id>-live.webp), over the still */
+.ed-spread-live {
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+.ed-spread-live > video,
+.ed-spread-live > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-spread-live > video {
+  object-fit: fill;
+}
+/* computers: at the screen's lower right, under the print, while it is there */
+.ed-print-credit {
+  position: fixed;
+  z-index: 1;
+  right: calc(var(--u) * 40px);
+  bottom: calc(var(--oy) * 0.5 + var(--u) * 14px);
+  max-width: calc(var(--u) * 420px);
+  text-align: right;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+.ed-print-credit.is-away {
+  opacity: 0;
+}
+/* phones: under its blot */
+.ed-pcredit {
+  width: calc(var(--u) * 300px);
+  margin-top: calc(var(--u) * 6px);
 }
 
 /* ---- the exhibits ---- */
@@ -1618,6 +1754,50 @@ html.ed-on.ed-g-black body {
   -webkit-mask: var(--print-g) center / 100% 100% no-repeat;
   mask: var(--print-g) center / 100% 100% no-repeat;
 }
+/* the architecture of imagination: its heading as a statement, then his disciplines as a helix in depth within the
+   column, turning slowly (computers); a plane tilted into depth on phones (App.css); flat and still with reduced motion */
+.ed-dz .dz-disc-title {
+  max-width: none;
+  margin: 0;
+  font: 400 calc(var(--u) * 66px) / 0.94 var(--f-black);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.ed.motion:not(.is-phone) .ed-dz .dz-ring-stage {
+  height: calc(var(--u) * 620px);
+  margin-top: calc(var(--u) * 56px);
+  perspective: calc(var(--u) * 1100px);
+}
+.ed.motion:not(.is-phone) .ed-dz .dz-ring {
+  --r: calc(var(--u) * 250px);
+  animation: dz-turn 64s linear infinite;
+}
+.ed.motion:not(.is-phone) .ed-dz .dz-ring li {
+  width: calc(var(--u) * 280px);
+  margin-left: calc(var(--u) * -140px);
+  font-size: calc(var(--u) * 26px);
+  text-shadow: none;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n) * 2)) translateZ(var(--r)) translateY(calc((var(--i) - var(--n) / 2) * var(--u) * 40px));
+}
+.ed.still .ed-dz .dz-ring-stage {
+  perspective: none;
+  height: auto;
+  margin-top: calc(var(--u) * 28px);
+}
+.ed.still .ed-dz .dz-ring,
+.ed.still .ed-dz .dz-ring li {
+  position: static;
+  transform: none;
+  animation: none;
+  width: auto;
+  margin: 0 0 6px;
+  text-align: left;
+  backface-visibility: visible;
+  text-shadow: none;
+}
+.ed.is-phone .ed-dz .dz-disc-title {
+  font-size: calc(var(--u) * 44px);
+}
 
 /* ---- Still becoming: the gallery on black (E3) ---- */
 .ed-ex.ed-gal {
@@ -1673,13 +1853,25 @@ html.ed-on.ed-g-black body {
   inset: -14px -10px;
 }
 /* a work whole, on black */
-.ed-viewer {
+dialog.ed-viewer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 96px 40px 96px;
+  background: #050505;
+  color: #f1ece0;
+  overflow: hidden;
+}
+dialog.ed-viewer[open] {
   display: grid;
   place-items: center;
-  padding: 96px 40px 96px;
+}
+dialog.ed-viewer::backdrop {
   background: #050505;
 }
 .ed-viewer img {
@@ -1783,7 +1975,7 @@ html.ed-on.ed-g-black body {
   margin-left: calc(var(--u) * 12px);
   max-width: calc(var(--u) * 330px);
 }
-.ed.is-phone .ed-viewer {
+.ed.is-phone dialog.ed-viewer {
   padding: 80px 12px 96px;
 }
 

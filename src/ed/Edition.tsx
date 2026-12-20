@@ -28,7 +28,7 @@ import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
 import { Wheel, type Pose } from './wheel'
 import { STORIES } from './stories'
 import { arrive } from './arrive'
-import { GROUND_NIGHT } from './art'
+import { GROUND_NIGHT, rise } from './art'
 import { construction, fitBlack, fontsReady } from './type'
 import { Story, type Where } from './Story'
 import { Tale } from './Tale'
@@ -93,6 +93,10 @@ function posFor(i: number, rot: number) {
 const nearTurn = (r: number, from: number) => r + 360 * Math.round((from - r) / 360)
 /** The names round the home wheel reach this far from its centre (wheel units): a phone's A2 keeps them clear. */
 const NAMES_OUT = 140
+
+/** The feet of the night and of the paper's dawn (art.json): the two rises that are not a story's colour. */
+const NIGHT_FOOT = rise('night', 'd').foot.toLowerCase()
+const DAWN_FOOT = rise('dawn', 'd').foot.toLowerCase()
 
 export default function Edition({
   motion,
@@ -736,6 +740,11 @@ export default function Edition({
     const fig = view === 'story' && !phone ? storyRef.current?.querySelector<HTMLElement>('.ed-night') : null
     // the copy is cream where the rise is dark (the night, a deep colour), ink where it is light (the paper, amber)
     host?.classList.toggle('is-light', !!fig?.classList.contains('is-light'))
+    // a colour (not the night, not the paper): the chosen name and its marks stand in the copy's own cream or ink, and
+    // the markers are filled with the colour (the rise's foot)
+    const foot = (fig?.dataset.foot ?? '').toLowerCase()
+    host?.style.setProperty('--rise', foot || '#07080a')
+    host?.classList.toggle('is-colour', !!foot && foot !== NIGHT_FOOT && foot !== DAWN_FOOT)
     const img = fig?.querySelector('img')
     if (!host || !fig || !img) return
     host.style.setProperty('--night', `url("${img.src}")`)
@@ -774,8 +783,16 @@ export default function Edition({
         window.clearInterval(poll)
       }
     }
-    const io = new IntersectionObserver(([e]) => {
-      near = e.isIntersecting
+    // near: the night on screen, or the page carrying on in its colour below it (Carry), where the copy stands too
+    const zone = storyRef.current?.querySelector<HTMLElement>('.ed-turn')
+    const seen = new Set<Element>()
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) seen.add(e.target)
+        else seen.delete(e.target)
+      }
+      if (near === seen.size > 0) return
+      near = seen.size > 0
       window.clearInterval(poll)
       if (near) {
         copy()
@@ -792,6 +809,7 @@ export default function Edition({
       }
     })
     io.observe(fig)
+    if (zone) io.observe(zone)
     nightCopy.current = copy
     return () => {
       io.disconnect()

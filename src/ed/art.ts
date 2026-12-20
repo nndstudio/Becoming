@@ -16,7 +16,7 @@ type Meta = {
   panelBox: Record<'d' | 'p', [number, number, number, number]>
   seal: { img: [number, number] }
   night: Record<'d' | 'p', [number, number]>
-  spreads: Partial<Record<ChapterId, { img: [number, number] }>>
+  spreads: Partial<Record<ChapterId, { img: [number, number]; foot?: number }>>
   rises: Record<RiseKey, { tone: string; foot: string }>
   prints: Record<'d' | 'p', [number, number]>
   grounds: { night: [number, number]; foot: string }
@@ -57,8 +57,17 @@ export const spread = (id: ChapterId): Treated & { img: [number, number] } => ({
   arr: `${BASE}spread-${id}-arr.webp`,
   img: META.spreads[id]?.img ?? [1, 1],
 })
+/** Below the first screen the paper takes Bell Rock's foot along his wash 1 (alpha only, for a CSS mask): the mask is
+ * LIFE_FOOT_H times the picture's height, whole down to its foot; ed.css slides it up once the reader leaves the first
+ * screen. */
+export const LIFE_FOOT = `${BASE}spread-life-foot.webp`
+export const LIFE_FOOT_H = META.spreads.life?.foot ?? 1
+/** Film grain for the Sedona films' old print (docs/qa/ed-treat.py `grain`). */
+export const GRAIN = `${BASE}film-grain.webp`
 /** The Life's film printed into the paper by its spread's own edge (alpha only, for a CSS mask). */
 export const LIFE_MASK = `${BASE}spread-life-mask.webp`
+/** A spread's live mask (ed-treat.py): the work's own sharp part, where its generated motion plays over the still. */
+export const liveMask = (id: string) => `${BASE}spread-${id}-live.webp`
 
 /** What rises at the end of a story into the next (the boards' D1 and D2): the night, the next story's colour, or the
  * paper (dawn) out of a night or black story. `foot` is the solid colour the page carries on in, under its edge. */

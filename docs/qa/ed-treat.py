@@ -9,7 +9,7 @@
 # a shader, wet first, then dry; with reduced motion or without WebGL the still is shown as it is.
 #
 # Usage (from the repo): python3 -I docs/qa/ed-treat.py [hearts] [title] [panels] [seal] [night] [spreads] [rises] [prints] [grounds]
-#   [cover] [blooms]
+#   [cover] [grain] [blooms]
 #   [only=<id,id>] [--sheet DIR]   (spreads and their blooms by story id; panels by work id)
 #   hearts  the twelve works at the wheel's heart, in wheel units (public/ed/heart-<story>-1280|768.webp)
 #   title   I believe's title with his drawing printed through it (public/ed/title-believe-d|p.webp), from the
@@ -17,6 +17,7 @@
 #   panels  I believe's works beside the reading (public/ed/panel-<work>-d.webp) and, on phones, below it (-p.webp)
 #   seal    his wax seal pressed in gold into the paper (public/ed/seal-n51.webp)
 #   night   the night rising at the end of a story: his dark ink through the boards' rise mask (public/ed/night-d|p.webp)
+#   grain   the film grain over the Sedona films (public/ed/film-grain.webp)
 #   blooms  every piece's arrival map (*-arr.webp) from his clips (docs/qa/ed-clips/, made by docs/qa/ed-clips.py),
 #           from the pieces as they are in public/ed/ (so it runs last)
 # With no names, all. Writes src/ed/art.json (sizes and placements, read by the edition). --sheet DIR writes a contact
@@ -363,6 +364,7 @@ def portrait_still():
     a = sharp + wash_a * (1 - sharp)
     soft = blur(im, 14)
     rgb = (im * sharp[..., None] + soft * (wash_a * (1 - sharp))[..., None]) / np.maximum(a, 1e-4)[..., None]
+    portrait_still.sharp = sharp           # where the work is itself (its generated motion plays there)
     return rgb, a, base, calm(D)
 
 
@@ -764,19 +766,23 @@ def board_nirvana():
     a = sharp + wash_a * (1 - sharp)
     soft = blur(im, 18)
     rgb = (im * sharp[..., None] + soft * (wash_a * (1 - sharp))[..., None]) / np.maximum(a, 1e-4)[..., None]
+    board_nirvana.sharp = sharp            # where the work is itself (its generated motion plays there)
     return rgb, a
 
 
 def board_road():
     """B3 as approved: his road painting under dusk, the night over it from the left and the top as his ink (wash 2,
-    mirrored): first his darkest splatter, then his blooms, then his pale wash as a grey veil (alpha: the painting)."""
+    mirrored): first his darkest splatter, then his blooms, then his pale wash as a grey veil (alpha: the painting); its
+    foot, below the first screen, goes into the night the same way."""
     seed(67)
     im, _ = work('n41')
     h, w = im.shape[:2]
     Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
     rgb = im * (0.26 + 0.74 * smooth(Y / h / 0.66))[..., None]
     wob = field(h, w, 6) * 0.2
-    paint = np.clip(smooth(X / (0.46 * w)) * smooth((Y + 0.02 * h) / (0.32 * h)) + wob * 0.5, 0, 1) * cap(h, w, 30, 'lt')
+    # and below the first screen, as the page is read on, the night takes its foot too (no straight edge)
+    foot = smooth((h - 1 - Y) / (0.12 * h))
+    paint = np.clip(smooth(X / (0.46 * w)) * smooth((Y + 0.02 * h) / (0.32 * h)) * foot + wob * 0.5 * foot, 0, 1) * cap(h, w, 30, 'ltb')
     base_n = 1 - paint
     P = tooth(h, w)
     Df = filled(fit(calm(dens('wash-2')), h, w, None, True, 0), 12)
@@ -806,6 +812,26 @@ def board_bell():
     return rgb, a, sharp
 
 
+# Below the first screen, as the page is read on, the paper takes Bell Rock's foot along his wash 1, as it took its left
+# and top edges (its lower edge was the picture's own straight one). A mask FOOT taller than the picture: whole down to
+# the picture's foot, his wash's edge in the FOOT below it. The edition slides it up by FOOT once the reader leaves the
+# first screen (ed.css .ed-spread.is-life), so the first screen stays the approved board's, the still and the film alike.
+FOOT = 0.18
+
+
+def bell_foot(h, w):
+    seed(69)
+    B = round(FOOT * h)
+    H = h + B
+    Y = np.mgrid[0:H, 0:w][0].astype(np.float32)
+    band = smooth((Y - h) / (0.2 * B)) * smooth((h + B - Y) / (0.2 * B))
+    base = smooth((h + 0.92 * B - Y) / (0.9 * B) + field(H, w, 4) * 0.75 * band + field(H, w, 11) * 0.25 * band)
+    D = filled(fit(calm(dens('wash-1')), H, w, None, True, 2), 12)
+    a = edge(D, base, 0.015, tooth(H, w)) * cap(H, w, 6, 'b')
+    a[Y < h + 0.03 * B] = 1
+    return a
+
+
 # The others, by the same rule as the board's portrait and Nirvana: whole round the work's heart (its focus; the inner
 # reach, as fractions of its width left and right, of its height up and down), gone by the outer reach, the outline
 # wandering, every edge one of his.
@@ -825,7 +851,7 @@ def spread_of(story):
     """A story's spread: (rgb, alpha, the alpha of its sharp part, its ground)."""
     if story == 'create':
         rgb, a = board_nirvana()
-        return rgb, a, a, PAPER
+        return rgb, a, board_nirvana.sharp, PAPER
     if story == 'breaking':
         rgb, a = board_road()
         return rgb, a, a, NIGHT_INK
@@ -833,7 +859,7 @@ def spread_of(story):
         return (*board_bell(), PAPER)
     if story == 'awakening':
         rgb, a = portrait_still()[:2]
-        return rgb, a, a, PAPER
+        return rgb, a, portrait_still.sharp, PAPER
     wid, kind, wash, focus, inner, outer, sd = SPREADS[story]
     seed(sd)
     im, _ = work(wid)
@@ -845,11 +871,13 @@ def spread_of(story):
             name, box, flip, rot = wash
             D = filled(calm(fit(dens(name), h, w, box, flip, rot)), 0.01 * w)
             base = np.clip(cap(h, w, 0.09 * min(h, w)) + field(h, w, 6) * 0.3, 0, 1)
-            a = la * edge(D, base, 0.012, tooth(h, w))
+            region = edge(D, base, 0.012, tooth(h, w))
         else:
-            a = la * cap(h, w, 0.02 * w)     # as the board's lion (E3): the lines lifted whole
+            region = cap(h, w, 0.02 * w)     # as the board's lion (E3): the lines lifted whole
+        a = la * region
         rgb = np.broadcast_to(INK if kind == 'lines' else GOLD, (h, w, 3)).copy()
-        return rgb, a, a, (PAPER if kind == 'lines' else NIGHT_INK)
+        # its 'sharp' part: the sheet his lines live on (a clip of the drawing plays within it, its own lines moving)
+        return rgb, a, region, (PAPER if kind == 'lines' else NIGHT_INK)
     if kind == 'paper':
         im = to_paper(im)
     name, box, flip, rot = wash
@@ -874,6 +902,8 @@ def spread_of(story):
 
 
 SPREAD_STORIES = ['film', 'awakening', 'prologue', 'beginning', 'create', 'listen', 'explore', 'design', 'breaking', 'life', 'becoming']
+# the spreads whose work has generated motion from his own file (content/motion.ts): their live masks
+LIVE = {'film': 'az02', 'awakening': 'color', 'create': 'nirvana', 'listen': 'ink', 'explore': 'ornament'}
 
 
 def do_spreads(only):
@@ -891,7 +921,16 @@ def do_spreads(only):
             # the film plays printed into the paper by the land's own edge (its sharp part; a mask, alpha only, at a
             # quarter of its pixels), over the still, whose pale wash of sky carries on round it
             mask_png('spread-life-mask', sharp, (w // 2, h // 2))
+        if story in LIVE:
+            # his work's generated motion (content/motion.ts) plays in the work's sharp part, over the still, whose
+            # softened wash carries on round it (a drawing: on the sheet its lines live on)
+            k = 640 / max(h, w)                    # soft at its edge, over the same pixels: a small mask serves
+            mask_png(f'spread-{story}-live', sharp, (round(w * k), round(h * k)))
         out[story] = {'img': [im.width, im.height]}
+        if story == 'life':
+            foot = bell_foot(h, w)
+            mask_png('spread-life-foot', foot, (w // 2, foot.shape[0] // 2))
+            out[story]['foot'] = round(foot.shape[0] / h, 4)
     return out
 
 
@@ -979,12 +1018,19 @@ def do_prints():
     base = lin(xx + wob * 60, 10, 240) * lin(yy + field(2 * H, 2 * W, 5) * 40, 30, 200) * lin(yy + wob * 40, 890, 720)
     D = fit(dens('wash-2'), 2 * H, 2 * W, (0, 0, 800, 1333), True)
     mask_png('print-d', edge(filled(calm(D), 11), base * cap(2 * H, 2 * W, 60, 'ltb'), 0.012, tooth(2 * H, 2 * W)))
+    # phones: a blot of his wash 4 round the picture's heart, whole within about half its reach, its outline wandering
+    # out to the box's edge where his pigment carries it (a filled box with torn sides read as a torn photograph once a
+    # dark film filled it)
     W, H = 390, 310
     yy, xx = np.mgrid[0:2 * H, 0:2 * W].astype(np.float32) / 2
-    d = np.sqrt(((xx - 205) / 1.05) ** 2 + ((yy - 160) * 1.1) ** 2) + field(2 * H, 2 * W, 7) * 60
-    base = smooth((300 - d) / 160)
+    field(2 * H, 2 * W, 7)          # the stream as before, so the gallery's mask below stays as it was
+    keep = rng.bit_generator.state
+    seed(403)
+    r = np.sqrt(((xx - 197) / 190) ** 2 + ((yy - 156) / 150) ** 2) + field(2 * H, 2 * W, 4) * 0.24 + field(2 * H, 2 * W, 9) * 0.08
+    base = smooth((1.0 - r) / 0.44)
     D = fit(dens('wash-4'), 2 * H, 2 * W, (300, 500, 1300, 1294), False)
-    mask_png('print-p', edge(filled(calm(D), 8), base * cap(2 * H, 2 * W, 24), 0.012, tooth(2 * H, 2 * W)))
+    mask_png('print-p', edge(filled(calm(D), 8), base * cap(2 * H, 2 * W, 10), 0.012, tooth(2 * H, 2 * W)))
+    rng.bit_generator.state = keep
     W = H = 640
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     sq = np.maximum(np.abs(xx - W / 2), np.abs(yy - H / 2)) / (W / 2)
@@ -992,6 +1038,22 @@ def do_prints():
     D = fit(dens('wash-3'), H, W, (500, 170, 1500, 1170), False)
     mask_png('print-g', edge(filled(calm(D), 6), base, 0.02, tooth(H, W)))
     return {'d': [540, 900], 'p': [390, 310]}
+
+
+# The Sedona films' grain (the artist, 2026-12-20: "a retro vintage styling for the Sedona video as well with some grain
+# to it"): a tile of film grain made in code (seeded noise, blurred round the tile's edges so it repeats unseen; fine
+# grain with a little clumping), mid grey where there is none. ed.css lays it over the films in overlay, stepping
+# through it twelve times a second.
+def do_film_grain():
+    seed(907)
+    N = 256
+    fine = gaussian_filter(rng.standard_normal((N, N)).astype(np.float32), 0.6, mode='wrap')
+    clump = gaussian_filter(rng.standard_normal((N, N)).astype(np.float32), 1.8, mode='wrap')
+    v = fine / fine.std() + 0.45 * clump / clump.std()
+    v = np.clip(128 + 30 * v / v.std(), 0, 255).astype(np.uint8)
+    path = os.path.join(OUT, 'film-grain.webp')
+    Image.fromarray(v, 'L').save(path, 'WEBP', quality=86, method=6)
+    print(f'film-grain.webp {N}x{N} {os.path.getsize(path) // 1024} KB')
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1180,7 +1242,7 @@ if __name__ == '__main__':
         if a.startswith('only='):
             only = set(a[5:].split(','))
             args.remove(a)
-    want = set(args) or {'hearts', 'title', 'panels', 'seal', 'night', 'spreads', 'rises', 'prints', 'grounds', 'cover', 'blooms'}
+    want = set(args) or {'hearts', 'title', 'panels', 'seal', 'night', 'spreads', 'rises', 'prints', 'grounds', 'cover', 'grain', 'blooms'}
     os.makedirs(OUT, exist_ok=True)
     meta = json.load(open(JSON_OUT)) if os.path.exists(JSON_OUT) else {}
     if 'hearts' in want:
@@ -1205,6 +1267,8 @@ if __name__ == '__main__':
         meta['prints'] = do_prints()
     if 'cover' in want:
         meta['cover'] = do_cover()
+    if 'grain' in want:
+        do_film_grain()
     if 'blooms' in want:
         META_FACE.update({k: v['face'] for k, v in meta.get('hearts', {}).items() if v.get('face') and v['face'] != [0, 0]})
         do_blooms(only)

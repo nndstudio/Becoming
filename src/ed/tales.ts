@@ -19,6 +19,10 @@ export type Ground = 'paper' | 'night' | 'black'
 
 export type BlockKind = 'pass' | 'state' | 'verse' | 'ex'
 
+/** What is printed into the paper beside the words: a frame of Chapter VI, or The Beginning's footage of the shore (the
+ * exhibition's "Somewhere by the ocean", content/manifest.ts). */
+export type PrintKey = LifeFrameKey | 'shore'
+
 export interface TBlock {
   kind: BlockKind
   /** His paragraphs, verbatim. */
@@ -34,8 +38,9 @@ export interface TBlock {
   work: string
   /** Phones: a work that begins here, arriving below the block. */
   blot?: string
-  /** A picture printed into the paper (Chapter VI's films and photographs, by its frame). */
-  media?: LifeFrameKey
+  /** A picture printed into the paper (Chapter VI's films and photographs, by its frame; The Beginning's footage of the
+   * shore, 'shore'). */
+  media?: PrintKey
   cite?: string
   /** An exhibit: Beyond the Interface's ('brands:automotive', 'case:lexus', 'disciplines', 'system', 'directory',
    * 'gateway'), I create's watercolour studio ('studio'), the gallery ('gallery'). */
@@ -74,7 +79,7 @@ export interface Tale {
     by?: string
     /** The treated work of the spread (public/ed/spread-<id>-*.webp), or a picture printed into the paper. */
     work: string
-    media?: LifeFrameKey
+    media?: PrintKey
   }
   /** Blocks read before the first section (Chapter VI's opening, the film's words). */
   intro: TBlock[]
@@ -138,7 +143,10 @@ const beginning = (): Tale => ({
       heading: e.title,
       lead: e.line ?? undefined,
       step: card,
-      blocks: e.passages.map((ps, p) => block('pass', ps.map((i) => CHAPTER_II.paragraphs[i]), CHAPTER_II_STEPS.findIndex((s) => s.env === k && s.passage === p))),
+      // the world told in real footage (the shore) prints its film beside the words, as the exhibition plays it
+      blocks: e.passages.map((ps, p) =>
+        block('pass', ps.map((i) => CHAPTER_II.paragraphs[i]), CHAPTER_II_STEPS.findIndex((s) => s.env === k && s.passage === p), e.video.status === 'ready' && e.type === 'shore' ? { media: 'shore' } : {}),
+      ),
     }
   }),
 })

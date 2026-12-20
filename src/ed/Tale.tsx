@@ -13,16 +13,18 @@ import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
 import { ART_BASE, ARTWORKS, COLLECTION_IDS, type ArtworkId } from '../content/story'
 import { CHAPTER_III, caseOf } from '../content/design'
-import { FRAMES, LIFE_DIR, MEDIA, type LifeFrameKey } from '../content/chapter-06'
+import { ENVIRONMENTS } from '../content/manifest'
+import { motionOf } from '../content/motion'
+import { FRAMES, LIFE_DIR, MEDIA, type LifeFrameKey, type LifeMedia } from '../content/chapter-06'
 import { typeset } from '../content/typeset'
 import { BreakingSeal } from '../BreakingSeal'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
 import { SystemDemo } from '../SystemDemo'
-import { LIFE_MASK, PRINT, panel, spread } from './art'
+import { GRAIN, LIFE_FOOT, LIFE_FOOT_H, LIFE_MASK, PRINT, liveMask, panel, spread } from './art'
 import { arrive, layerIn } from './arrive'
 import { fitBlack, fontsReady, outlineFigures } from './type'
 import { STORIES } from './stories'
-import { taleOf, type Tale as TaleData, type TBlock } from './tales'
+import { taleOf, type PrintKey, type Tale as TaleData, type TBlock } from './tales'
 import { Blot, Clauses, Lead, Seal, alt, type Where } from './Story'
 import { Carry, Rise } from './Turn'
 import type { Pt } from './spread'
@@ -89,14 +91,14 @@ interface Flat {
   p: number
   n: number
   step: number
-  /** Phones: a picture of Chapter VI printed below it (its frame changes here). */
-  frame?: LifeFrameKey
+  /** Phones: a picture printed below it (its frame changes here). */
+  frame?: PrintKey
 }
 
 const passages = (bs: TBlock[]) => bs.filter((b) => b.kind === 'pass' || b.kind === 'state')
 function flatten(t: TaleData): Flat[] {
   const out: Flat[] = [{ kind: 'title', sec: -1, p: -1, n: 0, step: 0 }]
-  let frame: LifeFrameKey | undefined = t.title.media
+  let frame: PrintKey | undefined = t.title.media
   const push = (b: TBlock, sec: number, ps: TBlock[]) => {
     const f: Flat = { kind: 'block', sec, block: b, p: ps.indexOf(b), n: ps.length, step: b.step }
     if (b.media && b.media !== frame) f.frame = frame = b.media
@@ -115,21 +117,58 @@ function flatten(t: TaleData): Flat[] {
 
 const spokenOf = (f: Flat) => (f.block?.spoken ? (f.block.say ?? f.block.paras.join('\n\n')) : null)
 
-/** A still of Chapter VI's frame, at least `want` pixels wide where there is one. */
-function stillOf(k: LifeFrameKey, want: number) {
+/** The Beginning's footage of the shore (the exhibition's "Somewhere by the ocean": atmospheric footage, CC0, credited
+ *  on screen as it is there). */
+const SHORE = ENVIRONMENTS.find((e) => e.type === 'shore')!.video
+const isLife = (k: PrintKey): k is LifeFrameKey => k !== 'shore'
+
+/** A still of a print's frame, at least `want` pixels wide where there is one. */
+function stillOf(k: PrintKey, want: number) {
+  if (!isLife(k)) return import.meta.env.BASE_URL + SHORE.poster
   const f = FRAMES[k]
   const m = MEDIA[f.media]
   const widths = m.kind === 'still' ? (m.widths ?? [m.w]) : f.still.endsWith('-poster') ? [1920] : [960, 1920]
   const w = widths.find((x) => x >= want) ?? widths[widths.length - 1]
   return `${LIFE}${f.still}-${w}.webp`
 }
-/** Where a frame is held in a box of this shape. */
-function focusOf(k: LifeFrameKey, tall: boolean) {
+/** Where a frame is held in a box of this shape (the shore: its breaking waves, clear of the people on the sand). */
+function focusOf(k: PrintKey, tall: boolean) {
+  if (!isLife(k)) return tall ? '20% 50%' : '10% 50%'
   const f = FRAMES[k] as (typeof FRAMES)[LifeFrameKey] & { tall?: { x: number; y: number }; ed?: { wide?: { x: number; y: number }; tall?: { x: number; y: number } } }
   const p = (tall ? (f.ed?.tall ?? f.tall) : f.ed?.wide) ?? { x: f.x, y: f.y }
   return `${(p.x * 100).toFixed(1)}% ${(p.y * 100).toFixed(1)}%`
 }
-const filmOf = (k: LifeFrameKey) => (FRAMES[k].media === 'lamps' ? `${LIFE}woven-lamps-720.mp4` : null)
+/** Chapter VI's films: the two of Sedona and the lamps ("Let's make sure we still use the videos as well"), each where
+ *  its frame is shown, from its own moment; 1080p where the picture is drawn more than 900 pixels tall, never when
+ *  saving data, as on the stage. */
+const FILM: Partial<Record<LifeMedia, string>> = { bell: 'bell-rock', red: 'red-rocks', lamps: 'woven-lamps' }
+const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+const filmQ = (tall: number) => (!saving() && tall * devicePixelRatio > 900 ? 1080 : 720)
+const filmOf = (k: PrintKey, tall = 0) => {
+  if (!isLife(k)) return SHORE.src ? import.meta.env.BASE_URL + SHORE.src : null
+  const stem = FILM[FRAMES[k].media]
+  return stem ? `${LIFE}${stem}-${filmQ(tall)}.mp4` : null
+}
+const startOf = (k: PrintKey) => (isLife(k) ? ((FRAMES[k] as { at?: number }).at ?? 0) : 0)
+const altOf = (k: PrintKey) => (isLife(k) ? MEDIA[FRAMES[k].media].alt : 'Waves breaking on a beach under a clear sky.')
+/** Its credit, on screen while it is (stock is credited as it is in the exhibition; his photographs as supplied by him). */
+const creditOf = (k: PrintKey) => (isLife(k) ? MEDIA[FRAMES[k].media].credit : (SHORE.credit ?? ''))
+/** The Sedona films as an old print, warm and faded, with moving grain (the artist, 2026-12-20: "a retro vintage styling
+ *  for the Sedona video as well with some grain to it"): ed.css .is-vintage, .ed-grain. */
+const VINTAGE = new Set<LifeMedia>(['bell', 'red'])
+const vintageOf = (k: PrintKey) => isLife(k) && VINTAGE.has(FRAMES[k].media)
+const grainStyle: CSSProperties = { backgroundImage: `url(${GRAIN})` }
+function grainEl() {
+  const g = document.createElement('i')
+  g.className = 'ed-grain'
+  g.style.backgroundImage = `url(${GRAIN})`
+  g.setAttribute('aria-hidden', 'true')
+  return g
+}
+/** Where a picture is held in its print (beside the words, or on phones below them), where that differs: the lamps in
+ *  their row, receding, in the print's heart (held at the film's left, the nearest lamp stood under the wash with only
+ *  night beside it). */
+const PRINT_AT: Partial<Record<PrintKey, string>> = { battles: '100% 50%' }
 
 /** The beat nearest after `at` seconds from now (the song's, from music-map.json; else `at`). */
 function beatAt(at: number) {
@@ -182,6 +221,10 @@ export const Tale = memo(function Tale({
   const flat = useMemo(() => flatten(tale), [tale])
   const ref = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  /** Computers: what is printed beside the words, credited at the screen's lower right while it is (stock as licensed,
+   *  his photographs as supplied by him). */
+  const creditRef = useRef<HTMLParagraphElement>(null)
+  const prints = useMemo(() => flat.some((f) => f.block?.media), [flat])
   const [typed, setTyped] = useState(false)
   const [viewing, setViewing] = useState<ArtworkId | null>(null)
 
@@ -198,21 +241,39 @@ export const Tale = memo(function Tale({
     const el = ref.current
     if (!el) return
     const blocks = [...el.querySelectorAll<HTMLElement>('[data-b]')]
+    // the end (the rise and Next): the work beside the words goes, as at I believe's closing verse
+    const end = el.querySelector<HTMLElement>('.ed-end')
     let current = -1
     let shown = ''
     let away = true
+    const credit = (text: string) => {
+      const c = creditRef.current
+      if (!c) return
+      if (text && c.textContent !== text) c.textContent = text
+      c.classList.toggle('is-away', !text)
+    }
+    const leave = () => {
+      const host = panelRef.current
+      if (!host || phone) return
+      if (!away) host.classList.add('is-away')
+      away = true
+      credit('')
+      // a film beside the words rests while they have none (after the fade)
+      window.setTimeout(() => away && host.querySelectorAll('video').forEach((v) => v.pause()), 800)
+    }
     const show = (f: Flat) => {
       const host = panelRef.current
       if (!host || phone) return
       const b = f.block
       const want = b?.media ? `m:${b.media}` : b?.work ? `w:${b.work}` : ''
       if (!want) {
-        if (!away) host.classList.add('is-away')
-        away = true
+        leave()
         return
       }
       if (want !== shown) {
         shown = want
+        // a print is pressed into the paper (multiply); his works stand as their treatments are, untouched by it
+        host.classList.toggle('is-print', !!b!.media)
         if (b!.media) printIn(host, b!.media, motion)
         else {
           const Pn = panel(b!.work, 'd')
@@ -221,13 +282,22 @@ export const Tale = memo(function Tale({
           if (later) new Image().src = panel(later.block!.work, 'd').src
         }
       }
-      if (away) host.classList.remove('is-away')
+      if (away) {
+        host.classList.remove('is-away')
+        if (motion) for (const v of host.querySelectorAll<HTMLVideoElement>(':scope > :not(.is-leaving) video')) void v.play().catch(() => {})
+      }
       away = false
+      credit(b!.media ? creditOf(b!.media) : '')
     }
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue
+          if (e.target === end) {
+            current = -2
+            leave()
+            continue
+          }
           const i = +(e.target as HTMLElement).dataset.b!
           if (i === current) continue
           current = i
@@ -240,6 +310,7 @@ export const Tale = memo(function Tale({
       { rootMargin: '-40% 0px -59% 0px' },
     )
     blocks.forEach((b) => io.observe(b))
+    if (end) io.observe(end)
     return () => {
       io.disconnect()
       root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: null } }))
@@ -335,11 +406,12 @@ export const Tale = memo(function Tale({
       {!phone && (
         <div
           ref={panelRef}
-          className={`ed-panel is-away${tale.id === 'life' ? ' is-print' : ''}`}
-          style={tale.id === 'life' ? ({ '--mask': `url(${PRINT.d})` } as CSSProperties) : undefined}
+          className="ed-panel is-away"
+          style={prints ? ({ '--mask': `url(${PRINT.d})` } as CSSProperties) : undefined}
           aria-hidden="true"
         />
       )}
+      {!phone && prints && <p ref={creditRef} className="ed-credit ed-print-credit is-away" />}
 
       <Spread tale={tale} index={index} phone={phone} motion={motion} entering={entering} typed={typed} onOver={onOver} />
 
@@ -384,7 +456,7 @@ function whereOf(t: TaleData, f: Flat): Where {
 }
 
 /** A picture of Chapter VI printed into the paper beside the words (computers): a new layer over the last, which goes. */
-function printIn(host: HTMLElement, k: LifeFrameKey, motion: boolean) {
+function printIn(host: HTMLElement, k: PrintKey, motion: boolean) {
   for (const old of [...host.children] as HTMLElement[]) {
     if (old.classList.contains('is-leaving')) continue
     old.classList.add('is-leaving')
@@ -392,15 +464,17 @@ function printIn(host: HTMLElement, k: LifeFrameKey, motion: boolean) {
     window.setTimeout(() => old.remove(), 900)
   }
   const layer = document.createElement('div')
-  layer.className = 'ed-print'
-  const film = motion ? filmOf(k) : null
-  const pos = focusOf(k, true)
+  layer.className = vintageOf(k) ? 'ed-print is-vintage' : 'ed-print'
+  const film = motion ? filmOf(k, host.getBoundingClientRect().height) : null
+  const pos = PRINT_AT[k] ?? focusOf(k, true)
   if (film) {
     const v = document.createElement('video')
     v.muted = true
     v.loop = true
     v.playsInline = true
     v.poster = stillOf(k, 1200)
+    const at = startOf(k)
+    if (at) v.addEventListener('loadedmetadata', () => (v.currentTime = at), { once: true })
     v.src = film
     v.style.objectPosition = pos
     v.setAttribute('aria-hidden', 'true')
@@ -409,16 +483,140 @@ function printIn(host: HTMLElement, k: LifeFrameKey, motion: boolean) {
   } else {
     const img = new Image()
     img.decoding = 'async'
-    img.alt = MEDIA[FRAMES[k].media].alt
+    img.alt = altOf(k)
     img.src = stillOf(k, 1200)
     img.style.objectPosition = pos
     layer.append(img)
   }
+  if (vintageOf(k)) layer.append(grainEl())
   if (motion) {
     layer.style.opacity = '0'
     host.append(layer)
     gsap.to(layer, { opacity: 1, duration: 1.1, ease: 'power1.inOut' })
   } else host.append(layer)
+}
+
+/** The title spreads whose work has generated motion from his own file (content/motion.ts, the artist's decision of
+ *  2026-12-10): the clip plays in the work's own sharp part (its live mask) once the still has come. */
+const LIVE: Partial<Record<string, ArtworkId>> = { film: 'az02', awakening: 'color', create: 'nirvana', listen: 'ink', explore: 'ornament' }
+/** A drawing's clip as ink on the paper, as ed-treat.py lifts the still's lines (line_alpha): its paper measured once
+ *  (luminance 214 to 222), a line from 187 down, whole at 105; in his sepia. */
+const INK_RGB = [0x36, 0x25, 0x1b]
+/** Held from the still while the drawing moves (in the clip's 1316 x 650 pixels, with a feather): Exodus 14:14 and its
+ *  words, which the clip garbles mid-loop, and her face (faces and lettering keep their drawing). */
+const KEEP = [
+  [880, 515, 1300, 630, 18],
+  [250, 150, 480, 440, 24],
+]
+const LINE_LUT = (() => {
+  const t = new Uint8ClampedArray(256)
+  for (let L = 0; L < 256; L++) {
+    const x = Math.min(1, Math.max(0, (187 - L) / 82))
+    t[L] = Math.round(x * x * (3 - 2 * x) * 255)
+  }
+  return t
+})()
+
+/** His work's clip in its spread: over the still, faded in once it plays (a drawing: its lines drawn as ink on the
+ *  paper each frame, the still's lines giving way to them); only while on screen. Returns its stop. */
+function liveIn(host: HTMLElement, src: string, lines: string | null, small: boolean, still: HTMLElement | null, label: HTMLElement | null) {
+  const v = document.createElement('video')
+  v.muted = true
+  v.loop = true
+  v.playsInline = true
+  v.preload = 'auto'
+  v.setAttribute('aria-hidden', 'true')
+  v.src = src
+  let shown = false
+  const show = () => {
+    if (shown) return
+    shown = true
+    gsap.to([host, label].filter((x) => x), { opacity: 1, duration: 1.4, ease: 'power1.inOut' })
+    if (lines && still) gsap.to(still, { opacity: 0, duration: 1.4, ease: 'power1.inOut' })
+  }
+  let raf = 0
+  let on = true
+  if (lines) {
+    const cv = document.createElement('canvas')
+    const W = small ? 658 : 1316
+    const H = small ? 325 : 650
+    cv.width = W
+    cv.height = H
+    host.append(cv)
+    const g = cv.getContext('2d', { willReadFrequently: true })!
+    // what is held: its weight per pixel, and the still's own lines there
+    const k = W / 1316
+    const kw = new Uint8Array(W * H)
+    for (const [x0, y0, x1, y1, f] of KEEP) {
+      const r = (t: number) => Math.min(1, Math.max(0, t / (f * k)))
+      for (let y = Math.floor(y0 * k); y < Math.ceil(y1 * k); y++)
+        for (let x = Math.floor(x0 * k); x < Math.ceil(x1 * k); x++) {
+          const w = Math.round(255 * r(x - x0 * k) * r(x1 * k - x) * r(y - y0 * k) * r(y1 * k - y))
+          if (w > kw[y * W + x]) kw[y * W + x] = w
+        }
+    }
+    let sa: Uint8ClampedArray | null = null
+    const im = new Image()
+    im.decoding = 'async'
+    im.src = lines
+    void im.decode().then(
+      () => {
+        const c2 = document.createElement('canvas')
+        c2.width = W
+        c2.height = H
+        const g2 = c2.getContext('2d', { willReadFrequently: true })!
+        g2.drawImage(im, 0, 0, W, H)
+        const d = g2.getImageData(0, 0, W, H).data
+        sa = new Uint8ClampedArray(W * H)
+        for (let j = 0; j < W * H; j++) sa[j] = d[4 * j + 3]
+      },
+      () => {},
+    )
+    let last = -1
+    const draw = () => {
+      raf = 0
+      if (!on || v.paused) return
+      if (sa && v.readyState >= 2 && v.currentTime !== last) {
+        last = v.currentTime
+        g.drawImage(v, 0, 0, W, H)
+        const d = g.getImageData(0, 0, W, H)
+        const p = d.data
+        for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+          let a = LINE_LUT[(54 * p[i] + 183 * p[i + 1] + 19 * p[i + 2]) >> 8]
+          const w = kw[j]
+          if (w) a = (a * (255 - w) + sa[j] * w + 127) / 255
+          p[i] = INK_RGB[0]
+          p[i + 1] = INK_RGB[1]
+          p[i + 2] = INK_RGB[2]
+          p[i + 3] = a
+        }
+        g.putImageData(d, 0, 0)
+        show()
+      }
+      raf = requestAnimationFrame(draw)
+    }
+    v.addEventListener('playing', () => {
+      if (!raf) raf = requestAnimationFrame(draw)
+    })
+  } else {
+    host.append(v)
+    v.addEventListener('playing', show, { once: true })
+  }
+  const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()))
+  io.observe(host)
+  return () => {
+    on = false
+    cancelAnimationFrame(raf)
+    io.disconnect()
+    v.pause()
+    v.removeAttribute('src')
+    v.load()
+    gsap.killTweensOf([host, label, still].filter((x) => x))
+    host.replaceChildren()
+    host.style.opacity = '0'
+    if (label) label.style.opacity = '0'
+    if (still) still.style.opacity = ''
+  }
 }
 
 /** The title spread. */
@@ -444,7 +642,13 @@ function Spread({
   const ref = useRef<HTMLElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
   const numRef = useRef<SVGSVGElement>(null)
-  const filmRef = useRef<HTMLVideoElement>(null)
+  const filmRef = useRef<HTMLDivElement>(null)
+  const vidRef = useRef<HTMLVideoElement>(null)
+  const liveRef = useRef<HTMLDivElement>(null)
+  const liveLabel = useRef<HTMLParagraphElement>(null)
+  const clip = LIVE[tale.id] ? motionOf(LIVE[tale.id]!) : null
+  /** E2: the reader has left the first screen (Bell Rock's foot in the paper). */
+  const [away, setAway] = useState(false)
   const S = tale.title.work ? spread(tale.id) : tale.id === 'life' ? spread('life') : null
   const art = C.art && S ? { ...C.art, h: C.art.h ?? (C.art.w * S.img[1]) / S.img[0] } : null
   const night = tale.ground === 'night'
@@ -514,7 +718,7 @@ function Spread({
     const check = () => {
       raf = 0
       const r = el.getBoundingClientRect()
-      const on = r.bottom > innerHeight - 30 && r.top < innerHeight - 160
+      const on = r.bottom > innerHeight - 30 && r.top < innerHeight - 160 && !(tale.id === 'life' && away)
       if (on !== was) onOver((was = on))
     }
     const onScroll = () => {
@@ -529,11 +733,57 @@ function Spread({
       removeEventListener('resize', onScroll)
       onOver(false)
     }
-  }, [phone, tale.id, onOver])
+  }, [phone, tale.id, onOver, away])
+
+  // E2: once the reader leaves the first screen, the paper takes Bell Rock's foot along his wash (ed.css; the first
+  // screen stays the board's), and back at the top it returns.
+  useEffect(() => {
+    const el = ref.current
+    if (!el || tale.id !== 'life') return
+    let raf = 0
+    let was = false
+    const check = () => {
+      raf = 0
+      const now = el.getBoundingClientRect().top < -2
+      if (now === was) return
+      was = now
+      setAway(now)
+      if (motion) gsap.to(el, { '--foot': now ? 1 : 0, duration: now ? 0.9 : 0.6, ease: 'power2.inOut', overwrite: true })
+      else gsap.set(el, { '--foot': now ? 1 : 0 })
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', onScroll)
+      gsap.killTweensOf(el)
+    }
+  }, [tale.id, motion])
+
+  // His work's generated motion: once the still has bloomed in (or at once, when the story opens without its arrival),
+  // the clip comes over it in the work's own sharp part. Not with reduced motion, nor when saving data.
+  useEffect(() => {
+    const host = liveRef.current
+    if (!host || !clip || !motion || !typed || saving()) return
+    let stop: (() => void) | null = null
+    const t = window.setTimeout(
+      () => (stop = liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current, liveLabel.current)),
+      entering ? 3600 : 700,
+    )
+    return () => {
+      window.clearTimeout(t)
+      stop?.()
+    }
+    // the clip comes once the story has opened (or the layout changes)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone, typed, motion, clip])
 
   // The Life's film plays in its print while the spread is on screen.
   useEffect(() => {
-    const v = filmRef.current
+    const v = vidRef.current
     if (!v) return
     const io = new IntersectionObserver(([e]) => (e.isIntersecting && motion ? void v.play().catch(() => {}) : v.pause()))
     io.observe(v)
@@ -551,28 +801,64 @@ function Spread({
   const e2 = tale.id === 'life'
 
   return (
-    <header ref={ref} className={`ed-spread is-${tale.id}${typed ? ' is-typed' : ''}`} data-b={0} style={{ minHeight: `max(100svh, ${px(C.h)})` }}>
+    <header
+      ref={ref}
+      className={`ed-spread is-${tale.id}${typed ? ' is-typed' : ''}`}
+      data-b={0}
+      style={{ minHeight: `max(100svh, ${px(C.h)})`, ...(e2 ? { ['--foot-mask' as string]: `url(${LIFE_FOOT})`, ['--foot-h' as string]: `${(LIFE_FOOT_H * 100).toFixed(2)}%` } : null) }}
+    >
       {art && (
         <div
           ref={artRef}
-          className="ed-spread-art"
+          className={e2 ? 'ed-spread-art is-vintage' : 'ed-spread-art'}
           style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h) }}
           role={e2 ? undefined : 'img'}
           aria-label={e2 ? undefined : alt(T.work)}
         />
       )}
+      {clip && art && motion && (
+        <>
+          <div
+            ref={liveRef}
+            className={`ed-spread-live${tale.id === 'listen' ? ' is-lines' : ''}`}
+            style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h), opacity: 0, ['--mask' as string]: `url(${liveMask(tale.id)})` }}
+            aria-hidden="true"
+          />
+          {/* labelled as generated motion, as in the exhibition (its date only: no service is named on the site) */}
+          <p
+            ref={liveLabel}
+            className="ed-credit ed-spread-credit ed-live-label"
+            aria-hidden="true"
+            style={{
+              right: `calc(100% - ${left(Math.min(art.x + art.w, phone ? 366 : 1400))})`,
+              top: top(art.y + art.h + (phone ? 6 : 10), phone),
+              opacity: 0,
+            }}
+          >
+            Generated motion from the artist’s own file, {clip.made}.
+          </p>
+        </>
+      )}
       {e2 && art && (
-        <video
+        <div
           ref={filmRef}
-          className="ed-spread-film"
+          className="ed-spread-film is-vintage"
           style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h), ['--mask' as string]: `url(${LIFE_MASK})` }}
-          src={`${LIFE}bell-rock-720.mp4`}
-          muted
-          loop
-          playsInline
-          preload="metadata"
           aria-hidden="true"
-        />
+        >
+          <video ref={vidRef} src={`${LIFE}bell-rock-${filmQ(phone ? 0 : innerHeight * 0.82)}.mp4`} muted loop playsInline preload="metadata" />
+          <i className="ed-grain" style={grainStyle} />
+        </div>
+      )}
+      {e2 && art && T.media && (
+        // its credit on the paper beside it: at its foot on the left (computers), under the byline (phones)
+        <p
+          className="ed-credit ed-spread-credit"
+          data-tr=""
+          style={phone ? { left: left(24), top: px(340), width: px(300) } : { left: left(96), top: top(836, false), width: px(236), textAlign: 'right' }}
+        >
+          {creditOf(T.media)}
+        </p>
       )}
       {O && (
         <svg ref={numRef} className="ed-spread-n" viewBox={`0 0 ${bw} ${bh}`} style={{ width: px(bw), height: px(bh), top: phone ? 0 : 'calc(var(--oy) * 0.5)' }} aria-hidden="true">
@@ -733,6 +1019,7 @@ function BlockView({
         </div>
         {phone && b.blot && <Blot work={b.blot} motion={motion} />}
         {phone && f.frame && <PrintBlot k={f.frame} motion={motion} />}
+        {phone && f.frame && creditOf(f.frame) && <p className="ed-credit ed-pcredit">{creditOf(f.frame)}</p>}
       </div>
     )
   }
@@ -780,16 +1067,30 @@ function BlockView({
 }
 
 /** Phones: a picture of Chapter VI printed into the paper below his words, where its frame changes. */
-function PrintBlot({ k, motion }: { k: LifeFrameKey; motion: boolean }) {
+function PrintBlot({ k, motion }: { k: PrintKey; motion: boolean }) {
   const film = motion ? filmOf(k) : null
-  const pos = focusOf(k, false)
+  const pos = PRINT_AT[k] ?? focusOf(k, false)
+  const old = vintageOf(k)
+  const at = startOf(k)
   return (
-    <figure className="ed-blot ed-pblot" style={{ ['--mask' as string]: `url(${PRINT.p})` }}>
+    <figure className={`ed-blot ed-pblot${old ? ' is-vintage' : ''}`} style={{ ['--mask' as string]: `url(${PRINT.p})` }}>
       {film ? (
-        <video className="ed-film" src={film} poster={stillOf(k, 960)} muted loop playsInline preload="none" style={{ objectPosition: pos }} aria-hidden="true" />
+        <video
+          className="ed-film"
+          src={film}
+          poster={stillOf(k, 960)}
+          muted
+          loop
+          playsInline
+          preload="none"
+          style={{ objectPosition: pos }}
+          aria-hidden="true"
+          onLoadedMetadata={at ? (e) => (e.currentTarget.currentTime = at) : undefined}
+        />
       ) : (
-        <img src={stillOf(k, 960)} alt={MEDIA[FRAMES[k].media].alt} loading="lazy" decoding="async" style={{ objectPosition: pos, ...(motion ? { opacity: 0 } : null) }} />
+        <img src={stillOf(k, 960)} alt={altOf(k)} loading="lazy" decoding="async" style={{ objectPosition: pos, ...(motion ? { opacity: 0 } : null) }} />
       )}
+      {old && <i className="ed-grain" style={grainStyle} aria-hidden="true" />}
     </figure>
   )
 }
@@ -914,27 +1215,32 @@ function Gallery({ i, phone, motion, onView }: { i: number; phone: boolean; moti
   )
 }
 
-/** A work whole, on black, over the page (Escape or Close). */
+/** A work whole, on black, over the page (Escape or Close): a modal dialog in the top layer, above the bar, as the
+ * Menu is; focus goes back where it was. */
 function Viewer({ id, onClose }: { id: ArtworkId; onClose: () => void }) {
   const a = ARTWORKS[id]
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
+  const ref = useRef<HTMLDialogElement>(null)
+  const done = useRef(onClose)
+  useLayoutEffect(() => {
+    done.current = onClose
+  })
+  useLayoutEffect(() => {
+    const d = ref.current
+    if (!d) return
     const back = document.activeElement as HTMLElement | null
-    close.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    addEventListener('keydown', onKey)
+    if (!d.open) d.showModal()
     return () => {
-      removeEventListener('keydown', onKey)
-      back?.focus?.()
+      if (d.open) d.close()
+      back?.focus?.({ preventScroll: true })
     }
-  }, [onClose])
+  }, [])
   return (
-    <div className="ed-viewer" role="dialog" aria-modal="true" aria-label={a.alt}>
+    <dialog ref={ref} className="ed-viewer" aria-label={a.alt} onClose={() => done.current()}>
       <img src={`${ART_BASE}${a.file}`} alt={a.alt} />
-      <button ref={close} className="ed-lab ed-viewer-close" onClick={onClose}>
+      <button className="ed-lab ed-viewer-close" onClick={() => done.current()}>
         Close
       </button>
-    </div>
+    </dialog>
   )
 }
 
