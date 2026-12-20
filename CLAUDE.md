@@ -675,49 +675,69 @@ the best interactive sites of 2026. Since then:
   takes the paint's own colours, embossed by a hairline shadow), a light in
   the work's tone passing through it every 9 s; never in the design chapter
   or over the navigation. The chapter cards draw the mark above the number.
-  Reduced motion: still, drawn whole. NNdesign's glitch is on the mark too
-  (the artist, 2026-12-11, "yes" to it on the top bar's mark and the opening
-  mark): cyan and pink ghosts (`.mk-ghost`, typography.css; keyframes
-  nav-glitch-a/b in App.css) tear through the masthead's mark every 7 s
-  (fast on hover) and the opening mark as its drawing completes, then every
-  3.2 s while the stage loads; none with reduced motion. The guide's colour follows the story
-  (`content/tone.ts`: the work's most vivid colour, each Chapter II world's
-  light).
+  Reduced motion: still, drawn whole. **No glitch on his logo** (the artist,
+  2026-12-20: "Needs to be elegant not glitchy … Don't want glitchy affect
+  for the logo"): NNdesign's cyan and pink ghosts, which tore through the
+  masthead's mark and the opening mark since 2026-12-11 at his "yes", came
+  off both (`.mk-ghost` and its rules are gone from App.tsx and
+  typography.css). The NNdesign emblem on the navigation keeps its own
+  (`.nav-brand-ghost`, keyframes nav-glitch-a/b in App.css): it is another
+  logo, with nndesign.co's own effect, and the HUD is not touched. The
+  guide's colour follows the story (`content/tone.ts`: the work's most vivid
+  colour, each Chapter II world's light).
 - **His new mark** (the artist, 2026-12-20: "let's bring in my new logos for
-  the website now and get the new logo into both versions"). **Under way,
-  not settled.** First he chose 01 Seed of his BECOMING NN sacred-geometry
-  marks ("I want to use seed logo for now and use temple axis as part of
-  some of the ornate designs in the background animated"; "decrease the
-  pixel line weight a bit because it isn't readable at lower resolution")
-  and approved a board of it in place ("Yes"). It was built: `Seed.tsx`
-  draws his file (`assets/brand/becoming-nn-seed.svg`, copied unchanged) as
-  inline SVG in currentColor on his drawing's own bounds, its lines held at
-  CSS-pixel widths whatever its size (`vector-effect: non-scaling-stroke`;
-  BNN `--hair` wide, 0.75 px in the bars, his other lines in his file's own
-  ratio). Every place that drew the old mask now holds it: the exhibition's
-  masthead (48 px, 40 on phones; upright), the seal in a work's corner, the
-  opening mark, the chapter cards (their layers coloured by `color`, their
-  light and sweep by the `--cm-cone` masks alone), and the editorial
-  edition's top bar and Menu (`.ed-mark`, `.edm-mark`: 48 px, 40 on phones,
-  centred on the controls' line, a round focus ring, 44 px to touch). The
-  share pictures carry it (`docs/qa/seed-mark.cjs`, `share-card.cjs`,
-  `room-share.cjs`, `story-share.cjs`). **The same day he sent an updated
-  logo for both editions, "BECOMING NN - Four Sacred Seals"** (a bold,
-  angular BNN on four backplates, Vesica Trinity, Seed of Life, Crystalline
-  Octagon and Rose Window, each at three levels of detail; "Please review";
-  "You can also review and add any necessary changes to them so make sure
-  they're high quality"). **All four, in turn** (the artist, the same day:
-  "use all 4 logo versions and have logo change every 3 days"; "I'll be
-  creating more evolved design for the logo next week but let's use these
-  for now"): the four are the mark for now, three days each, by the
-  visitor's own calendar as the seal of the day counts (`sealDay` in
-  seals.ts), day 1 the day it goes live; a shared link's picture cannot
-  follow the days and keeps one. Build the marks as a list of his files, so
-  his evolved designs replace them without a rebuild. The Seed's build stays
-  as the base the new mark takes over (the same places, layers and scripts);
-  nothing of it was shown in a preview or uploaded. Next: his approval of the
-  board of the four in place, the build, then an animation for each edition
-  and Temple Axis as an animated ornament, each mockup first.
+  the website now and get the new logo into both versions"): **his four
+  logos, in turn, three days each.** That day he first chose 01 Seed of his
+  fine-line marks ("I want to use seed logo for now and use temple axis as
+  part of some of the ornate designs in the background animated"); it was
+  built and never shown or uploaded (`Seed.tsx` is gone; his file stays).
+  Then he sent "BECOMING NN - Four Sacred Seals" ("I've created an updated
+  logo … this for both versions. Please review"; "You can also review and
+  add any necessary changes to them so make sure they're high quality"): a
+  bold, angular BNN on four figures (01 Vesica Trinity, 02 Seed of Life, 03
+  Crystalline Octagon, 04 Rose Window), each at three levels of detail, and
+  asked: "use all 4 logo versions and have logo change every 3 days"; "I'll
+  be creating more evolved design for the logo next week but let's use these
+  for now". The board of the four in place was approved ("Looks good"), and
+  the build ("Yes").
+  **His files:** the twelve black SVG files, unchanged, in
+  `assets/brand/marks/` (`BNN-<number>-<Name>-<Level>-Black.svg`).
+  `docs/qa/marks.cjs` reads them (a strict reader: it stops at any element,
+  attribute, path command or transform it does not know, so a file is never
+  drawn half understood) and writes `src/mark/drawings.json`, which is all
+  the site knows of them: how many, their order, shapes, line weights,
+  clearance and letters. `mark/Mark.tsx` draws one as inline SVG in
+  currentColor: his lines in his weight for that level (growing and
+  shrinking with the mark, as in his file), cut clear of the letters by his
+  own mask (one per copy, `useId`), his letters filled, on a square about
+  the drawing's own centre, 4 units clear. `detail` is his level for the
+  place (the board): 'Mobile' in both editions' top bars (`.brand-mark`,
+  `.ed-mark`: 48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
+  chapter cards; 'Tablet' for the seal pressed into a work and the opening
+  mark; 'Desktop' only on the share card. The layers round it (the travelling
+  light, the seal's shadow and light, the opening mark's sweep) are as they
+  were. **To change the logos** (his evolved designs): put his files in that
+  folder under the same kind of name, take the old ones out, run
+  `node docs/qa/marks.cjs`, then the three share scripts; nothing else names
+  them. His BNN Side by Side packs (the artist, 2026-12-20: "Lastly save
+  these new updated logos to be added later") and his fine-line marks are
+  kept, undrawn, in `archive/logos/`; marks.cjs stops at the side-by-side
+  files until it is taught their drawing.
+  **The turn** (`mark/turn.ts`): `MARK_EPOCH` is day 1 at the visitor's
+  local midnight (23 December 2026, from his "can go live in 3 days"; set it
+  to the day of that upload, then never move it), `MARK_DAYS` 3, counted by
+  the visitor's own calendar as the seal of the day is; one logo for the
+  whole page, chosen as it loads (a page left open keeps its logo). Before
+  day 1 the turn runs backwards (20 to 22 December 2026: Rose Window).
+  `?mark=<n>` for QA. Checked in the site's own code in 13 time zones over
+  1116 days (372 changes, no fault). A shared link's picture cannot follow
+  the days and keeps 01 Vesica Trinity (`SHARE` in marks.cjs: the share
+  card, the meditation room's and Chapter VI's pictures).
+  **Next, each mockup first:** the logo's reveal (the artist, 2026-12-20:
+  "please create new logo animation. Needs to be elegant not glitchy. Use
+  intricate line draw or something that will reveal the logo. Don't want
+  glitchy affect for the logo"), then Temple Axis (05 of his fine-line
+  marks) as an animated ornament in the background designs.
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;
@@ -1336,8 +1356,10 @@ src/
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
                            Chipno's record in docs/licences/chipno.md
-  Seed.tsx                 His mark as inline SVG in currentColor (see "His new
-                           mark"), from assets/brand/becoming-nn-seed.svg, his file
+  mark/                    His logo of the day as inline SVG in currentColor (see
+                           "His new mark"): Mark.tsx, turn.ts (three days each),
+                           drawings.json (written by docs/qa/marks.cjs from his
+                           files in assets/brand/marks/)
   assets/brand/nn-mark.webp His first mark (Niels Art Studio), supplied
                            2026-12-10; kept, no longer drawn (only the old,
                            unrendered editorial.ts names it)
