@@ -26,7 +26,7 @@ import { wait } from './arrive'
 import { STORIES } from './stories'
 import { isDark, riseInto } from './Turn'
 import { spreadIn, spreadOf } from './spread'
-import { Seed } from '../Seed'
+import { Mark } from '../mark/Mark'
 import './ed.css'
 
 /** The door's flower: the Seed and Flower of Life, as the boards draw it (geo.ts, in wheel units). */
@@ -353,7 +353,7 @@ export default function Menu(props: MenuProps) {
   const top = (
     <div className="edm-top">
       <button className="edm-mark" aria-label="BECOMING, the home page" onClick={() => (onClose(), onWheel())}>
-        <Seed />
+        <Mark />
       </button>
       <div className="edm-ctl">
         {onExhibition && (

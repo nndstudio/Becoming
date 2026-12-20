@@ -15,7 +15,7 @@ import gsap from 'gsap'
 import { CHAPTERS } from './content/story'
 import { director, on } from './director/director'
 import { audio } from './audio/engine'
-import { Seed } from './Seed'
+import { Mark } from './mark/Mark'
 
 const LEAD = 0.75 // s: the ink covers the frame before anything lands
 
@@ -121,10 +121,10 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
         {/* His mark, drawn by the sweep of light as the number lands. */}
         <span className="cc-mark">
           <span className="nn-mark cm-draw">
-            <Seed />
+            <Mark />
           </span>
           <span className="nn-mark cm-light">
-            <Seed />
+            <Mark />
           </span>
         </span>
         <span className="cc-num">{String(k).padStart(2, '0')}</span>

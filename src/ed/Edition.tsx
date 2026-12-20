@@ -34,7 +34,7 @@ import { Story, type Where } from './Story'
 import { Tale } from './Tale'
 import { groundOf, isDark, riseInto, type Night } from './Turn'
 import { preloadSpread, spreadIn, spreadOut, spreadOf, type Pt } from './spread'
-import { Seed } from '../Seed'
+import { Mark } from '../mark/Mark'
 import './ed.css'
 
 gsap.registerPlugin(Observer)
@@ -1092,7 +1092,7 @@ export default function Edition({
             fns.current.home()
           }}
         >
-          <Seed />
+          <Mark />
         </a>
         <div className="ed-ctl">
           {!phone && onExhibition && (

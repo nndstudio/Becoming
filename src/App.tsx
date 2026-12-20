@@ -40,14 +40,15 @@ import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
-import { Seed } from './Seed'
+import { Mark, type Detail } from './mark/Mark'
 import type { EdApi, Start } from './ed/Edition'
 
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
-/** His mark, the Seed (Seed.tsx), in the scene's ink colour: one layer of the curtain's, the masthead's or the seal's. */
-const Mark = ({ className = '' }: { className?: string }) => (
+/** His mark, the logo of the day (mark/Mark.tsx), in the scene's ink colour: one layer of the curtain's, the
+    masthead's or the seal's, at his level of detail for its size. */
+const Layer = ({ className = '', detail }: { className?: string; detail?: Detail }) => (
   <span className={`nn-mark ${className}`} aria-hidden="true">
-    <Seed />
+    <Mark detail={detail} />
   </span>
 )
 
@@ -1104,16 +1105,14 @@ function App() {
       data-env={gl && d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].type : undefined}
       style={gl ? palette(current) : undefined}
     >
-      {/* The opening mark: his mark drawn by a sweep of light, arm by arm,
-          then the light travels round it until the stage is ready. */}
+      {/* The opening mark: his mark drawn by a sweep of light round its centre,
+          then the light travels round it until the stage is ready. No glitch on
+          his logo (the artist, 2026-12-20: "Don't want glitchy affect for the logo"). */}
       <div className="curtain" aria-hidden="true">
         <span className="curtain-mark">
-          <Mark className="cm-base" />
-          <Mark className="cm-draw" />
-          <Mark className="cm-light" />
-          {/* The NNdesign glitch (the artist, 2026-12-11: "yes"): cyan and pink ghosts tear through it. */}
-          <Mark className="mk-ghost is-a" />
-          <Mark className="mk-ghost is-b" />
+          <Layer className="cm-base" detail="Tablet" />
+          <Layer className="cm-draw" detail="Tablet" />
+          <Layer className="cm-light" detail="Tablet" />
         </span>
         <span>Niels Nielsen / BECOMING</span>
         <i className="curtain-line" />
@@ -1137,13 +1136,11 @@ function App() {
 
       <header className="masthead">
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
-          {/* His mark, alive: a light travels round it. Upright, so BNN always reads (the Seed, 2026-12-20; the mark
-              before it turned a third of a turn with every chapter). */}
+          {/* His mark, alive: a light travels round it. Upright, so BNN always reads (the mark before his letters
+              turned a third of a turn with every chapter). */}
           <span className="brand-mark">
-            <Mark />
-            <Mark className="bm-light" />
-            <Mark className="mk-ghost is-a" />
-            <Mark className="mk-ghost is-b" />
+            <Layer />
+            <Layer className="bm-light" />
           </span>
           <span>Niels Nielsen / BECOMING</span>
         </a>
@@ -1212,9 +1209,9 @@ function App() {
 
       {gl && sealArt && !navOpen && !menuOpen && !viewing && (
         <span key={`${d.to}-${sealArt}`} className="seal" aria-hidden="true" style={{ ['--tone' as string]: guideTone ?? current.palette.accent }}>
-          <Mark className="seal-shadow" />
-          <Mark className="seal-imprint" />
-          <Mark className="seal-light" />
+          <Layer className="seal-shadow" detail="Tablet" />
+          <Layer className="seal-imprint" detail="Tablet" />
+          <Layer className="seal-light" detail="Tablet" />
         </span>
       )}
       {gl && <ChapterCard enabled={motion} />}

@@ -136,9 +136,9 @@ html.ed-lock body {
   inset: 0 0 auto 0;
   height: 0;
 }
-/* His mark, the Seed (Seed.tsx; the artist, 2026-12-20, and the board he approved): 48 px tall on a computer,
-   40 on a phone, its centre on the controls' line (their labels from 41 px: 46.75; 36.75 on phones). Round, so
-   its focus ring is a circle; its target at least 44 px. */
+/* His mark, the logo of the day (mark/Mark.tsx; the artist, 2026-12-20, and the board he approved): 48 px tall on a
+   computer, 40 on a phone, its centre on the controls' line (their labels from 41 px: 46.75; 36.75 on phones).
+   Round, so its focus ring is a circle; its target at least 44 px. */
 .ed-mark {
   position: absolute;
   left: 40px;
@@ -2088,7 +2088,7 @@ dialog.ed-viewer::backdrop {
   inset: 0 0 auto 0;
   height: 0;
 }
-/* the Seed as in the bar (.ed-mark) */
+/* his mark as in the bar (.ed-mark) */
 .edm-mark {
   position: absolute;
   left: 40px;
