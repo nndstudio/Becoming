@@ -10,7 +10,7 @@
  * end the night rises from the foot; on phones the wheel stands in it, in cream (`onNight`).
  * Calm by default; with reduced motion every block is its still.
  */
-import { memo, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
 import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, faithArtOf, sectionArtAt } from '../content/faith'
@@ -21,8 +21,9 @@ import { sealMarkup } from './geo'
 import { panel, SEAL_GOLD, title as titleArt } from './art'
 import { arrive, layerIn } from './arrive'
 import { fontsReady, outlineFigures } from './type'
+import { FOOT, lackOf, measure, smallHeight } from './frame'
 import { STORIES } from './stories'
-import { Carry, Rise } from './Turn'
+import { Carry, Rise, type Night } from './Turn'
 import type { Pt } from './spread'
 
 const S = CHAPTER_IV.sections
@@ -132,10 +133,11 @@ export function Clauses({ text }: { text: string }) {
   return (
     <>
       {parts.map((c, i) => (
-        <span key={i} className="ed-clause">
-          {c}
+        <Fragment key={i}>
+          <span className="ed-clause">{c}</span>
+          {/* the space between clauses outside them: inside an inline-block it fell away where two share a line */}
           {i < parts.length - 1 ? ' ' : ''}
-        </span>
+        </Fragment>
       ))}
     </>
   )
@@ -174,6 +176,29 @@ const firstCite = (k: number) => {
 
 export const alt = (work: string) => ARTWORKS[work as ArtworkId]?.alt ?? ''
 
+/** Phones: the board pixel and the screen's height with its bars shown (smallHeight), kept as the screen changes. */
+export function useRoom(phone: boolean) {
+  const [room, setRoom] = useState<{ u: number; vh: number } | null>(() => (phone ? { u: measure('story').u, vh: smallHeight() } : null))
+  useEffect(() => {
+    if (!phone) return
+    let raf = 0
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const next = { u: measure('story').u, vh: smallHeight() }
+        setRoom((r) => (r && r.u === next.u && r.vh === next.vh ? r : next))
+      })
+    }
+    on()
+    addEventListener('resize', on)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('resize', on)
+    }
+  }, [phone])
+  return phone ? room : null
+}
+
 export const Story = memo(function Story({
   phone,
   motion,
@@ -196,7 +221,7 @@ export const Story = memo(function Story({
   /** Into the next story (Turn.tsx): `scrolled` when the page carried on into it. */
   onNext: (index: number, from: Pt | null) => void
   /** Phones: the night has risen under the wheel at the foot (D1), or gone back. */
-  onNight: (on: boolean, dark: boolean) => void
+  onNight: Night
   /** The page carrying on into the next story has reached the top of the screen (its colour), or left it. */
   onZone: (colour: string | null) => void
 }) {
@@ -206,6 +231,12 @@ export const Story = memo(function Story({
   const outlineRef = useRef<SVGSVGElement>(null)
   const L = phone ? 'p' : 'd'
   const T = titleArt(L)
+  // Phones: on a screen shorter than the board (Safari's bars), the title, I BELIEVE printed through his drawing with
+  // its 09 and his line, shrinks as one about the picture's top right, to 0.7 at most (his drawing runs off the screen's
+  // right edge, which must stay off it: no straight edge), so his line stands clear of the wheel's name at the foot, as
+  // the other stories' spreads do (fit in Tale.tsx): the line's foot is 90 + 467 × fit.
+  const room = useRoom(phone)
+  const tfit = room ? Math.max(0.7, Math.min(1, (844 - lackOf(room.u, room.vh) - FOOT.name - 90) / 467)) : 1
 
   // The title: his drawing printed through I BELIEVE, arriving along his wash from the left as the wheel comes in;
   // 09 drawn in outline on the song's beat, his line rising after it.
@@ -370,7 +401,7 @@ export const Story = memo(function Story({
       {!phone && <div ref={panelRef} className="ed-panel is-away" aria-hidden="true" />}
 
       {/* A4: the title */}
-      <header className="ed-title" data-b={0}>
+      <header className="ed-title" data-b={0} style={phone ? ({ '--tfit': tfit } as CSSProperties) : undefined}>
         <div ref={titleRef} className="ed-title-art" role="img" aria-label="I BELIEVE, his drawing printed through the letters" />
         <svg ref={outlineRef} className="ed-title-n" viewBox={phone ? '0 0 390 844' : '0 0 1440 900'} aria-hidden="true">
           {O.digits.map((d, i) => (
@@ -508,7 +539,7 @@ function End({
   phone: boolean
   motion: boolean
   onNext: (index: number, from: Pt | null) => void
-  onNight: (on: boolean, dark: boolean) => void
+  onNight: Night
 }) {
   const lit = BLOCKS.findIndex((b) => b.kind === 'litany')
   const close = BLOCKS.findIndex((b) => b.kind === 'close')

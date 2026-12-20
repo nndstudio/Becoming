@@ -10,20 +10,21 @@ let mod: Promise<BloomModule | null> | null = null
 /** Loads the bloom (and three.js) once; null where it cannot load. */
 export const loadBloom = () => (mod ??= import('./bloom').catch(() => null))
 
+/** Resolves with null after `ms`: what waits on the network never waits longer than this (a slow or busy connection,
+ * or a server that gives each host a few connections and the songs hold them, must never leave a move half made). */
+export const wait = (ms: number) => new Promise<null>((done) => window.setTimeout(() => done(null), ms))
+
 export async function arrive(layer: HTMLElement, img: HTMLImageElement, arr: string, motion: boolean, duration = 2.2): Promise<void> {
   if (!motion) {
     img.style.opacity = ''
     return
   }
   img.style.opacity = '0'
-  const m = await loadBloom()
+  // the bloom once it has loaded; until then (2.5 s at most) the plain fade, and the bloom goes on loading for the next
+  const m = await Promise.race([loadBloom(), wait(2500)])
   if (!layer.isConnected) return
   if (m && m.canBloom()) return m.bloom(layer, img, arr, duration)
-  try {
-    await img.decode()
-  } catch {
-    // shown as it is
-  }
+  await Promise.race([img.decode().catch(() => undefined), wait(2500)])
   await gsap.to(img, { opacity: 1, duration: 0.9, ease: 'power1.inOut', clearProps: 'opacity' })
 }
 

@@ -60,6 +60,13 @@ export function capBlack(text: string, cap: number, top: number) {
   return { size, base: top + cap, width: (m.width * size) / 100 }
 }
 
+/** The advance width of `text` in Imbue Black at `size` (board pixels). */
+export function blackWidth(text: string, size: number) {
+  const c = c2d()
+  c.font = "400 100px 'Imbue Black', Georgia, serif"
+  return (c.measureText(text).width * size) / 100
+}
+
 const f = (n: number) => +n.toFixed(2)
 
 /**

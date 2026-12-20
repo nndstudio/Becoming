@@ -66,6 +66,8 @@ scene.add(new Mesh(new PlaneGeometry(2, 2), material))
 
 let current: { tween: gsap.core.Tween; done: () => void } | null = null
 
+const wait = (ms: number) => new Promise<null>((done) => window.setTimeout(() => done(null), ms))
+
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const im = new Image()
@@ -131,7 +133,10 @@ export async function bloom(layer: HTMLElement, img: HTMLImageElement, arrSrc: s
   try {
     // a detached copy (from the cache): three sizes the mipmaps by an image's width, which for the page's own <img> is
     // its size on screen, so on a wide screen it asked for more levels than the picture has and drew nothing
-    ;[map, arrIm] = await Promise.all([load(img.currentSrc || img.src), load(arrSrc)])
+    const both = await Promise.race([Promise.all([load(img.currentSrc || img.src), load(arrSrc)]), wait(2500)])
+    // not loaded in 2.5 s: the work is shown as it comes, without the bloom
+    if (!both) return show()
+    ;[map, arrIm] = both
   } catch {
     return show()
   }

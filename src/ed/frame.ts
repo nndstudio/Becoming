@@ -34,6 +34,26 @@ export function measure(kind: 'home' | 'story' = 'story'): Frame {
   return { phone, u, W, H, ox: W - 1440 * u, oy: H - 900 * u, bw: 1440, bh: 900 }
 }
 
+/**
+ * The screen's height with the browser's bars shown (100svh): what a phone shows of a page as it opens. Safari leaves
+ * an iPhone 664 of its 844 px with its bars shown and about 750 without; unlike innerHeight, this does not change as the
+ * bars slide away on the scroll, so nothing measured from it moves while the visitor reads.
+ */
+export function smallHeight() {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none'
+  document.body.append(probe)
+  const h = probe.offsetHeight
+  probe.remove()
+  return h ? Math.min(h, innerHeight) : innerHeight
+}
+
+/** At a phone's foot, in board pixels up from the screen's foot: the top of the wheel's fall of paper (.ed-footveil), the
+ *  top of the wheel's name with room above it, and where words wait under the wheel to come up with the scroll. */
+export const FOOT = { veil: 154, name: 120, under: 80 }
+/** The board pixels a phone's screen, with its bars shown, lacks against the 844 of the phone board. */
+export const lackOf = (u: number, vh: number) => Math.max(0, 844 - vh / u)
+
 export type AX = 'l' | 'c' | 'r'
 export type AY = 't' | 'm' | 'b'
 

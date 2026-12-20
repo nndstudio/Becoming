@@ -77,6 +77,10 @@ export const rise = (key: RiseKey, L: 'd' | 'p'): Treated & { foot: string } =>
     ? { ...night(L), foot: META.rises.night.foot }
     : { src: `${BASE}rise-${key}-${L}.webp`, arr: `${BASE}night-${L}-arr.webp`, foot: META.rises[key].foot }
 
+/** How far down a rise's picture (drawn from its top) its wash has closed into solid ground: below it nine pixels in ten
+ * of every row are the foot's colour (measured on ed-treat.py's rises; the same for every colour and the night). */
+export const RISE_SOLID = { d: 0.62, p: 0.34 }
+
 /** Masks for what is printed into the paper as it is read: Chapter VI's films and photographs beside his words
  * (computers, phones) and the gallery's works on black. */
 export const PRINT = { d: `${BASE}print-d.webp`, p: `${BASE}print-p.webp`, g: `${BASE}print-g.webp` }

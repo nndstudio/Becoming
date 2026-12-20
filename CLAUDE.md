@@ -1136,23 +1136,27 @@ contrast of black - exhibition and white - editorial just makes for a beautiful 
 rule: "we do not use any picture frames, we only use artwork treatments across the e tire site" (no frames, boxes,
 mats, cut shapes, shadows or halos; faces, eyes and lettering keep their drawing). The desktop and phone boards were
 approved on 2026-12-19 ("Approve desktop board", "Approve phone board") and are built preview by preview, each
-stopping for his review: **Preview 1** the home page, entering I believe and reading it (A1–A4, C1–C3, D1);
-Preview 2 all twelve stories, story into story, the Menu; Preview 3 phone, reduced motion, polish and the zip. The
-exhibition, the HUD and the meditation room are not touched. Built on `editorial-build-2026-12-19`.
+stopping for his review: **Preview 1** the home page, entering I believe and reading it (A1–A4, C1–C3, D1; approved,
+2026-12-19: "Looks amazing", and "Be sure the mobile menu matches as well"); **Preview 2** all twelve stories, story into
+story, the Menu (B1–B3, D1, D2, E1–E3; built 2026-12-20 for his review); Preview 3 phone, reduced motion, polish and the
+zip. The exhibition, the HUD and the meditation room are not touched. Built on `editorial-build-2026-12-19`. At the very
+end (the artist, 2026-12-19): his new BECOMING NN logo in both editions, with an animation for each, mockup first.
 
 - **One page that never reloads:** `?gl=off` renders `Edition` (App.tsx's early return, its own lazy chunk; three.js
   only in the bloom's chunk). The home page (A1, A2): BECOMING drawn out of its construction lines, the wheel rising
   under it, his portrait at its heart; scroll or swipe (GSAP Observer), the arrows or Page Up/Down turn the wheel one
   story a step, the story's work printed into the heart, its name growing from Imbue's hairline to its Black, its
   number on the song's beat with its note. Entering a story (A3, A4): the wheel slides to the left edge (computers) or
-  sinks to the foot (phones) and counts the passages; the address follows (`#believe`); stories not yet built say
-  "Opens in the next preview" (`open` in stories.ts). The Menu opens a story through the edition (`openStory`).
+  sinks to the foot (phones) and counts the passages; the address follows (`#believe`); every story opens (`open` in
+  stories.ts). The Menu opens a story through the edition (`openStory`).
 - **Type (Couture, the artist's choice, 2026-12-19):** headings in Imbue (a condensed Didone, variable opsz 10–100,
   wght 100–900), his words in Cormorant Garamond 500 (italic for leads, verses and H3), Greek in EB Garamond, labels in
   Space Grotesk (H4–H6 at 16.96 px, his design-system direction). Numbers drawn as outlines from Imbue's own glyphs
   (`docs/qa/ed-digits.py` with fontTools → `src/ed/digits.json`); headings break after their commas (`Clauses`).
 - **Files:** `Edition.tsx` (home, wheel, entering, the end's cream copy), `Story.tsx` (I believe: title, section
-  openings on his engraved seals, passages, scripture, the end), `wheel.ts` (the wheel in SVG wheel units; modes
+  openings on his engraved seals, passages, scripture, the end), `tales.ts` + `Tale.tsx` (the other eleven stories, his
+  words verbatim from the files the exhibition reads, the exhibition's beats), `Turn.tsx` (a story's end and the way into
+  the next), `spread.ts` (a colour or night spreading along his wash), `Menu.tsx` (B1, B2), `wheel.ts` (the wheel in SVG wheel units; modes
   'home', 'index' (a story, computers), 'foot' (a story, phones); colours from CSS variables on `.w`), `geo.ts`,
   `frame.ts` (the boards' frames: u is CSS pixels per board pixel, 1440 × 900 and 390 × 844; `drawn` for object-fit),
   `stories.ts`, `type.ts`, `art.ts` + `art.json`, `arrive.ts`, `bloom.ts`, `ed.css`.
@@ -1173,6 +1177,42 @@ exhibition, the HUD and the meditation room are not touched. Built on `editorial
 - **Phones** (the phone board): u = W / 390 under 600 px wide; the wheel waits at the foot with a fall of paper under
   it; a section's first work arrives after its second passage (clear of its opening seal); nothing tappable in the
   last 70 px; controls 44 px or more; Exhibition is in the Menu.
+- **The other eleven stories** (Preview 2, `Tale.tsx`): each opens on a title spread placed in the boards' pixels
+  (`D`, `P`): its work treated beside its name (film, awakening, prologue, create, explore; E1), above it (listen,
+  beginning, design, becoming), or under the words (`OVER`: The Breaking's road under dusk, B3; The Life's Bell Rock
+  printed into the paper, E2, its foot washing into the paper once the reader leaves the first screen). His works'
+  generated motion plays over the still in five spreads, in the work's own sharp part (`LIVE`: az02, color, nirvana,
+  ink, ornament), labelled with the date only; not with reduced motion or when saving data. His Sedona films play in a
+  vintage print with grain (`VINTAGE`, `grainEl`), the lamps film as it is; every film plays. Still becoming stays on
+  black (E3): every work printed into the black through his wash (`PRINT.g`), its words beside it, "View the whole
+  work" opening it whole in a modal dialog (`Viewer`).
+- **Story into story** (D1, D2; `Turn.tsx`, `spread.ts`): at a story's end `riseInto` chooses what rises along his
+  wash: the next story's night (into a night or black story), its colour on the wheel (`COLOUR`, into a story on paper)
+  or the paper (out of the dark). `Rise` stands at the end with Next in it; `Carry` takes the page on until the rise
+  covers the screen and the next story opens out of it. The bar and its veil give way once the rise's solid ground
+  (`RISE_SOLID` in art.ts) reaches the veil's foot (`.ed-zveil`, `--zone`), so no band of paper stands over the rise;
+  `holdTop()` holds a story just opened at its top for 0.7 s, so a fling that carried the reader on into it cannot open
+  it part way down (a phone's momentum, a trackpad's). Phones: the wheel at the foot takes the rise's
+  colour (`--foot-rise`) and turns cream in a dark one (`onNight`); a story's end is its night and 18 svh
+  (`.ed-end.is-tale`). From the Menu (B2): the chosen story's number lands in outline, then its name in its colour in
+  Imbue Black (`titleOf` in Menu.tsx), and its night or colour spreads out of the name.
+- **Nothing waits long on the network:** the bloom's module and every picture's load are raced against 2.5 s (`wait`
+  in arrive.ts, bloom.ts; the plain fade if the bloom is late), and the bloom is fetched 900 ms after the edition opens.
+  A server that gives each host six connections, held by the songs, can no longer leave a move half made.
+- **Phones fit their real screen** (Preview 2): the phone board is a whole 390 × 844 screen; Safari shows 664 of it
+  with its bars and about 750 without (an SE 553, a small Android in Chrome 584, a Pro Max 739). `smallHeight()`
+  (frame.ts) reads 100svh, which does not change as the bars slide away, so nothing moves while the visitor reads;
+  `lackOf(u, vh)` is the board pixels the screen lacks, and `useRoom` (Story.tsx) follows both. On a short phone a title
+  spread (`fit` in Tale.tsx) shrinks only its picture, to half at most, about its right edge (beside the name) or its
+  centre (above it, the number with it), and what is below rises keeping its spacing; past that the name gives a
+  little (to 0.88). If that is not enough, the name alone stands above the wheel's fall of paper (`FOOT.veil`, to
+  0.8) and his words wait under the wheel (`.ed-spread-gap`, `FOOT.under`) to come up with the scroll. The Breaking
+  and The Life keep the board (their pictures run under the words). I believe's title shrinks as one about its
+  picture's top right (`--tfit`), where his drawing runs off the screen, so no straight edge shows. Every spread
+  picture's edge is his wash (transparent), so a smaller picture keeps it. Checked at 390 × 844 (the board,
+  unchanged), 390 × 750 and 664, 430 × 739, 375 × 553, 360 × 584 and 320 × 640.
+- **QA** (2026-12-20, Preview 2): call `window.__audio?.disable?.()` right after loading (the dev server is HTTP/1.1,
+  and the songs hold its connections); The Breaking's road blooms in 2 to 5 s after Enter or the Menu there.
 - **QA** (2026-12-19, Preview 1): 1440 × 900 (and @2x), 1920 × 1080, 2560 × 1080, 1100 × 690, 390 × 844, 320 × 640,
   reduced motion, and without WebGL: each frame placed as the boards place it and compared with them (the end's night
   within 1/255 of the board's on average). In Playwright's phone emulation the page's height changes once (a URL bar),

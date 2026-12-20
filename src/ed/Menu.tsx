@@ -10,7 +10,7 @@
  * own light (door/light.ts) rises out of the door over the paper, travels to the centre and opens to the room's door,
  * then the room's page. A modal dialog: Escape closes it and the focus returns where it was.
  */
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
 import { NARRATION } from '../content/narration'
@@ -21,7 +21,8 @@ import { ROOM_URL } from '../RoomDoor'
 import { DoorLight, WAY_IN, WAY_IN_STILL } from '../door/light'
 import { measure, type Frame } from './frame'
 import { coreMarkup } from './geo'
-import { fontsReady } from './type'
+import { blackWidth, capBlack, fontsReady, outlineFigures } from './type'
+import { wait } from './arrive'
 import { STORIES } from './stories'
 import { isDark, riseInto } from './Turn'
 import { spreadIn, spreadOf } from './spread'
@@ -61,6 +62,36 @@ function placeLines(limit: number): Place[] {
   })
 }
 
+/**
+ * The chosen story's title in its spread (the boards' B2: "10 lands in outline, then the name in crimson Black"), in
+ * board pixels: on computers its number 240 tall from (310, 215) and its name's capitals 70 tall from 500, on one line
+ * where it fits before 1130; on phones the number 152 tall from (25, 237) and the name 56 tall from 412, a line every
+ * 72. A name too long for the line breaks between its words (a word too long for it is set smaller).
+ */
+function titleOf(i: number, phone: boolean) {
+  const s = STORIES[i]
+  const B = phone
+    ? { nx: 25, ntop: 237, ncap: 152, x: 22, top: 412, cap: 56, lead: 72, max: 346 }
+    : { nx: 310, ntop: 215, ncap: 240, x: 305, top: 500, cap: 70, lead: 90, max: 825 }
+  const name = s.name.toUpperCase()
+  let size = capBlack(name, B.cap, B.top).size
+  const words = name.split(' ')
+  const widest = Math.max(...words.map((w) => blackWidth(w, size)))
+  const k = widest > B.max ? B.max / widest : 1
+  size *= k
+  const lines: string[] = []
+  let line = ''
+  for (const w of words) {
+    const t = line ? `${line} ${w}` : w
+    if (line && blackWidth(t, size) > B.max) {
+      lines.push(line)
+      line = w
+    } else line = t
+  }
+  lines.push(line)
+  return { O: outlineFigures(s.n, B.nx, B.ntop, B.ncap), lines, size, x: B.x, base: B.top + B.cap * k, lead: B.lead * k }
+}
+
 export interface MenuProps {
   onClose: () => void
   motion: boolean
@@ -94,6 +125,9 @@ export default function Menu(props: MenuProps) {
   const [on, setOn] = useState<number | null>(null)
   /** The story chosen, and how its name stands in the spread ('' its own colour, ' is-cream', ' is-ink'). */
   const [chosen, setChosen] = useState<{ i: number; tone: string } | null>(null)
+  /** The chosen story's title in its spread (B2), and its landing. */
+  const titleRef = useRef<SVGSVGElement>(null)
+  const landed = useRef<Promise<unknown> | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [tight, setTight] = useState(false)
@@ -221,14 +255,37 @@ export default function Menu(props: MenuProps) {
     const tl = gsap.timeline()
     tl.to(body.querySelectorAll(`.edm-row:not([data-i="${i}"]), .edm-door, .edm-foot, .edm-credit, .edm-rule, .edm-lab, .edm-top`), { opacity: 0.55, duration: 0.4, ease: 'power1.out' }, 0)
     tl.to(row?.querySelector('.edm-line') ?? [], { opacity: 0, duration: 0.3 }, 0)
-    void spreadIn(cover, key, at, true, phone, false, 1.4).then(() => {
-      if (row) gsap.to(row, { opacity: 0, duration: 0.3, delay: 0.25 })
-      window.setTimeout(() => {
-        onChoose(i, true)
-        onClose()
-      }, 600)
+    // its name gives way to its title, which lands in the spread (B2)
+    if (row) tl.to(row, { opacity: 0, duration: 0.35, ease: 'power1.in' }, 0.3)
+    void spreadIn(cover, key, at, true, phone, false, 1.4).then(async () => {
+      // the title landed (never waiting longer than its own length), held a moment, then it gives way to the story's
+      await Promise.race([landed.current, wait(2600)])
+      await wait(380)
+      if (titleRef.current) await gsap.to(titleRef.current, { opacity: 0, duration: 0.35, ease: 'power1.in' })
+      onChoose(i, true)
+      onClose()
     })
   }
+
+  // B2: the chosen story's number lands in outline as its spread grows, then its name grows from Imbue's hairline to
+  // its Black.
+  useLayoutEffect(() => {
+    const svg = titleRef.current
+    if (!svg || !chosen) return
+    const paths = svg.querySelectorAll('.edm-title-n path')
+    const name = svg.querySelector('.edm-title-name')
+    gsap.set(paths, { strokeDashoffset: 1 })
+    gsap.set(name, { fontWeight: 100, opacity: 0 })
+    const tl = gsap.timeline()
+    tl.to(paths, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.06 }, 0.4)
+    tl.to(name, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.85)
+    tl.to(name, { fontWeight: 900, duration: 1.1, ease: 'power2.inOut' }, 0.85)
+    landed.current = tl.then()
+    return () => {
+      tl.kill()
+    }
+  }, [chosen])
+  const title = useMemo(() => (chosen && motion ? titleOf(chosen.i, phone) : null), [chosen, motion, phone])
 
   // The door: the Menu goes quiet, the music fades, the room's light rises out of the door and opens to the room's door.
   const enterRoom = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -374,6 +431,26 @@ export default function Menu(props: MenuProps) {
       onCancel={(e) => (e.preventDefault(), close())}
     >
       <div className="edm-cover" ref={coverRef} aria-hidden="true" />
+      {title && chosen && (
+        <svg ref={titleRef} className="edm-title" viewBox={`0 0 ${F.bw} ${F.bh}`} style={{ width: `${F.bw * u}px`, height: `${F.bh * u}px` }} aria-hidden="true">
+          <g className="edm-title-n" stroke={chosen.tone === ' is-ink' ? 'var(--ink)' : 'var(--cream)'}>
+            {title.O.digits.map((d, j) => (
+              <g key={j} transform={`translate(${d.x} ${d.y}) scale(${d.k})`} strokeWidth={(phone ? 1.25 : 1.45) / d.k}>
+                {d.paths.map((p, m) => (
+                  <path key={m} d={p} pathLength={1} />
+                ))}
+              </g>
+            ))}
+          </g>
+          <text className="edm-title-name" fontSize={title.size} fill={chosen.tone === ' is-ink' ? 'var(--ink)' : chosen.tone === ' is-cream' ? 'var(--cream)' : STORIES[chosen.i].tone}>
+            {title.lines.map((l, j) => (
+              <tspan key={j} x={title.x} y={title.base + j * title.lead}>
+                {l}
+              </tspan>
+            ))}
+          </text>
+        </svg>
+      )}
       <div className="edm-body" ref={bodyRef}>
         {top}
         <p className="edm-lab">The stories</p>

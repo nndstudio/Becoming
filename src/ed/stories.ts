@@ -38,7 +38,8 @@ const TONE: Record<ChapterId, [string, string, string]> = {
   design: ['#cdb98a', '#7a6633', '#cdb98a'],
   believe: ['#f2a93b', '#9a5a08', '#f2c27a'],
   breaking: ['#b3262c', '#b3262c', '#e8a39b'],
-  life: ['#d9895b', '#a8542a', '#e9b08c'],
+  // its light colour as the phone board's E2 sets the wheel's name in Bell Rock (#f6d9c3)
+  life: ['#d9895b', '#a8542a', '#f6d9c3'],
   becoming: ['#e7137d', '#b80b62', '#f45aa5'],
 }
 

@@ -27,12 +27,12 @@ import { typeset } from '../content/typeset'
 import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
 import { Wheel, type Pose } from './wheel'
 import { STORIES } from './stories'
-import { arrive } from './arrive'
+import { arrive, loadBloom } from './arrive'
 import { GROUND_NIGHT, rise } from './art'
 import { construction, fitBlack, fontsReady } from './type'
 import { Story, type Where } from './Story'
 import { Tale } from './Tale'
-import { groundOf, isDark, riseInto } from './Turn'
+import { groundOf, isDark, riseInto, type Night } from './Turn'
 import { preloadSpread, spreadIn, spreadOut, spreadOf, type Pt } from './spread'
 import markUrl from '../assets/brand/nn-mark.webp'
 import './ed.css'
@@ -263,6 +263,9 @@ export default function Edition({
   useEffect(() => {
     go(first.view === 'story' ? first.story : CHAPTER_INDEX.awakening, { instant: true })
     preloadSpread()
+    // the bloom (three.js) loaded while the page is quiet, before a tap starts the songs loading too
+    const t = live.current.motion ? window.setTimeout(() => void loadBloom(), 900) : 0
+    return () => window.clearTimeout(t)
   }, [first.view, first.story])
 
   // The first state of the home page's layers (GSAP moves them from here).
@@ -484,6 +487,9 @@ export default function Edition({
     const dark = isDark(spreadOf(key).colour)
     flag('is-turning', true)
     flag('is-turning-dark', dark)
+    // the foot wheel's markers keep the rise's colour where the turn spreads that same colour (out of a story's end on a
+    // phone, onNight); any other turn fills them as the night or the paper
+    if (w.el.style.getPropertyValue('--foot-rise') !== spreadOf(key).colour) w.el.style.removeProperty('--foot-rise')
     window.clearTimeout(st.current.nightTimer)
     st.current.nightTimer = window.setTimeout(() => {
       w.el.classList.toggle('is-night', dark)
@@ -500,12 +506,38 @@ export default function Edition({
     const m = live.current.motion
     // the wheel takes the story's own colours as the spread lifts
     window.clearTimeout(st.current.nightTimer)
-    st.current.nightTimer = window.setTimeout(() => w?.el.classList.remove('is-night', 'is-dawn'), m ? 750 : 0)
+    st.current.nightTimer = window.setTimeout(() => {
+      w?.el.classList.remove('is-night', 'is-dawn')
+      w?.el.style.removeProperty('--foot-rise')
+    }, m ? 750 : 0)
     spreadOut(host, m, () => {
       flag('is-turning', false)
       flag('is-turning-dark', false)
       st.current.busy = false
     })
+  }
+
+  /** A story just opened stands at its top: a fling that carried the last story on into it can run on past scrollTo
+   * (a phone's momentum, a trackpad's), which would open it part way down, a short story at its end and on into the
+   * next. Held there for a moment, the scrolling hands' input set aside. */
+  const holdTop = () => {
+    scrollTo(0, 0)
+    const until = performance.now() + 700
+    let raf = 0
+    const block = (e: Event) => e.cancelable && e.preventDefault()
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('wheel', block)
+      removeEventListener('touchmove', block)
+    }
+    const tick = () => {
+      if (scrollY !== 0) scrollTo(0, 0)
+      if (performance.now() > until) return stop()
+      raf = requestAnimationFrame(tick)
+    }
+    addEventListener('wheel', block, { passive: false })
+    addEventListener('touchmove', block, { passive: false })
+    raf = requestAnimationFrame(tick)
   }
 
   /** Story i on the page, at its title or the passage of a link: the address, the music, the page, the wheel's words. */
@@ -523,7 +555,7 @@ export default function Edition({
       setEntering(live.current.motion && !at)
       setBeat(at)
     })
-    if (!at) scrollTo(0, 0)
+    if (!at) holdTop()
     w?.el.classList.remove('is-dim')
     footRef.current?.classList.remove('is-away')
     w?.setSub('')
@@ -623,6 +655,7 @@ export default function Edition({
       scrollTo(0, 0)
       zoneTo(null)
       w.el.classList.remove('is-dim', 'is-night', 'is-dawn')
+      w.el.style.removeProperty('--foot-rise')
       footRef.current?.classList.remove('is-away')
       w.setSub('')
       w.setPassages(null)
@@ -709,23 +742,31 @@ export default function Edition({
     w.el.classList.toggle('is-dim', wh.dim)
     nightCopy.current?.()
   }, [])
-  // Phones, at the end: the night has risen under the wheel at the foot. It stands in it in cream, and the fall of paper
-  // under it goes (the phone board's D1).
-  const onNight = useCallback((on: boolean, dark: boolean) => {
+  // Phones, at the end: the night has risen under the wheel at the foot. It stands in it in cream (in ink in a light
+  // colour or the paper), its markers filled with the rise's colour, and the fall of paper under it goes (the phone
+  // board's D1, and D2 as the page carries on in it).
+  const onNight = useCallback<Night>((on, dark, ground) => {
     if (flags.current.has('is-turning')) return
-    wheelRef.current?.el.classList.toggle('is-night', on && dark)
-    wheelRef.current?.el.classList.toggle('is-dawn', on && !dark)
+    const w = wheelRef.current?.el
+    w?.classList.toggle('is-night', on && dark)
+    w?.classList.toggle('is-dawn', on && !dark)
+    if (on) w?.style.setProperty('--foot-rise', ground)
+    else w?.style.removeProperty('--foot-rise')
     footRef.current?.classList.toggle('is-away', on)
   }, [])
   /** Phones: a story's title picture under the wheel at the foot (Tale.tsx). */
   const onOver = useCallback((on: boolean) => flag('is-over', on), [flag])
   /** Next, or the page carried on past the end (`from` null): into the next story (D2). */
   const onNext = useCallback((i: number, from: Pt | null) => fns.current.turn(i, from ?? 'scrolled'), [])
-  /** The page carrying on into the next story has reached the top of the screen (its colour), or left it: the bar and
-   * the veil give way to it, the bar in cream where it is dark. */
+  /** The page carrying on into the next story has reached the top of the screen (its colour), or left it: the paper
+   * veil under the bar gives way to one of its colour, the bar in cream where it is dark. */
   const zoneTo = useCallback(
     (colour: string | null) => {
       st.current.zone = colour
+      if (colour) {
+        edRef.current?.style.setProperty('--zone', colour)
+        edRef.current?.style.setProperty('--zone-0', `${colour}00`)
+      }
       flag('is-zone', !!colour)
       flag('is-zone-dark', !!colour && isDark(colour))
     },
@@ -1038,6 +1079,7 @@ export default function Edition({
       <div className="ed-cover" ref={coverRef} aria-hidden="true" />
 
       <div className="ed-veil" aria-hidden="true" />
+      <div className="ed-zveil" aria-hidden="true" />
       {phone && <div ref={footRef} className="ed-footveil" aria-hidden="true" />}
 
       <div className="ed-top">

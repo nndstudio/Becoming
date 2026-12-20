@@ -215,6 +215,21 @@ html.ed-lock body {
 .ed.is-story .ed-veil {
   opacity: 1;
 }
+/* the page carried on into the next story's colour (Turn.tsx, Carry): the veil under the bar in that colour, so what
+   passes under the bar fades into it as it does into the paper (Edition.tsx zoneTo) */
+.ed-zveil {
+  position: fixed;
+  z-index: 25;
+  inset: 0 0 auto 0;
+  height: 96px;
+  pointer-events: none;
+  background: linear-gradient(var(--zone, #07080a) 52%, var(--zone-0, rgba(7, 8, 10, 0)));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.ed.is-story.is-zone .ed-zveil {
+  opacity: 1;
+}
 /* phones: the wheel waits at the foot over the words, a fall of paper under it */
 .ed.is-phone.is-story .ed-wheel {
   z-index: 5;
@@ -423,11 +438,12 @@ html.ed-lock body {
 .ed-wheel-night.is-on {
   opacity: 1;
 }
-/* phones, at the end: the night has risen under the foot wheel, which stands in it in cream (the phone board's D1) */
+/* phones, at the end: the night has risen under the foot wheel, which stands in it in cream (the phone board's D1), its
+   markers filled with the rise (Edition.tsx onNight) */
 .w.is-night {
   --line: var(--cream);
   --ink: var(--cream);
-  --ground: #07080a;
+  --ground: var(--foot-rise, #07080a);
   --tone-text: var(--tone-text-d, #f2c27a);
 }
 .w[data-mode='foot'] circle,
@@ -1008,22 +1024,26 @@ html.ed-lock body {
   height: auto;
   min-height: 100svh;
 }
+/* a short phone: the title shrinks as one (--tfit, Story.tsx) about the picture's top right, which stays at the screen's
+   right edge, where his drawing runs off it */
 .ed.is-phone .ed-title-art {
-  left: calc(var(--cl));
+  left: calc(var(--cl) + var(--u) * 390px * (1 - var(--tfit, 1)));
   top: calc(var(--u) * 90px);
-  width: calc(var(--u) * 390px);
-  height: calc(var(--u) * 446px);
+  width: calc(var(--u) * 390px * var(--tfit, 1));
+  height: calc(var(--u) * 446px * var(--tfit, 1));
 }
 .ed.is-phone .ed-title-n {
   width: calc(var(--u) * 390px);
   height: calc(var(--u) * 844px);
   top: 0;
+  transform-origin: calc(var(--u) * 390px) calc(var(--u) * 90px);
+  scale: var(--tfit, 1);
 }
 .ed.is-phone .ed-title-sub {
-  left: calc(var(--u) * 24px + var(--cl));
-  right: calc(var(--u) * 20px + var(--cl));
-  top: calc(var(--u) * 528px);
-  font-size: calc(var(--u) * 24px);
+  left: calc(var(--cl) + var(--u) * (390px - 366px * var(--tfit, 1)));
+  right: calc(var(--cl) + var(--u) * 20px * var(--tfit, 1));
+  top: calc(var(--u) * 90px + var(--u) * 438px * var(--tfit, 1));
+  font-size: calc(var(--u) * 24px * var(--tfit, 1));
 }
 .ed.is-phone .ed-intro,
 .ed.is-phone .ed-pass {
@@ -1212,7 +1232,7 @@ html.ed-on.ed-g-black body {
 .ed-wheel-night.is-light .w.is-night {
   --line: #101010;
   --ink: #101010;
-  --ground: #f6f4ef;
+  --ground: var(--foot-rise, #f6f4ef);
   --tone-text: var(--tone-text-l, var(--amber-t));
 }
 
@@ -1285,6 +1305,29 @@ html.ed-on.ed-g-black body {
   position: relative;
   z-index: 5;
 }
+/* the chosen story's title in its spread (B2): its number in outline, its name in Imbue's Black, placed on the board */
+.edm-title {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  top: calc(var(--oy) * 0.5);
+  overflow: visible;
+  pointer-events: none;
+}
+.edm.is-phone .edm-title {
+  left: calc(var(--ox) * 0.5);
+  top: max(0px, calc(var(--oy) * 0.5));
+}
+.edm-title-n path {
+  fill: none;
+  stroke-dasharray: 1 1;
+  stroke-linejoin: round;
+}
+.edm-title-name {
+  font-family: var(--f-head);
+  font-weight: 900;
+  font-variation-settings: 'opsz' 100;
+}
 .edm-row.is-chosen.is-cream .edm-nm,
 .edm-row.is-chosen.is-cream .edm-num {
   color: var(--cream);
@@ -1303,6 +1346,7 @@ html.ed-on.ed-g-black body {
 }
 .ed.is-story.is-turning .ed-veil,
 .ed.is-story.is-zone .ed-veil,
+.ed.is-story.is-turning .ed-zveil,
 .ed.is-story.is-turning .ed-footveil {
   opacity: 0;
 }
@@ -1322,6 +1366,10 @@ html.ed-on.ed-g-black body {
 /* the end of a story and the page carried on in the rise (Turn.tsx) */
 .ed-end.is-tale {
   min-height: max(72svh, calc(var(--u) * 600px));
+}
+/* phones: the rise follows the last words closely (I believe's end, which holds his declaration, keeps its screen) */
+.ed.is-phone .ed-end.is-tale {
+  min-height: calc(var(--u) * 272px + 18svh);
 }
 .ed-turn {
   position: relative;
@@ -1450,6 +1498,10 @@ html.ed-on.ed-g-black body {
 .ed-spread-col > p,
 .ed-spread-col > h2 {
   margin: 0;
+}
+/* the room under the name where his words wait under the wheel on a short phone (fit in Tale.tsx) */
+.ed-spread-gap {
+  display: block;
 }
 .ed-spread-col .ed-spread-kick {
   margin-bottom: calc(var(--u) * 18px);
@@ -1869,6 +1921,9 @@ dialog.ed-viewer {
 }
 dialog.ed-viewer[open] {
   display: grid;
+  /* one track the size of the dialog's box, so the work's max-height of 100% is a real height (an auto row grows to
+     the picture and the work ran off the screen) */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
 dialog.ed-viewer::backdrop {
@@ -1923,6 +1978,8 @@ dialog.ed-viewer::backdrop {
   max-width: calc(var(--u) * 336px);
   margin-top: calc(var(--u) * 12px);
   line-height: 1.22;
+  /* as the phone board breaks it: "When the life I knew / was no longer mine." */
+  text-wrap: balance;
 }
 .ed.is-phone .ed-open-col .ed-sig {
   font-size: calc(var(--u) * 30px);

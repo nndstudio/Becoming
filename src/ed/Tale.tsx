@@ -23,10 +23,11 @@ import { SystemDemo } from '../SystemDemo'
 import { GRAIN, LIFE_FOOT, LIFE_FOOT_H, LIFE_MASK, PRINT, liveMask, panel, spread } from './art'
 import { arrive, layerIn } from './arrive'
 import { fitBlack, fontsReady, outlineFigures } from './type'
+import { FOOT, lackOf } from './frame'
 import { STORIES } from './stories'
 import { taleOf, type PrintKey, type Tale as TaleData, type TBlock } from './tales'
-import { Blot, Clauses, Lead, Seal, alt, type Where } from './Story'
-import { Carry, Rise } from './Turn'
+import { Blot, Clauses, Lead, Seal, alt, useRoom, type Where } from './Story'
+import { Carry, Rise, type Night } from './Turn'
 import type { Pt } from './spread'
 
 const LIFE = import.meta.env.BASE_URL + LIFE_DIR
@@ -80,6 +81,66 @@ const P: Partial<Record<string, Comp>> = {
   becoming: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 376, cap: 84 }, col: { left: 24, top: 490, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 820 },
   breaking: { art: { x: -162, y: 312, w: 600, h: 600 }, num: { x: 20, top: 90, cap: 112 }, col: { left: 24, top: 218, width: 348 }, max: 111, split: true, sub: 23, lead: 23, h: 912 },
   life: { art: { x: -368, y: 402, w: 800, h: 450 }, num: null, col: { left: 24, top: 88, width: 344 }, max: 50, sub: 20, lead: 20, h: 860 },
+}
+
+/** A phone's spread on a screen shorter than its board, in board pixels: the picture, the number, the words' top, the
+ *  name's scale and the room left under the name before his words. */
+interface Fit {
+  art: (Box & { h: number }) | null
+  num: Comp['num']
+  colTop: number
+  k: number
+  gap: number
+  /** How far the spread's foot rises. */
+  lift: number
+}
+/** The column's parts, measured once Couture has loaded (board pixels): above the name (its kicker, as it wraps) and
+ *  below it (his words and the byline, with their margins). */
+interface ColParts {
+  kick: number
+  rest: number
+}
+/**
+ * Phones: the board is 844 px tall, and Safari leaves an iPhone 664 of them with its bars shown (about 750 without; an SE
+ * 553, a small Android in Chrome about 585). The height the screen lacks (`lack`, from 100svh, so nothing moves as the bars
+ * slide away) comes out of the picture: it shrinks, to half at most, about its right edge (or its centre, a picture the
+ * width of the screen, whose number below it shrinks with it), and what stands below it rises as much, keeping its
+ * spacing; past that the name gives a little. So the spread stands whole above the wheel's name, as on the board. Where
+ * that would take the name below 0.88, the name alone stands above the wheel's paper (to 0.8 at most) and his words wait
+ * under the wheel, coming up with the scroll, never half covered by the wheel's name. A spread whose picture runs under
+ * the words (B3, E2) keeps the board.
+ */
+function fit(C: Comp, art: (Box & { h: number }) | null, lack: number, m: ColParts, nameH: number): Fit {
+  const same: Fit = { art, num: C.num, colTop: C.col.top, k: 1, gap: 0, lift: 0 }
+  if (lack <= 0 || !art || art.y + art.h > C.col.top) return same
+  const foot = 844 - lack
+  const all = C.col.top + m.kick + nameH + m.rest - (foot - FOOT.name)
+  if (all <= 0) return same
+  const num = C.num
+  const wide = !!num && num.top >= art.y + art.h
+  const S = art.h + (wide && num ? num.cap : 0)
+  const shape = (need: number) => {
+    const v = Math.max(0.5, 1 - need / S)
+    const rest = need - S * (1 - v)
+    return { v, k: rest > 0 ? 1 - rest / nameH : 1 }
+  }
+  let { v, k } = shape(all)
+  const whole = k >= 0.88
+  if (!whole) ({ v, k } = shape(Math.max(0, C.col.top + m.kick + nameH - (foot - FOOT.veil))))
+  k = Math.max(0.8, Math.min(1, k))
+  const w = art.w * v
+  const h = art.h * v
+  const shift = art.h - h + (wide && num ? num.cap * (1 - v) : 0)
+  const colTop = C.col.top - shift
+  const gap = whole ? 0 : Math.max(0, foot - FOOT.under - (colTop + m.kick + nameH * k + 16))
+  return {
+    art: { x: wide ? art.x + (art.w - w) / 2 : art.x + art.w - w, y: art.y, w, h },
+    num: num && (wide ? { x: num.x, top: num.top - (art.h - h), cap: num.cap * v } : num),
+    colTop,
+    k,
+    gap,
+    lift: shift + nameH * (1 - k) - gap,
+  }
 }
 
 /** Every block of the page in order, as the wheel and the narrator follow them. */
@@ -209,7 +270,7 @@ export const Tale = memo(function Tale({
   beat: number | null
   onWhere: (w: Where) => void
   onNext: (index: number, from: Pt | null) => void
-  onNight: (on: boolean, dark: boolean) => void
+  onNight: Night
   onZone: (colour: string | null) => void
   /** Phones: the title's picture stands under the wheel at the foot (it stands in it in cream, the paper's fall away). */
   onOver: (on: boolean) => void
@@ -653,6 +714,11 @@ function Spread({
   const art = C.art && S ? { ...C.art, h: C.art.h ?? (C.art.w * S.img[1]) / S.img[0] } : null
   const night = tale.ground === 'night'
   const dark = tale.ground !== 'paper'
+  // Phones: the screen's height with its bars shown, in board pixels (fit), and where the name begins in its column,
+  // below the kicker as it wraps, once Couture has loaded: the spread is fitted before it first shows.
+  const room = useRoom(phone)
+  const [parts, setParts] = useState<ColParts | null>(null)
+  const ready = typed && (!phone || (room !== null && parts !== null))
 
   // the name's lines, fitted to the column, all at one size
   const lines = useMemo(() => {
@@ -666,12 +732,24 @@ function Spread({
     return { ls, size: Math.floor(size * 10) / 10 }
   }, [tale, C, typed])
 
+  useLayoutEffect(() => {
+    const col = ref.current?.querySelector<HTMLElement>('.ed-spread-col')
+    const h = col?.querySelector<HTMLElement>('.ed-spread-name')
+    const gap = col?.querySelector<HTMLElement>('.ed-spread-gap')
+    if (!phone || !typed || !room || !col || !h || !gap) return
+    const next = { kick: h.offsetTop / room.u, rest: (col.offsetHeight - gap.offsetTop - gap.offsetHeight) / room.u }
+    setParts((p) => (p && Math.abs(p.kick - next.kick) < 0.5 && Math.abs(p.rest - next.rest) < 0.5 ? p : next))
+  }, [phone, typed, room])
+  const lack = room ? lackOf(room.u, room.vh) : 0
+  const G: Fit =
+    phone && parts ? fit(C, art, lack, parts, lines.ls.length * lines.size * 0.9) : { art, num: C.num, colTop: C.col.top, k: 1, gap: 0, lift: 0 }
+
   // The arrival: the work blooms in along his wash; the number draws itself on the song's beat with its note; the name
   // grows from Imbue's hairline to its Black; his words rise after it.
   useLayoutEffect(() => {
     const host = artRef.current
     const el = ref.current
-    if (!el || !typed) return
+    if (!el || !ready) return
     const come = entering && motion
     const paths = numRef.current?.querySelectorAll('path') ?? []
     const name = el.querySelectorAll('.ed-nl')
@@ -706,7 +784,7 @@ function Spread({
     }
     // the title arrives once, when the story opens (or the layout changes)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phone, typed])
+  }, [phone, ready])
 
   // Phones (the phone board's B3 and E2): while the title's picture runs under the wheel at the foot, the wheel stands in
   // it in cream, with no fall of paper under it.
@@ -767,7 +845,7 @@ function Spread({
   // the clip comes over it in the work's own sharp part. Not with reduced motion, nor when saving data.
   useEffect(() => {
     const host = liveRef.current
-    if (!host || !clip || !motion || !typed || saving()) return
+    if (!host || !clip || !motion || !ready || saving()) return
     let stop: (() => void) | null = null
     const t = window.setTimeout(
       () => (stop = liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current, liveLabel.current)),
@@ -779,7 +857,7 @@ function Spread({
     }
     // the clip comes once the story has opened (or the layout changes)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phone, typed, motion, clip])
+  }, [phone, ready, motion, clip])
 
   // The Life's film plays in its print while the spread is on screen.
   useEffect(() => {
@@ -790,7 +868,8 @@ function Spread({
     return () => io.disconnect()
   }, [motion])
 
-  const O = C.num ? outlineFigures(st.n, C.num.x, C.num.top, C.num.cap) : null
+  const O = G.num ? outlineFigures(st.n, G.num.x, G.num.top, G.num.cap) : null
+  const fa = G.art
   const bw = phone ? 390 : 1440
   const bh = phone ? 844 : 900
   const numColour = night ? 'var(--cream)' : dark ? st.tone : st.tone
@@ -803,25 +882,25 @@ function Spread({
   return (
     <header
       ref={ref}
-      className={`ed-spread is-${tale.id}${typed ? ' is-typed' : ''}`}
+      className={`ed-spread is-${tale.id}${ready ? ' is-typed' : ''}`}
       data-b={0}
-      style={{ minHeight: `max(100svh, ${px(C.h)})`, ...(e2 ? { ['--foot-mask' as string]: `url(${LIFE_FOOT})`, ['--foot-h' as string]: `${(LIFE_FOOT_H * 100).toFixed(2)}%` } : null) }}
+      style={{ minHeight: `max(100svh, ${px(C.h - G.lift)})`, ...(e2 ? { ['--foot-mask' as string]: `url(${LIFE_FOOT})`, ['--foot-h' as string]: `${(LIFE_FOOT_H * 100).toFixed(2)}%` } : null) }}
     >
-      {art && (
+      {fa && (
         <div
           ref={artRef}
           className={e2 ? 'ed-spread-art is-vintage' : 'ed-spread-art'}
-          style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h) }}
+          style={{ left: left(fa.x), top: top(fa.y, phone), width: px(fa.w), height: px(fa.h) }}
           role={e2 ? undefined : 'img'}
           aria-label={e2 ? undefined : alt(T.work)}
         />
       )}
-      {clip && art && motion && (
+      {clip && fa && motion && (
         <>
           <div
             ref={liveRef}
             className={`ed-spread-live${tale.id === 'listen' ? ' is-lines' : ''}`}
-            style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h), opacity: 0, ['--mask' as string]: `url(${liveMask(tale.id)})` }}
+            style={{ left: left(fa.x), top: top(fa.y, phone), width: px(fa.w), height: px(fa.h), opacity: 0, ['--mask' as string]: `url(${liveMask(tale.id)})` }}
             aria-hidden="true"
           />
           {/* labelled as generated motion, as in the exhibition (its date only: no service is named on the site) */}
@@ -830,8 +909,9 @@ function Spread({
             className="ed-credit ed-spread-credit ed-live-label"
             aria-hidden="true"
             style={{
-              right: `calc(100% - ${left(Math.min(art.x + art.w, phone ? 366 : 1400))})`,
-              top: top(art.y + art.h + (phone ? 6 : 10), phone),
+              // under the picture's right edge; on a phone never so far left that the line runs off the screen
+              right: `calc(100% - ${left(phone ? Math.max(330, Math.min(fa.x + fa.w, 366)) : Math.min(fa.x + fa.w, 1400))})`,
+              top: top(fa.y + fa.h + (phone ? 6 : 10), phone),
               opacity: 0,
             }}
           >
@@ -839,18 +919,18 @@ function Spread({
           </p>
         </>
       )}
-      {e2 && art && (
+      {e2 && fa && (
         <div
           ref={filmRef}
           className="ed-spread-film is-vintage"
-          style={{ left: left(art.x), top: top(art.y, phone), width: px(art.w), height: px(art.h), ['--mask' as string]: `url(${LIFE_MASK})` }}
+          style={{ left: left(fa.x), top: top(fa.y, phone), width: px(fa.w), height: px(fa.h), ['--mask' as string]: `url(${LIFE_MASK})` }}
           aria-hidden="true"
         >
           <video ref={vidRef} src={`${LIFE}bell-rock-${filmQ(phone ? 0 : innerHeight * 0.82)}.mp4`} muted loop playsInline preload="metadata" />
           <i className="ed-grain" style={grainStyle} />
         </div>
       )}
-      {e2 && art && T.media && (
+      {e2 && fa && T.media && (
         // its credit on the paper beside it: at its foot on the left (computers), under the byline (phones)
         <p
           className="ed-credit ed-spread-credit"
@@ -873,14 +953,14 @@ function Spread({
       )}
       <div
         className={`ed-spread-col${b3 ? ' is-b3' : ''}${e2 ? ' is-e2' : ''}`}
-        style={{ left: left(C.col.left), top: top(C.col.top, phone), width: px(C.col.width), ['--sub' as string]: px(C.sub), ['--lead' as string]: px(C.lead) }}
+        style={{ left: left(C.col.left), top: top(G.colTop, phone), width: px(C.col.width), ['--sub' as string]: px(C.sub), ['--lead' as string]: px(C.lead) }}
       >
         {T.kick && !b3 && !e2 && (
           <p className="ed-h4 ed-spread-kick" data-tr="">
             {T.kick}
           </p>
         )}
-        <h2 id="ed-story-title" className="ed-spread-name" tabIndex={-1} style={{ fontSize: px(lines.size), color: nameColour }}>
+        <h2 id="ed-story-title" className="ed-spread-name" tabIndex={-1} style={{ fontSize: px(lines.size * G.k), color: nameColour }}>
           <span className="sr-only">
             {st.n} {b3 || e2 ? `${T.kick}. ` : ''}
           </span>
@@ -890,6 +970,7 @@ function Spread({
             </span>
           ))}
         </h2>
+        <i className="ed-spread-gap" style={{ height: px(G.gap) }} />
         {T.sub && (
           <p className="ed-spread-sub" data-tr="">
             {typeset(T.sub)}
@@ -1216,7 +1297,8 @@ function Gallery({ i, phone, motion, onView }: { i: number; phone: boolean; moti
 }
 
 /** A work whole, on black, over the page (Escape or Close): a modal dialog in the top layer, above the bar, as the
- * Menu is; focus goes back where it was. */
+ * Menu is; focus goes back where it was. A close event that arrives while the dialog is open again is stale (React's
+ * strict mode closes and reopens it on mount, and the close event is queued), so it is ignored. */
 function Viewer({ id, onClose }: { id: ArtworkId; onClose: () => void }) {
   const a = ARTWORKS[id]
   const ref = useRef<HTMLDialogElement>(null)
@@ -1235,7 +1317,7 @@ function Viewer({ id, onClose }: { id: ArtworkId; onClose: () => void }) {
     }
   }, [])
   return (
-    <dialog ref={ref} className="ed-viewer" aria-label={a.alt} onClose={() => done.current()}>
+    <dialog ref={ref} className="ed-viewer" aria-label={a.alt} onClose={() => !ref.current?.open && done.current()}>
       <img src={`${ART_BASE}${a.file}`} alt={a.alt} />
       <button className="ed-lab ed-viewer-close" onClick={() => done.current()}>
         Close
