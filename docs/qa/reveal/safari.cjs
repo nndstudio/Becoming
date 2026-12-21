@@ -32,6 +32,13 @@ const SEEK = (t) => `for (const a of document.getAnimations()) { a.pause(); a.cu
 const frames = (n = 2) => `const done = arguments[arguments.length - 1]; let k = ${n}; const f = () => (--k ? requestAnimationFrame(f) : done(1)); requestAnimationFrame(f)`
 const rectOf = (sel) => `const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]`
 
+/** The places page is ready when its play hook is there (on a dev server WebKit has not loaded from yet, that took
+    longer than the 900 ms this waited before: 2026-12-21), then the 900 ms the page has always been given. */
+const ready = async (wk) => {
+  for (let i = 0; i < 150 && !(await wk.run("return typeof window.__play === 'function'")); i++) await sleep(200)
+  await sleep(900)
+}
+
 ;(async () => {
   const wk = await open({ width: 1440, height: 900, scale: +S, port: 4490 })
   const R = { vendor: null, scale: +S, extra, places: {} }
@@ -41,7 +48,7 @@ const rectOf = (sel) => `const r = document.querySelector('${sel}').getBoundingC
       const url = `${SITE}/docs/qa/reveal/?place=${place}${extra}`
       // 1: live, with the sampler
       await wk.go(url)
-      await sleep(900)
+      await ready(wk)
       await wk.run(SAMPLER)
       R.vendor = await wk.run('return navigator.vendor')
       await wk.run('window.__play()')
@@ -51,7 +58,7 @@ const rectOf = (sel) => `const r = document.querySelector('${sel}').getBoundingC
       faults += s.both + s.neither + s.early + s.letterBoth + s.letterNeither
       // 2: paused at moments, then the end with the lights hidden
       await wk.go(url)
-      await sleep(900)
+      await ready(wk)
       await wk.run('window.__play()')
       await wk.runAsync(frames(3))
       const rect = await wk.run(rectOf(P.sel))
@@ -66,7 +73,7 @@ const rectOf = (sel) => `const r = document.querySelector('${sel}').getBoundingC
       await wk.shot(path.join(out, `${place}-end-full.png`))
       // 3: the logo standing in the same layout
       await wk.go(url)
-      await sleep(900)
+      await ready(wk)
       await wk.run(HIDE)
       await wk.run(`const s = document.createElement('style'); s.textContent = '.rv-still { visibility: visible !important; }'; document.head.append(s)`)
       await wk.runAsync(frames(3))

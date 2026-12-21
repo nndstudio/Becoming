@@ -1,21 +1,22 @@
 /**
- * His mark: the logo of the day, from his own files (the artist, 2026-12-20: "BECOMING NN - Four Sacred Seals",
- * "this for both versions"; "use all 4 logo versions and have logo change every 3 days"; "I'll be creating more
- * evolved design for the logo next week but let's use these for now"). The letters BNN on a figure of sacred
- * geometry: Vesica Trinity, Seed of Life, Crystalline Octagon, Rose Window, in turn (turn.ts).
+ * His mark: the logo of the day (the artist, 2026-12-21: "I'd like to use these logo's instead of the other logo's
+ * if possible. I think these are higher quality"; "Please tell me we can use these and re animate them"). His two,
+ * in turn (turn.ts): 01 his Hexagon and 02 his Star, the letters BNN on a figure of sacred geometry, redrawn from
+ * his own pictures in true lines and circles (docs/qa/logos/, approved: "Approve Option 1", "Approve Star"). The
+ * four seals before them (2026-12-20) are kept in archive/logos/Four-Sacred-Seals/.
  *
- * Drawn as he drew it. `drawings.json` is his files read by docs/qa/marks.cjs, with no shape, weight or position
- * changed: the geometry's lines in his one weight, cut clear of the letters by his own mask, and the letters as
- * filled shapes; his line weights grow and shrink with the mark. Only the colour is the site's: currentColor, so
- * the mark takes each place's ink, in both editions. The view is a square about the drawing's own centre.
+ * Drawn as the files draw it. `drawings.json` is the files read by docs/qa/marks.cjs, with no shape, weight or
+ * position changed: the geometry's lines in one weight, cut clear of the letters by the file's own mask, and the
+ * letters as filled shapes; the line weights grow and shrink with the mark. Only the colour is the site's:
+ * currentColor, so the mark takes each place's ink, in both editions. The view is a square about the drawing's own
+ * centre.
  *
- * `detail` is his level of detail for the place, as on the board he approved: 'Mobile', the boldest, in the top
- * bars and on the chapter cards; 'Tablet' pressed into a work; 'Desktop', the finest, for the opening, where it is
- * drawn at about 240 px as it is revealed (Reveal.tsx; the reveal's mockup, approved 2026-12-21), and on the share
- * card (docs/qa/share-card.cjs). His pack's own note gives the levels by size, of his whole 724 unit canvas: Desktop
- * 160 px or larger, Tablet around 100 to 159, Mobile 64 to 99. The site's view is 604 to 625 of those units, so a
- * mark s px wide equals his file at about 1.16 to 1.2 s. The seal's Tablet is therefore under his Tablet range below
- * about 84 px (52 px on phones): the board's choice, changed only at his word.
+ * `detail` is the level of detail for the place: 'Mobile', the boldest, in the top bars and on the chapter cards;
+ * 'Tablet' pressed into a work; 'Desktop', every line, for the opening, where it is drawn at about 240 px as it is
+ * revealed (Reveal.tsx; the reveal's mockup, approved 2026-12-21), and on the share card (docs/qa/share-card.cjs).
+ * Where the logo is small his lines stay and the letters are drawn 1.85 times larger, so BNN reads (the artist,
+ * 2026-12-21: "Please retain the logo lines for the mobile version"; "the monogram isn't clear at all on smaller
+ * sizes"): Mobile with heavier lines than Tablet, the dots and the finest lines left to Desktop.
  */
 import { createElement, useId, type CSSProperties } from 'react'
 import DATA from './drawings.json'

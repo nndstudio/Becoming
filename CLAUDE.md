@@ -702,7 +702,25 @@ the best interactive sites of 2026. Since then:
   be creating more evolved design for the logo next week but let's use these
   for now". The board of the four in place was approved ("Looks good"), and
   the build ("Yes").
-  **His files:** the twelve black SVG files, unchanged, in
+  **Since 2026-12-21: his Hexagon and his Star, in turn.** He sent new
+  boards ("I've created updated high quality logo's for the website
+  again"; "I'd like to use these logo's instead of the other logo's if
+  possible. I think these are higher quality"; "Please tell me we can use
+  these and re animate them") and his gold Hexagon picture. Pictures and
+  traced boards both, so each was redrawn as a clean logo, his design and
+  measures kept: the Hexagon from his gold picture (true lines and circles;
+  the letters traced from it), the Star from his Merkaba (his "BNN
+  Metallic Logo Website Pack", Original Collection 02, the clean form of
+  the Star on his boards) with the Hexagon's own letters, so the two
+  match. Where the logo is small his lines stay and the letters are drawn
+  1.85 times larger ("Please retain the logo lines for the mobile
+  version"; "the monogram isn't clear at all on smaller sizes"; the top
+  bar he chose: "Approve Option 1"); the Star: "Approve Star". The
+  generators are `docs/qa/logos/` (hexlogo.py, starlogo.py: potrace;
+  they remake the six files byte for byte from his picture in
+  `archive/logos/Hexagon-and-Star/`); the four seals are kept in
+  `archive/logos/Four-Sacred-Seals/`.
+  **The files:** six black SVG files in
   `assets/brand/marks/` (`BNN-<number>-<Name>-<Level>-Black.svg`).
   `docs/qa/marks.cjs` reads them (a strict reader: it stops at any element,
   attribute, path command or transform it does not know, at a canvas that is
@@ -719,10 +737,10 @@ the best interactive sites of 2026. Since then:
   `.ed-mark`: 48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
   chapter cards; 'Tablet' for the seal pressed into a work; 'Desktop' for the
   opening (since 2026-12-21, drawn at 240 px as it is revealed) and the share
-  card. (His pack's note gives the levels
-  by size; the seal's Tablet is under his Tablet range below about 84 px, 52
-  on phones, by the board's choice: Mark.tsx, the licence record. Its level
-  changes only at his word.) The layers round it (the travelling
+  card. Desktop holds every line (the dots, the finest pair of
+  triangles, the hexagon round the letters); Tablet (line 10) and Mobile
+  (line 14) keep his lines with the letters 1.85 times larger. A level
+  changes only at his word. The layers round it (the travelling
   lights, the seal's shadow and imprint) are **The reveal**'s (below); on
   phones the top bar's light was hidden from the build until
   2026-12-21 (the rule that hides the name there caught the mark's last
@@ -732,16 +750,23 @@ the best interactive sites of 2026. Since then:
   them. His BNN Side by Side packs (the artist, 2026-12-20: "Lastly save
   these new updated logos to be added later") and his fine-line marks are
   kept, undrawn, in `archive/logos/`; marks.cjs stops at the side-by-side
-  files until it is taught their drawing.
+  files until it is taught their drawing. So are his two packs of
+  2026-12-21 ("I have these also we can use as well"): the BNN Metallic
+  Logo Website Pack (19 BNN seals) and the BNN Sacred Symbols Website Pack
+  1 (nine figures without letters), not drawn until he picks, each shown
+  to him in place first.
   **The turn** (`mark/turn.ts`): `MARK_EPOCH` is day 1 at the visitor's
-  local midnight (23 December 2026, from his "can go live in 3 days"; set it
+  local midnight (21 December 2026, his "go live by latest tonight", so
+  that the Hexagon stands first; if that upload falls later, set it
   to the day of that upload, then never move it), `MARK_DAYS` 3, counted by
   the visitor's own calendar as the seal of the day is; one logo for the
-  whole page, chosen as it loads (a page left open keeps its logo). Before
-  day 1 the turn runs backwards (20 to 22 December 2026: Rose Window).
+  whole page, chosen as it loads (a page left open keeps its logo); before
+  day 1 the turn runs backwards.
   `?mark=<n>` for QA. Checked in the site's own code in 13 time zones over
-  1116 days (372 changes, no fault). A shared link's picture cannot follow
-  the days and keeps 01 Vesica Trinity (`SHARE` in marks.cjs: the share
+  1116 days (372 changes, no fault); again for the two logos (2026-12-21),
+  in 16 time zones over 1114 days: the Hexagon on 21 December, each logo
+  three days, changing at the visitor's midnight, 372 changes, no fault. A shared link's picture cannot follow
+  the days and keeps 01 Hexagon (`SHARE` in marks.cjs: the share
   card, the meditation room's and Chapter VI's pictures).
   **The reveal** (the artist, 2026-12-20: "please create new logo animation.
   Needs to be elegant not glitchy. Use intricate line draw or something that
@@ -829,6 +854,14 @@ the best interactive sites of 2026. Since then:
   the curtain's lift, the opening's light only while the stage is late, the
   arms only where the properties register, the stage's fallback counted from
   the exhibition.
+  Checked again for the Hexagon and the Star (2026-12-21): every place,
+  both logos (and the edition's phone bar): the end equals the still, 0
+  differing pixels, in Chromium (also with `NOPROP=1`) and in WebKitGTK;
+  live in Chromium (the exhibition, the edition on a computer and a
+  phone) no fault. In WebKitGTK in a cloud session the live sampler sees
+  only a few frames (the engine draws slowly there), so its paused moments
+  were looked at instead: drawn as in Chromium. `safari.cjs` now waits for
+  the places page's play hook (a fixed 900 ms was too short there).
   **Next, each mockup first:** Temple Axis (05 of his fine-line marks) as an
   animated ornament in the background designs (the artist, 2026-12-20).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /

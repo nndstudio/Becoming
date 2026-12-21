@@ -1,16 +1,18 @@
 /**
  * Which of his logos stands today (the artist, 2026-12-20: "use all 4 logo versions and have logo change every 3
- * days"; the board he approved the same day, "Looks good", and the build, "Yes"). The logos take their turn in
- * their own order, three days each, then round again, counted by the visitor's own calendar as the seal of the
- * day is (`sealDay` in seals.ts): the logo changes at the visitor's midnight, and a page left open keeps its logo
- * until it is opened again. Pure arithmetic on local dates: nothing is fetched or stored.
+ * days"; since 2026-12-21 his two, the Hexagon and the Star: "I'd like to use these logo's instead of the other
+ * logo's", "Approve Option 1", "Approve Star"). The logos take their turn in their own order, three days each,
+ * then round again, counted by the visitor's own calendar as the seal of the day is (`sealDay` in seals.ts): the
+ * logo changes at the visitor's midnight, and a page left open keeps its logo until it is opened again. Pure
+ * arithmetic on local dates: nothing is fetched or stored.
  *
  * QA: `?mark=<n>` shows logo n (1, 2, …) whatever the day.
  */
 
-/** Day 1, at local midnight (yyyy, m - 1, d): the day the logos go live on becomingnn.com (Wednesday 23 December
-    2026, from his "can go live in 3 days", 2026-12-20). Set it to the day of that upload, then never move it. */
-export const MARK_EPOCH = new Date(2026, 11, 23)
+/** Day 1, at local midnight (yyyy, m - 1, d): the day the logos go live on becomingnn.com (Monday 21 December
+    2026, his "go live by latest tonight", so that his Hexagon, logo 1, stands first). If that upload falls on a
+    later day, set it to that day before the upload; after it, never move it. */
+export const MARK_EPOCH = new Date(2026, 11, 21)
 /** How many days each logo stands. */
 export const MARK_DAYS = 3
 

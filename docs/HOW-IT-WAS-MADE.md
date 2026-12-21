@@ -70,10 +70,14 @@ it is shown through his own watercolour washes, and everything below is colour, 
 
 ## His logo (both editions)
 
-- **His four logos, three days each.** His own SVG files, unchanged, are read by a strict reader (Node) that stops at
-  anything it does not understand, into the shapes, line weights and letters the site draws. Each logo is inline SVG
+- **His two logos, three days each** (since 21 December 2026: his Hexagon and his Star; before, his Four Sacred Seals).
+  His Hexagon came as a picture and his Star from his Merkaba, so each was redrawn as clean lines and circles, his
+  design and measures kept, his letters traced from his own picture (Python: potrace, NumPy, SciPy, Pillow;
+  `docs/qa/logos/`); where the logo is small his lines stay and his letters are drawn larger, so BNN reads. The files
+  are read by a strict reader (Node) that stops at anything it does not understand, into the shapes, line weights and
+  letters the site draws. Each logo is inline SVG
   in the page's own colour (`currentColor`), so it is ink on paper in the edition and cream or gold in the exhibition;
-  his lines keep his weight for each size, cut clear of his letters by his own mask. The logo of the day is counted
+  his lines keep their weight for each size, cut clear of his letters. The logo of the day is counted
   from the visitor's own calendar, as the seal of the day is.
 - **Revealed by line draw** (21 December 2026). Nothing is drawn by hand and nothing in his logo changes: a planner
   (TypeScript, pure arithmetic on his drawing) decides only the order, the starting point and the speed of each of his

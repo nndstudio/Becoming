@@ -1,6 +1,7 @@
-// His logos, read from his own files (src/assets/brand/marks/, copied unchanged from his pack "BECOMING NN - Four
-// Sacred Seals", 2026-12-20; the record: docs/licences/becoming-nn-logos.md), for the site and for the pictures made
-// in Chromium.
+// His logos, read from their files (src/assets/brand/marks/: since 2026-12-21 his Hexagon and his Star, redrawn from
+// his own pictures by docs/qa/logos/ and approved by him; before them his pack "BECOMING NN - Four Sacred Seals",
+// 2026-12-20, now in archive/logos/; the record: docs/licences/becoming-nn-logos.md), for the site and for the
+// pictures made in Chromium.
 //
 //   node docs/qa/marks.cjs            writes src/mark/drawings.json (the drawings the site draws: all three levels)
 //   node docs/qa/marks.cjs --check    reads every file and says what it holds, writing nothing; it fails if
@@ -14,7 +15,7 @@
 // (BNN-<number>-<Name>-<Level>-Black.svg), take the old ones out, run this, then the share pictures' scripts. The
 // site takes the logos, their number and their order from drawings.json; nothing else names them.
 //
-// Each file is his drawing, used as it is: lines of sacred geometry (circles, polygons, paths) in one weight, cut
+// Each file is his logo's drawing, used as it is: lines of sacred geometry (circles, polygons, paths) in one weight, cut
 // clear of the letters by a mask, and the letters BNN as filled shapes. This script only reads it: it changes no
 // shape, weight or position. It stops at anything it does not know (another element, a link, a script, a style,
 // a canvas that is not 0 0 width height, a path that moves and draws nothing), so a file is never drawn half
