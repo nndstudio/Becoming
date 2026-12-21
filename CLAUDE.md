@@ -877,6 +877,11 @@ the best interactive sites of 2026. Since then:
   edges), the page held still meanwhile (the edition's first page came
   after about 8 s); it now finds the same numbers in tens of milliseconds
   (24 plans of 24 identical: both logos, every level and place).
+  **The letters' lag** (2026-12-21): with more than three letters (his Hexagon's Desktop level has five, every other
+  level four) the lag between them shortens so the last is filled by the drawing's end (`ll` in reveal.ts); before,
+  the still logo took the drawing's place with the last letter part filled (the Hexagon's fifth at an eighth of its
+  fill, 0.56 s early in the opening). Three letters keep the approved timing. Checked the same day: every place, both
+  logos, the end equals the still (0 differing pixels) in Chromium, and live and paused in WebKitGTK (no fault).
   **His gold** (the artist, 2026-12-21: "is there anyway on my logo we can
   retain the gradients in it?"; the mockup with the gold of his Metallic
   pack approved, and where: "Gold on black only"): where the ground is
