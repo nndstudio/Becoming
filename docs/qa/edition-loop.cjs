@@ -36,6 +36,8 @@ const ok = (cond, what, extra) => {
   await page.goto(URL0, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => !!window.__edition && !!document.querySelector('.ed .w'), null, { timeout: 30000 })
   await page.evaluate(() => window.__audio?.disable?.())
+  // the opening's curtain over the edition (ed/Opening.tsx): its hold, then its lift
+  await page.waitForFunction(() => !document.querySelector('.curtain'), null, { timeout: 15000 })
 
   const state = () =>
     page.evaluate(() => {
