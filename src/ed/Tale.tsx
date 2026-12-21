@@ -580,7 +580,7 @@ const LINE_LUT = (() => {
 
 /** His work's clip in its spread: over the still, faded in once it plays (a drawing: its lines drawn as ink on the
  *  paper each frame, the still's lines giving way to them); only while on screen. Returns its stop. */
-function liveIn(host: HTMLElement, src: string, lines: string | null, small: boolean, still: HTMLElement | null, label: HTMLElement | null) {
+function liveIn(host: HTMLElement, src: string, lines: string | null, small: boolean, still: HTMLElement | null) {
   const v = document.createElement('video')
   v.muted = true
   v.loop = true
@@ -592,7 +592,7 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
   const show = () => {
     if (shown) return
     shown = true
-    gsap.to([host, label].filter((x) => x), { opacity: 1, duration: 1.4, ease: 'power1.inOut' })
+    gsap.to(host, { opacity: 1, duration: 1.4, ease: 'power1.inOut' })
     if (lines && still) gsap.to(still, { opacity: 0, duration: 1.4, ease: 'power1.inOut' })
   }
   let raf = 0
@@ -672,10 +672,9 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
     v.pause()
     v.removeAttribute('src')
     v.load()
-    gsap.killTweensOf([host, label, still].filter((x) => x))
+    gsap.killTweensOf([host, still].filter((x) => x))
     host.replaceChildren()
     host.style.opacity = '0'
-    if (label) label.style.opacity = '0'
     if (still) still.style.opacity = ''
   }
 }
@@ -706,7 +705,6 @@ function Spread({
   const filmRef = useRef<HTMLDivElement>(null)
   const vidRef = useRef<HTMLVideoElement>(null)
   const liveRef = useRef<HTMLDivElement>(null)
-  const liveLabel = useRef<HTMLParagraphElement>(null)
   const clip = LIVE[tale.id] ? motionOf(LIVE[tale.id]!) : null
   /** E2: the reader has left the first screen (Bell Rock's foot in the paper). */
   const [away, setAway] = useState(false)
@@ -848,7 +846,7 @@ function Spread({
     if (!host || !clip || !motion || !ready || saving()) return
     let stop: (() => void) | null = null
     const t = window.setTimeout(
-      () => (stop = liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current, liveLabel.current)),
+      () => (stop = liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current)),
       entering ? 3600 : 700,
     )
     return () => {
@@ -903,20 +901,6 @@ function Spread({
             style={{ left: left(fa.x), top: top(fa.y, phone), width: px(fa.w), height: px(fa.h), opacity: 0, ['--mask' as string]: `url(${liveMask(tale.id)})` }}
             aria-hidden="true"
           />
-          {/* labelled as generated motion, as in the exhibition (its date only: no service is named on the site) */}
-          <p
-            ref={liveLabel}
-            className="ed-credit ed-spread-credit ed-live-label"
-            aria-hidden="true"
-            style={{
-              // under the picture's right edge; on a phone never so far left that the line runs off the screen
-              right: `calc(100% - ${left(phone ? Math.max(330, Math.min(fa.x + fa.w, 366)) : Math.min(fa.x + fa.w, 1400))})`,
-              top: top(fa.y + fa.h + (phone ? 6 : 10), phone),
-              opacity: 0,
-            }}
-          >
-            Generated motion from the artist’s own file, {clip.made}.
-          </p>
         </>
       )}
       {e2 && fa && (

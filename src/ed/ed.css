@@ -1674,10 +1674,6 @@ html.ed-on.ed-g-black body {
   position: absolute;
   z-index: 2;
 }
-.ed-live-label {
-  text-align: right;
-  white-space: nowrap;
-}
 /* his work's generated motion in its spread, in the work's own sharp part (spread-<id>-live.webp), over the still */
 .ed-spread-live {
   position: absolute;

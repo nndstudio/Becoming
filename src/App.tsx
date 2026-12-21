@@ -734,7 +734,7 @@ function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly Ar
         </div>
         <figcaption>
           <span>Niels Nielsen · work {index + 1} of {n}</span>
-          {live && <span className="viewer-motion">{motionOf(id) ? `Generated motion from the artist’s own file (${motionOf(id)!.made ?? 'image-to-video'}).` : motionLine(id)}</span>}
+          {live && !motionOf(id) && <span className="viewer-motion">{motionLine(id)}</span>}
           <a href={STUDIO_URL} target="_blank" rel="noreferrer">
             More at the studio ↗
           </a>
@@ -1468,7 +1468,6 @@ function App() {
         const art = ARTWORKS[w.art]
         const second = SECOND[w.chapter]
         const beat = d.to === i ? d.beat : 0
-        const showing = second && beat >= 1 ? second.art : w.art
         return (
           <Fragment key={w.chapter}>
           {/* Chapter III's design chapter, Beyond the Interface, before I believe (content/design.ts) */}
@@ -1534,7 +1533,6 @@ function App() {
               <div className="story-foot">
                 <p className="story-credit" data-wipe="">
                   Niels Nielsen — {second && beat >= 1 ? second.title : w.label}
-                  {motionOf(showing) ? ' · generated motion from the artist’s own file' : ''}
                 </p>
               </div>
             )}

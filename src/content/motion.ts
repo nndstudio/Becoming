@@ -1,7 +1,8 @@
 /**
  * Generated motion (the artist's decision, 2026-12-10): image-to-video made
  * from the artist's OWN artwork files may replace a work's real-time life,
- * labelled as generated motion. One slot per work. A slot plays only when
+ * named as generated motion in the credits (Credits.tsx, with its date; no
+ * line under the work since 2026-12-21, at his word). One slot per work. A slot plays only when
  * `src` names a real file in public/motion/ (status 'ready'); until then the
  * work keeps its real-time life (content/life.ts) and nothing stands in.
  *
@@ -16,7 +17,7 @@ export interface MotionSlot {
   /** public/motion/<file>.mp4, or null while not produced. */
   src: string | null
   status: 'ready' | 'missing'
-  /** When it was made, for the credits and the label (the service is not named on the site: the artist, 2026-12-10). */
+  /** When it was made, for the credits (the service is not named on the site: the artist, 2026-12-10). */
   made?: string
   /** 'side': colour (premultiplied) on the left half, its alpha as grey on the right — a cut-out work's clip. */
   alpha?: 'side'

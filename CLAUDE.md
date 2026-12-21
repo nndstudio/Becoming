@@ -50,7 +50,11 @@ Principles:
    (the artist's decision, 2026-12-10): **generated motion made from the
    artist's own artwork file** may replace that work's real-time life. It
    keeps the original's framing, holds faces and sacred symbols still, is
-   labelled as generated motion, and lives in `content/motion.ts` (a slot
+   named as generated motion in the credits (`Credits.tsx`, with its date;
+   no line under the work since 2026-12-21, at his word: "Please remove the
+   statement beneath the image. That serves no purpose"; "You didn't remove
+   the txt this file is generated from all of the stories"), and lives in
+   `content/motion.ts` (a slot
    plays only when a real file is supplied; prompts in docs/LIVING-MEDIA.md).
    Never claim a clip exists before the file does. `inri.webp` (his crucifixion with the sign INRI), held back from Phase 01, is shown since the artist approved it by name (2026-12-11: "INRI is fine"; "I created it"): Chapter IV, at Romans 5:8. Works come from the artist's files or the
    artist's own site, nnart.co; never the site builder's generated mock-ups
@@ -309,9 +313,10 @@ the best interactive sites of 2026. Since then:
   no www, types, compression, caching. The claude.ai artifact build (no
   VITE_SITE_URL) is unchanged.
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
-  "for now"); generated-motion labels stay. ChatGPT is not named anywhere on
-  the site either ("remove any chatgpt on the credits"): its clips show the
-  date only (`content/motion.ts`). Meta AI likewise (the artist, 2026-12-10:
+  "for now"); the generated-motion labels stayed until the artist took them
+  off the works (2026-12-21, principle 4); the credits name generated motion.
+  ChatGPT is not named anywhere on the site either ("remove any chatgpt on the
+  credits"): its clips are credited with the date only (`content/motion.ts`). Meta AI likewise (the artist, 2026-12-10:
   "yes remove credits on Meta AI"): no AI service is named on the site.
 - **Chapter V — The Breaking** (the artist's handoff and treatment,
   2026-12-10): his chemotherapy and recovery, darker by his choice. Text
@@ -1372,7 +1377,8 @@ mark" above.
   beginning, design, becoming), or under the words (`OVER`: The Breaking's road under dusk, B3; The Life's Bell Rock
   printed into the paper, E2, its foot washing into the paper once the reader leaves the first screen). His works'
   generated motion plays over the still in five spreads, in the work's own sharp part (`LIVE`: az02, color, nirvana,
-  ink, ornament), labelled with the date only; not with reduced motion or when saving data. His Sedona films play in a
+  ink, ornament), with no line under it (his word, 2026-12-21; the credits name it); not with reduced motion or when
+  saving data. His Sedona films play in a
   vintage print with grain (`VINTAGE`, `grainEl`), the lamps film as it is; every film plays. Still becoming stays on
   black (E3): every work printed into the black through his wash (`PRINT.g`), its words beside it, "View the whole
   work" opening it whole in a modal dialog (`Viewer`).
