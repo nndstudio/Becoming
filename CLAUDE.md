@@ -1477,6 +1477,13 @@ the real projected work.
 - After changing the manifest, regenerate `docs/ASSET-MANIFEST.md` with
   `node docs/qa/manifest.cjs` (dev server running).
 - Use `pose()` to hold a transition for QA; never pause GSAP's global timeline.
+- **No step at the very end of a CSS animation that must hold** (found 2026-12-21 on the logo's reveal mockup, in
+  Chromium and WebKit alike): a finished animation's progress is reckoned from its delay and length in floating
+  point and can fall short of 1 (1.9 s + 1 ms − 1.9 s is under 1 ms), so `animation: x 1ms step-end <delay>
+  forwards` may never apply its last keyframe in live play, while a paused or seeked animation (every film and
+  still) shows it right. Put a switch in the middle of a short animation instead (`2ms step-end`, its keyframe at
+  `50%, to`), and test live, frame by frame, not only by seeking. (The site's own one-step animations, checked the
+  same day, are infinite or hold nothing at their end.)
 - **iOS Safari memory** (the artist's phone crashed choosing a chapter, 2026-12-12): never scale an
   element larger than the screen with a transform (each is one layer at the screen's density: the
   chapter card's ink was about 80 MB; it is now painted into a screen-sized layer, `--cc-r`); no
@@ -1487,6 +1494,12 @@ the real projected work.
 
 - `npm run build` (tsc -b + vite) and `npm run lint` (oxlint) must pass.
 - Visual QA at 1920×1080, 1440×900 @2x, 1100×690, 390×844 and 320 wide; reduced motion; `?gl=off`.
+- **Safari's engine** (2026-12-21): Playwright here has Chromium only, so `docs/qa/webkit.cjs` drives WebKitGTK's
+  MiniBrowser over WebDriver (its install line and use are in its header; nothing is added to the site): the same
+  style, animation and SVG code as Safari, with another graphics layer. A strong check, not proof: the artist's
+  iPhone is the last word. Check in both engines anything that hands one layer over to another: they place a mask
+  and a clip path a fraction of a pixel apart (in Chromium a mask matches a fill and a clip path does not; in WebKit
+  the reverse), measured on the logo's reveal mockup.
 - QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
