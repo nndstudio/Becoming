@@ -533,8 +533,11 @@ export function plan(D: Drawing, cut: CutSpec): Plan {
     })
   })
 
-  // the letters: each outline traced, then filled from its edge inward
-  const [l0, lt, ll] = B.trace
+  // the letters: each outline traced, then filled from its edge inward; the last one filled by the drawing's end (with
+  // more than three letters the lag between them shortens, else the last fill was cut off where the still logo takes
+  // the drawing's place: his Hexagon's fifth at an eighth of its fill)
+  const [l0, lt, lag0] = B.trace
+  const ll = Math.min(lag0, (1 - l0 - lt + 0.02 - B.flood) / Math.max(1, D.letters.length - 1))
   const depths = depthsOf(D)
   const letters = D.letters.map(([d, rule], i): Letter => {
     const sps = subpaths(d)
