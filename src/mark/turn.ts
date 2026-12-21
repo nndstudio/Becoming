@@ -1,9 +1,9 @@
 /**
  * Which of his logos stands today (the artist, 2026-12-20: "use all 4 logo versions and have logo change every 3
- * days"; the board he approved the same day, "Yes"). The logos take their turn in their own order, three days
- * each, then round again, counted by the visitor's own calendar as the seal of the day is (`sealDay` in
- * seals.ts): the logo changes at the visitor's midnight, and a page left open keeps its logo until it is opened
- * again. Pure arithmetic on local dates: nothing is fetched or stored.
+ * days"; the board he approved the same day, "Looks good", and the build, "Yes"). The logos take their turn in
+ * their own order, three days each, then round again, counted by the visitor's own calendar as the seal of the
+ * day is (`sealDay` in seals.ts): the logo changes at the visitor's midnight, and a page left open keeps its logo
+ * until it is opened again. Pure arithmetic on local dates: nothing is fetched or stored.
  *
  * QA: `?mark=<n>` shows logo n (1, 2, …) whatever the day.
  */
@@ -24,9 +24,10 @@ export function markDay(now = new Date()): number {
 /** Which of `count` logos stands on that day (from 0), before day 1 as well: the turn runs both ways. */
 export const markOf = (day: number, count: number): number => (((Math.floor(day / MARK_DAYS) % count) + count) % count)
 
-/** Today's logo (from 0), or the one `?mark=` asks for. */
+/** Today's logo (from 0), or the one `?mark=` asks for (at most nine digits: a longer number is past what a
+    Number holds exactly, and one of 309 digits or more is Infinity, which left no logo to draw and a blank page). */
 export function markToday(count: number): number {
   const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('mark')
-  if (q && /^\d+$/.test(q) && +q >= 1) return (+q - 1) % count
+  if (q && /^\d{1,9}$/.test(q) && +q >= 1) return (+q - 1) % count
   return markOf(markDay(), count)
 }

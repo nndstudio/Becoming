@@ -541,29 +541,14 @@ body {
 .curtain {
   gap: 16px;
 }
-.curtain .nn-mark {
-  width: 56px;
-}
-/* The opening: the mark stands beside the name, as tall as its two lines. */
-.is-gl .film-card.film-card-landscape {
-  display: flex;
-  align-items: center;
-  gap: 0.16em;
-  max-width: none;
-}
-.is-gl .film-card-landscape > span:last-child {
-  max-width: 6ch;
-}
-.is-gl .film-card-landscape .nn-mark {
-  width: 1.95em;
-}
 .curtain {
   place-content: center;
   justify-items: center;
 }
 @media (max-width: 640px) {
-  /* Phones: the mark alone; the name stays for assistive technology. */
-  .masthead > a span:last-child {
+  /* Phones: the mark alone; the name stays for assistive technology. The name is the link's own last child: a
+     descendant selector also caught the mark's last layer, its travelling light, and hid it (2026-12-20 to 21). */
+  .masthead > a > span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -674,8 +659,8 @@ body {
 }
 
 /* ---------- The opening mark (the artist, 2026-12-11) ----------------------- */
-/* His mark is drawn by a sweep of light round its centre, arm by arm; then the
-   light keeps travelling round it until the stage is ready. */
+/* His mark is drawn by a sweep of light round its centre; then the light keeps
+   travelling round it until the stage is ready. */
 @property --cm-a {
   syntax: '<angle>';
   inherits: false;

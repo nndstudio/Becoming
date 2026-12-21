@@ -15,9 +15,13 @@ repository and no longer drawn.
 The marks are his identity, never altered in what they say. On the site a mark is drawn from his own file in the
 page's ink (`currentColor`): his shapes, his letters, his line weight for that level of detail (it grows and
 shrinks with the mark, as in his file) and his own clearance round the letters, on a square about the drawing's
-own centre. The level of detail follows the place, as he drew the levels for small and larger sizes: Mobile in
-the top bars of both editions (48 px, 40 on phones) and on the chapter cards (44 to 72 px); Tablet where the
-mark is pressed into a work (about 89 px on a computer, 52 on a phone) and for the opening mark (104 px); Desktop
-on the shared link's card (452 px). Nothing is redrawn, and no effect is laid over the mark that he has not
+own centre. The level of detail follows the place, as on the board he approved: Mobile in the top bars of both
+editions (48 px, 40 on phones) and on the chapter cards (44 to 72 px); Tablet where the mark is pressed into a
+work (about 89 px on a computer, 52 on a phone) and for the opening mark (104 px); Desktop on the shared link's
+card (452 px). His pack's own note gives the levels by size, of his whole 724 unit canvas: Desktop 160 px or
+larger, Tablet around 100 to 159, Mobile 64 to 99. The site shows 604 to 621 of those units, so a mark s px wide
+equals his file at about 1.17 to 1.2 s: every place agrees with his note but the seal, whose Tablet level is
+under his Tablet range below about 84 px (52 px on phones). The board drew it so and he approved it; its level
+changes only at his word, shown to him first. Nothing is redrawn, and no effect is laid over the mark that he has not
 asked for (the cyan and pink glitch came off it at his word, 20 December 2026: "Don't want glitchy affect for the
 logo"). Any change to a mark's drawing itself is made only at his word and shown to him first.

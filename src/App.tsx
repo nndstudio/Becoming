@@ -45,7 +45,7 @@ import type { EdApi, Start } from './ed/Edition'
 
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
 /** His mark, the logo of the day (mark/Mark.tsx), in the scene's ink colour: one layer of the curtain's, the
-    masthead's or the seal's, at his level of detail for its size. */
+    masthead's or the seal's, at his level of detail for its place (the board he approved; see Mark.tsx). */
 const Layer = ({ className = '', detail }: { className?: string; detail?: Detail }) => (
   <span className={`nn-mark ${className}`} aria-hidden="true">
     <Mark detail={detail} />

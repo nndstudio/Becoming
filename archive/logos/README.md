@@ -22,9 +22,9 @@ fourteen of them, from every figure and level, were compared with their SVG draw
 drawings (the difference is the edge smoothing alone), so a PNG of any size can be made again from these files.
 
 **Not on the site yet.** To be added at his word, shown to him in place first. Their drawing differs from the Four
-Sacred Seals the site draws now (a 1200 unit square about its centre, a line weight per shape, filled points, arcs
-in the letters, clip paths at the Artwork level), so `docs/qa/marks.cjs` stops at them until it is taught to read
-them.
+Sacred Seals the site draws now (a 1200 unit square about its centre, a line weight per shape, filled points,
+mostly at the Artwork level, arcs in the letters, a clip path in the Flower of Life at all three levels), so
+`docs/qa/marks.cjs` stops at them until it is taught to read them.
 
 ## BECOMING-NN-Sacred-Geometry (sent 19 December 2026: "New logo's for becoming NN we can add later")
 

@@ -3,7 +3,8 @@
 // in Chromium.
 //
 //   node docs/qa/marks.cjs            writes src/mark/drawings.json (the Mobile and Tablet drawings the site draws)
-//   node docs/qa/marks.cjs --check    reads every file and says what it holds, writing nothing
+//   node docs/qa/marks.cjs --check    reads every file and says what it holds, writing nothing; it fails if
+//                                     src/mark/drawings.json is not what the files give
 //
 //   const { mark } = require('./marks.cjs')
 //   mark(1, 'Desktop', 452)           logo 1 as inline SVG in currentColor, 452 px, as the site draws it
@@ -15,8 +16,9 @@
 //
 // Each file is his drawing, used as it is: lines of sacred geometry (circles, polygons, paths) in one weight, cut
 // clear of the letters by a mask, and the letters BNN as filled shapes. This script only reads it: it changes no
-// shape, weight or position. It stops at anything it does not know (another element, a link, a script, a style),
-// so a file is never drawn half understood. The one thing it adds is the view: a square about the drawing's own
+// shape, weight or position. It stops at anything it does not know (another element, a link, a script, a style,
+// a canvas that is not 0 0 width height, a path that moves and draws nothing), so a file is never drawn half
+// understood. The one thing it adds is the view: a square about the drawing's own
 // centre that holds all of it, PAD units clear, so every logo fills its place alike.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -79,25 +81,33 @@ function segments(file, d) {
   const out = []
   const t = d.match(/[A-Za-z]|-?\d+(?:\.\d+)?/g) || []
   if (t.join('') !== d.replace(/[\s,]+/g, '')) fail(file, `cannot read the path ${d.slice(0, 40)}`)
+  if (t[0] !== 'M') fail(file, `a path does not begin with a move: ${d.slice(0, 40)}`)
   let i = 0
   let x = 0
   let y = 0
   let sx = 0
   let sy = 0
+  /** segments since the last move: a move that draws nothing (a dot, with round caps) is not measured, so it stops the reader */
+  let made = 1
+  const idle = () => fail(file, `a path moves and draws nothing: ${d.slice(0, 40)}`)
   const n = () => {
     if (i >= t.length || /[A-Za-z]/.test(t[i])) fail(file, `a path ends early: ${d.slice(0, 40)}`)
     return +t[i++]
   }
   while (i < t.length) {
-    const c = t[i++]
+    let c = t[i++]
     if (!/^[MLHVQCZ]$/.test(c)) fail(file, `a path uses "${c}", which this script does not know`)
     do {
       const from = [x, y]
       if (c === 'M') {
+        if (!made) idle()
+        made = 0
         sx = n()
         sy = n()
         x = sx
         y = sy
+        // SVG: further pairs after a move's first are lines to those points
+        c = 'L'
         continue
       }
       // the points the command gives, the last of them where it ends
@@ -109,11 +119,12 @@ function segments(file, d) {
       else if (c === 'C') pts.push([n(), n()], [n(), n()], [n(), n()])
       else pts.push([sx, sy])
       const to = pts[pts.length - 1]
-      if (c !== 'Z' || to[0] !== x || to[1] !== y) out.push([c === 'Q' || c === 'C' ? c : 'L', from, ...pts])
+      if (c !== 'Z' || to[0] !== x || to[1] !== y) made = out.push([c === 'Q' || c === 'C' ? c : 'L', from, ...pts])
       x = to[0]
       y = to[1]
     } while (c !== 'Z' && i < t.length && !/[A-Za-z]/.test(t[i]))
   }
+  if (!made) idle()
   return out
 }
 
@@ -164,8 +175,13 @@ function read(file) {
   const svg = root.kids[0]
   if (root.kids.length !== 1 || svg.tag !== 'svg') fail(file, 'is not one <svg>')
   only(file, svg, ['xmlns', 'width', 'height', 'viewBox'])
+  const canvas = [num(file, svg.attrs.width), num(file, svg.attrs.height)]
+  if (svg.attrs.xmlns !== 'http://www.w3.org/2000/svg') fail(file, 'is not in the SVG namespace')
+  if (svg.attrs.viewBox !== `0 0 ${svg.attrs.width} ${svg.attrs.height}`) fail(file, 'its canvas is not 0 0 width height')
   const [title, desc, defs, wrap, ...more] = svg.kids
   if (more.length || title?.tag !== 'title' || desc?.tag !== 'desc' || defs?.tag !== 'defs' || wrap?.tag !== 'g') fail(file, 'is not title, desc, defs and one group')
+  for (const node of [title, desc, defs]) only(file, node, [])
+  if (title.kids.length || desc.kids.length) fail(file, 'its title or desc holds an element')
 
   // the mask that keeps the geometry clear of the letters: a white field with one black shape cut out of it
   const mask = defs.kids[0]
@@ -221,7 +237,7 @@ function read(file) {
     } else fail(file, `<${node.tag}> in the geometry, which this script does not know`)
   }
   geo.kids.forEach(shape)
-  if (!draw.length) fail(file, 'has no geometry')
+  if (!draw.length || !bounds) fail(file, 'has no geometry')
   // round caps and joins: a line reaches half its weight past its points, whichever way it runs
   bounds = grow(bounds, line / 2)
 
@@ -241,6 +257,7 @@ function read(file) {
   // site draws them there and leaves the move out, since the view below is taken from the drawing itself.
   const [x0, y0, x1, y1] = bounds
   if (x0 < field[0] || y0 < field[1] || x1 > field[0] + field[2] || y1 > field[1] + field[3]) fail(file, 'draws outside its mask, which would cut it')
+  if (x0 + +shift[1] < 0 || y0 + +shift[2] < 0 || x1 + +shift[1] > canvas[0] || y1 + +shift[2] > canvas[1]) fail(file, 'draws outside its own canvas')
   const half = Math.max(x1 - x0, y1 - y0) / 2 + PAD
   const r2 = (v) => Math.round(v * 100) / 100
   return {
@@ -323,6 +340,10 @@ if (require.main === module) {
       const d = read(m.levels[level])
       console.log(`${String(m.n).padStart(2, '0')} ${m.name.padEnd(20)} ${level.padEnd(8)} ${String(d.draw.length).padStart(2)} shapes, line ${d.line}, clear ${d.clear[1]}, view ${d.view.join(' ')}`)
     }
+  if (check && (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== JSON.stringify(drawings()) + '\n')) {
+    console.error('src/mark/drawings.json is not what these files give: run node docs/qa/marks.cjs')
+    process.exitCode = 1
+  }
   if (!check) {
     fs.mkdirSync(path.dirname(OUT), { recursive: true })
     fs.writeFileSync(OUT, JSON.stringify(drawings()) + '\n')

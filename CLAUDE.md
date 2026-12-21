@@ -703,8 +703,10 @@ the best interactive sites of 2026. Since then:
   **His files:** the twelve black SVG files, unchanged, in
   `assets/brand/marks/` (`BNN-<number>-<Name>-<Level>-Black.svg`).
   `docs/qa/marks.cjs` reads them (a strict reader: it stops at any element,
-  attribute, path command or transform it does not know, so a file is never
-  drawn half understood) and writes `src/mark/drawings.json`, which is all
+  attribute, path command or transform it does not know, at a canvas that is
+  not `0 0 width height` and at a path that moves and draws nothing, so a
+  file is never drawn half understood; `--check` fails when drawings.json is
+  not what the files give) and writes `src/mark/drawings.json`, which is all
   the site knows of them: how many, their order, shapes, line weights,
   clearance and letters. `mark/Mark.tsx` draws one as inline SVG in
   currentColor: his lines in his weight for that level (growing and
@@ -714,9 +716,14 @@ the best interactive sites of 2026. Since then:
   place (the board): 'Mobile' in both editions' top bars (`.brand-mark`,
   `.ed-mark`: 48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
   chapter cards; 'Tablet' for the seal pressed into a work and the opening
-  mark; 'Desktop' only on the share card. The layers round it (the travelling
+  mark; 'Desktop' only on the share card. (His pack's note gives the levels
+  by size; the seal's Tablet is under his Tablet range below about 84 px, 52
+  on phones, by the board's choice: Mark.tsx, the licence record. Its level
+  changes only at his word.) The layers round it (the travelling
   light, the seal's shadow and light, the opening mark's sweep) are as they
-  were. **To change the logos** (his evolved designs): put his files in that
+  were; on phones the top bar's light was hidden from the build until
+  2026-12-21 (the rule that hides the name there caught the mark's last
+  layer; it now selects the link's own child). **To change the logos** (his evolved designs): put his files in that
   folder under the same kind of name, take the old ones out, run
   `node docs/qa/marks.cjs`, then the three share scripts; nothing else names
   them. His BNN Side by Side packs (the artist, 2026-12-20: "Lastly save
@@ -737,7 +744,14 @@ the best interactive sites of 2026. Since then:
   "please create new logo animation. Needs to be elegant not glitchy. Use
   intricate line draw or something that will reveal the logo. Don't want
   glitchy affect for the logo"), then Temple Axis (05 of his fine-line
-  marks) as an animated ornament in the background designs.
+  marks) as an animated ornament in the background designs. With the
+  reveal's build, give the light layers room for their glow (`.cm-light`,
+  `.bm-light`, `.seal-light`, the chapter card's `.cm-light`): a CSS mask
+  cuts at its element's box, glow included, and the logos reach that box's
+  edge, so the halo ends in a straight line beside the outer points. Pad
+  the masked span and take the same back as a negative margin, with
+  `box-sizing: content-box` (the site sets border-box, so padding alone
+  would shrink the light's drawing off the mark).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;
