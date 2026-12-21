@@ -11,7 +11,7 @@
  * Children are further layers over it (a place's travelling light), which reveal.css starts once it is drawn.
  */
 import { createElement, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react'
-import { MARKS, Mark, TODAY, type Detail, type Drawing } from './Mark'
+import { Gold, LINE_PAINT, MARKS, Mark, TODAY, golds, letterPaint, type Detail, type Drawing } from './Mark'
 import { dOf, plan, r2, r3, ringBead, ringVars, type CutSpec, type Plan, type Ring } from './reveal'
 import './reveal.css'
 
@@ -69,9 +69,9 @@ function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
   const lw = D.line
   let n = 0
   const el = (tag: string, props: Record<string, unknown>, time?: Record<string, number | string>, kids?: ReactNode[]): ReactElement =>
-    createElement(tag, { key: n++, ...props, ...(time ? { style: vars(time) } : {}) }, ...(kids ?? []))
+    createElement(tag, { key: n++, ...props, ...(time ? { style: { ...(props.style as CSSProperties), ...vars(time) } } : {}) }, ...(kids ?? []))
 
-  const defs: ReactElement[] = []
+  const defs: ReactElement[] = [<Gold key="gold" id={id} />]
   // his mask, as it is: the geometry kept clear of the letters
   defs.push(
     el('mask', { id: `${id}a`, maskUnits: 'userSpaceOnUse', x, y, width: w, height: h }, undefined, [
@@ -88,7 +88,9 @@ function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
       ]),
     )
 
+  // his lines in his gold where the place turns it on (Mark.tsx, Gold), else in the pen's ink
   const pen = { fill: 'none', stroke: 'currentColor', strokeWidth: lw, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  const penPaint = { stroke: LINE_PAINT }
   const under: ReactElement[] = [] // construction: the centre and the compass, beneath the lines
   const geoA: ReactElement[] = []
   const geoB: ReactElement[] = []
@@ -164,20 +166,21 @@ function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
       bead(sp.d, undefined, { d: L.td, t: L.tt })
       return el('path', { className: 'rv-s rv-l', d: sp.d, pathLength: 1 }, time)
     })
-    letters.push(el('g', { ...keep, fill: 'none', stroke: 'currentColor', strokeWidth: r2(lw * 2), strokeLinejoin: 'round', strokeLinecap: 'round' }, undefined, lines))
-    letters.push(el('path', { className: 'rv-fill', d: L.d, fill: 'currentColor', fillRule: L.rule }, { fd: L.fd, ft: L.ft }))
+    // each letter traced and filled in its own paint, so it ends as Mark.tsx draws it
+    letters.push(el('g', { ...keep, fill: 'none', stroke: 'currentColor', strokeWidth: r2(lw * 2), strokeLinejoin: 'round', strokeLinecap: 'round', style: { stroke: letterPaint(i) } }, undefined, lines))
+    letters.push(el('path', { className: 'rv-fill', d: L.d, fill: 'currentColor', fillRule: L.rule, style: { fill: letterPaint(i) } }, { fd: L.fd, ft: L.ft }))
   })
 
   return (
-    <svg className="bnn-draw" viewBox={`${D.view[0]} ${D.view[1]} ${D.view[2]} ${D.view[2]}`} aria-hidden="true">
+    <svg className="bnn-draw" viewBox={`${D.view[0]} ${D.view[1]} ${D.view[2]} ${D.view[2]}`} style={golds(id)} aria-hidden="true">
       <defs>{defs}</defs>
       <g className="rv-con">{under}</g>
       {cut.through && (
-        <g className="rv-geo rv-in" mask={`url(#${id}b)`} {...pen} style={vars({ d: P.clear[0], t: r3(P.clear[1] - P.clear[0]) })}>
+        <g className="rv-geo rv-in" mask={`url(#${id}b)`} {...pen} style={{ ...vars({ d: P.clear[0], t: r3(P.clear[1] - P.clear[0]) }), ...penPaint }}>
           {geoB}
         </g>
       )}
-      <g className="rv-geo" mask={`url(#${id}a)`} {...pen}>
+      <g className="rv-geo" mask={`url(#${id}a)`} {...pen} style={penPaint}>
         {geoA}
       </g>
       <g className="rv-letters">{letters}</g>

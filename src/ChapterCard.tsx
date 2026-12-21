@@ -15,7 +15,7 @@ import gsap from 'gsap'
 import { CHAPTERS } from './content/story'
 import { director, on } from './director/director'
 import { audio } from './audio/engine'
-import { Mark } from './mark/Mark'
+import { Mark, lightInk } from './mark/Mark'
 import { Reveal, warm } from './mark/Reveal'
 
 const LEAD = 0.75 // s: the ink covers the frame before anything lands
@@ -143,7 +143,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
   return (
     <div
       ref={root}
-      className="cc"
+      className={lightInk(c.palette.ink) ? 'cc is-gold' : 'cc'}
       aria-hidden="true"
       style={{ ['--cc-bg' as string]: c.palette.bg, ['--cc-accent' as string]: c.palette.accent, ['--cc-ink' as string]: c.palette.ink }}
     >

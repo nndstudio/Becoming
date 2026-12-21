@@ -270,6 +270,26 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* ---------- his gold ---------- */
+/* The artist, 2026-12-21: "is there anyway on my logo we can retain the gradients in it?"; the mockup approved, "Gold
+   on black only". Every copy of the logo carries his gold (Mark.tsx, Gold) and is painted in it where a place on
+   black sets --mk-gold (to any colour: the paint's fallback, never seen): the opening, the exhibition's top bar where
+   its ink is light (App.tsx), the chapter cards on a dark ground (ChapterCard.tsx), the edition's top bar over a
+   black or night story (ed.css). Elsewhere the logo is painted in the place's ink, exactly as before. The drawing
+   (Reveal.tsx) is painted as the still logo is, so it still ends exactly on it. The lights that travel round the
+   logo keep their own colour, and the seal pressed into a work its imprint and shadow. */
+.curtain,
+.masthead.is-gold,
+.cc.is-gold {
+  --mk-gold: currentColor;
+}
+.rv-orbit,
+.bm-light,
+.cc-light,
+.seal {
+  --mk-gold: initial;
+}
+
 /* pressed into a work: the seal's two layers, a shadow and an imprint, drawn in step (typography.css .seal) */
 .rv[data-theme='imprint'] {
   --rv-ink: #fff;

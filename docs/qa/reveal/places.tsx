@@ -1,7 +1,9 @@
 // QA only, served by the dev server and never built: each place of his logo's reveal (src/mark/Reveal.tsx) alone, in
 // the site's own styles, so it can be played live, paused and seeked (seek.cjs, safari.cjs; README in seek.cjs).
 //   /docs/qa/reveal/?place=curtain|bar|seal|card|ed   &still (reduced motion)   &mark=<n> (logo n)   &phone (ed)
-// then window.__play() draws it (again).
+//   &black (ed: the bar over a black story)   &ink (bar, card: the place's ink, as on a light ground, not his gold)
+// then window.__play() draws it (again). His gold (mark/reveal.css): the opening, the bar and the card stand on
+// black here and are in his gold, as on the site; the edition's bar on paper keeps the ink, over black (&black) gold.
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../../src/fonts.css'
@@ -36,7 +38,7 @@ function App() {
   if (place === 'bar' || place === 'seal')
     return (
       <main className={root} style={{ position: 'fixed', inset: 0, background: `#0a0a09 url(${ART}) center / cover`, ['--ink' as string]: '#eee9dc' }}>
-        <header className="masthead">
+        <header className={q.has('ink') ? 'masthead' : 'masthead is-gold'}>
           <a href="#">
             <Reveal className="brand-mark" detail="Mobile" cut="bar" play={place === 'bar' ? play : 1} motion={motion}>
               <span className="nn-mark bm-light" aria-hidden="true">
@@ -58,7 +60,7 @@ function App() {
   if (place === 'card')
     return (
       <main className={root}>
-        <div className="cc" aria-hidden="true" style={{ ['--cc-bg' as string]: '#0c0b0b', ['--cc-accent' as string]: '#ff4fa0', ['--cc-ink' as string]: '#eee9dc' }}>
+        <div className={q.has('ink') ? 'cc' : 'cc is-gold'} aria-hidden="true" style={{ ['--cc-bg' as string]: '#0c0b0b', ['--cc-accent' as string]: '#ff4fa0', ['--cc-ink' as string]: '#eee9dc' }}>
           <div className="cc-ink" style={{ ['--cc-r' as string]: '3000px' }} />
           <div className="cc-type">
             <span className="cc-mark">
@@ -85,7 +87,10 @@ function App() {
     )
   // the edition's top bar
   return (
-    <main className={`ed ${motion ? 'motion' : 'still'}${q.has('phone') ? ' is-phone' : ''}`} style={{ position: 'fixed', inset: 0, background: '#f6f4ef' }}>
+    <main
+      className={`ed ${motion ? 'motion' : 'still'}${q.has('phone') ? ' is-phone' : ''}${q.has('black') ? ' is-story is-g-black' : ''}`}
+      style={{ position: 'fixed', inset: 0, background: q.has('black') ? '#050505' : '#f6f4ef' }}
+    >
       <div className="ed-top">
         <a className="ed-mark" href="#">
           <Reveal detail="Mobile" cut="bar" play={play} motion={motion} />

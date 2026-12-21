@@ -40,7 +40,7 @@ import { NAV_VOICE, VOICE } from './content/recordings'
 import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
-import { Mark, type Detail } from './mark/Mark'
+import { Mark, lightInk, type Detail } from './mark/Mark'
 import { CUTS, Reveal, warm } from './mark/Reveal'
 import type { EdApi, Start } from './ed/Edition'
 
@@ -1248,7 +1248,9 @@ function App() {
         </div>
       )}
 
-      <header className="masthead">
+      {/* the top bar's ink is the chapter's (palette), cream in Chapter II's lit worlds (App.css [data-env]); where it is
+          light the ground is dark, and his logo is in his gold */}
+      <header className={gl && (d.to === CHAPTER_INDEX.beginning || lightInk(current.palette.ink)) ? 'masthead is-gold' : 'masthead'}>
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
           {/* His mark, drawn as the page arrives (mark/Reveal.tsx), then alive: a light travels round it. Upright, so
               BNN always reads (the mark before his letters turned a third of a turn with every chapter). */}

@@ -735,7 +735,8 @@ the best interactive sites of 2026. Since then:
   not what the files give) and writes `src/mark/drawings.json`, which is all
   the site knows of them: how many, their order, shapes, line weights,
   clearance and letters. `mark/Mark.tsx` draws one as inline SVG in
-  currentColor: his lines in his weight for that level (growing and
+  currentColor (where the ground is black, in his gold: **His gold**,
+  below): his lines in his weight for that level (growing and
   shrinking with the mark, as in his file), cut clear of the letters by his
   own mask (one per copy, `useId`), his letters filled, on a square about
   the drawing's own centre, 4 units clear. `detail` is his level for the
@@ -862,7 +863,9 @@ the best interactive sites of 2026. Since then:
   the exhibition.
   Checked again for the Hexagon and the Star (2026-12-21): every place,
   both logos (and the edition's phone bar): the end equals the still, 0
-  differing pixels, in Chromium (also with `NOPROP=1`) and in WebKitGTK;
+  differing pixels, in Chromium (also with `NOPROP=1`) and in WebKitGTK
+  (but the Star's seal there: 39 pixels by at most 2 of 255, its shadow's
+  blend, the same before and after his gold);
   live in Chromium (the exhibition, the edition on a computer and a
   phone) no fault. In WebKitGTK in a cloud session the live sampler sees
   only a few frames (the engine draws slowly there), so its paused moments
@@ -874,6 +877,41 @@ the best interactive sites of 2026. Since then:
   edges), the page held still meanwhile (the edition's first page came
   after about 8 s); it now finds the same numbers in tens of milliseconds
   (24 plans of 24 identical: both logos, every level and place).
+  **His gold** (the artist, 2026-12-21: "is there anyway on my logo we can
+  retain the gradients in it?"; the mockup with the gold of his Metallic
+  pack approved, and where: "Gold on black only"): where the ground is
+  black his logo is in his own gold; on paper and light grounds it keeps
+  the place's ink, exactly as before. `Gold` in Mark.tsx puts three
+  gradients in every copy (ids from its own `useId`): the line (a diagonal
+  of seven stops), the BNN letters' ink (cream to bronze, top to foot) and
+  the gems (the drop and the two diamonds, radial); Reveal.tsx draws with
+  the same. Each part paints `var(--mk-l | --mk-i | --mk-g, currentColor)`;
+  the svg's own style declares those as `url(#…) var(--mk-gold)`, so they
+  exist only where a place sets `--mk-gold: currentColor`; elsewhere they
+  are invalid and the part is in currentColor, as before (in Chromium a
+  gradient whose stops are all one colour is not drawn pixel for pixel as a
+  fill, so paper never gets one). The URLs stand only in style attributes
+  (WebKit finds `url(#id)` from a stylesheet against the sheet). Gold: the
+  opening (`.curtain`); the exhibition's top bar where its ink is light
+  (`.masthead.is-gold`, App.tsx: `lightInk(palette.ink)`, or Chapter II,
+  whose worlds light it cream); a chapter card on a dark card
+  (`.cc.is-gold`, I create's navy too); the edition's bar over a black or
+  night story and while one turns or is zoned dark (ed.css, by the classes
+  that make its ink cream). Ink: the paper stories, the edition's Menu, the
+  seal pressed into a work (`.seal`: it blends with the paint), the lights
+  (`.rv-orbit`, `.bm-light`, `.cc-light`: `--mk-gold: initial`), the share
+  pictures, the HUD. The opening's bloom keeps the gold (the mockup). The
+  paint changes at once with the ground; the ink's own transition still
+  runs on the way back. Checked 2026-12-21: on paper, before and after, 30
+  of 30 pictures identical (both logos; the edition's bar on a computer and
+  a phone, the bar and the card in ink, the seal; scales 1 to 3); every
+  gold place's end equals its still (0 differing pixels) in Chromium, with
+  `NOPROP=1` and in WebKitGTK (live, no fault); live in the exhibition (the
+  bar gold on film, prologue, Chapter II, I create and from design on, ink
+  on the Awakening, I listen and I explore; the cards alike) and in the
+  edition (gold over design, The Breaking and Still becoming; ink on paper
+  and at home). The places page has `&black` (the edition's bar over a
+  black story) and `&ink` (the bar and the card in the place's ink).
   **Next, each mockup first:** Temple Axis (05 of his fine-line marks) as an
   animated ornament in the background designs (the artist, 2026-12-20).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
@@ -1513,7 +1551,8 @@ src/
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
                            Chipno's record in docs/licences/chipno.md
-  mark/                    His logo of the day as inline SVG in currentColor (see
+  mark/                    His logo of the day as inline SVG in currentColor, on black
+                           in his gold (see
                            "His new mark"): Mark.tsx, turn.ts (three days each),
                            drawings.json (written by docs/qa/marks.cjs from his
                            files in assets/brand/marks/)

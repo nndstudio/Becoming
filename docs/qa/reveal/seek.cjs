@@ -2,7 +2,8 @@
 //
 // His logo's reveal (src/mark/Reveal.tsx), checked in Chromium on the places page (index.html here; the dev server
 // running: npx vite --port 5199 --strictPort --host 127.0.0.1, or SITE=<its address>). Places: curtain, bar, seal,
-// card, ed; extra query, e.g. '&mark=2' for logo 2, '&phone' for the edition's phone bar.
+// card, ed; extra query, e.g. '&mark=2' for logo 2, '&phone' for the edition's phone bar, '&black' for the edition's
+// bar over a black story (his gold), '&ink' for the bar and the card in the place's ink (places.tsx).
 //   1. the drawing paused at set moments (seconds since it began), one picture each: <place>-<t>.png;
 //   2. its end and three seconds later, the lights hidden: <place>-end.png, <place>-end3.png;
 //   3. the logo standing in the same layout (the page before its drawing, the waiting logo shown): <place>-still.png;

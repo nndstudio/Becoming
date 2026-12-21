@@ -1384,6 +1384,18 @@ html.ed-on.ed-g-black body {
 .ed.is-zone:not(.is-zone-dark) .ed-top {
   --ink: #101010;
 }
+/* his logo in his gold where the bar's ink is cream, over a black or night story (mark/reveal.css, "his gold"; the
+   artist, 2026-12-21: "Gold on black only"): the same states as the ink's, so the two change together */
+.ed.is-g-night .ed-top,
+.ed.is-g-black .ed-top,
+.ed.is-turning-dark .ed-top,
+.ed.is-zone-dark .ed-top {
+  --mk-gold: currentColor;
+}
+.ed.is-turning:not(.is-turning-dark) .ed-top,
+.ed.is-zone:not(.is-zone-dark) .ed-top {
+  --mk-gold: initial;
+}
 
 /* the end of a story and the page carried on in the rise (Turn.tsx) */
 .ed-end.is-tale {
