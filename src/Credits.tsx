@@ -4,7 +4,8 @@
  * the music, credited to Niels Nielsen with any co-artists (never Kazukii:
  * that line lives only in the DJ player), and guest artists' tracks to them; what is designed in code; the
  * stock photographs and footage with their licences; any motion generated
- * from the artist's own files, by whom it was made; the typefaces. Built
+ * from the artist's own files, with the date it was made (no service is
+ * named); the typefaces. Built
  * from the manifests, so it cannot drift from what the site actually shows.
  *
  * A modal dialog over the string: the roll moves slowly upward, holds while

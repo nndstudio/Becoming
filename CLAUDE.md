@@ -51,9 +51,10 @@ Principles:
    artist's own artwork file** may replace that work's real-time life. It
    keeps the original's framing, holds faces and sacred symbols still, is
    named as generated motion in the credits (`Credits.tsx`, with its date;
-   no line under the work since 2026-12-21, at his word: "Please remove the
-   statement beneath the image. That serves no purpose"; "You didn't remove
-   the txt this file is generated from all of the stories"), and lives in
+   no line under the work since 2026-12-21, at his word (2026-12-20: "Please
+   remove the statement beneath the image. That serves no purpose"; 2026-12-21:
+   "You didn't remove the txt this file is generated from all of the
+   stories"), and lives in
    `content/motion.ts` (a slot
    plays only when a real file is supplied; prompts in docs/LIVING-MEDIA.md).
    Never claim a clip exists before the file does. `inri.webp` (his crucifixion with the sign INRI), held back from Phase 01, is shown since the artist approved it by name (2026-12-11: "INRI is fine"; "I created it"): Chapter IV, at Romans 5:8. Works come from the artist's files or the
@@ -236,7 +237,7 @@ the best interactive sites of 2026. Since then:
   whole and untouched at no more than its own size, the phrase, the song,
   the credit and `SHARE_URL`). The closing credits (`Credits.tsx`, from the
   Menu and after the gallery's last work) are built from the manifests:
-  works, music (never Kazukii), generated motion with who made it, what is
+  works, music (never Kazukii), generated motion with its date, what is
   designed in code, stock with licences, typefaces.
 - **Paintings that sing; headphone mode** (the artist approved, 2026-12-10):
   each gallery work has a melody read from its own pixels, left to right
@@ -314,7 +315,7 @@ the best interactive sites of 2026. Since then:
   VITE_SITE_URL) is unchanged.
 - **No "built with Claude / ChatGPT" credit** (the artist, 2026-12-10:
   "for now"); the generated-motion labels stayed until the artist took them
-  off the works (2026-12-21, principle 4); the credits name generated motion.
+  off the works (2026-12-20 and 21, principle 4); the credits name generated motion.
   ChatGPT is not named anywhere on the site either ("remove any chatgpt on the
   credits"): its clips are credited with the date only (`content/motion.ts`). Meta AI likewise (the artist, 2026-12-10:
   "yes remove credits on Meta AI"): no AI service is named on the site.
@@ -1377,7 +1378,7 @@ mark" above.
   beginning, design, becoming), or under the words (`OVER`: The Breaking's road under dusk, B3; The Life's Bell Rock
   printed into the paper, E2, its foot washing into the paper once the reader leaves the first screen). His works'
   generated motion plays over the still in five spreads, in the work's own sharp part (`LIVE`: az02, color, nirvana,
-  ink, ornament), with no line under it (his word, 2026-12-21; the credits name it); not with reduced motion or when
+  ink, ornament), with no line under it (his word, 2026-12-20 and 21; the credits name it); not with reduced motion or when
   saving data. His Sedona films play in a
   vintage print with grain (`VINTAGE`, `grainEl`), the lamps film as it is; every film plays. Still becoming stays on
   black (E3): every work printed into the black through his wash (`PRINT.g`), its words beside it, "View the whole

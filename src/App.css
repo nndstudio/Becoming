@@ -3681,6 +3681,14 @@
   font-size: 15px;
   opacity: 0.85;
 }
+/* the room of the line, kept where a work has none (App.tsx Viewer): as tall as the line, no wider, and no gap of its
+   own in the row (a column on portrait screens, below) */
+.viewer-motion.is-blank {
+  visibility: hidden;
+  width: 0;
+  overflow: hidden;
+  margin-left: -22px;
+}
 .viewer img {
   display: block;
   /* Sized before the file arrives, so the work can fly in at once. */
@@ -3957,6 +3965,9 @@
     flex-direction: column;
     gap: 6px;
     align-items: center;
+  }
+  .viewer-motion.is-blank {
+    margin-left: 0;
   }
   /* The eyeline would cross the work on a phone; the h1 carries the title. */
   .is-gl .ch-awakening .eyeline {

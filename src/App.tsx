@@ -734,7 +734,16 @@ function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly Ar
         </div>
         <figcaption>
           <span>Niels Nielsen · work {index + 1} of {n}</span>
-          {live && !motionOf(id) && <span className="viewer-motion">{motionLine(id)}</span>}
+          {/* a work with its own clip has no line here (his word, 2026-12-20 and 21): its room is kept, so the work does
+              not move as the viewer steps on to one that has */}
+          {live &&
+            (motionOf(id) ? (
+              <span className="viewer-motion is-blank" aria-hidden="true">
+                {'\u00a0'}
+              </span>
+            ) : (
+              <span className="viewer-motion">{motionLine(id)}</span>
+            ))}
           <a href={STUDIO_URL} target="_blank" rel="noreferrer">
             More at the studio ↗
           </a>
