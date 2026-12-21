@@ -34,7 +34,7 @@ import { Story, type Where } from './Story'
 import { Tale } from './Tale'
 import { groundOf, isDark, riseInto, type Night } from './Turn'
 import { preloadSpread, spreadIn, spreadOut, spreadOf, type Pt } from './spread'
-import { Mark } from '../mark/Mark'
+import { Reveal, warm } from '../mark/Reveal'
 import './ed.css'
 
 gsap.registerPlugin(Observer)
@@ -288,15 +288,34 @@ export default function Edition({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Couture's faces, then BECOMING is fitted and the arrival can begin.
+  // Couture's faces, then BECOMING is fitted and the arrival can begin. The top bar's drawing is planned while the
+  // page waits for them, or else just before the arrival, never in one of its frames (a level's first plan takes some
+  // milliseconds: mark/Reveal.tsx warm).
   useEffect(() => {
     let on = true
-    void fontsReady().then(() => on && setTyped(true))
+    const plan = () => {
+      if (live.current.motion) warm('Mobile', 'bar')
+    }
+    const idle = window.requestIdleCallback?.(plan)
+    void fontsReady().then(() => {
+      if (!on) return
+      plan()
+      setTyped(true)
+    })
     return () => {
       on = false
+      if (idle !== undefined) window.cancelIdleCallback(idle)
     }
   }, [])
   const fit = useMemo(() => (typed ? (phone ? fitBlack('BECOMING', 330, 128) : fitBlack('BECOMING', 700, 112)) : null), [typed, phone])
+  // His logo in the top bar is drawn as the page arrives, with A1's first lines once the faces are in (mark/Reveal.tsx,
+  // the bars' cut: 1.9 s), whichever story the page opens on; once. Unseen until then.
+  const [markPlay, setMarkPlay] = useState(0)
+  useEffect(() => {
+    if (!typed || !motion || markPlay) return
+    const id = window.setTimeout(() => setMarkPlay(1), 200)
+    return () => window.clearTimeout(id)
+  }, [typed, motion, markPlay])
   const B = phone ? { w: 390, h: 844, cx: 195, x0: 18, x1: 372, r: 4.5 } : { w: 1440, h: 900, cx: 720, x0: 40, x1: 1400, r: 5.5 }
 
   // The wheel: one for the edition, made again only when the layout changes between computer and phone.
@@ -1092,7 +1111,7 @@ export default function Edition({
             fns.current.home()
           }}
         >
-          <Mark />
+          <Reveal detail="Mobile" cut="bar" play={markPlay} motion={motion} />
         </a>
         <div className="ed-ctl">
           {!phone && onExhibition && (

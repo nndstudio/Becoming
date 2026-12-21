@@ -20,12 +20,14 @@ import { FaithSeal } from './FaithSeal'
 interface Props {
   section: { 'data-chapter': string; className: string; inert: boolean | undefined; style: CSSProperties; id: string }
   gl: boolean
+  /** the curtain has lifted (App.tsx): the Temple is drawn where it can be seen */
+  arrived: boolean
   beat: number
 }
 
 const words = (t: string) => t.split(/\s+/).length
 
-export function FaithChapter({ section, gl, beat }: Props) {
+export function FaithChapter({ section, gl, arrived, beat }: Props) {
   const step = FAITH_STEPS[beat] ?? FAITH_STEPS[0]
   // The Temple draws itself each time the chapter has arrived (the card gone) on its title.
   const [arrivals, setArrivals] = useState(0)
@@ -40,7 +42,8 @@ export function FaithChapter({ section, gl, beat }: Props) {
       removeEventListener('becoming:card-clear', clear)
     }
   }, [])
-  const atTitle = gl && arrivals > 0 && section.className.includes('is-on') && step.kind === 'title'
+  // (and, on a link straight into the chapter, once the curtain has lifted: the card plays under it)
+  const atTitle = gl && arrived && arrivals > 0 && section.className.includes('is-on') && step.kind === 'title'
   return (
     <section {...section} aria-labelledby="ch4-title" data-scene={gl ? step.scene : undefined} data-kind={gl ? step.kind : undefined}>
       <header className={`fth-head${!gl || step.kind === 'title' ? ' is-current' : ''}`} data-movement="0">

@@ -16,24 +16,45 @@ import { CHAPTERS } from './content/story'
 import { director, on } from './director/director'
 import { audio } from './audio/engine'
 import { Mark } from './mark/Mark'
+import { Reveal, warm } from './mark/Reveal'
 
 const LEAD = 0.75 // s: the ink covers the frame before anything lands
+/** s: the ink has passed under the logo's place above the number (it reaches it at about 0.6 s from the guide's
+    drop, at every size measured: 1440×900, 1920×1080, 2560×1080, 390×844, 320×640), so the drawing is on the ink. */
+const INKED = 0.65
+
+/** A card is over the frame: from the director's 'change' that brings it (before React renders the move) until it
+    clears (becoming:card-clear) or is taken away. His logo's seal waits for it (App.tsx Seal), so its drawing is
+    seen rather than played under the ink. */
+let over = false
+export const cardOver = () => over
 
 export function ChapterCard({ enabled }: { enabled: boolean }) {
   const root = useRef<HTMLDivElement>(null)
   const [k, setK] = useState<number | null>(null)
+  /** The card whose logo is being drawn (its run), or 0 while it waits, unseen. */
+  const [play, setPlay] = useState(0)
   const run = useRef(0)
 
   useEffect(() => {
     if (!enabled) return
+    // the drawing's plan, made while the page is idle rather than as a card lands
+    const idle = window.requestIdleCallback?.(() => warm('Mobile', 'card')) ?? window.setTimeout(() => warm('Mobile', 'card'), 1200)
     let last = director.to
-    return on('change', (to) => {
+    const off = on('change', (to) => {
       const from = last
       last = to
       if (to === from || to === 0) return
+      over = true
       run.current++
+      setPlay(0)
       setK(to)
     })
+    return () => {
+      off()
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+    }
   }, [enabled])
 
   useEffect(() => {
@@ -55,7 +76,8 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     const R = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) * 1.08
     gsap.set(ink, { '--cc-x': `${ox}px`, '--cc-y': `${oy}px`, '--cc-r': '0px' })
     gsap.set(drops, { left: ox, top: oy, x: 0, y: 0, scale: 0, opacity: 1 })
-    gsap.set([num, line, mark], { opacity: 0 })
+    // (and in place: a move during the last card's exit leaves its lift on them)
+    gsap.set([num, line, mark], { opacity: 0, yPercent: 0 })
     gsap.set(letters, { yPercent: 115, opacity: 0 })
     guide?.classList.add('is-falling')
 
@@ -78,7 +100,10 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     tl.to(ink, { '--cc-r': `${R}px`, duration: 0.95, ease: 'power3.inOut' }, 0.12)
     tl.fromTo(num, { opacity: 0, scale: 1.5, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, first)
     tl.call(() => audio.navNote(k, 0.45), [], first)
-    tl.to(mark, { opacity: 1, duration: 0.3 }, first - 0.5)
+    // His logo is drawn as the number comes (mark/Reveal.tsx, the card's cut: 1.3 s), on the ink, unseen until then.
+    const draw = Math.max(first - 0.5, INKED)
+    tl.set(mark, { opacity: 1 }, draw)
+    tl.call(() => setPlay(id), [], draw)
     tl.to(letters, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: Math.min(0.05, step / Math.max(4, letters.length)) }, first + step)
     tl.call(() => audio.tick(0.35), [], first + step)
     tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: step * 0.9, ease: 'power2.inOut' }, first + step * 2)
@@ -86,7 +111,14 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     tl.to([mark, num, ...letters, line], { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.006 }, out)
     tl.to(ink, { '--cc-r': '0px', duration: 0.85, ease: 'power3.inOut' }, out + 0.15)
     // The frame is seen again: what waits for it may begin (the Temple in I believe).
-    tl.call(() => window.dispatchEvent(new CustomEvent('becoming:card-clear', { detail: k })), [], out + 0.45)
+    tl.call(
+      () => {
+        over = false
+        window.dispatchEvent(new CustomEvent('becoming:card-clear', { detail: k }))
+      },
+      [],
+      out + 0.45,
+    )
     tl.call(
       () => {
         guide?.classList.remove('is-falling')
@@ -100,6 +132,8 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
     return () => {
       tl.kill()
       guide?.classList.remove('is-falling')
+      // taken away before it cleared (the exhibition left mid-card); a newer card keeps the frame covered
+      if (run.current === id) over = false
     }
   }, [k])
 
@@ -118,14 +152,13 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
         <i key={i} className="cc-drop" style={{ width: 6 + ((i * 5) % 14), height: 6 + ((i * 5) % 14) }} />
       ))}
       <div className="cc-type">
-        {/* His mark, drawn by the sweep of light as the number lands. */}
+        {/* His logo, drawn by line as the number lands; then a light in the chapter's colour travels round it. */}
         <span className="cc-mark">
-          <span className="nn-mark cm-draw">
-            <Mark />
-          </span>
-          <span className="nn-mark cm-light">
-            <Mark />
-          </span>
+          <Reveal detail="Mobile" cut="card" play={play} motion={enabled}>
+            <span key={play} className="nn-mark cc-light">
+              <Mark />
+            </span>
+          </Reveal>
         </span>
         <span className="cc-num">{String(k).padStart(2, '0')}</span>
         <span className="cc-name">

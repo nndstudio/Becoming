@@ -1,0 +1,288 @@
+/* ---------- The reveal of his logo by line draw (mark/Reveal.tsx, mark/reveal.ts) -------------------------------- */
+/* The artist, 2026-12-20: "please create new logo animation. Needs to be elegant not glitchy . Use intricate line draw
+   or something that will reveal the logo. Don't want glitchy affect for the logo"; the mockup approved 2026-12-21
+   ("Approve reveal build"). These are the mockup's own rules, unchanged but for the names of its colours (--rv-…,
+   since the edition has an --ink of its own) and the wait, which is a class here (.is-wait).
+
+   A holder `.rv` stacks his logo whole and still (.rv-still) under the same logo being drawn (.rv-anim). Nothing
+   moves until `.is-run` is set; when the drawing is done the still logo stands and the drawn one is put away, so the
+   end is exactly his logo as Mark.tsx draws it. --T: the drawing's length; --d, --t: a line's moment and its length
+   (seconds, as plain numbers). Reduced motion: `.is-run` is never set, and the logo simply stands.
+
+   Nothing inside the drawing is animated by `opacity` or `transform`: a browser may lift such a part onto its own
+   surface, and the lines between two lifted parts are then drawn a fraction of a pixel away from where the still
+   logo stands (measured in Chromium: the whole figure shifted as the drawing ended). So a part fades by the opacity
+   of its paint (stroke-opacity, fill-opacity), switches by visibility, and the two things that need more (the turn
+   of the compass, the fade of a whole group) run on a registered custom property, which is never lifted. */
+@property --rv-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --rv-o {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.rv {
+  position: relative;
+  display: grid;
+  flex: none;
+  aspect-ratio: 1;
+  color: var(--rv-ink, currentColor);
+}
+.rv > span {
+  grid-area: 1 / 1;
+  display: block;
+  min-width: 0;
+}
+.rv svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rv .rv-anim,
+.rv .rv-bloom,
+.rv .rv-orbit {
+  display: none;
+}
+/* A logo that is still to be drawn is not there: it waits, unseen, for its moment (else the whole logo would stand
+   for a moment, vanish, and then be drawn). */
+.rv.is-wait .rv-still {
+  visibility: hidden;
+}
+.rv.is-run .rv-anim {
+  display: block;
+  color: var(--rv-pen, currentColor);
+  animation: rv-hide 2ms step-end calc(var(--T) * 1s) forwards;
+}
+.rv.is-run .rv-still {
+  animation: rv-show 2ms step-end calc(var(--T) * 1s) backwards;
+}
+/* A switch, not a fade, and both at the same instant: each holds its first value for the first of its two
+   milliseconds and changes in the middle, so the one goes as the other comes, in the same frame. Never both at once:
+   where two copies of a line lie on each other its soft edge is drawn twice and reads a touch heavier (measured in
+   the mockup's films: every line about a fifth brighter for as long as both showed).
+   In the middle, never at the end: a browser holds a finished animation at its end time, and reckons how far it has
+   run as (delay + length) - delay, which for most delays comes out a hair under the length (1.9 s + 1 ms - 1.9 s is
+   0.00099999999999989 s). A step at the very end is then never taken and the hidden part stays: measured live in
+   Chromium and in WebKit, 2026-12-21. Paused and moved by hand, as films are made, the same animation is right, so
+   only a page playing live shows it (CLAUDE.md, "No step at the very end of a CSS animation that must hold"). */
+@keyframes rv-hide {
+  50%, to { visibility: hidden; }
+}
+@keyframes rv-show {
+  from { visibility: hidden; }
+  50%, to { visibility: inherit; }
+}
+
+/* a line, drawn from its beginning to its end (the site's own way: stroke-dasharray 1 on pathLength 1) */
+.rv.is-run .rv-s {
+  stroke-dasharray: 1;
+  animation: rv-draw calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) both;
+}
+@keyframes rv-draw {
+  from { stroke-dashoffset: 1; visibility: hidden; }
+  to { stroke-dashoffset: 0; }
+}
+/* a ring: his own circle, begun at any point on it and drawn either way round (ringVars in reveal.ts) */
+.rv.is-run .rv-o {
+  /* `backwards` only: once drawn, the ring is his plain circle again, with no dash at all */
+  animation: rv-ring calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) backwards;
+}
+@keyframes rv-ring {
+  from { stroke-dasharray: var(--da0); stroke-dashoffset: var(--o0); visibility: hidden; }
+  to { stroke-dasharray: var(--da1); stroke-dashoffset: var(--o1); }
+}
+/* the lines under the letters give way as the letters come: the whole group at once, so crossings never show. Where
+   custom properties cannot be registered the group's own opacity is animated (`.rv-prop` is set by Reveal.tsx). */
+.rv-in {
+  opacity: var(--rv-o);
+}
+.rv.is-run .rv-in {
+  animation:
+    rv-clear calc(var(--t) * 1s) cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1s) forwards,
+    rv-hide 2ms step-end calc((var(--d) + var(--t)) * 1s) forwards;
+}
+.rv.rv-prop.is-run .rv-in {
+  animation-name: rv-clear-p, rv-hide;
+}
+@keyframes rv-clear {
+  to { opacity: 0; }
+}
+@keyframes rv-clear-p {
+  to { --rv-o: 0; }
+}
+/* a letter: its outline traced, then the line grows inward until the letter is full; at that instant his own fill
+   takes its place */
+.rv.is-run .rv-l {
+  animation:
+    rv-draw calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) both,
+    rv-flood calc(var(--ft) * 1s) cubic-bezier(0.6, 0, 0.35, 1) calc(var(--fd) * 1s) forwards,
+    rv-hide 2ms step-end calc((var(--fd) + var(--ft)) * 1s) forwards;
+}
+@keyframes rv-flood {
+  to { stroke-width: calc(var(--fw) * 1px); }
+}
+/* the same sum as the line's own going, so the two moments are one number to the last bit */
+.rv.is-run .rv-fill {
+  animation: rv-show 2ms step-end calc((var(--fd) + var(--ft)) * 1s) backwards;
+}
+
+/* the pen: a point of light (of amber, on paper) at the head of each line */
+.rv-b {
+  stroke-dasharray: 0.0001 3;
+  stroke-dashoffset: 3.0001;
+  stroke-opacity: 0;
+}
+.rv.is-run .rv-b {
+  animation:
+    rv-bead calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) both,
+    rv-ghost calc(var(--t) * 1s) linear calc(var(--d) * 1s) both;
+}
+@keyframes rv-bead {
+  from { stroke-dashoffset: 3.0001; }
+  to { stroke-dashoffset: 2.0001; }
+}
+/* the same point on a ring: one short dash that goes once round his circle */
+.rv-bo {
+  stroke-dasharray: var(--da);
+  stroke-dashoffset: var(--o0);
+}
+.rv.is-run .rv-bo {
+  animation-name: rv-bead-o, rv-ghost;
+}
+@keyframes rv-bead-o {
+  from { stroke-dashoffset: var(--o0); }
+  to { stroke-dashoffset: var(--o1); }
+}
+/* a part that comes, stays and goes, by the opacity of its paint; --o is its full strength */
+@keyframes rv-ghost {
+  0% { stroke-opacity: 0; fill-opacity: 0; }
+  12% { stroke-opacity: var(--o, 1); fill-opacity: var(--o, 1); }
+  78% { stroke-opacity: var(--o, 1); fill-opacity: var(--o, 1); }
+  100% { stroke-opacity: 0; fill-opacity: 0; }
+}
+.rv-halo { --o: 0.3; }
+/* a pen's point is a stroke (one short dash on the line or on his circle); the centre and the compass's ends are
+   small filled circles. A point on a ring is a circle too, so the two are told apart by .rv-b, never by the tag. */
+.rv-b.rv-core { stroke: var(--rv-bead); }
+.rv-b.rv-halo { stroke: var(--rv-glow); }
+circle.rv-core:not(.rv-b) { fill: var(--rv-bead); }
+circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
+
+/* the compass: an arm from a ring's centre to the pen, turning in step with the line it draws */
+.rv-arm {
+  transform-box: fill-box;
+  transform-origin: center;
+  rotate: var(--rv-a);
+}
+.rv-arm > *,
+.rv-pt > *,
+.rv-spark {
+  stroke-opacity: 0;
+  fill-opacity: 0;
+}
+.rv.is-run .rv-arm {
+  animation: rv-turn calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) both;
+}
+.rv.is-run .rv-arm > * {
+  animation: rv-ghost calc(var(--t) * 1s) linear calc(var(--d) * 1s) both;
+}
+@keyframes rv-turn {
+  from { --rv-a: 0deg; }
+  to { --rv-a: var(--turn, 360deg); }
+}
+.rv-rod {
+  stroke: var(--rv-rod);
+  stroke-width: 0.8px;
+  vector-effect: non-scaling-stroke;
+}
+.rv-pivot { fill: var(--rv-rod); }
+
+/* the point everything is drawn from, and a spark as each node closes */
+.rv-spark { fill: var(--rv-bead); }
+.rv.is-run .rv-pt > * {
+  animation: rv-ghost calc(var(--T) * 0.6s) linear both;
+}
+.rv.is-run .rv-spark {
+  animation: rv-spark calc(var(--t) * 2.4s) ease-out calc(var(--d) * 1s) both;
+}
+@keyframes rv-spark {
+  0% { fill-opacity: 0; }
+  28% { fill-opacity: 1; }
+  100% { fill-opacity: 0; }
+}
+
+/* ---------- its inks ---------- */
+/* The opening (the exhibition): drawn in light, which cools to the curtain's cream. Elsewhere the drawing is in the
+   place's own ink (currentColor): the top bars, the chapter cards. */
+.rv[data-theme='ex'] {
+  --rv-ink: #eee9dc;
+  --rv-pen: #ffe9c4;
+  --rv-bead: #fff7e3;
+  --rv-glow: #ffc56a;
+  --rv-rod: rgba(255, 217, 138, 0.5);
+}
+.rv[data-theme='ex'].is-run .rv-still {
+  animation:
+    rv-show 2ms step-end calc(var(--T) * 1s) backwards,
+    rv-cool 1.5s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--T) * 1s) backwards;
+}
+@keyframes rv-cool {
+  from { color: var(--rv-pen); }
+}
+/* the opening: as the last letter fills, the logo's own light blooms and settles; then the light travels round its
+   line work, as it did before the reveal (the curtain's old .cm-light), until the stage is ready. Both lie over the
+   logo, never under it or between its two layers. */
+.rv-bloom,
+.rv-orbit {
+  color: #ffd98a;
+  filter: drop-shadow(0 0 6px #f2a93b) drop-shadow(0 0 14px #f2a93b88);
+  opacity: 0;
+}
+.rv.is-run .rv-bloom {
+  display: block;
+  animation: rv-bloom 1.8s ease-out calc(var(--T) * 1s - 0.12s) both;
+}
+@keyframes rv-bloom {
+  0% { opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.rv-orbit {
+  /* A mask cuts at its element's own box, glow included, and the logo reaches that box's edge: without room the
+     light's halo ends in a straight line beside the outermost nodes. So the masked box is made larger than the logo
+     by the glow's reach; the logo itself stays where it is. */
+  margin: -30px;
+  padding: 30px;
+  -webkit-mask: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
+  mask: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
+}
+.rv.is-run .rv-orbit {
+  display: block;
+  animation:
+    cm-sweep 2.4s linear calc(var(--T) * 1s + 1.1s) infinite,
+    rv-rise 0.5s linear calc(var(--T) * 1s + 1.1s) both;
+}
+@keyframes rv-rise {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* pressed into a work: the seal's two layers, a shadow and an imprint, drawn in step (typography.css .seal) */
+.rv[data-theme='imprint'] {
+  --rv-ink: #fff;
+  --rv-pen: #fff;
+  --rv-bead: #fff;
+  --rv-glow: #fff;
+  opacity: 0.8;
+}
+.rv[data-theme='shadow'] {
+  --rv-ink: #000;
+  --rv-pen: #000;
+  --rv-bead: #000;
+  --rv-glow: #000;
+  opacity: 0.55;
+  translate: 2px 2px;
+}

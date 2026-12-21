@@ -10,19 +10,20 @@
  * the mark takes each place's ink, in both editions. The view is a square about the drawing's own centre.
  *
  * `detail` is his level of detail for the place, as on the board he approved: 'Mobile', the boldest, in the top
- * bars and on the chapter cards; 'Tablet' pressed into a work and as the opening mark. (His 'Desktop' level is the
- * share card's, drawn by docs/qa/share-card.cjs.) His pack's own note gives the levels by size, of his whole 724
- * unit canvas: Desktop 160 px or larger, Tablet around 100 to 159, Mobile 64 to 99. The site's view is 604 to 621
- * of those units, so a mark s px wide equals his file at about 1.17 to 1.2 s. The seal's Tablet is therefore under
- * his Tablet range below about 84 px (52 px on phones): the board's choice, changed only at his word.
+ * bars and on the chapter cards; 'Tablet' pressed into a work; 'Desktop', the finest, for the opening, where it is
+ * drawn at about 240 px as it is revealed (Reveal.tsx; the reveal's mockup, approved 2026-12-21), and on the share
+ * card (docs/qa/share-card.cjs). His pack's own note gives the levels by size, of his whole 724 unit canvas: Desktop
+ * 160 px or larger, Tablet around 100 to 159, Mobile 64 to 99. The site's view is 604 to 625 of those units, so a
+ * mark s px wide equals his file at about 1.16 to 1.2 s. The seal's Tablet is therefore under his Tablet range below
+ * about 84 px (52 px on phones): the board's choice, changed only at his word.
  */
 import { createElement, useId, type CSSProperties } from 'react'
 import DATA from './drawings.json'
 import { markToday } from './turn'
 
-export type Detail = 'Mobile' | 'Tablet'
-type Shape = ['circle', { cx: number; cy: number; r: number }] | ['polygon', { points: string }] | ['path', { d: string; transform?: string }]
-type Drawing = {
+export type Detail = 'Mobile' | 'Tablet' | 'Desktop'
+export type Shape = ['circle', { cx: number; cy: number; r: number }] | ['polygon', { points: string }] | ['path', { d: string; transform?: string }]
+export type Drawing = {
   /** the square shown: x, y and its side, in the drawing's own units */
   view: [number, number, number]
   /** the mask's field: x, y, width, height */
@@ -42,7 +43,8 @@ export const TODAY = markToday(MARKS.length)
 
 const SVG: CSSProperties = { display: 'block', width: '100%', height: '100%', overflow: 'visible' }
 
-export function Mark({ detail = 'Mobile', which = TODAY }: { detail?: Detail; which?: number }) {
+/** `letters={false}` draws his geometry alone: the opening's travelling light passes over the line work only. */
+export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true }: { detail?: Detail; which?: number; letters?: boolean }) {
   // his mask, once for each copy on the page (several stand at once: a layer for the mark, one for its light)
   const mask = `mk${useId().replace(/[^A-Za-z0-9]/g, '')}`
   const { view, field, clear, line, draw, letters } = MARKS[which][detail]
@@ -56,11 +58,13 @@ export function Mark({ detail = 'Mobile', which = TODAY }: { detail?: Detail; wh
       <g mask={`url(#${mask})`} fill="none" stroke="currentColor" strokeWidth={line} strokeLinecap="round" strokeLinejoin="round">
         {draw.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
       </g>
-      <g fill="currentColor">
-        {letters.map(([d, rule], i) => (
-          <path key={i} d={d} fillRule={rule} />
-        ))}
-      </g>
+      {lettered && (
+        <g fill="currentColor">
+          {letters.map(([d, rule], i) => (
+            <path key={i} d={d} fillRule={rule} />
+          ))}
+        </g>
+      )}
     </svg>
   )
 }

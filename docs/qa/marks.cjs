@@ -2,7 +2,7 @@
 // Sacred Seals", 2026-12-20; the record: docs/licences/becoming-nn-logos.md), for the site and for the pictures made
 // in Chromium.
 //
-//   node docs/qa/marks.cjs            writes src/mark/drawings.json (the Mobile and Tablet drawings the site draws)
+//   node docs/qa/marks.cjs            writes src/mark/drawings.json (the drawings the site draws: all three levels)
 //   node docs/qa/marks.cjs --check    reads every file and says what it holds, writing nothing; it fails if
 //                                     src/mark/drawings.json is not what the files give
 //
@@ -25,8 +25,9 @@ const path = require('node:path')
 
 const DIR = path.resolve(__dirname, '../../src/assets/brand/marks')
 const OUT = path.resolve(__dirname, '../../src/mark/drawings.json')
-/** The levels of detail the site draws (his own names); Desktop is read by the share card's script alone. */
-const SITE = ['Mobile', 'Tablet']
+/** The levels of detail the site draws (his own names): Mobile and Tablet where the logo is small, Desktop for the
+    opening, where it is drawn large as it is revealed (mark/Reveal.tsx), and on the share card. */
+const SITE = ['Mobile', 'Tablet', 'Desktop']
 const LEVELS = ['Mobile', 'Tablet', 'Desktop']
 const PAD = 4
 /** The logo the share pictures keep: a picture made once cannot follow the days (the board he approved, 2026-12-20). */

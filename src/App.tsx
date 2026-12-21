@@ -26,7 +26,7 @@ import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { ScrollHint } from './ScrollHint'
 import { Guide } from './Guide'
-import { ChapterCard } from './ChapterCard'
+import { ChapterCard, cardOver } from './ChapterCard'
 import { toneOf, WORLD_TONE } from './content/tone'
 import { RoomDoor } from './RoomDoor'
 import { StudioLogo } from './StudioLogo'
@@ -41,16 +41,103 @@ import { bindGlide, glide, glideTo, subscribeGlide } from './director/glide'
 import './App.css'
 import './typography.css'
 import { Mark, type Detail } from './mark/Mark'
+import { CUTS, Reveal, warm } from './mark/Reveal'
 import type { EdApi, Start } from './ed/Edition'
 
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
-/** His mark, the logo of the day (mark/Mark.tsx), in the scene's ink colour: one layer of the curtain's, the
-    masthead's or the seal's, at his level of detail for its place (the board he approved; see Mark.tsx). */
+/** His mark, the logo of the day (mark/Mark.tsx), in the scene's ink colour: a light that travels round it in the
+    masthead or the seal, at his level of detail for its place (the board he approved; see Mark.tsx). */
 const Layer = ({ className = '', detail }: { className?: string; detail?: Detail }) => (
   <span className={`nn-mark ${className}`} aria-hidden="true">
     <Mark detail={detail} />
   </span>
 )
+
+/** The curtain's hold (s): the logo's drawing (CUTS.hero) and a breath for its light to bloom before the curtain
+    lifts (the reveal's mockup, approved 2026-12-21: "Approve reveal build"). */
+const CURTAIN_HOLD = CUTS.hero.T + 0.6
+
+/**
+ * The opening: his logo revealed by line draw while the stage gets ready (mark/Reveal.tsx; the artist, 2026-12-20:
+ * "Use intricate line draw or something that will reveal the logo. Don't want glitchy affect for the logo"), at his
+ * most detailed level, then its light travelling round it until the curtain lifts. Drawn once, when the curtain is
+ * shown; it begins on the frame after the curtain's first, so the page appears without waiting for the plan. Its
+ * light comes only while the stage is late: when the curtain lifts before it is due, it never rises. Put away once
+ * the curtain has gone, so nothing runs behind the exhibition.
+ */
+function Curtain({ motion, up }: { motion: boolean; up: boolean }) {
+  const [shown] = useState(up)
+  const [play, setPlay] = useState(0)
+  const [gone, setGone] = useState(!up)
+  const began = useRef(0)
+  const [late, setLate] = useState(true)
+  useEffect(() => {
+    if (!motion || !shown) return
+    const id = requestAnimationFrame(() => {
+      began.current = performance.now()
+      setPlay(1)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [motion, shown])
+  useEffect(() => {
+    if (up) return
+    // the light rises at the drawing's end + 1.1 s (reveal.css .rv-orbit); still in its delay it is unseen, and its
+    // box is the logo's, so taking it away shows nothing and moves nothing
+    if (began.current && performance.now() - began.current < (CUTS.hero.T + 1.1) * 1000) setLate(false)
+    // the curtain's own way out (App.css .curtain): 0.15 s, then 1.2 s
+    const id = window.setTimeout(() => setGone(true), 1600)
+    return () => window.clearTimeout(id)
+  }, [up])
+  return (
+    <div className="curtain" aria-hidden="true" style={{ ['--T' as string]: CUTS.hero.T }}>
+      {gone ? (
+        <span className="curtain-mark" />
+      ) : (
+        <Reveal className="curtain-mark" detail="Desktop" cut="hero" theme="ex" settle light={late} play={play} motion={motion} />
+      )}
+      <span>Niels Nielsen / BECOMING</span>
+      {!gone && <i className="curtain-line" />}
+    </div>
+  )
+}
+
+/**
+ * His logo pressed into the work on screen (typography.css .seal): drawn into it a second after the work is seen,
+ * its shadow and its imprint in step (the seal's cut), then a light in the work's tone passes through it every 9 s.
+ * The first work is seen only once the curtain has rolled up (App.css .curtain: 0.15 s, then 1.2 s, the top last);
+ * a work arrived at with a chapter card, once the card has cleared.
+ */
+function Seal({ tone, motion, arrived }: { tone: string | undefined; motion: boolean; arrived: boolean }) {
+  const [play, setPlay] = useState(0)
+  const [underCurtain] = useState(!arrived)
+  useEffect(() => {
+    if (!motion || !arrived || play) return
+    let id = 0
+    const draw = () => {
+      window.clearTimeout(id)
+      id = window.setTimeout(() => setPlay(1), 1000)
+    }
+    if (underCurtain) id = window.setTimeout(() => setPlay(1), 2200)
+    else if (!cardOver()) draw()
+    else {
+      // A move to another chapter: its card's ink covers the work (ChapterCard), so the work is seen once the card
+      // clears. Its last moment is at most about 6 s after the move; the wait is bounded, should it be taken away.
+      addEventListener('becoming:card-clear', draw, { once: true })
+      id = window.setTimeout(draw, 8000)
+    }
+    return () => {
+      removeEventListener('becoming:card-clear', draw)
+      window.clearTimeout(id)
+    }
+  }, [motion, arrived, play, underCurtain])
+  return (
+    <span className="seal" aria-hidden="true" style={{ ['--tone' as string]: tone }}>
+      <Reveal detail="Tablet" cut="seal" theme="shadow" beads={false} play={play} motion={motion} />
+      <Reveal detail="Tablet" cut="seal" theme="imprint" play={play} motion={motion} />
+      <Layer className={play ? 'seal-light is-on' : 'seal-light'} detail="Tablet" />
+    </span>
+  )
+}
 
 // The WebGL stage (three + R3F) is split into its own chunk: the editorial
 // edition never downloads it.
@@ -710,13 +797,37 @@ function App() {
   // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
   const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
-  // The opening mark is drawn once in full before the curtain lifts (1.7 s).
+  // The opening logo is drawn whole before the curtain lifts (CURTAIN_HOLD, 4.6 s), counted from when the curtain is
+  // shown: the exhibition's first page, or the moment a visitor comes to it from the edition in place.
   const [marked, setMarked] = useState(!caps.webgl || !motion0())
   useEffect(() => {
-    if (marked) return
-    const id = window.setTimeout(() => setMarked(true), 1700)
+    if (marked || mode !== 'gl') return
+    const id = window.setTimeout(() => setMarked(true), CURTAIN_HOLD * 1000)
     return () => window.clearTimeout(id)
-  }, [marked])
+  }, [marked, mode])
+  // The masthead's logo is drawn as the page arrives: as the curtain's last edge leaves the top bar (App.css
+  // .curtain: it rolls up from the foot over 0.15 s + 1.2 s), once; at once if motion is turned on later.
+  const [barPlay, setBarPlay] = useState(0)
+  const arrived = mode === 'gl' && ready && marked
+  const arrivedAt = useRef(0)
+  useEffect(() => {
+    if (!arrived) return
+    if (!arrivedAt.current) arrivedAt.current = performance.now()
+    if (!motion || barPlay) return
+    const id = window.setTimeout(() => setBarPlay(1), Math.max(0, 1000 - (performance.now() - arrivedAt.current)))
+    return () => window.clearTimeout(id)
+  }, [arrived, motion, barPlay])
+  // The seal's drawing planned at idle while the curtain is up, so its first drawing starts without a pause (a
+  // level's first plan takes some milliseconds: mark/Reveal.tsx warm). The cards plan theirs in ChapterCard.
+  useEffect(() => {
+    if (mode !== 'gl' || !motion) return
+    const plan = () => warm('Tablet', 'seal')
+    const idle = window.requestIdleCallback?.(plan) ?? window.setTimeout(plan, 1200)
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+    }
+  }, [mode, motion])
   const [tier, setTier] = useState<QualityTier>(caps.tier)
   const [host, setHost] = useState<HTMLElement | null>(null)
   const d = useDirector()
@@ -871,49 +982,51 @@ function App() {
 
   // Chapter II reads itself at a calm pace while playing: each passage stays
   // for its reading time, then the next one comes. The playback control
-  // holds it; every gesture still works.
+  // holds it; every gesture still works. In every chapter that reads itself,
+  // a passage's time is counted once the curtain has lifted (`arrived`), so a
+  // link straight into a story, or a reload in one, keeps its first passage.
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
+    if (!gl || !arrived || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
     if (d.beat >= CHAPTER_II_STEPS.length - 1) return
     const id = window.setTimeout(() => advance(CHAPTER_INDEX.beginning, d.beat), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
-  }, [gl, d.to, d.beat, d.busy, d.paused])
+  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // Chapter V reads itself the same way, more slowly ("do not rush the
   // conclusion"); its last beat stays until the visitor moves on.
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
+    if (!gl || !arrived || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
     if (d.beat >= BREAKING_STEPS.length - 1) return
     const id = window.setTimeout(() => advance(CHAPTER_INDEX.breaking, d.beat), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
-  }, [gl, d.to, d.beat, d.busy, d.paused])
+  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // I believe reads itself the same way, slowly; its last beat stays.
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.believe || d.busy || d.paused) return
+    if (!gl || !arrived || d.to !== CHAPTER_INDEX.believe || d.busy || d.paused) return
     if (d.beat >= FAITH_STEPS.length - 1) return
     const id = window.setTimeout(() => advance(CHAPTER_INDEX.believe, d.beat), faithTime(FAITH_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
-  }, [gl, d.to, d.beat, d.busy, d.paused])
+  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // The Life I Am Still Becoming reads itself the same way, at The Breaking's pace; its last beat stays.
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.life || d.busy || d.paused) return
+    if (!gl || !arrived || d.to !== CHAPTER_INDEX.life || d.busy || d.paused) return
     if (d.beat >= LIFE_STEPS.length - 1) return
     const id = window.setTimeout(() => advance(CHAPTER_INDEX.life, d.beat), lifeTime(LIFE_STEPS[d.beat]) * 1000)
     return () => window.clearTimeout(id)
-  }, [gl, d.to, d.beat, d.busy, d.paused])
+  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // Beyond the Interface reads itself the same way; the design system, the
   // directory and the gateway wait for the visitor (designTime null).
   useEffect(() => {
-    if (!gl || d.to !== CHAPTER_INDEX.design || d.busy || d.paused) return
+    if (!gl || !arrived || d.to !== CHAPTER_INDEX.design || d.busy || d.paused) return
     if (d.beat >= DESIGN_STEPS.length - 1) return
     const t = designTime(DESIGN_STEPS[d.beat])
     if (t === null) return
     const id = window.setTimeout(() => advance(CHAPTER_INDEX.design, d.beat), t * 1000)
     return () => window.clearTimeout(id)
-  }, [gl, d.to, d.beat, d.busy, d.paused])
+  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // The air of each world follows the story at once, even while the stage
   // draws no frames, so one world's sound never lingers in the next.
@@ -944,12 +1057,13 @@ function App() {
     [],
   )
 
-  // Never hold the audience behind the curtain: if the stage is slow, open anyway.
+  // Never hold the audience behind the curtain: if the stage is slow, open anyway (counted from when the exhibition
+  // is shown: a visitor may come to it from the edition in place, and the curtain then waits for the stage too).
   useEffect(() => {
-    if (ready) return
+    if (ready || mode !== 'gl') return
     const id = window.setTimeout(() => setReady(true), 7000)
     return () => window.clearTimeout(id)
-  }, [ready])
+  }, [ready, mode])
 
   const onStageReady = useCallback(() => setReady(true), [])
   const onStageFailure = useCallback((reason: string) => {
@@ -1105,18 +1219,9 @@ function App() {
       data-env={gl && d.to === CHAPTER_INDEX.beginning ? ENVIRONMENTS[env].type : undefined}
       style={gl ? palette(current) : undefined}
     >
-      {/* The opening mark: his mark drawn by a sweep of light round its centre,
-          then the light travels round it until the stage is ready. No glitch on
-          his logo (the artist, 2026-12-20: "Don't want glitchy affect for the logo"). */}
-      <div className="curtain" aria-hidden="true">
-        <span className="curtain-mark">
-          <Layer className="cm-base" detail="Tablet" />
-          <Layer className="cm-draw" detail="Tablet" />
-          <Layer className="cm-light" detail="Tablet" />
-        </span>
-        <span>Niels Nielsen / BECOMING</span>
-        <i className="curtain-line" />
-      </div>
+      {/* The opening: his logo revealed by line draw, then the light travels round it until the stage is ready. No
+          glitch on his logo (the artist, 2026-12-20: "Don't want glitchy affect for the logo"). */}
+      <Curtain motion={motion} up={!(ready && marked)} />
 
       {gl && host && (
         <div className="stage" aria-hidden="true">
@@ -1136,12 +1241,11 @@ function App() {
 
       <header className="masthead">
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
-          {/* His mark, alive: a light travels round it. Upright, so BNN always reads (the mark before his letters
-              turned a third of a turn with every chapter). */}
-          <span className="brand-mark">
-            <Layer />
+          {/* His mark, drawn as the page arrives (mark/Reveal.tsx), then alive: a light travels round it. Upright, so
+              BNN always reads (the mark before his letters turned a third of a turn with every chapter). */}
+          <Reveal className="brand-mark" detail="Mobile" cut="bar" play={barPlay} motion={motion}>
             <Layer className="bm-light" />
-          </span>
+          </Reveal>
           <span>Niels Nielsen / BECOMING</span>
         </a>
         <div className="masthead-controls">
@@ -1207,13 +1311,7 @@ function App() {
         </Suspense>
       )}
 
-      {gl && sealArt && !navOpen && !menuOpen && !viewing && (
-        <span key={`${d.to}-${sealArt}`} className="seal" aria-hidden="true" style={{ ['--tone' as string]: guideTone ?? current.palette.accent }}>
-          <Layer className="seal-shadow" detail="Tablet" />
-          <Layer className="seal-imprint" detail="Tablet" />
-          <Layer className="seal-light" detail="Tablet" />
-        </span>
-      )}
+      {gl && sealArt && !navOpen && !menuOpen && !viewing && <Seal key={`${d.to}-${sealArt}`} tone={guideTone ?? current.palette.accent} motion={motion} arrived={arrived} />}
       {gl && <ChapterCard enabled={motion} />}
       {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} onSkip={() => setNavOpen(true)} />}
@@ -1377,7 +1475,7 @@ function App() {
           {w.chapter === 'believe' && <DesignChapter section={sectionProps(CHAPTER_INDEX.design)} gl={gl} beat={designBeat} />}
           {/* Chapter IV, I believe: his handoff, eleven scenes (content/faith.ts, FaithChapter.tsx) */}
           {w.chapter === 'believe' ? (
-            <FaithChapter section={sectionProps(i)} gl={gl} beat={faithBeat} />
+            <FaithChapter section={sectionProps(i)} gl={gl} arrived={arrived} beat={faithBeat} />
           ) : (
           <section {...sectionProps(i)} data-rect={w.chapter} data-story={beat}>
             <figure className="art editorial-only">

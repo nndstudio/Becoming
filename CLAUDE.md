@@ -553,7 +553,8 @@ the best interactive sites of 2026. Since then:
   theology aspect"; `Temple.tsx`): at I believe's title, in the column of
   light (wide screens) or above the title (tall), drawn as an architect
   draws, once the chapter card has cleared (`becoming:card-clear` from
-  ChapterCard): the plan by its measures (1 Kings 6:2–3, 6:16–17: the porch
+  ChapterCard) and the curtain has lifted (on a link straight to I believe
+  the card plays under the curtain): the plan by its measures (1 Kings 6:2–3, 6:16–17: the porch
   20 × 10, 1 : 2; the house 60 × 20, 3 : 1; the holy place 40; the oracle
   20, a cubit grid every five), then the oracle raised as a cube in
   perspective, twenty cubits every way, overlaid with gold, and 1 Kings
@@ -628,10 +629,10 @@ the best interactive sites of 2026. Since then:
   a 4:5 poster: the colour portrait whole and untouched, the chapters as a
   ring joined in the order seen (`becoming.seen`), notes played, minutes,
   the song with its own artist, the credit and `SHARE_URL`. The opening mark
-  (`.curtain-mark`, typography.css): his mark drawn round its centre by a
-  sweep of light (a registered `--cm-a` conic mask), the light then
+  (`.curtain-mark`, `Curtain` in App.tsx): since 2026-12-21 his logo
+  revealed by line draw ("His new mark", **The reveal**), its light then
   travelling round it until the stage is ready; the curtain stays at least
-  1.7 s so the mark is drawn whole. Credits on keepsake and journey images
+  `CURTAIN_HOLD` (4.6 s) so it is drawn whole. Credits on keepsake and journey images
   read "Artwork by Niels Nielsen, shown unaltered. Music credited to its
   artists." (guest songs are not his).
 - **His uploads of 2026-12-11 in the gallery** (n50–n59, `COLLECTION`,
@@ -666,11 +667,12 @@ the best interactive sites of 2026. Since then:
   my art"): the share card is `public/share-card.png` (1200×630, his mark in
   cream with a gold glow on black, made by `docs/qa/share-card.cjs`;
   `shareCard()` in vite.config.ts). In the masthead (`.brand-mark`,
-  typography.css) a light travels round the mark every 6 s (his first mark,
+  typography.css) a light travels round the mark every 6 s (since
+  2026-12-21 once it is drawn: **The reveal**; his first mark,
   three-fold, also turned 120° per chapter and on hover; since 2026-12-20
   the mark has letters and stays upright). The seal (`.seal` in App.tsx): on the Awakening,
-  the story chapters and The Breaking's works, his mark is drawn by the
-  sweep of light into the top right of the work and blended into it
+  the story chapters and The Breaking's works, his mark is drawn (by line
+  since 2026-12-21) into the top right of the work and blended into it
   (overlay on the whole group, since a fixed element blends as one: it
   takes the paint's own colours, embossed by a hairline shadow), a light in
   the work's tone passing through it every 9 s; never in the design chapter
@@ -715,13 +717,14 @@ the best interactive sites of 2026. Since then:
   the drawing's own centre, 4 units clear. `detail` is his level for the
   place (the board): 'Mobile' in both editions' top bars (`.brand-mark`,
   `.ed-mark`: 48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
-  chapter cards; 'Tablet' for the seal pressed into a work and the opening
-  mark; 'Desktop' only on the share card. (His pack's note gives the levels
+  chapter cards; 'Tablet' for the seal pressed into a work; 'Desktop' for the
+  opening (since 2026-12-21, drawn at 240 px as it is revealed) and the share
+  card. (His pack's note gives the levels
   by size; the seal's Tablet is under his Tablet range below about 84 px, 52
   on phones, by the board's choice: Mark.tsx, the licence record. Its level
   changes only at his word.) The layers round it (the travelling
-  light, the seal's shadow and light, the opening mark's sweep) are as they
-  were; on phones the top bar's light was hidden from the build until
+  lights, the seal's shadow and imprint) are **The reveal**'s (below); on
+  phones the top bar's light was hidden from the build until
   2026-12-21 (the rule that hides the name there caught the mark's last
   layer; it now selects the link's own child). **To change the logos** (his evolved designs): put his files in that
   folder under the same kind of name, take the old ones out, run
@@ -740,18 +743,94 @@ the best interactive sites of 2026. Since then:
   1116 days (372 changes, no fault). A shared link's picture cannot follow
   the days and keeps 01 Vesica Trinity (`SHARE` in marks.cjs: the share
   card, the meditation room's and Chapter VI's pictures).
-  **Next, each mockup first:** the logo's reveal (the artist, 2026-12-20:
-  "please create new logo animation. Needs to be elegant not glitchy. Use
-  intricate line draw or something that will reveal the logo. Don't want
-  glitchy affect for the logo"), then Temple Axis (05 of his fine-line
-  marks) as an animated ornament in the background designs. With the
-  reveal's build, give the light layers room for their glow (`.cm-light`,
-  `.bm-light`, `.seal-light`, the chapter card's `.cm-light`): a CSS mask
-  cuts at its element's box, glow included, and the logos reach that box's
-  edge, so the halo ends in a straight line beside the outer points. Pad
-  the masked span and take the same back as a negative margin, with
-  `box-sizing: content-box` (the site sets border-box, so padding alone
-  would shrink the light's drawing off the mark).
+  **The reveal** (the artist, 2026-12-20: "please create new logo animation.
+  Needs to be elegant not glitchy. Use intricate line draw or something that
+  will reveal the logo. Don't want glitchy affect for the logo"; its mockup
+  approved 2026-12-21, "Approve reveal build", and built the same day): his
+  logo drawn as by compass and rule, then standing exactly as Mark.tsx draws
+  it. A point of light at the centre; every circle swept by a compass; every
+  frame ruled from the axis both ways; every petal grown from its root; the
+  nodes closed in turn; his letters traced, then filled. `mark/reveal.ts`
+  plans it from his drawing alone (in what order, from where and how fast
+  each of his lines is drawn; nothing in the drawing changes; the approved
+  mockup's numbers, checked 54 of 54); `mark/Reveal.tsx` draws it (a holder
+  `.rv`: the logo still, under the same logo being drawn, then the place's
+  light as children; `play` counts the drawings: 0 waits, the logo unseen,
+  and each new number draws it afresh); `mark/reveal.css` moves it. Its cuts
+  (`CUTS`): **the opening** (`hero`: his Desktop level at 240 px, 60vw on
+  phones; 4 s, with the compass's arms (only where the browser registers
+  custom properties, `CSSPropertyRule`: elsewhere a ring is drawn by its pen
+  alone, as the seal's are), the pen's points of light and the figure first
+  drawn through the letters' place; a bloom as it is whole, the name as it
+  ends, then a light round its line work, `.rv-orbit`, only while the stage
+  is late (a curtain that lifts before the light is due, at 5.1 s, drops it:
+  `light`); the curtain's line goes with the curtain; `Curtain` in App.tsx, which holds the curtain `CURTAIN_HOLD`, 4.6 s, counted from
+  when it is shown: the exhibition's first page or a visitor coming to it
+  from the edition in place); **the seal** (`seal`: Tablet, 2.4 s, its
+  shadow and its imprint in step; `Seal` in App.tsx, a second after its work
+  is seen; a work arrived at with a chapter card, a second after the card has
+  cleared (`cardOver` and `becoming:card-clear` from ChapterCard, at most
+  8 s), since the card covers the seal; 2.2 s if it was put there under the
+  curtain; its plan made while the page is idle, `warm` in App; its light in
+  the work's tone from 3 s after); **both top bars** (`bar`: Mobile, 1.9 s; the
+  exhibition's a second after the page arrives, as the curtain's last edge
+  leaves the bar, its light 0.8 s after the drawing; the edition's in ink
+  0.2 s after its fonts are in, its plan made while they load, never in a
+  frame of its arrival); **the chapter cards** (`card`: Mobile, 1.3 s, drawn
+  on the ink: from `max(first − 0.5, 0.65)` s, `INKED`, when the ink has
+  passed under the logo's place at every size checked, at least half a second
+  before the number lands; its plan made while the page is idle, `warm`).
+  The curtain's hold counts in the stories that read themselves: a link
+  straight into one keeps its first passage's whole reading time, counted
+  from the curtain's lift (`arrived` in App.tsx), the Temple is drawn after
+  the lift (FaithChapter's `arrived`), and the stage's 7 s fallback counts
+  from when the exhibition is shown, not from the edition's first page. The edition's Menu mark (`.edm-mark`) stands still. Without
+  motion (reduced motion, or the Menu's Motion off) the logo stands and no
+  light moves; turned on later, a top bar draws at once and a seal a second
+  later. The NNdesign emblem keeps its own glitch (another logo).
+  **Its rules**, each found on the mockup in Chromium and WebKit: nothing in
+  the drawing animates opacity or transform (paint opacity, `visibility`,
+  the registered `--rv-a` / `--rv-o` where `CSSPropertyRule` exists,
+  `.rv-prop`); rings on his `<circle>` by one circumference of dash, offsets
+  positive, fill `backwards`; the drawn logo and the still one change places
+  in the same frame by a `2ms step-end` animation with its keyframes at
+  `50%, to` (Critical implementation rules); a letter's fill and its line's
+  hide share `calc((var(--fd) + var(--ft)) * 1s)`; letters kept by a clip
+  path in WebKit (`/apple/i.test(navigator.vendor)`: Safari and every
+  browser on an iPhone) and by a mask elsewhere (`CLIP` in Reveal.tsx: each
+  engine matches the fill one way and not the other); unseen until drawn
+  (`.is-wait .rv-still`). reveal.css loads before App.css and typography.css
+  (ChapterCard imports it first), so a light's rules elsewhere need two
+  classes to pass `.nn-mark`'s. **The lights' room:** a CSS mask cuts at its
+  element's box, glow included, and the logo reaches its box's edge, so each
+  light (`.bm-light`, `.seal-light`, the cards' `.cc-light` in App.css) lies
+  over the logo absolutely, `--room` larger on every side, its logo inset by
+  the same padding (`box-sizing: border-box`). In the flow with a negative
+  margin, WebKit grew the logo's box (the seal's and the cards' logos drawn
+  20 px low) where Chromium did not. The opening's light (`.rv-orbit`,
+  reveal.css) keeps the mockup's own rule, in the flow (`margin: -30px;
+  padding: 30px`): checked in WebKitGTK, the curtain's logo keeps its box
+  (the drawing's end and the still logo: one box, 0 differing pixels). A new
+  light takes the absolute form.
+  **To check it** (after his evolved logos or any change to the reveal):
+  `docs/qa/reveal/` (a page of the places alone, `/docs/qa/reveal/?place=`,
+  served by the dev server, never built; how to run each tool in its
+  header): `seek.cjs` pauses each place at its moments and pictures its end
+  against the still logo (`compare.py`: 0 differing pixels; `NOPROP=1`, as
+  a browser without registered custom properties), `live.cjs`
+  samples every frame of the real site live (`sampler.js`: never both
+  logos, neither, the still too early or a letter twice), `safari.cjs` does
+  both in WebKit. Every place, every logo (`&mark=1..n`), both engines.
+  Checked so, 2026-12-21: every place clean in both engines, and the four
+  logos at every level in Chromium. Then reviewed independently (three
+  reviewers, each finding verified), and its confirmed findings fixed and
+  checked the same day: the seal waiting for the card, the card's logo on
+  the ink, the plans warmed, the paced chapters and the Temple counted from
+  the curtain's lift, the opening's light only while the stage is late, the
+  arms only where the properties register, the stage's fallback counted from
+  the exhibition.
+  **Next, each mockup first:** Temple Axis (05 of his fine-line marks) as an
+  animated ornament in the background designs (the artist, 2026-12-20).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
   I BELIEVE / Faith. Grace. Redemption. Eternity."): text verbatim in
   `content/chapter-04.json` (eleven sections, every line once, in order;

@@ -154,6 +154,10 @@ html.ed-lock body {
   position: absolute;
   inset: -2px;
 }
+/* his logo, drawn by line as the page arrives (mark/Reveal.tsx, the bars' cut) */
+.ed-mark > .rv {
+  width: 100%;
+}
 .ed-ctl {
   position: absolute;
   right: 40px;

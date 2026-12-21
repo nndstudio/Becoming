@@ -8155,13 +8155,33 @@
   color: var(--cc-ink);
   margin-bottom: clamp(4px, 1vh, 12px);
 }
-.cc-mark .nn-mark {
+.cc-mark > .rv {
   grid-area: 1 / 1;
   width: 100%;
 }
-.cc-mark .cm-light {
+/* His logo is drawn by line as the number lands (ChapterCard.tsx, the cards' cut: 1.3 s); then a light in the
+   chapter's colour travels round it, with room for its glow, as the others have (typography.css, the lights that
+   travel round his logo). */
+.cc-mark .cc-light {
+  --cm-cone: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
+  --room: 20px;
+  position: absolute;
+  left: calc(-1 * var(--room));
+  top: calc(-1 * var(--room));
+  width: calc(100% + 2 * var(--room));
+  height: calc(100% + 2 * var(--room));
+  padding: var(--room);
+  box-sizing: border-box;
+  -webkit-mask: var(--cm-cone);
+  mask: var(--cm-cone);
   color: var(--cc-accent);
   filter: drop-shadow(0 0 8px var(--cc-accent));
+  opacity: 0;
+}
+.rv.is-run > .cc-light {
+  animation:
+    cm-sweep 2.4s linear calc(var(--T) * 1s) infinite,
+    rv-rise 0.5s linear calc(var(--T) * 1s) both;
 }
 .guide:has(.guide-drop.is-falling) .guide-offer,
 .guide:has(.guide-drop.is-falling) .guide-label {
