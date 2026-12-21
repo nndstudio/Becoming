@@ -316,6 +316,12 @@ class AudioEngine {
    * once a tap has started it. Every song changes later without one (a new
    * section, a song's end), so within the tap that turns sound on, every
    * song's element is started silently (its fader is at 0) and held at once.
+   * Held, it lets go of its file (play() sets it again): a browser goes on
+   * downloading a song it has started, and the songs, nineteen at once,
+   * held back every picture of the edition's stories on a phone (measured
+   * 2026-12-21). An element a tap has started may start again without one,
+   * whatever it then plays (WebKit: the element's own session, its gesture
+   * restrictions lifted for good).
    */
   private unlock() {
     if (!this.ctx) return
@@ -325,7 +331,12 @@ class AudioEngine {
       this.unlocked.add(s.el)
       const el = s.el
       void el.play().then(
-        () => this.sceneSrc !== BASE + m.src && el.pause(),
+        () => {
+          if (this.sceneSrc === BASE + m.src) return
+          el.pause()
+          el.removeAttribute('src')
+          el.load()
+        },
         () => this.unlocked.delete(el),
       )
     }
@@ -512,6 +523,8 @@ class AudioEngine {
     this.prog = k % TRACKS.length
     this.sceneSrc = BASE + music.src
     const now = this.ctx.currentTime
+    // its file again, if the tap that unlocked it let it go (unlock)
+    if (!s.el.getAttribute('src')) s.el.src = this.sceneSrc
     s.el.preload = 'auto'
     const head = edgesOf(music).head ?? 0
     if (how === 'next') s.el.currentTime = head

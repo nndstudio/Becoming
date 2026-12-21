@@ -1057,14 +1057,15 @@ function App() {
     audio.setPlace(d.to === CHAPTER_INDEX.believe || d.to === CHAPTER_INDEX.breaking ? 0.5 : null)
   }, [inGallery, d.to])
 
-  // Preload: when a scene settles, warm the images of the scenes it leads to.
-  useEffect(
-    () =>
-      on('arrive', (i) => {
-        for (const id of SCENES[CHAPTERS[i].id].preload) for (const file of imagesOf(id)) new Image().src = ART_BASE + file
-      }),
-    [],
-  )
+  // Preload: when a scene settles, warm the images of the scenes it leads to. Only in the exhibition: the edition
+  // shows these works only in Still becoming's gallery, and on a phone they held its stories' own pictures behind
+  // as many as 63 files (17 MB) at every story it went into (measured 2026-12-21).
+  useEffect(() => {
+    if (!gl) return
+    return on('arrive', (i) => {
+      for (const id of SCENES[CHAPTERS[i].id].preload) for (const file of imagesOf(id)) new Image().src = ART_BASE + file
+    })
+  }, [gl])
 
   // Never hold the audience behind the curtain: if the stage is slow, open anyway (counted from when the exhibition
   // is shown: a visitor may come to it from the edition in place, and the curtain then waits for the stage too).

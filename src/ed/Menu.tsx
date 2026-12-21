@@ -22,7 +22,8 @@ import { DoorLight, WAY_IN, WAY_IN_STILL } from '../door/light'
 import { measure, type Frame } from './frame'
 import { coreMarkup } from './geo'
 import { blackWidth, capBlack, fontsReady, outlineFigures } from './type'
-import { wait } from './arrive'
+import { ahead, wait } from './arrive'
+import { opening } from './art'
 import { STORIES } from './stories'
 import { isDark, riseInto } from './Turn'
 import { spreadIn, spreadOf } from './spread'
@@ -238,6 +239,8 @@ export default function Menu(props: MenuProps) {
     if (closing.current || leaving) return
     closing.current = true
     setOn(i)
+    // its opening work now, while its colour spreads
+    void ahead(opening(STORIES[i].id, phone), true)
     const body = bodyRef.current
     const cover = coverRef.current
     if (!motion || !body || !cover) {

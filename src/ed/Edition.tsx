@@ -27,8 +27,8 @@ import { typeset } from '../content/typeset'
 import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
 import { Wheel, type Pose } from './wheel'
 import { STORIES } from './stories'
-import { arrive, loadBloom, wait } from './arrive'
-import { GROUND_NIGHT, rise } from './art'
+import { ahead, arrive, loadBloom, wait } from './arrive'
+import { GROUND_NIGHT, opening, rise } from './art'
 import { construction, fitBlack, fontsReady } from './type'
 import { Story, type Where } from './Story'
 import { Tale } from './Tale'
@@ -197,6 +197,8 @@ export default function Edition({
     step: first.beat ?? 0,
     countTimer: 0,
     hintTimer: 0,
+    /** The wheel resting on a story: its opening work asked for (restOn). */
+    restTimer: 0,
     /** When the wheel turns cream within a spread, or back. */
     nightTimer: 0,
     tl: null as gsap.core.Timeline | null,
@@ -372,9 +374,13 @@ export default function Edition({
     if (!fit || !w || !el || s.arrived) return
     s.arrived = true
     if (live.current.view !== 'home' || s.pos !== 0 || !live.current.motion) {
-      if (live.current.view === 'home') w.setHeart(STORIES[activeOf(s.pos)].id, heartIn)
+      if (live.current.view === 'home') {
+        w.setHeart(STORIES[activeOf(s.pos)].id, heartIn)
+        restOn(activeOf(s.pos), 1500)
+      }
       return
     }
+    restOn(activeOf(0), 3200)
     const target = homePose(0)
     const a1 = el.querySelector('.ed-a1')!
     const tl = gsap.timeline()
@@ -483,6 +489,16 @@ export default function Edition({
     host.setAttribute('data-placed', '')
   }
 
+  /** The wheel rests on story i (`after` ms from now, if it is still there): its opening work is asked for quietly, so
+   * going in finds it here. A wheel turned through quickly asks for none. */
+  const restOn = (i: number, after: number) => {
+    const s = st.current
+    window.clearTimeout(s.restTimer)
+    s.restTimer = window.setTimeout(() => {
+      if (live.current.view === 'home' && activeOf(st.current.pos) === i) void ahead(opening(STORIES[i].id, live.current.phone))
+    }, after)
+  }
+
   /** Turns the home page to place `p` (one story a step). */
   const stepTo = (p: number) => {
     const w = wheelRef.current
@@ -501,6 +517,8 @@ export default function Edition({
     flushSync(() => setPos(p))
     w.setActive(i)
     w.setHeart(STORIES[i].id, heartIn)
+    // 0.6 s after the step has settled
+    restOn(i, 1500)
     const to = homePose(p)
     const settle = () => end(id)
     if (m) gsap.to(w.pose, { ...to, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: settle })
@@ -669,6 +687,8 @@ export default function Edition({
     const w = wheelRef.current
     const s = st.current
     if (!w || !STORIES[i]?.open || live.current.view === 'story') return
+    // its opening work now, not when its title asks for it
+    void ahead(opening(STORIES[i].id, live.current.phone), true)
     const m = live.current.motion
     const dark = groundOf(STORIES[i].id) !== 'paper'
     const spread = m && (from === 'covered' || dark)
@@ -714,6 +734,7 @@ export default function Edition({
     const s = st.current
     if (!w || live.current.view !== 'story' || !STORIES[i]?.open) return
     if (i === s.story) return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+    void ahead(opening(STORIES[i].id, live.current.phone), true)
     const id = begin(true)
     // the wheel's slide to the edge to its end at once (its own end no longer counts)
     s.tl?.progress(1)
@@ -1137,6 +1158,7 @@ export default function Edition({
       window.clearTimeout(s.countTimer)
       window.clearTimeout(s.hintTimer)
       window.clearTimeout(s.nightTimer)
+      window.clearTimeout(s.restTimer)
     },
     [],
   )

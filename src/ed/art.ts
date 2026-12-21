@@ -61,6 +61,9 @@ export const spread = (id: ChapterId): Treated & { img: [number, number] } => ({
   arr: `${BASE}spread-${id}-arr.webp`,
   img: META.spreads[id]?.img ?? [1, 1],
 })
+/** The work a story opens on (I believe's title, the other stories' spreads), to ask for as the story is chosen. */
+export const opening = (id: ChapterId, phone: boolean): Treated | null =>
+  id === 'believe' ? title(phone ? 'p' : 'd') : META.spreads[id] ? spread(id) : null
 /** Below the first screen the paper takes Bell Rock's foot along his wash 1 (alpha only, for a CSS mask): the mask is
  * LIFE_FOOT_H times the picture's height, whole down to its foot; ed.css slides it up once the reader leaves the first
  * screen. */

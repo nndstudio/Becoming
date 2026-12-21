@@ -7,7 +7,8 @@
  */
 import { useEffect, useRef } from 'react'
 import type { ChapterId } from '../content/story'
-import { rise, RISE_SOLID, type RiseKey } from './art'
+import { opening, rise, RISE_SOLID, type RiseKey } from './art'
+import { ahead } from './arrive'
 import type { Pt } from './spread'
 import { STORIES } from './stories'
 import { taleOf, type Ground } from './tales'
@@ -186,6 +187,8 @@ export function Carry({
         if (near === seen.size > 0) return
         near = seen.size > 0
         if (near) {
+          // the next story's opening work, while this one ends
+          void ahead(opening(STORIES[to].id, phone))
           addEventListener('scroll', onScroll, { passive: true })
           addEventListener('resize', onScroll)
         } else {
@@ -205,7 +208,7 @@ export function Carry({
       removeEventListener('resize', onScroll)
       onZone(null)
     }
-  }, [phone, R.foot, onZone])
+  }, [phone, R.foot, onZone, to])
   // into the next story once the page has carried on to the end of its screen of colour
   useEffect(() => {
     const e = end.current

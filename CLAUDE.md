@@ -1018,7 +1018,14 @@ the best interactive sites of 2026. Since then:
   iOS lets an audio element start only from a tap, or once a tap has
   started it, and songs now change without one. The tap that turns sound on
   starts every song's element silently and holds it (`audio.unlock`); only
-  the song playing loads (`preload` 'none' until played).
+  the song playing loads (`preload` 'none' until played). Since 2026-12-21
+  each, once held, lets go of its file (`removeAttribute('src')`, `load()`;
+  `play()` sets it again): browsers went on downloading every song they had
+  started, nineteen at once, and held back the edition's pictures. In
+  WebKit's source a tap lifts an element's restrictions for good, whatever
+  it plays next (its `MediaElementSession`); not yet heard on his iPhone. If a
+  song then fails to start, the engine marks itself `blocked` and the next
+  tap starts it (`retry`).
 - **One piece of help text** (the artist: "so the user knows to scroll …
   without ruining the experience"): `ScrollHint.tsx`, "Scroll to continue" /
   "Swipe up to continue" above the progress string, after 4.5 s of
@@ -1434,6 +1441,26 @@ mark" above.
 - **Nothing waits long on the network:** the bloom's module and every picture's load are raced against 2.5 s (`wait`
   in arrive.ts, bloom.ts; the plain fade if the bloom is late), and the bloom is fetched 900 ms after the edition opens.
   A server that gives each host six connections, held by the songs, can no longer leave a move half made.
+  **A story's pictures are asked for ahead** (the artist, 2026-12-21: "scenes need to load much faster ... it takes
+  about 3 seconds for scenes to load when I select a story from the navigation wheel"; the fix approved: "Yes please on
+  all of the updates including faster story. loads"): the work a story opens on (`opening` in art.ts: I believe's title,
+  the other stories' spreads) and its arrival map are asked for the moment the story is chosen (`ahead` in arrive.ts, at
+  high priority: Enter, a name on the wheel, Next, the Menu), quietly once the wheel has rested on it 0.6 s (`restOn`
+  in Edition.tsx; a wheel turned through quickly asks for none) and as a story's end comes near (the next story's,
+  `Carry`); never decoded there, and not when saving data. A work's map comes with it (`layerIn`), not when the bloom
+  asks. A title spread's clip loads once its still has come (played a moment, unseen, and paused: an iPhone loads a clip
+  only once it has played) and comes at its moment, 3.6 s, as before. The exhibition's preload runs only in the
+  exhibition (in the edition it held a phone's story pictures behind as many as 63 works, 17 MB), and the songs a tap
+  unlocks let go of their files until they play (**Phones start every song**). The choreography is unchanged: the work
+  blooms for 2.6 s from 0.45 s, the name lands on the beat, the night spreads for 1.5 s. Measured 2026-12-21 in
+  Chromium (a built preview, cold cache, the wheel turned to the story, a second's pause, then Enter; a phone at
+  1.25 MB/s and 120 ms, a computer at 6.25 MB/s; seconds from the tap to the work first seen, before → after): with
+  sound on, phone, I create 13.5 → 0.46 (its clip: none in 16 s → 5.0), Beyond the Interface 4.8 → 2.0, I believe
+  6.2 → 0.53, The Breaking 4.5 (no bloom) → 2.0, The Life 3.0 (no bloom) → 0.46 (its film: none in 16 s → 4.6);
+  computer, I create 4.2 → 0.6 (clip 14.9 → 5.0), The Breaking 4.5 → 2.0; with sound off every story's work came as
+  its choreography asks (0.46 s on paper, 2.0 to 2.1 s after a night); the measuring scripts stayed in that session's
+  scratchpad, not in the repo. I believe's title has never bloomed (its
+  layer has no size: `.ed-title-art > div`, since Preview 1, approved as it is); it waits for his word.
 - **The wheel is the way back, and never sticks** (the artist, 2026-12-21, testing Preview 2: "When selecting story, I
   can't go back to navigation wheel and select another story, it sticks"; "Remember, the navigation wheel needs to be
   effortless and UX should be easy to use"). Beside a story the wheel's names take a tap or a click where they stand

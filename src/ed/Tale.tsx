@@ -21,7 +21,7 @@ import { BreakingSeal } from '../BreakingSeal'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
 import { SystemDemo } from '../SystemDemo'
 import { GRAIN, LIFE_FOOT, LIFE_FOOT_H, LIFE_MASK, PRINT, liveMask, panel, spread } from './art'
-import { arrive, layerIn } from './arrive'
+import { ahead, arrive, layerIn, saving, wait } from './arrive'
 import { fitBlack, fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf } from './frame'
 import { STORIES } from './stories'
@@ -203,7 +203,6 @@ function focusOf(k: PrintKey, tall: boolean) {
  *  its frame is shown, from its own moment; 1080p where the picture is drawn more than 900 pixels tall, never when
  *  saving data, as on the stage. */
 const FILM: Partial<Record<LifeMedia, string>> = { bell: 'bell-rock', red: 'red-rocks', lamps: 'woven-lamps' }
-const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
 const filmQ = (tall: number) => (!saving() && tall * devicePixelRatio > 900 ? 1080 : 720)
 const filmOf = (k: PrintKey, tall = 0) => {
   if (!isLife(k)) return SHORE.src ? import.meta.env.BASE_URL + SHORE.src : null
@@ -579,7 +578,8 @@ const LINE_LUT = (() => {
 })()
 
 /** His work's clip in its spread: over the still, faded in once it plays (a drawing: its lines drawn as ink on the
- *  paper each frame, the still's lines giving way to them); only while on screen. Returns its stop. */
+ *  paper each frame, the still's lines giving way to them); only while on screen. It loads as it is made (played for a
+ *  moment and paused, since an iPhone loads a clip only once it has played) and comes at `start`. */
 function liveIn(host: HTMLElement, src: string, lines: string | null, small: boolean, still: HTMLElement | null) {
   const v = document.createElement('video')
   v.muted = true
@@ -588,9 +588,10 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
   v.preload = 'auto'
   v.setAttribute('aria-hidden', 'true')
   v.src = src
+  let going = false
   let shown = false
   const show = () => {
-    if (shown) return
+    if (shown || !going) return
     shown = true
     gsap.to(host, { opacity: 1, duration: 1.4, ease: 'power1.inOut' })
     if (lines && still) gsap.to(still, { opacity: 0, duration: 1.4, ease: 'power1.inOut' })
@@ -636,7 +637,7 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
     let last = -1
     const draw = () => {
       raf = 0
-      if (!on || v.paused) return
+      if (!on || !going || v.paused) return
       if (sa && v.readyState >= 2 && v.currentTime !== last) {
         last = v.currentTime
         g.drawImage(v, 0, 0, W, H)
@@ -661,11 +662,22 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
     })
   } else {
     host.append(v)
-    v.addEventListener('playing', show, { once: true })
+    v.addEventListener('playing', show)
   }
+  // loading: played for a moment, unseen, then held
+  void v.play().then(
+    () => !going && v.pause(),
+    () => {},
+  )
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()))
-  io.observe(host)
-  return () => {
+  const start = () => {
+    if (going || !on) return
+    going = true
+    v.pause()
+    v.currentTime = 0
+    io.observe(host)
+  }
+  const stop = () => {
     on = false
     cancelAnimationFrame(raf)
     io.disconnect()
@@ -677,6 +689,7 @@ function liveIn(host: HTMLElement, src: string, lines: string | null, small: boo
     host.style.opacity = '0'
     if (still) still.style.opacity = ''
   }
+  return { start, stop }
 }
 
 /** The title spread. */
@@ -840,18 +853,21 @@ function Spread({
   }, [tale.id, motion])
 
   // His work's generated motion: once the still has bloomed in (or at once, when the story opens without its arrival),
-  // the clip comes over it in the work's own sharp part. Not with reduced motion, nor when saving data.
+  // the clip comes over it in the work's own sharp part. Not with reduced motion, nor when saving data. Arriving, the
+  // clip loads once the still has come (at most 2.5 s), so it is ready at its moment.
   useEffect(() => {
     const host = liveRef.current
     if (!host || !clip || !motion || !ready || saving()) return
-    let stop: (() => void) | null = null
-    const t = window.setTimeout(
-      () => (stop = liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current)),
-      entering ? 3600 : 700,
-    )
+    let made: ReturnType<typeof liveIn> | null = null
+    let gone = false
+    const make = () =>
+      (made ??= liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current))
+    if (entering) void Promise.race([ahead(S, true), wait(2500)]).then(() => !gone && make())
+    const t = window.setTimeout(() => make().start(), entering ? 3600 : 700)
     return () => {
+      gone = true
       window.clearTimeout(t)
-      stop?.()
+      made?.stop()
     }
     // the clip comes once the story has opened (or the layout changes)
     // eslint-disable-next-line react-hooks/exhaustive-deps

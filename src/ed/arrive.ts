@@ -14,6 +14,39 @@ export const loadBloom = () => (mod ??= import('./bloom').catch(() => null))
  * or a server that gives each host a few connections and the songs hold them, must never leave a move half made). */
 export const wait = (ms: number) => new Promise<null>((done) => window.setTimeout(() => done(null), ms))
 
+/** The visitor's browser is asked to save data. */
+export const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+
+// Pictures asked for ahead of their moment (ahead): each address once a visit; the latest few held, so the picture
+// stays in the page's memory for the <img> that shows it and the bloom's copy of it.
+const asked = new Map<string, { done: Promise<void>; now: boolean }>()
+const held: HTMLImageElement[] = []
+function ask(src: string, now: boolean): Promise<void> {
+  const had = asked.get(src)
+  if (had && (had.now || !now)) return had.done
+  const img = new Image()
+  img.decoding = 'async'
+  // a story chosen before all else; one the wheel rests on after what the page is showing (asked for again at once
+  // when it is chosen: the browser joins the two)
+  img.setAttribute('fetchpriority', now ? 'high' : 'low')
+  const done = new Promise<void>((settle) => {
+    img.onload = img.onerror = () => settle()
+  })
+  img.src = src
+  asked.set(src, { done: had ? Promise.all([had.done, done]).then(() => undefined) : done, now })
+  held.push(img)
+  if (held.length > 8) held.shift()
+  return asked.get(src)!.done
+}
+
+/** Asks for a treated work and its arrival map ahead of their moment, never decoding them: at once for a story the
+ * visitor has chosen (`now`), quietly for one the wheel rests on or the page carries on into (not when saving data).
+ * Resolves when both have come (or failed). */
+export function ahead(t: { src: string; arr: string } | null, now = false): Promise<void> {
+  if (!t || (!now && saving())) return Promise.resolve()
+  return Promise.all([ask(t.src, now), ask(t.arr, now)]).then(() => undefined)
+}
+
 export async function arrive(layer: HTMLElement, img: HTMLImageElement, arr: string, motion: boolean, duration = 2.2): Promise<void> {
   if (!motion) {
     img.style.opacity = ''
@@ -40,6 +73,8 @@ export function layerIn(host: HTMLElement, src: string, arr: string, motion: boo
   img.alt = alt
   img.decoding = 'async'
   img.src = src
+  // its arrival map with it, not when the bloom asks for it
+  if (motion) void ask(arr, true)
   layer.append(img)
   host.append(layer)
   void arrive(layer, img, arr, motion, duration)
