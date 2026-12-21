@@ -36,6 +36,12 @@ it is shown through his own watercolour washes, and everything below is colour, 
 - **The number in outline:** the digits are Imbue's own glyph outlines, read with fontTools and drawn as SVG paths
   that GSAP traces.
 
+- **The wheel is the way back** (2026-12-21). Beside a story the wheel's names are buttons laid exactly over the drawn
+  names (their boxes measured from the SVG with `getBBox` and turned with the wheel), so a tap on the story's name
+  returns to the wheel and a click on a neighbour goes straight into it. Every move has a number, and what a visitor
+  asks while a spread covers the screen waits for it, then happens; every wait has a ceiling. Checked by a script that
+  plays the whole loop in Chromium (computer, phone with touch, reduced motion) and in WebKit, Safari's engine.
+
 ## Reading I believe (C1 to C3, D1)
 
 - **Each section opens on an engraved seal:** rings, a dial of ticks and a band carrying the verse in the language it

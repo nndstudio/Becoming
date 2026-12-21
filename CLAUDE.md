@@ -1350,6 +1350,24 @@ mark" above.
 - **Nothing waits long on the network:** the bloom's module and every picture's load are raced against 2.5 s (`wait`
   in arrive.ts, bloom.ts; the plain fade if the bloom is late), and the bloom is fetched 900 ms after the edition opens.
   A server that gives each host six connections, held by the songs, can no longer leave a move half made.
+- **The wheel is the way back, and never sticks** (the artist, 2026-12-21, testing Preview 2: "When selecting story, I
+  can't go back to navigation wheel and select another story, it sticks"; "Remember, the navigation wheel needs to be
+  effortless and UX should be easy to use"). Beside a story the wheel's names take a tap or a click where they stand
+  (`.ed-picks`, placed by `placePicks` from `Wheel.nameBox`, only while the wheel stands still; nothing is drawn, the
+  wheel looks as it did): the story's own name goes back to the home page's wheel, turned to that story; on computers
+  its neighbours' names go straight into those stories, their colour spreading from the name. Targets run from the
+  ring to the name's end, 44 px high at least; on phones from the ring up, so nothing is tapped in the screen's last
+  70 board pixels. A double click is one choice (`event.detail`). **One move at a time** (Edition.tsx, `begin`,
+  `soften`, `end`, `ask`, `please`): every move (a step, entering, story into story, the way back) has its number, and
+  its later steps act only while it is still the move under way; what the visitor asks (a tap, a key, the logo, the
+  Menu, Back, Carry) is done at once, or, while a spread covers the screen or a story fades out, as soon as that is done
+  (the latest ask). Every wait is capped (`covered`: a spread 8 s, the story's fade 1.2 s), so no move is left half
+  made. Before, the names could not be touched, Enter or a Menu choice during a step was dropped, and the logo, Back or
+  the Menu during a story's spread could leave the home wheel over a story (reproduced in WebKit and Chromium).
+  `docs/qa/edition-loop.cjs` runs the whole loop (home, a story, back by its name, the wheel turned, another story,
+  next and previous by name, the logo, Back, the Menu and The navigation, Enter during a turn, a name then the logo, a
+  dark story then the logo, a turn then Back, quick clicks, Carry) on a computer, a phone (touch) and with reduced
+  motion, and fails on any move left half made.
 - **Phones fit their real screen** (Preview 2): the phone board is a whole 390 × 844 screen; Safari shows 664 of it
   with its bars and about 750 without (an SE 553, a small Android in Chrome 584, a Pro Max 739). `smallHeight()`
   (frame.ts) reads 100svh, which does not change as the bars slide away, so nothing moves while the visitor reads;
@@ -1547,7 +1565,9 @@ the real projected work.
   drawn no larger than the screen needs (all 37 at once is ~210 MB, which
   phones cannot hold).
 - DEV handles: `window.__director` (go, next, prev, setBeat, setPaused, pose,
-  release), `__scenes`, `__rects`, `__audio`, `__film`, `__manifest`.
+  release), `__scenes`, `__rects`, `__audio`, `__film`, `__manifest`; in the
+  editorial edition `window.__edition` (st: the move under way, `busy`, `pos`,
+  `story`; live: view, phone, motion; the wheel; flags; fns).
 - Chapter II text is never shown behind a "Read more": each passage is a
   director beat (`CHAPTER_II_STEPS`), paced by `readingTime` while playing.
   A `[data-movement]` element may list several beats ("4 5 6").

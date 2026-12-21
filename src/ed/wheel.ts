@@ -199,6 +199,37 @@ export class Wheel {
     if (prev < 0) this.apply(true)
   }
 
+  /**
+   * Where story i's name stands beside a story, for a target the visitor can tap or click over it (Edition.tsx, the
+   * picks): the wheel's centre and the name's turn about it, and the target's box in the name's own frame (CSS pixels),
+   * from the ring (its diamond) to the end of the name, at least 44 px high. Computers: the names out from 3 o'clock
+   * (the story's and its neighbours'). Phones: the story's name over the ring's top, from the ring up, so nothing is
+   * tapped in the screen's last 70 board pixels (the phone board). Null where the name is not shown.
+   */
+  nameBox(i: number): { x: number; y: number; rot: number; l: number; t: number; w: number; h: number } | null {
+    const { x, y, s, rot } = this.pose
+    if (this.mode === 'index') {
+      const A = mod(i * 30 + rot)
+      if (this.mix.index < 0.99 || apart(A, 90) > 40) return null
+      const b = this.indexNames[i].getBBox()
+      if (!b.width) return null
+      const l = (RING - 3) * s
+      const r = (b.x + b.width) * s + 10
+      const h = Math.max(44, b.height * s + 16)
+      const cy = (b.y + b.height / 2) * s
+      return { x, y, rot: A - 90, l, t: cy - h / 2, w: r - l, h }
+    }
+    if (this.mode === 'foot' && i === this.active) {
+      const b = this.footName.getBBox()
+      if (!b.width) return null
+      const w = b.width * s + 32
+      const bottom = -RING * s
+      const top = Math.min(b.y * s - 8, bottom - 44)
+      return { x, y, rot: 0, l: -w / 2, t: top, w, h: bottom - top }
+    }
+    return null
+  }
+
   /** The label under the active name in a story (desktop): its section, "01 · The Foundation". */
   setSub(text: string) {
     this.sub.textContent = text

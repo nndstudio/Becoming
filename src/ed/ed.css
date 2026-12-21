@@ -1261,6 +1261,34 @@ html.ed-on.ed-g-black body {
   mask-position: var(--nx) var(--ny), 0 0;
 }
 
+/* the wheel's names beside a story as targets (Edition.tsx placePicks): placed over the names where they stand, shown
+   only while the wheel stands still, nothing drawn (the wheel looks as it did) */
+.ed-picks {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.ed-picks:not([data-placed]) {
+  display: none;
+}
+.ed-pick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.ed .ed-pick:focus-visible {
+  outline-offset: 2px;
+}
+
 /* the spread over the whole screen (spread.ts): the edition's, and the Menu's own inside its dialog (B2) */
 .ed-cover,
 .edm-cover {

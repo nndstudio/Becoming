@@ -27,7 +27,7 @@ import { typeset } from '../content/typeset'
 import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
 import { Wheel, type Pose } from './wheel'
 import { STORIES } from './stories'
-import { arrive, loadBloom } from './arrive'
+import { arrive, loadBloom, wait } from './arrive'
 import { GROUND_NIGHT, rise } from './art'
 import { construction, fitBlack, fontsReady } from './type'
 import { Story, type Where } from './Story'
@@ -94,6 +94,10 @@ const nearTurn = (r: number, from: number) => r + 360 * Math.round((from - r) / 
 /** The names round the home wheel reach this far from its centre (wheel units): a phone's A2 keeps them clear. */
 const NAMES_OUT = 140
 
+/** A spread over the screen, or its time run out: a move never waits for ever on a picture, the network or a shader
+ * (a spread takes 1.5 s; its bloom waits at most 2.5 s for three.js and 2.5 s more for its pictures). */
+const covered = (spread: Promise<void>) => Promise.race([spread.catch(() => undefined), wait(8000)])
+
 /** The feet of the night and of the paper's dawn (art.json): the two rises that are not a story's colour. */
 const NIGHT_FOOT = rise('night', 'd').foot.toLowerCase()
 const DAWN_FOOT = rise('dawn', 'd').foot.toLowerCase()
@@ -148,6 +152,8 @@ export default function Edition({
   /** Copies the wheel into the night again (computers, at the end of a story), after it changes. */
   const nightCopy = useRef<(() => void) | null>(null)
   const wheelRef = useRef<Wheel | null>(null)
+  /** The wheel's names beside a story, as targets (placePicks). */
+  const picksRef = useRef<HTMLElement>(null)
 
   // Where it opens: a link into I believe opens the story at its passage; a link to another story turns the home
   // page to it; otherwise the arrival.
@@ -173,7 +179,15 @@ export default function Edition({
   const st = useRef({
     pos: first.pos,
     story: first.story,
+    /** A move is under way (begin … end). */
     busy: false,
+    /** The move under way, by number: a move's later steps act only while it is still the one under way. */
+    move: 0,
+    /** The move under way cannot be cut short (a spread covering the screen, a story fading out). */
+    hard: false,
+    /** What the visitor asked for while it could not be done (the latest ask): done as soon as it can be. */
+    next: null as (() => void) | null,
+    /** A step of the home page's wheel asked for while it turned: taken when it has turned. */
     queued: 0,
     lastWheel: 0,
     streamUsed: true,
@@ -402,6 +416,73 @@ export default function Edition({
     }, wait * 1000)
   }
 
+  // One move at a time (the artist, 2026-12-21: "When selecting story, I can't go back to navigation wheel and select
+  // another story, it sticks"; "the navigation wheel needs to be effortless and UX should be easy to use"). Every move
+  // (a step of the wheel, entering, story into story, back to the wheel) has its number, and its later steps (a spread
+  // that has covered the screen, a timeline's end) act only while it is still the move under way. A move that can be cut
+  // short (the wheel turning or sliding, a spread lifting) gives way at once to the next; one that cannot (a spread
+  // covering the screen, a story fading out) keeps what the visitor asks meanwhile and does it as soon as it can (the
+  // latest ask). So nothing the visitor asks is dropped, and no move is left half made.
+  /** A new move: the one under way, if any, is over (its later steps will not act). The wheel's names take the pointer
+   * again once the wheel stands still. */
+  const begin = (hard: boolean) => {
+    const s = st.current
+    s.busy = true
+    s.hard = hard
+    picksRef.current?.removeAttribute('data-placed')
+    return ++s.move
+  }
+  /** Move `id` has done what cannot be cut short: what was asked meanwhile is done now. */
+  const soften = (id: number) => {
+    const s = st.current
+    if (id !== s.move || !s.hard) return
+    s.hard = false
+    const next = s.next
+    s.next = null
+    next?.()
+  }
+  /** Move `id` is over (if it is still the one under way): what was asked meanwhile is done, a step of the wheel
+   * asked for as it turned is taken, and the wheel's names beside a story take the pointer where they now stand. */
+  const end = (id: number) => {
+    const s = st.current
+    if (id !== s.move) return
+    s.busy = false
+    s.hard = false
+    const next = s.next
+    s.next = null
+    const q = s.queued
+    s.queued = 0
+    if (next) return next()
+    if (q && live.current.view === 'home') return request(q)
+    placePicks()
+  }
+  /** What the visitor asks (a tap, a key, the Menu, the address): done now, or once the move under way can give way. */
+  const ask = (fn: () => void) => {
+    const s = st.current
+    if (s.hard) s.next = fn
+    else fn()
+  }
+
+  /** The wheel beside a story takes the visitor on (the artist, 2026-12-21: "I can't go back to navigation wheel and
+   * select another story"): its names are targets where they stand (wheel.ts nameBox), placed when the wheel is still.
+   * The story's own name (and the ring by it) goes back to the wheel, turned to the story; on computers its
+   * neighbours' names go straight into those stories. Nothing is drawn: the wheel looks as it did. */
+  const placePicks = () => {
+    const host = picksRef.current
+    const w = wheelRef.current
+    if (!host || !w) return
+    if (live.current.view !== 'story' || st.current.busy) return host.removeAttribute('data-placed')
+    for (const b of host.querySelectorAll<HTMLElement>('[data-pick]')) {
+      const box = w.nameBox(Number(b.dataset.pick))
+      b.style.display = box ? '' : 'none'
+      if (!box) continue
+      b.style.width = `${box.w.toFixed(1)}px`
+      b.style.height = `${box.h.toFixed(1)}px`
+      b.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px) rotate(${box.rot.toFixed(2)}deg) translate(${box.l.toFixed(1)}px, ${box.t.toFixed(1)}px)`
+    }
+    host.setAttribute('data-placed', '')
+  }
+
   /** Turns the home page to place `p` (one story a step). */
   const stepTo = (p: number) => {
     const w = wheelRef.current
@@ -409,20 +490,19 @@ export default function Edition({
     if (!w || p === s.pos || live.current.view !== 'home') return
     const was = s.pos
     const m = live.current.motion
+    const id = begin(false)
+    // the arrival or the way back from a story, to its end at once (its own end no longer counts); a step asked for
+    // before this one no longer counts
     s.tl?.progress(1)
+    s.tl = null
+    s.queued = 0
     s.pos = p
-    s.busy = true
     const i = activeOf(p)
     flushSync(() => setPos(p))
     w.setActive(i)
     w.setHeart(STORIES[i].id, heartIn)
     const to = homePose(p)
-    const settle = () => {
-      s.busy = false
-      const q = s.queued
-      s.queued = 0
-      if (q) request(q)
-    }
+    const settle = () => end(id)
     if (m) gsap.to(w.pose, { ...to, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: settle })
     else {
       gsap.killTweensOf(w.pose)
@@ -461,38 +541,36 @@ export default function Edition({
   }
 
   /** The wheel from the home page to its place beside story i (A3): a slide to the left edge (computers) or a sink to
-   * the foot (phones). */
-  const slideIn = (i: number, m: boolean) => {
-    const w = wheelRef.current
-    const s = st.current
-    if (!w) return
-    const ph = live.current.phone
-    const r0 = w.pose.rot
-    const end = storyPose(i, r0)
-    const done = () => {
-      if (!coverRef.current?.childElementCount) s.busy = false
-    }
-    if (!m) {
-      gsap.killTweensOf([w.pose, w.mix])
-      Object.assign(w.pose, end)
-      w.mix.index = 1
-      w.setMode(ph ? 'foot' : 'index')
-      w.apply(true)
-      return done()
-    }
-    const mid = poseAt(frames.current.story, ph ? 'pa3' : 'a3', ph ? end.rot : nearTurn(35 - 30 * i, r0))
-    const tl = gsap.timeline({ onComplete: done })
-    tl.to(w.pose, { ...mid, duration: 1.0, ease: 'power2.inOut', onUpdate: () => w.apply() })
-    tl.to(w.pose, { ...end, duration: 1.2, ease: 'power3.inOut', onUpdate: () => w.apply() })
-    if (ph) {
-      tl.to(w.mix, { index: 1, duration: 0.6, ease: 'power1.out', onUpdate: () => w.apply(true) }, 0)
-      tl.call(() => w.setMode('foot'), [], 1.0)
-    } else {
-      w.setMode('index')
-      tl.fromTo(w.mix, { index: 0 }, { index: 1, duration: 1.4, ease: 'power1.inOut', onUpdate: () => w.apply(true) }, 0.5)
-    }
-    s.tl = tl
-  }
+   * the foot (phones). Resolves when it is there (never, if a later move cuts it short). */
+  const slideIn = (i: number, m: boolean) =>
+    new Promise<void>((done) => {
+      const w = wheelRef.current
+      const s = st.current
+      if (!w) return done()
+      const ph = live.current.phone
+      const r0 = w.pose.rot
+      const end = storyPose(i, r0)
+      if (!m) {
+        gsap.killTweensOf([w.pose, w.mix])
+        Object.assign(w.pose, end)
+        w.mix.index = 1
+        w.setMode(ph ? 'foot' : 'index')
+        w.apply(true)
+        return done()
+      }
+      const mid = poseAt(frames.current.story, ph ? 'pa3' : 'a3', ph ? end.rot : nearTurn(35 - 30 * i, r0))
+      const tl = gsap.timeline({ onComplete: () => done() })
+      tl.to(w.pose, { ...mid, duration: 1.0, ease: 'power2.inOut', onUpdate: () => w.apply() })
+      tl.to(w.pose, { ...end, duration: 1.2, ease: 'power3.inOut', onUpdate: () => w.apply() })
+      if (ph) {
+        tl.to(w.mix, { index: 1, duration: 0.6, ease: 'power1.out', onUpdate: () => w.apply(true) }, 0)
+        tl.call(() => w.setMode('foot'), [], 1.0)
+      } else {
+        w.setMode('index')
+        tl.fromTo(w.mix, { index: 0 }, { index: 1, duration: 1.4, ease: 'power1.inOut', onUpdate: () => w.apply(true) }, 0.5)
+      }
+      s.tl = tl
+    })
 
   /** The spread over the screen (spread.ts) into story i from story `from` (-1: the home page, on paper), and the wheel
    * in cream within it where it is dark. Resolves once it covers the screen. */
@@ -516,25 +594,26 @@ export default function Edition({
     }, m && at ? 650 : 0)
     return spreadIn(host, key, at, m, live.current.phone, fade)
   }
-  /** The story opens out of the spread. */
-  const spreadAway = () => {
-    const host = coverRef.current
-    const ed = edRef.current
-    const w = wheelRef.current
-    if (!host || !ed) return
-    const m = live.current.motion
-    // the wheel takes the story's own colours as the spread lifts
-    window.clearTimeout(st.current.nightTimer)
-    st.current.nightTimer = window.setTimeout(() => {
-      w?.el.classList.remove('is-night', 'is-dawn')
-      w?.el.style.removeProperty('--foot-rise')
-    }, m ? 750 : 0)
-    spreadOut(host, m, () => {
-      flag('is-turning', false)
-      flag('is-turning-dark', false)
-      st.current.busy = false
+  /** The story opens out of the spread. Resolves when it has lifted (never, if a later spread takes its place). */
+  const spreadAway = () =>
+    new Promise<void>((done) => {
+      const host = coverRef.current
+      const ed = edRef.current
+      const w = wheelRef.current
+      if (!host || !ed) return done()
+      const m = live.current.motion
+      // the wheel takes the story's own colours as the spread lifts
+      window.clearTimeout(st.current.nightTimer)
+      st.current.nightTimer = window.setTimeout(() => {
+        w?.el.classList.remove('is-night', 'is-dawn')
+        w?.el.style.removeProperty('--foot-rise')
+      }, m ? 750 : 0)
+      spreadOut(host, m, () => {
+        flag('is-turning', false)
+        flag('is-turning-dark', false)
+        done()
+      })
     })
-  }
 
   /** A story just opened stands at its top: a fling that carried the last story on into it can run on past scrollTo
    * (a phone's momentum, a trackpad's), which would open it part way down, a short story at its end and on into the
@@ -589,14 +668,19 @@ export default function Edition({
   const enter = (i: number, at: number | null = null, push = true, from: Pt | 'covered' | null = null) => {
     const w = wheelRef.current
     const s = st.current
-    if (!w || !STORIES[i]?.open || live.current.view === 'story' || s.busy) return
-    s.tl?.progress(1)
-    s.busy = true
-    s.queued = 0
-    window.clearTimeout(s.countTimer)
+    if (!w || !STORIES[i]?.open || live.current.view === 'story') return
     const m = live.current.motion
     const dark = groundOf(STORIES[i].id) !== 'paper'
-    if (m && (from === 'covered' || dark)) {
+    const spread = m && (from === 'covered' || dark)
+    const id = begin(spread)
+    // the arrival or the way back from a story to its end at once, a step of the wheel cut short where it is (their own
+    // ends no longer count)
+    s.tl?.progress(1)
+    s.tl = null
+    gsap.killTweensOf(w.pose)
+    s.queued = 0
+    window.clearTimeout(s.countTimer)
+    if (spread) {
       let point: Pt | null = null
       if (from && from !== 'covered') point = from
       else if (!from) {
@@ -605,17 +689,20 @@ export default function Edition({
       }
       gsap.to(homeRef.current, { autoAlpha: 0, duration: 0.6, delay: 0.5, overwrite: true })
       w.setHeart(null, heartIn)
-      slideIn(i, m)
-      void spreadTo(i, -1, point).then(() => {
+      const slid = slideIn(i, m)
+      void covered(spreadTo(i, -1, point)).then(() => {
+        if (id !== s.move) return
         swapTo(i, at, push)
-        spreadAway()
+        const away = spreadAway()
+        soften(id)
+        void covered(Promise.all([slid, away]).then(() => undefined)).then(() => end(id))
       })
       return
     }
     gsap.to(homeRef.current, { autoAlpha: 0, duration: m ? 0.45 : 0, overwrite: true })
     w.setHeart(null, heartIn)
     swapTo(i, at, push)
-    slideIn(i, m)
+    void covered(slideIn(i, m)).then(() => end(id))
   }
 
   /** Story into story (the boards' D2, and B2 from the Menu): the next story's colour or night spreads over the page
@@ -625,10 +712,12 @@ export default function Edition({
   const turn = (i: number, from: Pt | 'covered' | 'scrolled' | 'back', at: number | null = null, push = true) => {
     const w = wheelRef.current
     const s = st.current
-    if (!w || live.current.view !== 'story' || s.busy) return
+    if (!w || live.current.view !== 'story' || !STORIES[i]?.open) return
     if (i === s.story) return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
-    s.tl?.kill()
-    s.busy = true
+    const id = begin(true)
+    // the wheel's slide to the edge to its end at once (its own end no longer counts)
+    s.tl?.progress(1)
+    s.tl = null
     s.queued = 0
     const m = live.current.motion
     const was = s.story
@@ -637,17 +726,23 @@ export default function Edition({
     w.setPassages(null)
     w.el.classList.remove('is-dim')
     w.setActive(i)
-    const end = storyPose(i, w.pose.rot)
-    if (m) gsap.to(w.pose, { ...end, duration: 1.4, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply() })
-    else {
-      gsap.killTweensOf(w.pose)
-      Object.assign(w.pose, end)
-      w.apply(true)
-    }
+    const to = storyPose(i, w.pose.rot)
+    const turned = new Promise<void>((done) => {
+      if (m) gsap.to(w.pose, { ...to, duration: 1.4, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: () => done() })
+      else {
+        gsap.killTweensOf(w.pose)
+        Object.assign(w.pose, to)
+        w.apply(true)
+        done()
+      }
+    })
     const point = typeof from === 'object' ? from : null
-    void spreadTo(i, from === 'covered' ? -1 : was, point, from === 'back').then(() => {
+    void covered(spreadTo(i, from === 'covered' ? -1 : was, point, from === 'back')).then(() => {
+      if (id !== s.move) return
       swapTo(i, at, push)
-      spreadAway()
+      const away = spreadAway()
+      soften(id)
+      void covered(Promise.all([turned, away]).then(() => undefined)).then(() => end(id))
     })
   }
 
@@ -656,12 +751,16 @@ export default function Edition({
     const w = wheelRef.current
     const s = st.current
     if (!w || live.current.view !== 'story') return
+    const id = begin(true)
+    // the wheel's slide or turn stops where it is (their ends no longer count); it turns home from there
     s.tl?.kill()
-    s.busy = true
+    s.tl = null
+    gsap.killTweensOf([w.pose, w.mix])
     if (push) history.pushState(null, '', `${location.pathname}${location.search}`)
     go(CHAPTER_INDEX.awakening, { instant: true })
     const m = live.current.motion
     const finish = () => {
+      if (id !== s.move) return
       const p = to === null ? 0 : posFor(to, w.pose.rot)
       const i = activeOf(p)
       s.pos = p
@@ -686,10 +785,11 @@ export default function Edition({
       if (p > 0) storyIn(i, m)
       gsap.to(homeRef.current, { autoAlpha: 1, duration: m ? 0.7 : 0, delay: m ? 0.45 : 0, overwrite: true })
       const target = homePose(p)
+      // its end: the home page's names (also when a later move takes the wheel on from here at once)
       const done = () => {
-        s.busy = false
         w.setMode('home')
         w.apply(true)
+        end(id)
       }
       if (!m) {
         gsap.killTweensOf([w.pose, w.mix])
@@ -703,52 +803,60 @@ export default function Edition({
       tl.to(w.pose, { ...target, duration: 1.3, ease: 'power3.inOut', onUpdate: () => w.apply() })
       tl.to(w.mix, { index: 0, duration: 1.0, ease: 'power1.inOut', onUpdate: () => w.apply(true) }, 0.3)
       s.tl = tl
+      // the story has gone: a swipe or a tap from here on turns the wheel or goes in at once
+      soften(id)
     }
-    if (m && storyRef.current) gsap.to(storyRef.current, { autoAlpha: 0, duration: 0.45, onComplete: finish })
+    // the story fades out (or its time runs out: a fade cut short elsewhere never leaves the way back half made)
+    if (m && storyRef.current) void Promise.race([gsap.to(storyRef.current, { autoAlpha: 0, duration: 0.45 }).then(), wait(1200)]).then(finish)
     else finish()
   }
 
   /** His mark: the home page (the arrival). */
   const home = () => (live.current.view === 'story' ? leave(null) : stepTo(0))
 
-  const fns = useRef({ enter, turn, leave, stepTo, request, home })
+  /** The Menu's story i (`covered`: the Menu's spread already covers the screen), chosen at the moment it is done. */
+  const open = (i: number, cover: boolean) => {
+    if (!STORIES[i]?.open) return
+    if (live.current.view !== 'story') return enter(i, null, true, cover ? 'covered' : null)
+    if (i !== st.current.story) return turn(i, cover ? 'covered' : 'back')
+    // the story being read: the Menu's spread lifts off it, at its top
+    if (cover && coverRef.current && live.current.motion) {
+      const id = begin(false)
+      void covered(spreadTo(i, -1, null)).then(() => {
+        if (id === st.current.move) void spreadAway().then(() => end(id))
+      })
+    }
+    scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+  }
+  /** The navigation (the Menu, the wheel beside a story): the home page's wheel, turned to the story being read. */
+  const toWheel = () => {
+    const s = st.current
+    if (live.current.view === 'story') leave(s.story)
+    else if (s.pos === 0) stepTo(1)
+  }
+
+  const fns = useRef({ enter, turn, leave, stepTo, request, home, open, toWheel, ask })
   useLayoutEffect(() => {
-    fns.current = { enter, turn, leave, stepTo, request, home }
+    fns.current = { enter, turn, leave, stepTo, request, home, open, toWheel, ask }
   })
+  /** What the visitor asks, done now or as soon as the move under way allows (`ask`), by the moves as they then are. */
+  const please = useCallback((what: (f: typeof fns.current) => void) => fns.current.ask(() => what(fns.current)), [])
 
   // The Menu's stories.
   useLayoutEffect(() => {
     api.current = {
-      open: (i, covered = false) => {
-        const f = fns.current
-        if (!STORIES[i]?.open) return
-        if (live.current.view === 'story') {
-          if (i === st.current.story) {
-            // the Menu's spread lifts off the story being read
-            if (covered && coverRef.current && live.current.motion) {
-              void spreadTo(i, -1, null).then(spreadAway)
-            }
-            return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
-          }
-          return f.turn(i, covered ? 'covered' : 'back')
-        }
-        f.enter(i, null, true, covered ? 'covered' : null)
-      },
+      open: (i, cover = false) => please((f) => f.open(i, cover)),
       where: () => {
         const s = st.current
         if (live.current.view === 'story') return { index: s.story, beat: s.step }
         return { index: s.pos > 0 ? activeOf(s.pos) : null, beat: 0 }
       },
-      wheel: () => {
-        const s = st.current
-        if (live.current.view === 'story') fns.current.leave(s.story)
-        else if (s.pos === 0) fns.current.stepTo(1)
-      },
+      wheel: () => please((f) => f.toWheel()),
     }
     return () => {
       api.current = null
     }
-  }, [api])
+  }, [api, please])
 
   // Where the reader is (Story.tsx): the section under the story's name, its passages as ticks, the wheel stepping
   // back for scripture.
@@ -776,7 +884,7 @@ export default function Edition({
   /** Phones: a story's title picture under the wheel at the foot (Tale.tsx). */
   const onOver = useCallback((on: boolean) => flag('is-over', on), [flag])
   /** Next, or the page carried on past the end (`from` null): into the next story (D2). */
-  const onNext = useCallback((i: number, from: Pt | null) => fns.current.turn(i, from ?? 'scrolled'), [])
+  const onNext = useCallback((i: number, from: Pt | null) => please((f) => f.turn(i, from ?? 'scrolled')), [please])
   /** The page carrying on into the next story has reached the top of the screen (its colour), or left it: the paper
    * veil under the bar gives way to one of its colour, the bar in cream where it is dark. */
   const zoneTo = useCallback(
@@ -883,22 +991,22 @@ export default function Edition({
     }
   }, [view, phone, shown])
 
-  // Back and forward: the address says which story is open.
+  // Back and forward: the address says which story is open (read when it can be done, so the latest address wins).
   useEffect(() => {
-    const on = () => {
-      const m = /^#([a-z]+)(?:-(\d+))?$/.exec(location.hash)
-      const i = m ? STORIES.findIndex((x) => x.id === m[1]) : -1
-      const f = fns.current
-      if (i >= 0 && STORIES[i].open) {
-        const at = m?.[2] ? +m[2] - 1 : null
-        if (live.current.view !== 'story') f.enter(i, at, false)
-        else if (i !== st.current.story) f.turn(i, 'back', at, false)
-      } else if (live.current.view === 'story') f.leave(st.current.story, false)
-      else f.stepTo(i > 1 ? posFor(i, wheelRef.current?.pose.rot ?? 0) : 0)
-    }
+    const on = () =>
+      please((f) => {
+        const m = /^#([a-z]+)(?:-(\d+))?$/.exec(location.hash)
+        const i = m ? STORIES.findIndex((x) => x.id === m[1]) : -1
+        if (i >= 0 && STORIES[i].open) {
+          const at = m?.[2] ? +m[2] - 1 : null
+          if (live.current.view !== 'story') f.enter(i, at, false)
+          else if (i !== st.current.story) f.turn(i, 'back', at, false)
+        } else if (live.current.view === 'story') f.leave(st.current.story, false)
+        else f.stepTo(i > 1 ? posFor(i, wheelRef.current?.pose.rot ?? 0) : 0)
+      })
     addEventListener('popstate', on)
     return () => removeEventListener('popstate', on)
-  }, [])
+  }, [please])
 
   // The home page turns with the wheel or a swipe (one story a gesture: a trackpad's long glide is one gesture until it
   // has been still for 160 ms) and with the keys. Not while a dialog is open, nor in a story.
@@ -940,20 +1048,19 @@ export default function Edition({
       const t = e.target as HTMLElement | null
       if (t?.closest?.('input, textarea, select, [contenteditable]')) return
       const control = !!t?.closest?.('button, a')
-      const f = fns.current
       let dir = 0
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !control)) dir = 1
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') dir = -1
       else if (e.key === 'Home') {
         e.preventDefault()
-        return f.stepTo(0)
+        return please((f) => f.stepTo(0))
       } else if (e.key === 'Enter' && !control && s.pos > 0) {
         e.preventDefault()
-        return f.enter(activeOf(s.pos))
+        return please((f) => f.enter(activeOf(st.current.pos)))
       }
       if (!dir) return
       e.preventDefault()
-      f.request(dir)
+      fns.current.request(dir)
     }
     addEventListener('keydown', onKey)
     return () => {
@@ -961,7 +1068,7 @@ export default function Edition({
       removeEventListener('keydown', onKey)
       s.queued = 0
     }
-  }, [view, paused])
+  }, [view, paused, please])
 
   // The screen's size: the frames, the wheel's place; the wheel made again when the layout changes.
   useEffect(() => {
@@ -978,6 +1085,7 @@ export default function Edition({
         if (!w || s.busy) return
         Object.assign(w.pose, live.current.view === 'home' ? homePose(s.pos) : storyPose(s.story, w.pose.rot))
         w.apply(true)
+        placePicks()
       })
     }
     addEventListener('resize', on)
@@ -987,6 +1095,38 @@ export default function Edition({
     }
     // reads refs only
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // The wheel's names as targets where a story opens without a move (a link straight into it), once its faces are in
+  // (their boxes are the faces'), and wherever the layout changes.
+  useEffect(() => {
+    if (view === 'story' && typed) placePicks()
+    // reads refs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, typed, phone, shown])
+
+  // DEV: the edition's own state for QA (where it is, the move under way, the wheel), as the director's is
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { __edition?: unknown }
+    w.__edition = {
+      get st() {
+        return st.current
+      },
+      get live() {
+        return live.current
+      },
+      get wheel() {
+        return wheelRef.current
+      },
+      get flags() {
+        return [...flags.current]
+      },
+      fns,
+    }
+    return () => {
+      delete w.__edition
+    }
   }, [])
 
   // Nothing left running.
@@ -1056,7 +1196,8 @@ export default function Edition({
             className="ed-lab ed-go"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              fns.current.enter(cur.index, null, true, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
+              const at = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+              please((f) => f.enter(activeOf(st.current.pos), null, true, at))
             }}
           >
             Enter the story
@@ -1095,6 +1236,31 @@ export default function Edition({
           )}
         </div>
       )}
+      {/* The wheel beside a story takes a tap or a click where its names stand (placePicks; nothing drawn) */}
+      <nav className="ed-picks" ref={picksRef} aria-label="The wheel of stories">
+        {view === 'story' &&
+          (phone ? [shown] : [(shown + 11) % 12, shown, (shown + 1) % 12]).map((k) => (
+            <button
+              key={k}
+              type="button"
+              className="ed-pick"
+              data-pick={k}
+              aria-label={
+                k === shown
+                  ? `Back to the wheel of stories, at ${STORIES[k].n}, ${STORIES[k].name}`
+                  : `${k === (shown + 1) % 12 ? 'Next' : 'Previous'} story: ${STORIES[k].n}, ${STORIES[k].name}`
+              }
+              onClick={(e) => {
+                // a double click is one choice (without motion a move is over before its second click)
+                if (e.detail > 1) return
+                if (k === shown) return please((f) => f.toWheel())
+                const r = e.currentTarget.getBoundingClientRect()
+                const at = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+                please((f) => f.turn(k, at))
+              }}
+            />
+          ))}
+      </nav>
       <div className="ed-cover" ref={coverRef} aria-hidden="true" />
 
       <div className="ed-veil" aria-hidden="true" />
@@ -1108,7 +1274,7 @@ export default function Edition({
           aria-label="BECOMING, the home page"
           onClick={(e) => {
             e.preventDefault()
-            fns.current.home()
+            please((f) => f.home())
           }}
         >
           <Reveal detail="Mobile" cut="bar" play={markPlay} motion={motion} />
