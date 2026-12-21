@@ -312,6 +312,12 @@ function strokesOf(D: Drawing) {
 /**
  * How far the innermost point of a letter lies from its outline (its counters count as outline: even-odd), to within
  * `step`. The line that fills a letter grows inward by this much and no more.
+ *
+ * The same answer as testing every point of the grid against every edge, to the last digit, found quickly (his
+ * Hexagon's and Star's letters have thousands of edges, and that took seconds): each row of the grid finds the edges
+ * it crosses once, and a point inside looks for its nearest edge in the cells about it, ring by ring, stopping when no
+ * farther cell can hold a nearer edge, or as soon as an edge is no farther than the depth already found (it cannot
+ * raise it).
  */
 function depthOf(subs: Sub[], step: number) {
   const edges: [Pt, Pt][] = []
@@ -320,31 +326,101 @@ function depthOf(subs: Sub[], step: number) {
       if (g.k === 'L') edges.push([g.p[0], g.p[1]])
       else for (let k = 0; k < 12; k++) edges.push([at(g, k / 12), at(g, (k + 1) / 12)])
     }
-  const xs = edges.flatMap((e) => [e[0][0], e[1][0]])
-  const ys = edges.flatMap((e) => [e[0][1], e[1][1]])
-  const inside = (x: number, y: number) => {
-    let n = 0
-    for (const [a, b] of edges) if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) n++
-    return n % 2 === 1
+  if (!edges.length) return 0
+  let X0 = Infinity
+  let X1 = -Infinity
+  let Y0 = Infinity
+  let Y1 = -Infinity
+  for (const [a, b] of edges) {
+    X0 = Math.min(X0, a[0], b[0])
+    X1 = Math.max(X1, a[0], b[0])
+    Y0 = Math.min(Y0, a[1], b[1])
+    Y1 = Math.max(Y1, a[1], b[1])
   }
-  const far = (x: number, y: number) => {
+  const span = (e: [Pt, Pt], x: number, y: number) => {
+    const [a, b] = e
+    const vx = b[0] - a[0]
+    const vy = b[1] - a[1]
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1)))
+    return Math.hypot(x - a[0] - t * vx, y - a[1] - t * vy)
+  }
+  // the edges by cell
+  const cs = step * 4
+  const nx = Math.max(1, Math.ceil((X1 - X0) / cs))
+  const ny = Math.max(1, Math.ceil((Y1 - Y0) / cs))
+  const ix = (x: number) => Math.min(nx - 1, Math.max(0, Math.floor((x - X0) / cs)))
+  const iy = (y: number) => Math.min(ny - 1, Math.max(0, Math.floor((y - Y0) / cs)))
+  const cells: number[][] = Array.from({ length: nx * ny }, () => [])
+  edges.forEach(([a, b], e) => {
+    for (let j = iy(Math.min(a[1], b[1])); j <= iy(Math.max(a[1], b[1])); j++)
+      for (let i = ix(Math.min(a[0], b[0])); i <= ix(Math.max(a[0], b[0])); i++) cells[j * nx + i].push(e)
+  })
+  // the nearest edge's distance, or any one no greater than `floor`
+  const far = (x: number, y: number, floor: number) => {
+    const ci = ix(x)
+    const cj = iy(y)
+    const border = Math.min(x - (X0 + ci * cs), X0 + (ci + 1) * cs - x, y - (Y0 + cj * cs), Y0 + (cj + 1) * cs - y)
     let best = Infinity
-    for (const [a, b] of edges) {
-      const vx = b[0] - a[0]
-      const vy = b[1] - a[1]
-      const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1)))
-      best = Math.min(best, Math.hypot(x - a[0] - t * vx, y - a[1] - t * vy))
+    for (let r = 0; r <= Math.max(nx, ny); r++) {
+      if (r > 0 && (r - 1) * cs + border >= best) break
+      for (let j = cj - r; j <= cj + r; j++) {
+        if (j < 0 || j >= ny) continue
+        const whole = j === cj - r || j === cj + r
+        for (let i = ci - r; i <= ci + r; i += whole ? 1 : 2 * r) {
+          if (i < 0 || i >= nx) continue
+          for (const e of cells[j * nx + i]) {
+            const d = span(edges[e], x, y)
+            if (d < best) {
+              best = d
+              if (best <= floor) return best
+            }
+          }
+        }
+      }
     }
     return best
   }
+  // the grid's rows, and the edges each one crosses (a[1] > y !== b[1] > y: the lower end at or above it, the upper
+  // beyond it)
+  const rows: number[] = []
+  for (let y = Y0 + step / 2; y < Y1; y += step) rows.push(y)
+  const first = (v: number) => {
+    let lo = 0
+    let hi = rows.length
+    while (lo < hi) {
+      const m = (lo + hi) >> 1
+      if (rows[m] < v) lo = m + 1
+      else hi = m
+    }
+    return lo
+  }
+  const crossing: number[][] = rows.map(() => [])
+  edges.forEach(([a, b], e) => {
+    const lo = Math.min(a[1], b[1])
+    const hi = Math.max(a[1], b[1])
+    for (let r = first(lo); r < rows.length && rows[r] < hi; r++) crossing[r].push(e)
+  })
   let depth = 0
-  for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step)
-    for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) if (inside(x, y)) depth = Math.max(depth, far(x, y))
+  for (let r = 0; r < rows.length; r++) {
+    const y = rows[r]
+    // where this row crosses the outline: a point is inside when an odd number of crossings lie beyond it
+    const xc: number[] = []
+    for (const e of crossing[r]) {
+      const [a, b] = edges[e]
+      xc.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]))
+    }
+    xc.sort((p, q) => p - q)
+    let k = 0
+    for (let x = X0 + step / 2; x < X1; x += step) {
+      while (k < xc.length && xc[k] <= x) k++
+      if ((xc.length - k) % 2 === 1) depth = Math.max(depth, far(x, y, depth))
+    }
+  }
   return depth
 }
 
-/** The width of the line that fills each of his letters at a level: the slow part of a plan (about 10 ms a level on a
-    computer), so worked out once a page for each drawing, whatever its cut. */
+/** The width of the line that fills each of his letters at a level: the slow part of a plan, so worked out once a
+    page for each drawing, whatever its cut. */
 const depthCache = new WeakMap<Drawing, number[]>()
 function depthsOf(D: Drawing) {
   let fw = depthCache.get(D)

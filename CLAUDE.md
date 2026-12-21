@@ -862,6 +862,12 @@ the best interactive sites of 2026. Since then:
   only a few frames (the engine draws slowly there), so its paused moments
   were looked at instead: drawn as in Chromium. `safari.cjs` now waits for
   the places page's play hook (a fixed 900 ms was too short there).
+  Found then: the measure of how thick each letter's filling line must be
+  (`depthOf` in reveal.ts) tested every point of a grid against every edge,
+  which took 5 to 18 s a level on these traced letters (thousands of
+  edges), the page held still meanwhile (the edition's first page came
+  after about 8 s); it now finds the same numbers in tens of milliseconds
+  (24 plans of 24 identical: both logos, every level and place).
   **Next, each mockup first:** Temple Axis (05 of his fine-line marks) as an
   animated ornament in the background designs (the artist, 2026-12-20).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
