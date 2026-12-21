@@ -112,6 +112,9 @@ export default function Edition({
   onMenu,
   onExhibition,
   onStudio,
+  held = false,
+  barDelay = 200,
+  bloomAt = 900,
 }: {
   motion: boolean
   /** A dialog is open over the edition (the Menu, the credits): the wheel does not turn. */
@@ -126,6 +129,14 @@ export default function Edition({
   onExhibition?: () => void
   /** I create: his watercolour studio. */
   onStudio?: () => void
+  /** The opening (Opening.tsx) is over the page: the arrival waits for its curtain to lift. */
+  held?: boolean
+  /** ms from the arrival to the top bar's drawing: 0.2 s, or 0.7 s after the opening, as its curtain's edge leaves the
+      bar. */
+  barDelay?: number
+  /** ms from the edition's mount to fetching the bloom (three.js): 0.9 s, or once the opening's logo is drawn, so its
+      drawing has the page to itself. */
+  bloomAt?: number
 }) {
   const edRef = useRef<HTMLDivElement>(null)
   /** Classes the page sets on itself between renders (a turn, the zone, a picture under the wheel): written into the
@@ -172,7 +183,9 @@ export default function Edition({
   /** The story on the page (its index in STORIES). */
   const [shown, setShown] = useState(first.story)
   const [phone, setPhone] = useState(() => measure().phone)
-  const [typed, setTyped] = useState(false)
+  const [fontsIn, setTyped] = useState(false)
+  /** The faces are in and nothing is over the page: the arrival may begin. */
+  const typed = fontsIn && !held
   const sound = useSyncExternalStore(audio.subscribe, () => (audio.enabled ? (audio.blocked ? 'tap' : 'on') : 'off'))
 
   const frames = useRef({ home: measure('home'), story: measure('story') })
@@ -280,7 +293,7 @@ export default function Edition({
     go(first.view === 'story' ? first.story : CHAPTER_INDEX.awakening, { instant: true })
     preloadSpread()
     // the bloom (three.js) loaded while the page is quiet, before a tap starts the songs loading too
-    const t = live.current.motion ? window.setTimeout(() => void loadBloom(), 900) : 0
+    const t = live.current.motion ? window.setTimeout(() => void loadBloom(), bloomAt) : 0
     return () => window.clearTimeout(t)
   }, [first.view, first.story])
 
@@ -315,7 +328,11 @@ export default function Edition({
     const idle = window.requestIdleCallback?.(plan)
     void fontsReady().then(() => {
       if (!on) return
-      plan()
+      try {
+        plan()
+      } catch {
+        // a plan that fails leaves the logo to be planned as it draws; the page still arrives
+      }
       setTyped(true)
     })
     return () => {
@@ -329,9 +346,9 @@ export default function Edition({
   const [markPlay, setMarkPlay] = useState(0)
   useEffect(() => {
     if (!typed || !motion || markPlay) return
-    const id = window.setTimeout(() => setMarkPlay(1), 200)
+    const id = window.setTimeout(() => setMarkPlay(1), barDelay)
     return () => window.clearTimeout(id)
-  }, [typed, motion, markPlay])
+  }, [typed, motion, markPlay, barDelay])
   const B = phone ? { w: 390, h: 844, cx: 195, x0: 18, x1: 372, r: 4.5 } : { w: 1440, h: 900, cx: 720, x0: 40, x1: 1400, r: 5.5 }
 
   // The wheel: one for the edition, made again only when the layout changes between computer and phone.

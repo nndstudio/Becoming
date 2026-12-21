@@ -58,7 +58,8 @@
     visibility 0s linear 1.4s;
   clip-path: inset(0 0 0 0);
 }
-.is-ready .curtain {
+.is-ready .curtain,
+.curtain.is-lifted {
   clip-path: inset(0 0 100% 0);
   visibility: hidden;
 }

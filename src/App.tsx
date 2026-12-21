@@ -43,6 +43,7 @@ import './typography.css'
 import { Mark, lightInk, type Detail } from './mark/Mark'
 import { CUTS, Reveal, warm } from './mark/Reveal'
 import type { EdApi, Start } from './ed/Edition'
+import { OPENING_DRAWN, Opening } from './ed/Opening'
 
 const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches
 /** His mark, the logo of the day (mark/Mark.tsx), in the scene's ink colour: a light that travels round it in the
@@ -772,6 +773,11 @@ function App() {
   const root = useRef<HTMLElement>(null)
   const [caps] = useState(detectCapabilities)
   const [mode, setMode] = useState<Mode>(caps.webgl && !START_EDITORIAL ? 'gl' : 'editorial')
+  /** The site opened on the editorial edition: its opening plays over it (ed/Opening.tsx; the artist's choice,
+      2026-12-21: "1 · On black, gold"), once. Never when the visitor comes to the edition from the exhibition. */
+  const [openedOnEdition] = useState(mode === 'editorial')
+  const [edOpening, setEdOpening] = useState(openedOnEdition)
+  const [held, setHeld] = useState(openedOnEdition)
   const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
   const [soundOpen, setSoundOpen] = useState(false)
@@ -1177,8 +1183,11 @@ function App() {
       <main ref={root} className={`is-ed ${motion ? 'motion' : 'still'}`}>
         <Suspense fallback={null}>
           <Edition
+            held={held}
+            barDelay={openedOnEdition ? 700 : 200}
+            bloomAt={openedOnEdition ? OPENING_DRAWN : 900}
             motion={motion}
-            paused={menuOpen || creditsOpen || !!studio || soundOpen || djOpen}
+            paused={menuOpen || creditsOpen || !!studio || soundOpen || djOpen || held}
             start={edStart.current}
             root={root}
             api={edApi}
@@ -1188,6 +1197,7 @@ function App() {
             onStudio={() => setStudio(PAGES[0])}
           />
         </Suspense>
+        {edOpening && <Opening motion={motion} onArrive={() => setHeld(false)} onDone={() => setEdOpening(false)} />}
         {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
         {djOpen && (
           <Suspense fallback={null}>

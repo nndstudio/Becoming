@@ -1383,6 +1383,14 @@ BECOMING NN logo goes into both editions, with an animation for each, mockup fir
 end"; 2026-12-20, testing Preview 2: "First and foremost let's bring in my new logos for the website now"): see "His new
 mark" above.
 
+- **Its opening** (the artist, 2026-12-21: "logo animation isn't working still and if it is, it's to fast to notice
+  it"; of the mockup's two openings he chose "1 · On black, gold"): when the site opens on the edition (no WebGL, a
+  `?gl=off` link, the review build), the exhibition's own curtain plays over it (`ed/Opening.tsx`): his logo of the day
+  drawn large in his gold (the hero's cut, 4 s), his name, a moment's glow, then the curtain rolls up (`.curtain.is-lifted`,
+  App.css) and the home page arrives under it; the top bar's logo is drawn 0.7 s after (`barDelay`), as the curtain's
+  edge leaves the bar. The arrival and the wheel's gestures wait while it is up (`held`, `paused`); a tap, a click or a
+  key lifts it at once; with less motion the logo stands 1.2 s. The bloom's three.js is fetched once the drawing has
+  ended (`bloomAt`, `OPENING_DRAWN`), never during it. Never when the visitor comes to the edition from the exhibition.
 - **One page that never reloads:** `?gl=off` renders `Edition` (App.tsx's early return, its own lazy chunk; three.js
   only in the bloom's chunk). The home page (A1, A2): BECOMING drawn out of its construction lines, the wheel rising
   under it, his portrait at its heart; scroll or swipe (GSAP Observer), the arrows or Page Up/Down turn the wheel one
