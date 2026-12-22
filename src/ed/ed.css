@@ -2527,6 +2527,9 @@ dialog.ed-viewer::backdrop {
 .ed.is-phone.is-over .ed-footveil {
   opacity: 0;
 }
+.ed.is-phone.is-over .ed-say {
+  color: var(--cream);
+}
 .ed.is-phone.is-over .w {
   --line: var(--cream);
   --ink: var(--cream);
