@@ -1495,11 +1495,12 @@ mark" above.
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
   gallery's prints were missing from the built preview, though the dev server showed them.
-- **Live:** update 34 (the arrows as his nnart.co logo, the wheel fixes), found on
-  becomingnn.com on 2026-12-22, all 16 files right. Update 35 (the five seals,
-  built from fa4808e, 22 files, diffed against 34) was sent to him the same day
-  for his hand upload: check the site for `assets/index-COKSjKwP.js` once he
-  says it is up. The next zip is diffed against 35 when it is.
+- **Live:** update 35 (his five seals, built from fa4808e) went up by hand on
+  2026-12-22, 16:39 UTC, at the second upload. becomingnn.com serves
+  `assets/index-COKSjKwP.js`; all 22 files byte for byte; both editions on
+  computer and phone sizes and the room checked live in Chromium, no errors.
+  The next zip is diffed against update 35. The turn's day 1 (24 December) is
+  live now: never move it.
 - **Before it:** update 33 went up by hand on 2026-12-21 (his evening; 00:25 UTC on the 22nd, at the third upload: the first
   two went to another folder, so after he says an upload is up, look first at the server's index.html). becomingnn.com
   serves its build (`assets/index-Bbl_NtZN.js`): 241 of its 244 changed files and pages byte for byte, the other 418
