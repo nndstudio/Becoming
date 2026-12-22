@@ -1,0 +1,9 @@
+<meta charset=utf-8><style>
+@font-face{font-family:Bo;src:url(file:///home/user/becoming/src/assets/fonts/bodoni-moda-italic.woff2);font-style:italic}
+@font-face{font-family:Sg;src:url(file:///home/user/becoming/src/assets/fonts/space-grotesk.woff2);font-weight:300 700}
+body{margin:0;background:transparent;color:#F1E2C2}.w{position:absolute;font:italic 400 30px/1.35 Bo}.s{position:absolute;font:500 14px/1 Sg;letter-spacing:.2em;text-transform:uppercase;color:#E9D3A4}.ph .w{font-size:18px}.ph .s{font-size:12px;letter-spacing:.16em}</style><body><script>
+const q=new URLSearchParams(location.search),n=q.get('n'),ph=innerWidth<600;document.body.className=ph?'ph':'';let h='';const W=(t,s)=>h+=`<div class=w style="${s}">${t}</div>`,S=(t,s)=>h+=`<div class=s style="${s}">${t}</div>`
+if(n=='door'&&!ph){W('Welcome to BECOMING NN.','right:calc(50% + 330px);top:47%');W('Please enjoy your visit<br>and be blessed.','left:calc(50% + 330px);top:47%');S('Touch the light','left:calc(50% + 330px);top:58.5%')}
+if(n=='door'&&ph){W('Welcome to<br>BECOMING NN.','right:calc(50% + 22px);top:80%;text-align:right');W('Please enjoy your<br>visit and be blessed.','left:calc(50% + 22px);top:80%');S('Touch the light','left:calc(50% + 22px);top:89.5%')}
+if(n=='skip')S('Skip',ph?'right:22px;bottom:26px':'right:48px;bottom:40px')
+document.body.innerHTML=h</script>

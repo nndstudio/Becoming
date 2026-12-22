@@ -1,0 +1,9 @@
+<body style="margin:0;background:#000"><canvas id=c width=2048 height=2048></canvas><script>
+const x=c.getContext('2d'),C=1024,CY=1180;x.fillStyle='#000';x.fillRect(0,0,2048,2048);x.strokeStyle='#fff';const ci=(a,b,r,w=2,o=1)=>{x.lineWidth=w;x.globalAlpha=o;x.beginPath();x.arc(a,b,r,0,7);x.stroke()},li=(a,b,d,e,w=2,o=1)=>{x.lineWidth=w;x.globalAlpha=o;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()}
+const P=(r,a)=>[C+r*Math.sin(a),CY-r*Math.cos(a)],T=Math.PI
+for(const[r,w,o]of[[800,5,1],[784,2,.7],[700,3,.9],[610,2,.7],[330,3,1],[316,1.5,.6]])ci(C,CY,r,w,o)
+for(let k=0;k<360;k++){const a=k*T/180,l=k%30?(k%10?14:26):44;li(...P(784,a),...P(784-l,a),k%30?1.6:3.5,k%10?.6:1)}
+for(let k=0;k<12;k++){const a=k*T/6;const[p,q]=P(655,a);ci(p,q,42,2.5,.9);x.save();x.translate(p,q);x.rotate(T/4);x.lineWidth=2.5;x.globalAlpha=1;x.strokeRect(-14,-14,28,28);x.restore();ci(...P(305,a),305,1.7,.55);li(...P(330,a),...P(610,a),1.5,.5);li(...P(610,a),...P(610,a+T*5/6),1.8,.6)}
+for(const q of[0,T/6])for(let k=0;k<3;k++)li(...P(610,q+k*T*2/3),...P(610,q+(k+1)*T*2/3),2.6,.9)
+ci(C,CY,152,2,.8);for(let k=0;k<6;k++)ci(...P(152,k*T/3),152,2,.8)
+</script>
