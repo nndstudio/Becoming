@@ -229,7 +229,8 @@ export default function Stage({ tier: initialTier, reduced, rest, eventSource, o
             'webglcontextlost',
             (event) => {
               event.preventDefault()
-              onFailure('WebGL context lost')
+              // a stage taken down gives its own context up (Opening film on the ring, the switch to the edition)
+              if (canvas.isConnected) onFailure('WebGL context lost')
             },
             { once: true },
           )

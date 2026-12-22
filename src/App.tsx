@@ -1,9 +1,9 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, COLLECTION_IDS, FILM, SPOTIFY, STUDIO_URL, WORKS, WELCOME, type ArtworkId, type Chapter } from './content/story'
-import { detectCapabilities, prefersReducedMotion } from './gl/capabilities'
+import { detectCapabilities, prefersReducedMotion, probeWebGL } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
-import { director, getVersion, go, next, on, onAutoAdvance, prev, setBeat, setPaused, subscribe } from './director/director'
-import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, FAITH_MUSIC, imagesOf, OPENING, openingMovement, readingTime, SCENES } from './content/manifest'
+import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, FAITH_MUSIC, imagesOf, readingTime, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
@@ -17,11 +17,9 @@ import { BreakingSeal } from './BreakingSeal'
 import { FaithSeal } from './FaithSeal'
 import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
 import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
-import { film } from './film/film'
 import { useChapterText } from './hooks/useChapterText'
-import { useFilmTitles } from './hooks/useFilmTitles'
-import { Intro } from './Intro'
-import { Navigator } from './Navigator'
+import { House, houseKind, type HouseKind } from './house/House'
+import { layoutOf, Navigator } from './Navigator'
 import { ReelString } from './ReelString'
 import { Keepsake } from './Keepsake'
 import { ScrollHint } from './ScrollHint'
@@ -182,17 +180,6 @@ function originOf(el: Element | null) {
 function useDirector() {
   useSyncExternalStore(subscribe, getVersion)
   return director
-}
-
-/** Which movement of the opening is on screen (polled from the film clock). */
-function useOpeningMovement(active: boolean) {
-  const [m, setM] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    const id = window.setInterval(() => setM(openingMovement(film.seconds())), 200)
-    return () => window.clearInterval(id)
-  }, [active])
-  return m
 }
 
 /**
@@ -771,6 +758,14 @@ function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly Ar
  * a link's own ?gl= still decides). The site's own build leaves it unset. */
 const START_EDITORIAL = import.meta.env.VITE_START === 'editorial' && !/[?&]gl=/.test(location.search)
 
+/** Whether the House of Light can stand at the way in: his first page, WebGL 2 on a graphics chip (`?gl=force` or
+    `?house=` for QA), also where a link asked for the edition by name. */
+function houseOpens(webgl: boolean, reason?: string) {
+  const q = new URLSearchParams(location.search)
+  if (q.get('gate') === 'off' || q.get('house') === 'off') return false
+  return webgl || (reason === 'disabled by ?gl=off' && probeWebGL(q.has('house')).ok)
+}
+
 function App() {
   const root = useRef<HTMLElement>(null)
   const [caps] = useState(detectCapabilities)
@@ -779,7 +774,18 @@ function App() {
       2026-12-21: "1 · On black, gold"), once. Never when the visitor comes to the edition from the exhibition. */
   const [openedOnEdition] = useState(mode === 'editorial')
   const [edOpening, setEdOpening] = useState(openedOnEdition)
+  /** The House of Light (house/House.tsx): the way into both editions, where the site opens on its first page (a link
+      into a story goes straight there) and WebGL 2 runs. `inside`: it has the screen; after its drop the wheel does,
+      and only its light is left. */
+  const [house, setHouse] = useState<HouseKind | null>(() => (!LINKED && houseOpens(caps.webgl, caps.reason) ? houseKind(!prefersReducedMotion()) : null))
+  const [inside, setInside] = useState(!!house)
+  /** The stage waits until the house has given its memory back; the ring's own song, until the entrance's has had its say. */
+  const [stageOn, setStageOn] = useState(!house)
+  const [navSong, setNavSong] = useState(!house)
+  const songTimer = useRef(0)
   const [held, setHeld] = useState(openedOnEdition)
+  /** The edition's curtain (his logo being drawn) is still down. */
+  const [curtained, setCurtained] = useState(openedOnEdition)
   const [notice, setNotice] = useState<string | undefined>(caps.webgl ? undefined : caps.reason)
   const [motion, setMotion] = useState(() => !prefersReducedMotion())
   const [soundOpen, setSoundOpen] = useState(false)
@@ -811,8 +817,6 @@ function App() {
   const closeNav = useCallback(() => setNavOpen(false), [])
   /** The watercolour studio, open on a drawing (or closed). */
   const [studio, setStudio] = useState<PageId | null>(null)
-  // The opening waits at its gate for the visitor's touch (QA: ?gate=off).
-  const [entered, setEntered] = useState(() => new URLSearchParams(location.search).get('gate') === 'off')
   const [ready, setReady] = useState(!caps.webgl)
   // The opening logo is drawn whole before the curtain lifts (CURTAIN_HOLD, 4.6 s), counted from when the curtain is
   // shown: the exhibition's first page, or the moment a visitor comes to it from the edition in place.
@@ -825,7 +829,7 @@ function App() {
   // The masthead's logo is drawn as the page arrives: as the curtain's last edge leaves the top bar (App.css
   // .curtain: it rolls up from the foot over 0.15 s + 1.2 s), once; at once if motion is turned on later.
   const [barPlay, setBarPlay] = useState(0)
-  const arrived = mode === 'gl' && ready && marked
+  const arrived = mode === 'gl' && ready && marked && !inside
   const arrivedAt = useRef(0)
   useEffect(() => {
     if (!arrived) return
@@ -882,7 +886,6 @@ function App() {
   /** Chapter VI, The Life I Am Still Becoming: which beat and section is in view. */
   const lifeBeat = d.to === CHAPTER_INDEX.life ? d.beat : 0
   const lif = LIFE_STEPS[lifeBeat]
-  const opening = useOpeningMovement(gl && d.to === 0)
   useLayoutEffect(() => setHost(root.current), [])
 
   director.reduced = !motion
@@ -895,22 +898,62 @@ function App() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Where the film starts: a deep link, the awakening (reduced motion), or the film.
-  // Reduced motion has no opening, so the navigation opens over the Awakening.
+  // Where the exhibition starts: a deep link, or the House of Light and then the navigation (with motion off, over the
+  // Awakening).
   // The editorial edition opens itself (src/ed/Edition.tsx).
   useEffect(() => {
     if (!gl) return
     const target = initialChapter()
     if (target) go(target.index, { instant: true, beat: target.beat })
-    else if (!motion || !gl) {
-      go(CHAPTER_INDEX.awakening, { instant: true })
-      if (gl) setNavOpen(true)
+    else if (!house) {
+      if (!motion) go(CHAPTER_INDEX.awakening, { instant: true })
+      setNavOpen(true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // The opening ends in the navigation, not straight in the Awakening.
-  useEffect(() => (gl ? onAutoAdvance((i) => (i === 0 ? (setNavOpen(true), true) : false)) : undefined), [gl])
+  // Opening film, chosen on the ring or in the Menu: the whole way in again.
+  useEffect(() => {
+    if (!gl) return
+    return on('change', (to) => {
+      if (to !== 0 || !houseOpens(caps.webgl, caps.reason)) return
+      window.clearTimeout(songTimer.current)
+      setInside(true)
+      setNavSong(false)
+      setStageOn(false)
+      setHouse(director.reduced ? 'still' : 'full')
+    })
+  }, [gl, caps])
+
+  // The stage, once the house has gone, or at once if the visitor is already on the way into a story.
+  useEffect(() => {
+    if (stageOn || inside) return
+    if (gl && d.to !== 0 && !director.reduced) {
+      setHouse(null)
+      return setStageOn(true)
+    }
+    if (house) return
+    const id = window.setTimeout(() => setStageOn(true), 1200)
+    return () => window.clearTimeout(id)
+  }, [stageOn, inside, house, d.to, gl])
+
+  /** The house's doors stand, or never will. */
+  const houseReady = useCallback(() => {
+    if (caps.webgl && !START_EDITORIAL) setReady(true)
+  }, [caps])
+  /** The drop: the wheel takes the page, and the entrance's song plays on under it to 45 s. */
+  const houseDrop = useCallback(
+    (skipped: boolean, white: boolean) => {
+      setInside(false)
+      setHeld(false)
+      if (!white && director.reduced && director.to === 0) go(CHAPTER_INDEX.awakening, { instant: true })
+      audio.entered(false)
+      window.clearTimeout(songTimer.current)
+      songTimer.current = window.setTimeout(() => (white ? audio.entered(true) : setNavSong(true)), skipped ? 0 : 16500)
+      if (!white) setNavOpen(true)
+    },
+    [],
+  )
 
   // Gestures drive the director only in the exhibition edition.
   useEffect(() => {
@@ -1092,7 +1135,6 @@ function App() {
   }, [])
 
   useChapterText(root, gl, motion)
-  useFilmTitles(root, gl, ready && entered)
 
   // Either way, the visitor arrives at the chapter they were in.
   const toggleEdition = () => {
@@ -1187,7 +1229,7 @@ function App() {
           <Edition
             held={held}
             barDelay={openedOnEdition ? 700 : 200}
-            bloomAt={openedOnEdition ? OPENING_DRAWN : 900}
+            bloomAt={house || !stageOn ? -1 : openedOnEdition ? OPENING_DRAWN : 900}
             motion={motion}
             paused={menuOpen || creditsOpen || !!studio || soundOpen || djOpen || held}
             start={edStart.current}
@@ -1199,7 +1241,28 @@ function App() {
             onStudio={() => setStudio(PAGES[0])}
           />
         </Suspense>
-        {edOpening && <Opening motion={motion} onArrive={() => setHeld(false)} onDone={() => setEdOpening(false)} />}
+        {house && (
+          <House
+            kind={house}
+            white
+            covered={curtained}
+            ring={() => edApi.current?.ring() ?? null}
+            onReady={houseReady}
+            onWheel={() => setHeld(false)}
+            onDrop={(skipped) => houseDrop(skipped, true)}
+            onDone={() => setHouse(null)}
+          />
+        )}
+        {edOpening && (
+          <Opening
+            motion={motion}
+            onArrive={() => {
+              setCurtained(false)
+              if (!house) setHeld(false)
+            }}
+            onDone={() => setEdOpening(false)}
+          />
+        )}
         {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
         {djOpen && (
           <Suspense fallback={null}>
@@ -1245,13 +1308,29 @@ function App() {
           glitch on his logo (the artist, 2026-12-20: "Don't want glitchy affect for the logo"). */}
       <Curtain motion={motion} up={!(ready && marked)} />
 
-      {gl && host && (
+      {gl && house && (
+        <House
+          kind={house}
+          white={false}
+          covered={!(ready && marked)}
+          ring={() => {
+            const l = layoutOf(innerWidth, innerHeight)
+            return { x: l.cx, y: l.cy, r: 300 * l.K, turn: 0 }
+          }}
+          onReady={houseReady}
+          onWheel={() => {}}
+          onDrop={(skipped) => houseDrop(skipped, false)}
+          onDone={() => setHouse(null)}
+        />
+      )}
+
+      {gl && host && stageOn && (
         <div className="stage" aria-hidden="true">
           <Suspense fallback={null}>
             <Stage
               tier={caps.tier}
               reduced={!motion}
-              rest={toRoom}
+              rest={toRoom || !!house}
               eventSource={host}
               onReady={onStageReady}
               onFailure={onStageFailure}
@@ -1337,11 +1416,11 @@ function App() {
 
       {gl && sealArt && !navOpen && !menuOpen && !viewing && <Seal key={`${d.to}-${sealArt}`} tone={guideTone ?? current.palette.accent} motion={motion} arrived={arrived} />}
       {gl && <ChapterCard enabled={motion} />}
-      {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} onClose={closeNav} />}
+      {gl && <Navigator open={navOpen} motion={motion} soundOn={sound.enabled && !sound.blocked} song={navSong} onClose={closeNav} />}
       {gl && <ChapterReel still={!motion} onSkip={() => setNavOpen(true)} />}
       {gl && (
         <Guide
-          active={(d.to !== 0 || entered || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
+          active={(d.to !== 0 || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
           atNav={navOpen}
           tone={guideTone}
           atFilm={d.to === 0}
@@ -1358,9 +1437,8 @@ function App() {
         </p>
       )}
 
-      {/* 00 — The opening (Intro.tsx; content/manifest.ts OPENING) */}
-      <section {...sectionProps(0)} aria-label="Opening film" data-phase={OPENING.movements[opening].id}>
-        {gl && <Intro active={d.to === 0} motion={motion} entered={entered} onEnter={() => setEntered(true)} />}
+      {/* 00 — The opening: the House of Light (house/House.tsx), above */}
+      <section {...sectionProps(0)} aria-label="Opening film">
         <h1 className="sr-only">Niels Nielsen — BECOMING. An interactive autobiography.</h1>
         {!gl && (
           <div className="film-cards">

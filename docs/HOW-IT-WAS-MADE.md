@@ -10,6 +10,19 @@ moves everything that moves; three.js draws the watercolour blooms in WebGL; the
 construction lines are SVG drawn in code; the sound is the site's own Web Audio engine. His artwork is never redrawn:
 it is shown through his own watercolour washes, and everything below is colour, light and timing.
 
+## The opening: The House of Light (both editions)
+
+- **A hall of light, drawn live.** Not a video: every frame is drawn in the visitor's browser with WebGL 2, in shaders
+  written for it (GLSL), without a 3D library. The doors, the arches and the rose are sacred geometry laid out in code.
+- **His works as stained glass.** His own artworks, cut into glass by light and lead lines, made ready with Python; the
+  day's seal, from his own logo files, stands at the heart of the rose.
+- **Light, haze and water.** Light through each window colours the air and the black water under it; the glow is
+  blurred and added back at several sizes, as a lens would.
+- **The music leads.** The windows light on the beats of his Indie grooves, measured beforehand; the picture follows
+  the song's own clock (Web Audio), so they stay together.
+- **Into the page.** The last light falls exactly on the page's real wheel and fades from it: over black in the
+  exhibition, as colour soaking into paper in the edition.
+
 ## The home page (A1, A2)
 
 - **BECOMING drawn out of its construction lines.** The word is set in Imbue at its largest optical size, measured

@@ -11,7 +11,7 @@ export interface Capabilities {
  * Probe WebGL2 support without keeping a context alive. three r163+ is
  * WebGL2-only, so WebGL1-only devices go straight to the editorial fallback.
  */
-function probeWebGL(allowSoftware = false): { ok: boolean; reason?: string } {
+export function probeWebGL(allowSoftware = false): { ok: boolean; reason?: string } {
   try {
     const canvas = document.createElement('canvas')
     const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !allowSoftware })

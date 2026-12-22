@@ -211,7 +211,7 @@ export function audit(focusRing: RGB): Check[] {
 /** Built in, by design, and reviewed by hand: what a browser cannot measure. Never counted as passed checks. */
 export const REVIEWED = [
   { sc: '2.3.3', level: 'AAA', text: 'Animation from interactions: the site follows the system’s reduced-motion setting, and Motion off in the Menu stills it' },
-  { sc: '2.3.1', level: 'A', text: 'Three flashes: the opening cuts no faster than three a second, with a single white flash' },
+  { sc: '2.3.1', level: 'A', text: 'Three flashes: the opening’s windows light one after another on the song’s beat, with a single white flash at the end' },
   { sc: '2.2.2', level: 'A', text: 'Pause, stop, hide: Pause the story and Motion off in the Menu; the opening can be skipped' },
   { sc: '2.1.1', level: 'A', text: 'Keyboard: arrows and Page keys move through the story; the gallery glides with the arrow keys' },
   { sc: '1.1.1', level: 'A', text: 'Every chapter is also an accessible document, and an editorial edition works without WebGL' },

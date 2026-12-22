@@ -76,7 +76,7 @@ type Layout = { w: number; h: number; phone: boolean; cx: number; cy: number; K:
 // telemetry and the readout in two columns of one width (c), hung from one line (colTop); the ring on the screen's
 // centre from 1100 px wide, the days and the stages on its axis beneath it; everything at the foot on one line (b).
 // Phones: the ring, the days, the stages, then the readout, the chapters' line and the logos, in one column.
-function layoutOf(w: number, h: number): Layout {
+export function layoutOf(w: number, h: number): Layout {
   const phone = w < 760 || w / h < 0.82
   if (phone) {
     // The ring as large as the width allows, its top number 12 px under the ruler (the number's top stands 28.6 px
@@ -110,7 +110,7 @@ function layoutOf(w: number, h: number): Layout {
   return { w, h, phone, K, cx, cy, telemetry, m, c, b, colTop: Math.max(T, cy - 182), daysTop: cy + daysOff(K), consTop: cy + consOff(K) }
 }
 
-export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; motion: boolean; soundOn: boolean; onClose: () => void }) {
+export function Navigator({ open, motion, soundOn, song: ownSong = true, onClose }: { open: boolean; motion: boolean; soundOn: boolean; /** Its own song may take over (the House of Light's plays on a while after the drop). */ song?: boolean; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const spectrum = useRef<HTMLCanvasElement>(null)
   const exhale = useRef<SVGCircleElement>(null)
@@ -170,8 +170,8 @@ export function Navigator({ open, motion, soundOn, onClose }: { open: boolean; m
 
   // haunted, as soon as there is sound.
   useEffect(() => {
-    if (open && soundOn) audio.playSong(NAV_MUSIC)
-  }, [open, soundOn])
+    if (open && soundOn && ownSong) audio.playSong(NAV_MUSIC)
+  }, [open, soundOn, ownSong])
 
   useEffect(() => {
     const onResize = () => setSize({ w: innerWidth, h: innerHeight })

@@ -1,0 +1,178 @@
+/* The House of Light (House.tsx): its words and its two buttons, as the approved film sets them either side of the seam
+   of light. The canvas is everything else. */
+.house {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  background: #050403;
+  color: #f1e2c2;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.house-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.house button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.house-touch {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.house:focus,
+.house-touch:focus-visible {
+  outline: none;
+}
+.house-cue,
+.house-skip {
+  font: 500 14px/1 var(--f-ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e9d3a4;
+}
+.house-words {
+  position: absolute;
+  margin: 0;
+  font: italic 400 clamp(19px, 1.875vw, 40px) / 1.35 var(--f-story);
+  pointer-events: none;
+}
+.house-words.is-first {
+  right: calc(50% + 36.7vh);
+  top: 47%;
+  text-align: right;
+}
+.house-words.is-second {
+  left: calc(50% + 36.7vh);
+  top: 47%;
+  max-width: 11em;
+}
+.house-cue {
+  position: absolute;
+  left: calc(50% + 36.7vh);
+  top: calc(47% + clamp(19px, 1.875vw, 40px) * 2.7 + 32px);
+  padding: 8px 0;
+}
+.house-touch:focus-visible .house-cue,
+.house-skip:focus-visible {
+  outline: 2px solid #e9d3a4;
+  outline-offset: 8px;
+}
+.house .house-skip {
+  position: absolute;
+  right: 28px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  min-width: 84px;
+  min-height: 48px;
+  padding: 0 20px;
+}
+.house-skip:hover {
+  color: #fff3d6;
+}
+
+/* the words rise with the doors, and go as the light is touched */
+.house-words,
+.house-cue {
+  opacity: 1;
+  transition: opacity 1s ease 0.9s;
+}
+.house.is-covered .house-words,
+.house.is-covered .house-cue {
+  opacity: 0;
+}
+.house.is-touched .house-words,
+.house.is-touched .house-cue {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.house-cue {
+  animation: house-cue 3s ease-in-out 3s infinite;
+}
+@keyframes house-cue {
+  50% {
+    color: #fff3d6;
+    text-shadow: 0 0 18px rgba(255, 205, 120, 0.55);
+  }
+}
+.still .house-cue {
+  animation: none;
+}
+
+/* the drop: the page's own wheel shows through, and takes every touch */
+.house.is-after,
+.house.is-out {
+  background: none;
+  pointer-events: none;
+}
+.house.is-after .house-words,
+.house.is-after .house-cue,
+.house.is-after .house-skip,
+.house.is-out .house-skip {
+  visibility: hidden;
+}
+.house.is-out {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* on white: the light multiplies the page, and the paper under it opens from the wheel's centre */
+.house.is-white {
+  mix-blend-mode: multiply;
+}
+.house-paper {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: #f5f4ee;
+  pointer-events: none;
+}
+.house-paper[hidden] {
+  display: none;
+}
+
+/* a tall screen: the words stand on the water, either side of the light's own reflection */
+@media (max-aspect-ratio: 5/4) {
+  .house {
+    --at: min(80%, 100% - 170px);
+  }
+  .house-words {
+    font-size: clamp(15px, 4.6vw, 32px);
+  }
+  .house-words.is-first,
+  .house-words.is-second {
+    top: var(--at);
+    max-width: 9em;
+  }
+  .house-words.is-first {
+    right: calc(50% + 6.1vw);
+    max-width: 7.5em;
+  }
+  .house-words.is-second,
+  .house-cue {
+    left: calc(50% + 6.1vw);
+  }
+  .house-cue {
+    top: calc(var(--at) + clamp(15px, 4.6vw, 32px) * 2.7 + 14px);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+  .house .house-skip {
+    right: 6px;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+}

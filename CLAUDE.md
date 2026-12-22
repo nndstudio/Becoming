@@ -92,7 +92,12 @@ Principles:
    with its licence in the manifest and an on-screen credit saying it is
    atmospheric footage, not the artist's beach. Any further stock needs the
    artist's approval and the same record and credit.
-   **The opening (the artist's direction, 2026-12-10: "more visceral"):**
+   **The opening is The House of Light** (`src/house/`, its own section
+   below; the film approved by the artist, 2026-12-22). What follows here is
+   the opening before it, kept unrendered (`src/Intro.tsx`,
+   `hooks/useFilmTitles.ts`); its title sequence, portal and film gate are no
+   longer on the site.
+   **The opening before (the artist's direction, 2026-12-10: "more visceral"):**
    `src/Intro.tsx`, DOM only, on the film clock (22 s after a gate: one
    string of light that the visitor touches, which starts the sound, over
    the welcome and faint sacred geometry). **Darker, with sacred geometry**
@@ -1214,6 +1219,49 @@ it and it looks good"), with five decisions:
   (editorial.ts; 1080p as on the stage), its poster with reduced motion.
 - **Publishing:** the chapter goes live only at his word, after his review of the build.
 
+## The House of Light (src/house/), the way into both editions
+
+**The artist's direction:** "the next phase would us doing a more dynamic powerful intro that matches with the music…
+let's re think the intro so it matches the geomtric sacred geometry but give it a way more realistic and dynamic
+presence. something that will immediately capture our audience" (2026-12-17); "almost a visual nirvana that can't be
+replicated or imagined" (2026-12-19); "it will be the entering of this world we've created so it needs to be beyond
+imagination" (2026-12-19). The board and the film were approved on 2026-12-22 ("Approve the intro", "Approve the
+film"); research, the film's sources and its measurements: `docs/research/house-of-light/`. Built from the film the
+same day, for his review.
+
+- **What happens:** two doors in sacred geometry on black water, a seam of light between them, his welcome beside it
+  (`WELCOME`) and "Touch the light". The touch starts his Indie grooves; the doors open; his works stand as glass
+  windows in a hall and light one after another on the song's beats; a hush, with BECOMING on the water; then through
+  the rose, his seal of the day at its heart, into the page's own wheel: black in the exhibition, white paper in the
+  edition. 28.44 s to the drop (`DROP`), then the light goes out over the page in 4.7 s (`AFTER`).
+- **Three ways** (`houseKind`): `full`; `short` for a visitor who has been through it (localStorage `becoming.house`,
+  set at the drop and on Skip), from 22.4 s of the song, about 11 s in all; `still` with reduced motion, Motion off or
+  a graphics chip that cannot draw it (`TOO_SLOW`): the doors, then the hall with BECOMING, then the wheel, nothing
+  travelling. Skip and Escape go to the wheel at once. Opening film on the ring opens it again, whole. No house at
+  all: without WebGL (each edition opens as before it), and for a link into a story.
+- **Files:** `score.ts` (what is seen at any second of the song: pure functions, the film's own timing), `shaders.ts`
+  (the world of planes, water and glass; blur, sum and finish; the rays and the afterglow), `scene.ts` (`HouseScene`:
+  one WebGL 2 context of its own, no three.js), `House.tsx` (the dialog, the clock, the ways, the hand-over),
+  `house.css`. Pictures in `public/house/`, made from his works and seals by `docs/qa/house-textures.py` and
+  `house-logos.cjs`; `-s` sizes go to phones and when saving data. His works are shown as glass by light and lead
+  lines; faces keep their drawing.
+- **The clock follows the song** (`audio.enterTime()`), smoothly, within 0.08 s when measured; with sound off or
+  blocked it keeps its own. `audio.enterOn` asks for the song ahead; `enter()` starts it inside the visitor's own tap
+  (iOS); `entered()` hands it to the page: a visitor who skipped hears the page's own song at once.
+- **Its size is chosen on the visitor's own machine:** the hall is timed while the logo is still drawn over it
+  (`measure`, one frame at a time), and it draws smaller if frames run late (`lighter`).
+- **The page behind is held** (`inert`, `inputHold`) until the wheel takes it; the exhibition's stage mounts 1.2 s
+  after the house has gone, so two scenes never draw at once. `canvas.isConnected` in Stage.tsx: a stage taken down
+  loses its context by itself, which is not a failure (it sent a replay from the ring into the edition).
+- **On white** the light is multiplied over the page (`.is-white`) and a sheet of paper opens from the wheel's centre
+  (`uncover`), so his letters keep their own ink. The rays start 30 degrees back there (`ring().turn`).
+- **QA:** `?house=full|short|still|off` (off: straight to the page); `window.__house` (`at()`, `show(second)`,
+  `drop()`, `after(seconds)`), in dev or with `?house=`. `docs/qa/house-stills.cjs` (moments, to lay against the
+  film), `house-live.cjs` (each way live, both editions: skip, escape, silent, no WebGL, link, replay),
+  `house-webkit.cjs` (Safari's engine; write numbers into its scripts: that driver turns a fraction passed as an
+  argument into nothing, which drew a white hall that was never on the site). Checked 2026-12-22 in Chromium and
+  WebKitGTK, with software drawing: its smoothness on a real phone is his iPhone's to judge.
+
 ## The meditation room (/meditation/)
 
 **The artist's direction (2026-12-18):** "a very viral and unique meditation section of the site using some of the
@@ -1577,6 +1625,7 @@ src/
                            each act starting and ending on the exact work; the
                            works are painted in as a bay arrives. DEV:
                            window.__seq = { act: 1–6, y: 0–1 } holds one act
+  house/                   The House of Light, the way into both editions (see its section)
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
                            Chipno's record in docs/licences/chipno.md
@@ -1713,7 +1762,7 @@ the real projected work.
   iPhone is the last word. Check in both engines anything that hands one layer over to another: they place a mask
   and a clip path a fraction of a pixel apart (in Chromium a mask matches a fill and a clip path does not; in WebKit
   the reverse), measured on the logo's reveal mockup.
-- QA flags: `?gl=off` (editorial), `?gl=force` (allow software GL — headless
+- QA flags: `?house=full|short|still|off` (the opening), `?gl=off` (editorial), `?gl=force` (allow software GL — headless
   QA), `?quality=low|medium|high`, `?audio=local` (play a local file through
   the engine), DEV-only `?film=<url>` (test clip). Deep links: `#<chapter>`,
   `#beginning-<1–26>` (one per passage), `#design-<1–64>`, `#breaking-<1–58>`, `#life-<1–51>` (Chapter VI: the title, the cards and the passages), `#becoming-1` (the closing words), `#becoming-2` and `#gallery` (the gallery, glided through). In dev, `window.__becoming` exposes `stage`;

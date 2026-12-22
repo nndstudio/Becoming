@@ -7,7 +7,7 @@ const { chromium } = require('playwright')
 
 const MODE = process.argv[2] || 'computer'
 const PORT = process.argv[3] || '5173'
-const URL0 = `http://127.0.0.1:${PORT}/?gl=off`
+const URL0 = `http://127.0.0.1:${PORT}/?gl=off&house=off`
 const OUT = process.env.OUT || require('node:os').tmpdir()
 const log = (...a) => console.log(...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

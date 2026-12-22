@@ -467,7 +467,7 @@ export const BREAKING_MUSIC = [REGENERATIVE_RESET, COLLAPSE, HAUNTED, SHATTERED_
  * true peak −0.1 dBTP: already at the library's level, so no gain. C major,
  * about 152 BPM (docs/qa/music-map.py).
  */
-const INDIE_GROOVES: MusicSlot = {
+export const INDIE_GROOVES: MusicSlot = {
   src: 'audio/niels-indie-grooves.mp4',
   status: 'ready',
   artist: ARTIST,

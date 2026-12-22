@@ -387,7 +387,7 @@ class AudioEngine {
   followScene(index: number) {
     this.sceneIndex = index
     if (this.djOn || !this.ctx || !this.bus || !this.enabled) return
-    const want = sceneMusic(index, director.beat)
+    const want = this.entrance?.music ?? sceneMusic(index, director.beat)
     const k = want ? TRACKS.findIndex((t) => t.src === want.src) : -1
     const arrived = (want?.src ?? undefined) !== this.wanted
     this.wanted = want?.src ?? undefined
@@ -399,6 +399,70 @@ class AudioEngine {
     }
     if (this.prog >= 0 && (!arrived || k < 0)) this.play(this.prog, 'resume')
     else this.play(Math.max(0, k), 'start')
+  }
+
+  /** The song the House of Light opens on (house/House.tsx) and the second it starts from, until the wheel takes over. */
+  private entrance: { music: MusicSlot; at: number } | null = null
+  /** Its element made ahead of the first tap, so it is already loading and answers the touch. */
+  private early: { src: string; el: HTMLAudioElement } | null = null
+
+  /** The doors stand: the next sound to start is `music`, from second `at`. */
+  enterOn(music: MusicSlot, at: number) {
+    this.entrance = { music, at }
+    const src = BASE + music.src
+    if (this.ctx || this.early || this.declined) return
+    const el = new Audio()
+    el.preload = 'auto'
+    el.src = src
+    this.early = { src, el }
+  }
+
+  /** The light is touched (a gesture): the entrance's song starts, whatever else was playing. */
+  enter() {
+    const e = this.entrance
+    if (!e || this.declined) return
+    if (!this.enabled) void this.enable()
+    if (this.djOn || !this.ctx) return
+    const cur = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
+    if (cur?.music.src === e.music.src) {
+      if (Math.abs(cur.el.currentTime - e.at) > 1.5) {
+        cur.el.currentTime = e.at
+        cur.gain.gain.cancelScheduledValues(this.ctx.currentTime)
+        cur.gain.gain.setValueAtTime(0, this.ctx.currentTime)
+        powerFade(cur.gain.gain, cur.music.gain, this.ctx.currentTime, 0.3)
+      }
+      if (cur.el.paused) this.start(cur.el)
+      return
+    }
+    if (cur) {
+      powerFade(cur.gain.gain, 0, this.ctx.currentTime, 0.8)
+      window.setTimeout(() => this.scenes.get(this.sceneSrc ?? '') !== cur && cur.el.pause(), 1000)
+    }
+    this.play(Math.max(0, TRACKS.findIndex((t) => t.src === e.music.src)), 'start', 0.3)
+  }
+
+  /** The entrance's song as it is heard now, in its own seconds; null while it does not sound. */
+  enterTime(): number | null {
+    const s = this.entrance && this.enabled && !this.djOn ? this.scenes.get(BASE + this.entrance.music.src) : null
+    if (!s || !this.ctx || this.sceneSrc !== BASE + s.music.src || s.el.paused || s.el.seeking || s.el.readyState < 3 || this.ctx.state !== 'running') return null
+    const lag = this.ctx.outputLatency || this.ctx.baseLatency || 0
+    return s.el.currentTime - Math.min(0.3, lag)
+  }
+
+  /** The picture went on without the song: the song joins it. */
+  enterSeek(t: number) {
+    const s = this.entrance ? this.scenes.get(BASE + this.entrance.music.src) : null
+    if (s) s.el.currentTime = t
+  }
+
+  /**
+   * The wheel has the page: the entrance's song plays on until the visitor goes somewhere with its own (followScene),
+   * or until `hand`, when the song of where they are takes over.
+   */
+  entered(hand: boolean) {
+    this.entrance = null
+    this.wanted = hand ? undefined : sceneMusic(director.to, director.beat)?.src ?? undefined
+    if (hand) this.followScene(director.to)
   }
 
   /**
@@ -489,10 +553,13 @@ class AudioEngine {
     const src = BASE + music.src
     let s = this.scenes.get(src)
     if (!s && this.ctx && this.bus) {
-      const el = new Audio()
-      el.src = src
+      const early = this.early?.src === src ? this.early.el : null
+      const el = early ?? new Audio()
+      if (!early) {
+        el.src = src
+        el.preload = 'none' // only the song playing loads (phones); play() sets 'auto'
+      }
       el.loop = false
-      el.preload = 'none' // only the song playing loads (phones); play() sets 'auto'
       const gain = this.ctx.createGain()
       gain.gain.value = 0
       const low = this.ctx.createBiquadFilter()
@@ -528,6 +595,7 @@ class AudioEngine {
     s.el.preload = 'auto'
     const head = edgesOf(music).head ?? 0
     if (how === 'next') s.el.currentTime = head
+    else if (how === 'start' && this.entrance?.music.src === music.src) s.el.currentTime = this.entrance.at
     else if (how === 'start') s.el.currentTime = CHAPTERS[this.sceneIndex]?.id === 'film' ? 0 : Math.max(music.from, head)
     powerFade(s.gain.gain, music.gain, now, fade)
     // Handed over to, a song enters with its low end held back and takes it

@@ -50,6 +50,8 @@ export interface EdApi {
   where: () => { index: number | null; beat: number }
   /** The navigation (the Menu): the home page's wheel, turned to the story being read. */
   wheel: () => void
+  /** Where the arrival's wheel stands (CSS pixels, degrees), for the light that falls on it (house/House.tsx). */
+  ring: () => { x: number; y: number; r: number; turn: number }
 }
 
 /** Where the edition opens: a link into a story (#believe-12) or the chapter the exhibition was showing. */
@@ -299,10 +301,17 @@ export default function Edition({
   useEffect(() => {
     go(first.view === 'story' ? first.story : CHAPTER_INDEX.awakening, { instant: true })
     preloadSpread()
-    // the bloom (three.js) loaded while the page is quiet, before a tap starts the songs loading too
-    const t = live.current.motion ? window.setTimeout(() => void loadBloom(), bloomAt) : 0
-    return () => window.clearTimeout(t)
   }, [first.view, first.story])
+
+  useEffect(() => {
+    // not while the House of Light has the screen
+    if (held && bloomAt < 0) return
+    // the bloom (three.js) loaded while the page is quiet, before a tap starts the songs loading too
+    const t = live.current.motion ? window.setTimeout(() => void loadBloom(), bloomAt < 0 ? 5000 : bloomAt) : 0
+    return () => window.clearTimeout(t)
+    // `held` only matters where there is a house (bloomAt < 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bloomAt < 0 && held])
 
   // The first state of the home page's layers (GSAP moves them from here).
   useLayoutEffect(() => {
@@ -946,6 +955,11 @@ export default function Edition({
         return { index: s.pos > 0 ? activeOf(s.pos) : null, beat: 0 }
       },
       wheel: () => please((f) => f.toWheel()),
+      ring: () => {
+        const F = frames.current.home
+        const p = poseAt(F, F.phone ? 'pa1' : 'a1', homeRot(0))
+        return { x: p.x, y: p.y, r: RING * p.s, turn: -30 }
+      },
     }
     return () => {
       api.current = null
