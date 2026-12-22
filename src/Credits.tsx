@@ -13,6 +13,7 @@
  */
 import { NNDESIGN_URL } from './content/design'
 import { StudioLogo } from './StudioLogo'
+import { Arrow } from './Arrow'
 import { useEffect, useRef } from 'react'
 import { ARTWORKS, type ArtworkId } from './content/story'
 import { COLLECTION } from './content/collection'
@@ -85,7 +86,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
           <p>
             Niels Nielsen · his professional work:{' '}
             <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
-              NNdesign.co ↗
+              NNdesign.co <Arrow />
             </a>
           </p>
           <p className="credits-note">Beyond the Interface names organizations from his career; their links lead to their current websites, which may have evolved since his involvement.</p>

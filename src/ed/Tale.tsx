@@ -20,6 +20,7 @@ import { typeset } from '../content/typeset'
 import { BreakingSeal } from '../BreakingSeal'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
 import { SystemDemo } from '../SystemDemo'
+import { Arrow } from '../Arrow'
 import { GRAIN, LIFE_FOOT, LIFE_FOOT_H, LIFE_MASK, PRINT, liveMask, panel, spread } from './art'
 import { ahead, arrive, layerIn, saving, wait } from './arrive'
 import { fitBlack, fontsReady, outlineFigures } from './type'
@@ -1256,7 +1257,7 @@ function DesignOpening({ i }: { i: number }) {
       <a className="ed-dopen-link" href={O.link.url} target="_blank" rel="noopener noreferrer" data-rv="rise" data-d="0.4">
         <span className="ed-dopen-site">{O.link.label}</span>
         <span className="ed-lab">
-          {O.link.caption} <span aria-hidden="true">↗</span>
+          {O.link.caption} <span aria-hidden="true"><Arrow /></span>
         </span>
         <span className="sr-only"> (opens in a new tab)</span>
       </a>

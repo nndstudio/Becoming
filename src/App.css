@@ -3708,6 +3708,13 @@
 .viewer figcaption a {
   border-bottom: 1px solid currentColor;
 }
+/* More at the studio: the words keep the underline, his logo stands after them, clear of it */
+.viewer figcaption a.viewer-studio {
+  border-bottom: 0;
+}
+.viewer-studio-words {
+  border-bottom: 1px solid currentColor;
+}
 .viewer-controls {
   position: fixed;
   right: 3.4vw;
@@ -6299,6 +6306,26 @@
 }
 .studio-logo.is-credits {
   margin: 18px 0 8px;
+}
+/* His logo after a link's own words (StudioSign): sized to sit with them, the line keeping its height. */
+.studio-sign {
+  display: inline-block;
+  height: 2.3em;
+  aspect-ratio: 640 / 601;
+  margin: -0.6em 0 -0.6em 0.15em;
+  vertical-align: middle;
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+/* The fine arrow to another place (Arrow.tsx), in the words' own ink: its foot on the baseline. */
+.fine-arrow {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  vertical-align: 0;
+  overflow: visible;
 }
 
 /* ---------- The navigation (Navigator.tsx; the artist, 2026-12-11) --------

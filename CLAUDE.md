@@ -391,6 +391,19 @@ the best interactive sites of 2026. Since then:
   Perfect Pixel Design; `assets/brand/nnart-logo.webp`, a mask in
   currentColor), linking to nnart.co in a new tab (`StudioLogo.tsx`): the
   Menu's foot, the gallery's closing words and the credits.
+  **His logo, not an arrow** (the artist, on his iPhone, 2026-12-20: "please
+  remove all blue button arrows that lead people to my nnart.co website and
+  replace with my logo"; the mockup's A chosen, 2026-12-22): an iPhone draws
+  the character ↗ (U+2197) as a blue emoji button. Where a link leads to
+  nnart.co his nnart.co logo says so: the arrow is gone from `StudioLogo`
+  (the logo stands beside the address), and the viewer's "More at the
+  studio" has the logo after its words (`StudioSign`; the words keep the
+  underline). Every other arrow to another place (NN Design, NNdesign.co,
+  the case studies, the organizations' sites, "View the whole work"; both
+  editions) is `Arrow` (`Arrow.tsx`): a fine arrow drawn in the words' own
+  ink. Never set ↗, or any character with an emoji form, as text again: a
+  phone may turn it into a button. Such characters still stand in the NN DJ
+  player (⏮ ▶ ⏭) and the navigation's list (▶): not changed, to show him.
 - **The navigation** (`Navigator.tsx`; the artist, 2026-12-11: "a sacred
   geometry interface using only typography … a very very intense hud UI";
   "as user hover over each section, have a note play and the marker has

@@ -2589,6 +2589,10 @@ dialog.ed-viewer::backdrop {
 .edm.is-phone .edm-credit::before {
   inset: 0 -8px;
 }
+/* the links are set in flex here, where the space before the drawn arrow falls away: the space it had as a character */
+.edm.is-phone .edm-foot .fine-arrow {
+  margin-left: 0.45em;
+}
 .edm.is-phone .edm-credit {
   grid-column: 1 / -1;
   margin: calc(var(--u) * 10px) 0 0;

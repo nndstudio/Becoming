@@ -13,6 +13,7 @@
  */
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { SystemDemo } from './SystemDemo'
+import { Arrow } from './Arrow'
 import { caseOf, CHAPTER_III, DESIGN_SCENE_STARTS, DESIGN_STEPS, exhibitBeat, orgOf, type CaseStudy } from './content/design'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
@@ -177,7 +178,7 @@ export function DesignChapter({ section, gl, beat }: Props) {
         <p className="ch3-line">{OPEN.line}</p>
         <a className="ch3-link" href={OPEN.link.url} {...ext} tabIndex={gl && beat !== 0 ? -1 : undefined}>
           <span className="ch3-link-name">{OPEN.link.label}</span>
-          <span className="ch3-link-arrow" aria-hidden="true">↗</span>
+          <span className="ch3-link-arrow" aria-hidden="true"><Arrow /></span>
           <span className="ch3-link-cap">{OPEN.link.caption}</span>
           <span className="sr-only">{NEW_TAB}</span>
         </a>
@@ -304,7 +305,7 @@ export function Case({ study, ...p }: ExhibitProps & { study: CaseStudy }) {
         </p>
       )}
       <a className="dz-case-link" href={study.url} {...ext} data-wipe="" aria-label={`View the ${study.name} case study on NNdesign.co${NEW_TAB}`}>
-        View the case study <span aria-hidden="true">↗</span>
+        View the case study <span aria-hidden="true"><Arrow /></span>
       </a>
     </div>
   )
@@ -443,7 +444,7 @@ export function Directory(p: ExhibitProps) {
                 </span>
                 {o.url ? (
                   <a href={o.url} {...ext} aria-label={`${o.name}: current website${NEW_TAB}`}>
-                    <span className="dz-dir-name">{o.name}</span> <span className="dz-dir-arrow" aria-hidden="true">↗</span>
+                    <span className="dz-dir-name">{o.name}</span> <span className="dz-dir-arrow" aria-hidden="true"><Arrow /></span>
                   </a>
                 ) : (
                   <span className="dz-hist">
@@ -458,7 +459,7 @@ export function Directory(p: ExhibitProps) {
             <span className="dz-k">Case studies on NNdesign.co</span>
             {CHAPTER_III.caseStudies.map((c) => (
               <a key={c.id} href={c.url} {...ext} aria-label={`${c.name}, ${c.title}: case study${NEW_TAB}`}>
-                {c.name} <span aria-hidden="true">↗</span>
+                {c.name} <span aria-hidden="true"><Arrow /></span>
               </a>
             ))}
           </p>

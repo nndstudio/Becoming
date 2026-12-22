@@ -29,7 +29,8 @@ import { Guide } from './Guide'
 import { ChapterCard, cardOver } from './ChapterCard'
 import { toneOf, WORLD_TONE } from './content/tone'
 import { RoomDoor } from './RoomDoor'
-import { StudioLogo } from './StudioLogo'
+import { StudioLogo, StudioSign } from './StudioLogo'
+import { Arrow } from './Arrow'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
 import { PAGES, type PageId } from './content/studio'
@@ -255,7 +256,7 @@ function GalleryUi({ current, onOpen, onCredits, onPaint }: { current: boolean; 
           <p className="gallery-alt">{a.alt}</p>
           <span className="gallery-rule" aria-hidden="true" />
           <button className="gallery-open" onClick={(e) => onOpen(k, e.currentTarget.getBoundingClientRect())}>
-            View the whole work <span aria-hidden="true">↗</span>
+            View the whole work <span aria-hidden="true"><Arrow /></span>
           </button>
           {(PAGES as readonly string[]).includes(COLLECTION_IDS[k]) && (
             <button className="gallery-open gallery-hear" onClick={() => onPaint(COLLECTION_IDS[k] as PageId)}>
@@ -584,7 +585,7 @@ function Menu({
           <button onClick={() => (onClose(), openCredits())}>Credits</button>
           {/* His professional work, a permanent destination (the artist, 2026-12-11). */}
           <a className="menu-link" href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
-            NN Design ↗<span className="sr-only"> (opens in a new tab)</span>
+            NN Design <Arrow /><span className="sr-only"> (opens in a new tab)</span>
           </a>
           <StudioLogo className="is-menu" />
           <p className="menu-credit">Music by Niels Nielsen</p>
@@ -745,8 +746,9 @@ function Viewer({ ids, index, from, onIndex, onClose, live }: { ids: readonly Ar
             ) : (
               <span className="viewer-motion">{motionLine(id)}</span>
             ))}
-          <a href={STUDIO_URL} target="_blank" rel="noreferrer">
-            More at the studio ↗
+          {/* the words keep their underline, his nnart.co logo stands after them */}
+          <a className="viewer-studio" href={STUDIO_URL} target="_blank" rel="noreferrer">
+            <span className="viewer-studio-words">More at the studio</span> <StudioSign />
           </a>
         </figcaption>
       </figure>
@@ -1513,7 +1515,7 @@ function App() {
               {gl && (
                 <div className="story-actions">
                   <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(w.art), from: e.currentTarget.getBoundingClientRect() })}>
-                    View the whole work <span aria-hidden="true">↗</span>
+                    View the whole work <span aria-hidden="true"><Arrow /></span>
                   </button>
                   {(w.chapter === 'create' || (PAGES as readonly string[]).includes(w.art)) && (
                     <button className="story-next" data-wipe="" onClick={() => setStudio((PAGES as readonly string[]).includes(w.art) ? (w.art as PageId) : PAGES[0])}>
@@ -1541,7 +1543,7 @@ function App() {
                   {gl && (
                     <div className="story-actions">
                       <button className="story-open" data-wipe="" onClick={(e) => setViewing({ ids: STORY_VIEW, k: STORY_VIEW.indexOf(second.art), from: e.currentTarget.getBoundingClientRect() })}>
-                        View the whole work <span aria-hidden="true">↗</span>
+                        View the whole work <span aria-hidden="true"><Arrow /></span>
                       </button>
                       <button className="story-next" data-wipe="" onClick={() => setBeat(0)}>
                         <span aria-hidden="true">←</span> {w.words}
@@ -1669,7 +1671,7 @@ function App() {
               Return to the beginning ↑
             </a>
             <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
-              His design work, NNdesign.co ↗<span className="sr-only"> (opens in a new tab)</span>
+              His design work, NNdesign.co <Arrow /><span className="sr-only"> (opens in a new tab)</span>
             </a>
             {gl && (
               <button className="outro-journey" onClick={() => void import('./journey').then((m) => m.keepJourney())}>

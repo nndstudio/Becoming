@@ -28,6 +28,7 @@ import { STORIES } from './stories'
 import { isDark, riseInto } from './Turn'
 import { spreadIn, spreadOf } from './spread'
 import { Mark } from '../mark/Mark'
+import { Arrow } from '../Arrow'
 import './ed.css'
 
 /** The door's flower: the Seed and Flower of Life, as the boards draw it (geo.ts, in wheel units). */
@@ -416,7 +417,7 @@ export default function Menu(props: MenuProps) {
         {onExhibition && !phone && <button onClick={() => (onClose(), onExhibition())}>Exhibition</button>}
         <button onClick={() => (onClose(), openCredits())}>Credits</button>
         <a href={NNDESIGN_URL} target="_blank" rel="noopener noreferrer">
-          NN Design ↗<span className="sr-only"> (opens in a new tab)</span>
+          NN Design <Arrow /><span className="sr-only"> (opens in a new tab)</span>
         </a>
         {/* the music's credit opens the sound panel: the music and voice levels and his music elsewhere */}
         <button className="edm-credit" data-sound-control="" onClick={() => (onClose(), openMusic())}>
