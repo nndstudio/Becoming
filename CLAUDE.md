@@ -1520,6 +1520,14 @@ mark" above.
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
   gallery's prints were missing from the built preview, though the dev server showed them.
+- **Live:** update 33 went up by hand on 2026-12-21 (his evening; 00:25 UTC on the 22nd, at the third upload: the first
+  two went to another folder, so after he says an upload is up, look first at the server's index.html). becomingnn.com
+  serves its build (`assets/index-Bbl_NtZN.js`): 241 of its 244 changed files and pages byte for byte, the other 418
+  by size; checked live in Chromium the same night (both editions on a computer and a phone, reduced motion, the room,
+  the Life's address: no errors, his Hexagon). **BunnyCDN keeps a picture under the same name** (`max-age` 7 days, and
+  held longer): the three share pictures (`share-card.png`, the room's and the Life's `share.jpg`) were still update
+  32's there, so a link's preview shows the old logo until they are purged or renamed. Give a changed picture a new
+  name. The next zip is diffed against update 33 (the build of 3e2b346).
 
 ## Architecture
 
