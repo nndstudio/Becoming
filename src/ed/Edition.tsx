@@ -1681,7 +1681,7 @@ export default function Edition({
       {view === 'story' && (
         <div className="ed-reading" ref={storyRef}>
           {shown === BELIEVE ? (
-            <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} onZone={zoneTo} />
+            <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} onZone={zoneTo} hold={paused || menuOpen} />
           ) : (
             <Tale
               key={shown}

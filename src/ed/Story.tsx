@@ -9,8 +9,14 @@
  * passages (Edition.tsx, through `onWhere`); the narrator reads the passage being read (`ed-where`, as before). At the
  * end the night rises from the foot; on phones the wheel stands in it, in cream (`onNight`).
  * Calm by default; with reduced motion every block is its still.
+ *
+ * It reads itself (the artist, 2026-12-21; the design approved 2026-12-22): read.ts leads the visitor through it, the
+ * narrator's voice, the page and the words together, from the moment it opens. Pause and Read on stand beside the wheel;
+ * a visitor who scrolls has the page. With reduced motion the page is still and the narrator reads the passage the
+ * visitor stops at, as before.
  */
 import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
 import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, faithArtOf, sectionArtAt } from '../content/faith'
@@ -24,6 +30,7 @@ import { fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf, measure, smallHeight } from './frame'
 import { STORIES } from './stories'
 import { Carry, Rise, type Night } from './Turn'
+import type { Mode, Reader } from './read'
 import type { Pt } from './spread'
 
 const S = CHAPTER_IV.sections
@@ -55,6 +62,8 @@ interface Block {
   variant?: 'gold' | 'beside' | 'seal'
   cite?: string
   litany?: boolean
+  /** Few words: they stand large. */
+  large?: boolean
 }
 
 const litanyOf = (k: number, paras: number[]) => paras.every((i) => S[k].paragraphs[i].trim().split(/\s+/).length <= 3)
@@ -82,31 +91,28 @@ const BLOCKS: Block[] = (() => {
         out.push({ kind: 'verse', k, p, step, paras, work: variant === 'beside' ? work : '', variant, cite, blot: variant === 'beside' ? starts : undefined })
         return
       }
-      const shown = p === 0 ? paras.filter((i) => i !== 0) : paras
-      if (!shown.length) return
-      out.push({ kind: 'pass', k, p, step, paras, work, litany: litanyOf(k, paras), blot: p === 0 ? work : starts })
+      const words = paras.reduce((n, i) => n + s.paragraphs[i].split(/\s+/).length, 0)
+      out.push({ kind: 'pass', k, p, step, paras, work, litany: litanyOf(k, paras), large: words <= 17, blot: p === 0 ? work : starts })
     })
   })
-  // phones: a section's first work arrives below its second passage (the phone board's C2), clear of its opening seal
-  for (let i = 1; i < out.length; i++) {
-    const a = out[i - 1]
-    const b = out[i]
-    if (a.kind === 'pass' && a.p === 0 && a.blot && b.kind === 'pass' && b.k === a.k && !b.blot) {
-      b.blot = a.blot
-      a.blot = undefined
-    }
-  }
   return out
 })()
 
 /** The text the narrator reads for a block (the passage as written: its key, content/narration.ts). */
 const spoken = (b: Block) => (b.kind === 'pass' || b.kind === 'verse' || b.kind === 'litany' || b.kind === 'close' ? b.paras.map((i) => S[b.k].paragraphs[i]).join('\n\n') : null)
 
+/** A section's name beside the wheel: on two lines where it would reach the words. */
+const besideWheel = (name: string) => {
+  const at = name.lastIndexOf(' ', 25)
+  return name.length > 29 ? `${name.slice(0, at)}\n${name.slice(at + 1)}` : name
+}
+
 const whereOf = (b: Block): Where => {
   if (b.k < 0) return { sub: '', n: 0, at: -1, dim: false, step: 0 }
   const s = S[b.k]
   return {
-    sub: `${s.number} · ${s.title}`,
+    // at its opening the section's name is the headline itself
+    sub: b.kind === 'open' ? s.number : besideWheel(`${s.number} · ${s.title}`),
     n: s.passages.length,
     at: b.p,
     // scripture steps the wheel back (C3); at the end it stays, the night rising under it (D1)
@@ -165,6 +171,24 @@ export function Seal({ id, R, cite }: { id: string; R: number; cite: string }) {
   )
 }
 
+// The line a visitor stopped at, kept in the browser (never sent): the title offers it when they come back.
+const KEPT = 'becoming.read.believe'
+const keptPlace = () => {
+  try {
+    return localStorage.getItem(KEPT)
+  } catch {
+    return null
+  }
+}
+const keepPlace = (id: string | null) => {
+  try {
+    if (id) localStorage.setItem(KEPT, id)
+    else localStorage.removeItem(KEPT)
+  } catch {
+    /* private mode */
+  }
+}
+
 /** The first scripture of a section: its seal carries it. */
 const firstCite = (k: number) => {
   for (const ps of S[k].passages) {
@@ -209,6 +233,7 @@ export const Story = memo(function Story({
   onNext,
   onNight,
   onZone,
+  hold,
 }: {
   phone: boolean
   motion: boolean
@@ -224,6 +249,8 @@ export const Story = memo(function Story({
   onNight: Night
   /** The page carrying on into the next story has reached the top of the screen (its colour), or left it. */
   onZone: (colour: string | null) => void
+  /** Something stands over the page (the Menu, the opening): the reading waits. */
+  hold: boolean
 }) {
   const ref = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -238,6 +265,18 @@ export const Story = memo(function Story({
   const room = useRoom(phone)
   const tfit = room ? Math.max(0.7, Math.min(1, (844 - lackOf(room.u, room.vh) - FOOT.name - 90) / 467)) : 1
 
+  // The story reading itself (read.ts).
+  const washRef = useRef<HTMLCanvasElement>(null)
+  const reader = useRef<Reader | null>(null)
+  const panelWork = useRef('')
+  const [mode, setMode] = useState<Mode>('idle')
+  const [low, setLow] = useState(false)
+  const modeRef = useRef<Mode>('idle')
+  // where the reading was, kept as the layout changes and between visits
+  const place = useRef<{ id: string; on: boolean } | null>(null)
+  const [left, setLeft] = useState<string | null>(null)
+  const held = useRef(hold)
+
   // The title: his drawing printed through I BELIEVE, arriving along his wash from the left as the wheel comes in;
   // 09 drawn in outline on the song's beat, his line rising after it.
   useLayoutEffect(() => {
@@ -247,10 +286,8 @@ export const Story = memo(function Story({
     const come = entering && motion
     const tl = gsap.timeline({ paused: !come })
     const paths = outlineRef.current?.querySelectorAll('path') ?? []
-    const sub = el.querySelector('.ed-title-sub')
     if (come) {
       gsap.set(paths, { strokeDashoffset: 1 })
-      gsap.set(sub, { opacity: 0, y: 24 })
       tl.call(() => void layerIn(host, T.src, T.arr, true, '', 2.6), [], 0.5)
       const p = audio.pulse()
       let at = 1.35
@@ -261,7 +298,6 @@ export const Story = memo(function Story({
       }
       tl.call(() => audio.navNote(BELIEVE, 0.4), [], at)
       tl.to(paths, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: 0.06 }, at)
-      tl.to(sub, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, at + 0.5)
       tl.play()
     } else {
       layerIn(host, T.src, T.arr, false)
@@ -291,8 +327,10 @@ export const Story = memo(function Story({
         away = true
         return
       }
+      // being painted as its passage is read
+      if (b.work === panelWork.current && host.childElementCount) shown = b.work
       if (b.work !== shown) {
-        shown = b.work
+        shown = panelWork.current = b.work
         const P = panel(b.work, 'd')
         layerIn(host, P.src, P.arr, motion, alt(b.work))
         // the next work, ready before it is needed
@@ -310,9 +348,12 @@ export const Story = memo(function Story({
           if (i === current) continue
           current = i
           const b = BLOCKS[i]
-          onWhere(whereOf(b))
+          const w = whereOf(b)
+          onWhere(w)
+          setLow(w.sub.includes('\n'))
           show(b)
-          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: spoken(b) } }))
+          // without motion the narrator reads the passage the visitor stops at; else the story reads itself
+          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: motion ? null : spoken(b) } }))
         }
       },
       { rootMargin: '-40% 0px -59% 0px' },
@@ -354,24 +395,33 @@ export const Story = memo(function Story({
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue
-          io.unobserve(e.target)
           if (e.target.classList.contains('ed-blot')) {
             const fig = e.target as HTMLElement
+            // while the story reads itself its works are painted by the voice (read.ts)
+            if (modeRef.current === 'reading' || fig.dataset.read) continue
+            io.unobserve(fig)
             fig.dataset.t = String(performance.now())
             const img = fig.querySelector('img')
             if (img) void arrive(fig, img, fig.dataset.arr!, motion)
-          } else if (motion) reveal(e.target as HTMLElement)
+          } else if (motion) {
+            io.unobserve(e.target)
+            reveal(e.target as HTMLElement)
+          }
         }
       },
       { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
     )
     if (motion) parts.forEach((p) => io.observe(p))
     blots.forEach((b) => io.observe(b))
+    // the reading stopped: the works on the screen arrive as they do under the visitor's own scroll
+    const look = () => blots.forEach((b) => (io.unobserve(b), !b.dataset.t && io.observe(b)))
+    el.addEventListener('ed-look', look)
     const turning = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-turning', e.isIntersecting)), { rootMargin: '40% 0px 40% 0px' })
     if (motion) el.querySelectorAll('.ed-seal').forEach((s) => turning.observe(s))
     return () => {
       io.disconnect()
       turning.disconnect()
+      el.removeEventListener('ed-look', look)
       gsap.killTweensOf(parts)
     }
   }, [motion, phone])
@@ -394,10 +444,167 @@ export const Story = memo(function Story({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // It reads itself, from the title (or a link's passage), as soon as the title has come.
+  useEffect(() => {
+    const el = ref.current
+    const canvas = washRef.current
+    if (!motion || !el || !canvas) return
+    let on = true
+    let mine: Reader | null = null
+    const at = performance.now()
+    void import('./read').then(async (m) => {
+      const lines = await m.linesOf('believe')
+      if (!on || !lines) return
+      const R = new m.Reader({
+        story: el,
+        canvas,
+        lines,
+        phone,
+        work: (i) => {
+          const b = BLOCKS[i]
+          if (!b.blot || !b.work) return null
+          const colour = b.work === 'inri'
+          if (phone) {
+            const fig = el.querySelector<HTMLElement>(`[data-b="${i}"] .ed-blot[data-arr]:not(.ed-verse-gold)`)
+            const img = fig?.querySelector('img')
+            // it stands already
+            if (!fig || !img || fig.dataset.t || fig.dataset.read) return null
+            fig.dataset.read = '1'
+            img.style.opacity = '0'
+            img.loading = 'eager'
+            return { img, arr: fig.dataset.arr!, colour }
+          }
+          const host = panelRef.current
+          if (!host || panelWork.current === b.work) return null
+          panelWork.current = b.work
+          for (const old of host.children) {
+            old.classList.add('is-leaving')
+            window.setTimeout(() => old.remove(), 700)
+          }
+          const P = panel(b.work, 'd')
+          const layer = document.createElement('div')
+          const img = new Image()
+          img.alt = alt(b.work)
+          img.style.opacity = '0'
+          img.src = P.src
+          layer.append(img)
+          host.append(layer)
+          host.classList.remove('is-away')
+          return { img, arr: P.arr, colour }
+        },
+        onMode: (now) => {
+          modeRef.current = now
+          setMode(now)
+          if (place.current) place.current.on = now === 'reading'
+          if (now !== 'reading') el.dispatchEvent(new Event('ed-look'))
+          if (now === 'done') keepPlace(null)
+        },
+        onLine: (id, b) => {
+          place.current = { id, on: true }
+          if (BLOCKS[b].k < 0) return
+          keepPlace(id)
+          setLeft(null)
+        },
+      })
+      mine = reader.current = R
+      if (import.meta.env.DEV || new URLSearchParams(location.search).has('qa')) (window as unknown as { __reader?: Reader }).__reader = R
+      const was = place.current
+      if (was) {
+        // the layout changed under it
+        const i = R.lineOf(was.id)
+        if (was.on && !held.current) void R.start(i, 0, 0.4)
+        else R.ready(i)
+        return
+      }
+      const link = beat ? R.lineAt(BLOCKS.reduce((best, b, j) => (b.step <= beat && b.k >= 0 ? j : best), 0)) : 0
+      if (!beat) {
+        const id = keptPlace()
+        const i = id ? R.lineOf(id) : -1
+        if (i > 0) setLeft(id)
+      }
+      const wait = Math.max(0, (beat ? 1.4 : 1.7) - (performance.now() - at) / 1000)
+      if (held.current) R.ready(link, true)
+      else void R.start(link, 0, wait)
+    })
+    return () => {
+      on = false
+      mine?.end()
+      if (reader.current === mine) reader.current = null
+      modeRef.current = 'idle'
+    }
+    // as the story opens, or its layout changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [motion, phone])
+
+  // The Menu over the page, or a hidden tab: it waits, and goes on by itself after.
+  useEffect(() => {
+    held.current = hold
+    const R = reader.current
+    if (!R) return
+    if (hold) R.hold()
+    else R.release()
+  }, [hold])
+  useEffect(() => {
+    const on = () => (document.hidden ? reader.current?.hold() : !held.current && reader.current?.release())
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [])
+
+  // Each headline as large as its longest word allows.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let on = true
+    const fit = () => {
+      for (const h of on ? el.querySelectorAll<HTMLElement>('.ed-hd') : []) {
+        h.style.fontSize = ''
+        const over = h.scrollWidth / h.clientWidth
+        if (over > 1.001) h.style.fontSize = `calc(${getComputedStyle(h).fontSize} * ${(0.995 / over).toFixed(4)})`
+      }
+    }
+    void fontsReady().then(fit)
+    let W = innerWidth
+    const size = () => {
+      if (innerWidth === W) return
+      W = innerWidth
+      fit()
+    }
+    addEventListener('resize', size)
+    return () => {
+      on = false
+      removeEventListener('resize', size)
+    }
+  }, [phone])
+
+  const goOn = () => (mode === 'reading' ? reader.current?.pause() : reader.current?.resume())
   const O = phone ? outlineFigures(STORIES[BELIEVE].n, 20, 92, 96) : outlineFigures(STORIES[BELIEVE].n, 376, 108, 128)
 
   return (
-    <article ref={ref} className="ed-story" aria-labelledby="ed-story-title">
+    <article
+      ref={ref}
+      className="ed-story is-read"
+      aria-labelledby="ed-story-title"
+      style={room ? ({ '--lack': `${lackOf(room.u, room.vh)}` } as CSSProperties) : undefined}
+      onClick={(e) => {
+        // a tap on a passage: from there (never as words are being chosen, nor on a link)
+        const t = e.target as Element
+        if (e.detail > 1 || t.closest('button, a') || String(getSelection() ?? '')) return
+        reader.current?.tap(t)
+      }}
+    >
+      {motion && <canvas ref={washRef} className="ed-wash" aria-hidden="true" />}
+      {motion &&
+        (mode === 'reading' || mode === 'paused') &&
+        ref.current &&
+        createPortal(
+          <button type="button" className={`ed-lab ed-say${low ? ' is-low' : ''}`} onClick={goOn}>
+            <svg viewBox="0 0 11 12" aria-hidden="true">
+              <path d={mode === 'reading' ? 'M1 0H4V12H1ZM7 0H10V12H7Z' : 'M1 0L11 6L1 12Z'} />
+            </svg>
+            {mode === 'reading' ? 'Pause' : 'Read on'}
+          </button>,
+          ref.current.closest('.ed')!,
+        )}
       {!phone && <div ref={panelRef} className="ed-panel is-away" aria-hidden="true" />}
 
       {/* A4: the title */}
@@ -415,11 +622,19 @@ export const Story = memo(function Story({
         <h2 id="ed-story-title" className="sr-only" tabIndex={-1}>
           {STORIES[BELIEVE].n} {CHAPTER_IV.title}
         </h2>
-        <p className="ed-title-sub">{CHAPTER_IV.subtitle}</p>
+        <span data-say="title" />
+        <p className="ed-title-sub" data-say="sub">
+          {CHAPTER_IV.subtitle}
+        </p>
+        {motion && left && (
+          <button type="button" className="ed-lab ed-left" onClick={() => void reader.current?.start(reader.current.lineOf(left))}>
+            Read on from {S[+left.slice(1).split('.')[0]].number}
+          </button>
+        )}
       </header>
 
-      <section className="ed-intro" data-b={1}>
-        <p data-rv="rise">{typeset(CHAPTER_IV.intro)}</p>
+      <section className="ed-intro" data-b={1} data-stop="middle">
+        <p data-say="intro">{typeset(CHAPTER_IV.intro)}</p>
         <span className="ed-lab" data-rv="rise" data-d="0.15">
           Scripture in the King James Version, as he quotes it
         </span>
@@ -445,56 +660,53 @@ export const Story = memo(function Story({
                       </text>
                     </svg>
                     <div className="ed-open-col">
-                      <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick" data-rv="rise">
+                      <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick">
                         <span className="sr-only">{s.number}. </span>
-                        {s.title}
+                        <span data-say={`t${k}`}>{s.title}</span>
                       </h3>
                       {s.heading && (
-                        <p className="ed-h3" data-rv="rise" data-d="0.12">
-                          <Clauses text={s.heading} />
+                        <p className="ed-hd" data-say={`h${k}`} data-head="">
+                          {typeset(s.heading)}
                         </p>
                       )}
-                      <p className="ed-lead" data-rv="rise" data-d="0.24">
-                        {typeset(s.paragraphs[0])}
-                      </p>
                     </div>
                   </div>
                 )
-              if (b.kind === 'pass') {
-                const shown = b.p === 0 ? b.paras.filter((x) => x !== 0) : b.paras
+              if (b.kind === 'pass')
                 return (
-                  <div key={i} className="ed-pass" data-b={i}>
+                  <div key={i} className={`ed-pass${b.large ? ' is-large' : ''}${b.blot ? ' has-art' : ''}`} data-b={i}>
+                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
                     <p className="ed-h4 ed-kick" aria-hidden="true">
                       {s.number} · {s.title}
                     </p>
-                    <span className="ed-lab ed-pn">
+                    <span className="sr-only">
                       Passage {b.p + 1} of {s.passages.length}
                     </span>
-                    <div className={`ed-words${b.litany ? ' is-litany' : ''}`} data-rv="rise">
-                      {shown.map((x, j) => (
-                        <p key={x}>{j === 0 && !b.litany ? <Lead text={s.paragraphs[x]} /> : typeset(s.paragraphs[x])}</p>
+                    <div className={`ed-words${b.litany ? ' is-litany' : ''}`} data-say={`p${k}.${b.p}`}>
+                      {b.paras.map((x) => (
+                        <p key={x} className={x === 0 ? 'is-lead' : undefined}>
+                          {typeset(s.paragraphs[x])}
+                        </p>
                       ))}
                     </div>
-                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
                   </div>
                 )
-              }
               if (b.kind === 'verse') {
                 const verse = b.paras.slice(0, -1).map((x) => s.paragraphs[x])
                 const len = verse.join(' ').length
                 return (
                   <div key={i} className={`ed-verse-block is-${b.variant}`} data-b={i}>
-                    <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 90 ? ' is-long' : ''}`} data-rv="rise">
+                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+                    <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 60 ? ' is-long' : ''}`} data-say={`p${k}.${b.p}`}>
                       {verse.map((v, j) => (
                         <p key={j}>{typeset(v)}</p>
                       ))}
                       <cite className="cite">{b.cite}</cite>
                     </blockquote>
-                    <div className="ed-verse-art" data-rv="seal">
+                    <div className="ed-verse-art" data-rv="seal" data-last={b.variant === 'beside' ? undefined : ''}>
                       <Seal id={`ed-v${i}`} R={phone ? 160 : 310} cite={b.cite!} />
-                      {b.variant === 'gold' && <Gold motion={motion} />}
+                      {b.variant !== 'beside' && <Gold motion={motion} />}
                     </div>
-                    {phone && b.blot && <Blot work={b.blot} motion={motion} />}
                   </div>
                 )
               }
@@ -547,13 +759,13 @@ function End({
   const L = BLOCKS[lit]
   const C = BLOCKS[close]
   return (
-    <div className="ed-end">
-      <div className="ed-litany" data-b={lit}>
+    <div className="ed-end" data-scene="">
+      <div className="ed-litany" data-b={lit} data-say={`p${LAST}.${L.p}`}>
         {L.paras.map((x) => (
           <p key={x}>{typeset(s.paragraphs[x])}</p>
         ))}
       </div>
-      <blockquote className="ed-end-verse" data-b={close} data-rv="rise">
+      <blockquote className="ed-end-verse" data-b={close} data-say={`p${LAST}.${C.p}`}>
         {C.paras.slice(0, -1).map((x) => (
           <p key={x}>{typeset(s.paragraphs[x])}</p>
         ))}

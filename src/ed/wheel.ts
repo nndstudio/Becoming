@@ -272,7 +272,16 @@ export class Wheel {
 
   /** The label under the active name in a story (desktop): its section, "01 · The Foundation". */
   setSub(text: string) {
-    this.sub.textContent = text
+    // a long section name stands on two lines, clear of the words beside it
+    const [one, two] = text.split('\n')
+    this.sub.textContent = one
+    if (two) {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan')
+      t.setAttribute('x', this.sub.getAttribute('x') ?? '0')
+      t.setAttribute('dy', '1.35em')
+      t.textContent = two
+      this.sub.append(t)
+    }
     this.sub.setAttribute('y', split(STORIES[Math.max(0, this.active)].name.toUpperCase()).length > 1 ? '11.3' : '7.7')
   }
 

@@ -199,6 +199,7 @@ class AudioEngine {
   private saySrc: AudioBufferSourceNode | null = null
   private sayGain: GainNode | null = null
   private sayAt = -1
+  private sayFrom = 0
   private sayDone: ((said: boolean) => void) | null = null
   private sayMeter: AnalyserNode | null = null
   private sayBins = new Uint8Array(0)
@@ -1047,6 +1048,8 @@ class AudioEngine {
 
   /** The music's level under the artist's voice (or back up when he stops). */
   private setDip(d: number) {
+    // a story read aloud (ed/read.ts): between its lines the music comes up a little, not all the way, so it breathes
+    if (d === 1 && this.aloud) d = 0.62
     this.dip = d
     if (this.ctx && this.music) this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, d < 1 ? 0.25 : 0.8)
   }
@@ -1210,6 +1213,14 @@ class AudioEngine {
     return this.sayKey !== ''
   }
 
+  private aloud = false
+  /** A story is being read aloud from its first line to its last (ed/read.ts), or has stopped. */
+  readAloud(on: boolean) {
+    if (this.aloud === on) return
+    this.aloud = on
+    if (!this.voiceEl && !this.narrSrc && !this.saySrc) this.setDip(1)
+  }
+
   /** Fetch and decode her lines ahead, so they start on time (the welcome as the ring opens, a story on a hover). */
   prepare(srcs: readonly string[]) {
     if (!this.ctx || !this.enabled) return
@@ -1223,8 +1234,9 @@ class AudioEngine {
    * The guide says one of her lines (its src under public/): through the voices' fader and the room, the music
    * stepping back under her as under the narrator; a line she was saying stops. `done(true)` once it has been said,
    * `done(false)` if it is stopped first (another line, VOICE OFF, sound off, the DJ). False if she cannot speak now.
+   * The narrator's lines of a story that reads itself come this way too (ed/read.ts), from `from` seconds in.
    */
-  say(src: string, done?: (said: boolean) => void): boolean {
+  say(src: string, done?: (said: boolean) => void, from = 0): boolean {
     this.unsay()
     if (!this.canSay) return false
     const ctx = this.ctx!
@@ -1252,7 +1264,8 @@ class AudioEngine {
       this.setDip(0.45)
       // A moment ahead, so the clock her words follow is exact.
       this.sayAt = ctx.currentTime + 0.03
-      s.start(this.sayAt)
+      s.start(this.sayAt, from)
+      this.sayFrom = from
       this.notify()
     })
     this.notify()
@@ -1296,7 +1309,7 @@ class AudioEngine {
     const ctx = this.ctx
     if (!ctx || this.sayAt < 0) return -1
     const lag = (ctx.baseLatency || 0) + ((ctx as AudioContext & { outputLatency?: number }).outputLatency || 0)
-    return Math.max(0, ctx.currentTime - lag - this.sayAt)
+    return Math.max(0, ctx.currentTime - lag - this.sayAt) + this.sayFrom
   }
 
   /** Her voice now in `out.length` bands from 150 Hz to 7 kHz (0..1), for the waveform beside GUIDE; 0 when silent. */

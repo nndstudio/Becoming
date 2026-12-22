@@ -1533,12 +1533,40 @@ mark" above.
   reduced motion, and without WebGL: each frame placed as the boards place it and compared with them (the end's night
   within 1/255 of the board's on average). In Playwright's phone emulation the page's height changes once (a URL bar),
   so a scroll to the end can stop 21–24 px short: scroll again after 300 ms.
+- **A story that reads itself** (the artist, 2026-12-21: "we need to lead the visitors through the story and this means
+  the story needs to scroll by itself, animated. The words need to animate while the voice reads the sentences"; "one
+  story at a time. in phases"; the design approved 2026-12-22, "Approve the design"; built that day for his review).
+  **Nothing of this goes live until every narrated story reads itself the same way** (his word, 2026-12-22: "Let's not
+  go live on these until each story is completed the same"): finished stories wait on the review branch, no zip. The
+  first is **I believe**; research and the design: `docs/research/research_notes/read-aloud-stories.md`.
+  **What happens:** from the title on, the page glides to each line in the narrator's pause; words wait as a faint
+  trace and take ink as they are said, over a wash of his amber; a headline's letters swell from Imbue's 100 to its
+  900; his work is painted in by the share of its passage said, from the face (above the words on phones, beside them
+  on computers); a scripture's ring turns gold letter by letter and his wax seal is pressed in at its end. A passage
+  longer than the screen glides on line by line. Pause / Read on beside the wheel; any scroll, touch or key gives the
+  visitor the page (every word whole); a tap on a passage reads from that sentence; the Menu or a hidden tab holds it;
+  sound off, it goes on in silence at the voice's pace and the voice joins in when sound comes on; the title offers
+  "Read on from 04" to a visitor who stopped there (localStorage `becoming.read.believe`). It ends on his last line and
+  never runs on into the next story. Reduced motion: the page still, every word in ink, the narrator as before.
+  **Files:** `read.ts` (`Reader`: cues, clock, glide, words, letters, work), `wash.ts` (one WebGL 2 canvas under the
+  words: the washes, then the work being painted; without WebGL the work fades in), `Story.tsx` (`data-say` marks each
+  line, `data-b` its part), ed.css "A story that reads itself" (`.is-read`), `content/read-along/believe.json` (each
+  line's file and every word's start and end), `public/read/` (the 24 lines the narrator lacked: title, section names,
+  headlines; same voice). `docs/qa/read-along.py` makes the lines and times the words (its header says how); run it
+  again after any change to the words or a voice file. A line is parted into words only near its moment and mended
+  after, its line breaks kept as they stood whole.
+  **Checked 2026-12-22:** 2,883 words match the timings and keep their places at 390, 320 and 1440 wide; every word is
+  on the clear part of the screen at its moment at seven sizes; the voice and the words within 0.03 s; Pause, Read on,
+  hand scroll, tap, sound off and on, Menu, the end, leaving and coming back, on a phone and a computer; WebKitGTK; no
+  WebGL; reduced motion; `edition-loop.cjs`. Not yet seen on a real iPhone: its smoothness is his to judge.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
   `BASE=./ VITE_START=editorial npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
   artifact's version holds at most 512 files, so the preview leaves out what its preview does not show (Preview 1: the
   other chapters' narrator lines, the `.htaccess` files, the story pages that only carry share tags; Preview 2: the
-  narrator's opening passages of each narrated story, shared evenly, with every picture, song and film). Open the
+  narrator's opening passages of each narrated story, shared evenly, with every picture, song and film; I believe
+  reading itself: all its lines and the guide's grouped into `pack/*.mp3`, found by a few lines of script in that
+  preview's own index.html, never in the site). Open the
   built preview from its own files before sending it: in a build with a relative base a `url()` in a CSS variable
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
