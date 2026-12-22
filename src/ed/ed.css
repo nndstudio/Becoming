@@ -48,6 +48,23 @@ html.ed-lock body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* the home page's wheel takes taps on its names: two quick taps are two taps, never a zoom */
+html.ed-lock {
+  touch-action: manipulation;
+}
+/* the home page's wheel under the mouse (Edition.tsx): a name to click, the wheel itself to take hold of and turn */
+.ed.is-home.is-point {
+  cursor: pointer;
+}
+.ed.is-home.is-grab {
+  cursor: grab;
+}
+html.ed-grabbing,
+html.ed-grabbing * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 .ed,
 .edm {
@@ -365,6 +382,16 @@ html.ed-lock body {
   font-size: 5.38px;
   letter-spacing: 0.33px;
   fill: var(--tone);
+  fill-opacity: 1;
+}
+/* a name under the mouse lights in its own story's colour, the colour the chosen story's name takes (the artist's
+   choice, 2026-12-21; wheel.ts setHover): on the home ring, and beside a story on computers. Nothing else changes. */
+.w .w-name.is-hover:not(.is-on) text {
+  fill: var(--name-l);
+  fill-opacity: 1;
+}
+.w .w-iname.is-hover:not(.is-on) text {
+  fill: var(--name-t);
   fill-opacity: 1;
 }
 .w .w-fnum text {
