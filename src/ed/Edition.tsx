@@ -807,6 +807,11 @@ export default function Edition({
     void covered(slideIn(i, m)).then(() => end(id))
   }
 
+  /** The story already open, chosen again: it reads itself again from its title (or, without a reader, its top). */
+  const again = () => {
+    if (dispatchEvent(new Event('ed-again', { cancelable: true }))) scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+  }
+
   /** Story into story (the boards' D2, and B2 from the Menu): the next story's colour or night spreads over the page
    * from Next (`from`), stands at once where the page carried on into it ('scrolled') or the Menu's spread covers the
    * screen ('covered'), comes in quickly for Back and Forward ('back'); the wheel turns to it at the edge; the story
@@ -815,7 +820,8 @@ export default function Edition({
     const w = wheelRef.current
     const s = st.current
     if (!w || live.current.view !== 'story' || !STORIES[i]?.open) return
-    if (i === s.story) return scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+    if (i === s.story) return again()
+    dispatchEvent(new Event('ed-going'))
     void ahead(opening(STORIES[i].id, live.current.phone), true)
     const id = begin(true)
     // the wheel's slide to the edge to its end at once (its own end no longer counts)
@@ -854,6 +860,7 @@ export default function Edition({
     const w = wheelRef.current
     const s = st.current
     if (!w || live.current.view !== 'story') return
+    dispatchEvent(new Event('ed-going'))
     const id = begin(true)
     // the wheel's slide or turn stops where it is (their ends no longer count); it turns home from there
     s.tl?.kill()
@@ -929,7 +936,7 @@ export default function Edition({
         if (id === st.current.move) void spreadAway().then(() => end(id))
       })
     }
-    scrollTo({ top: 0, behavior: live.current.motion ? 'smooth' : 'auto' })
+    again()
   }
   /** The navigation (the Menu, the wheel beside a story): the home page's wheel, turned to the story being read. */
   const toWheel = () => {

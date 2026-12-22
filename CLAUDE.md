@@ -1809,6 +1809,30 @@ the real projected work.
   standing `will-change` on many elements (`.line` had it on 1,100); a chapter that is not on screen
   runs no animations (`.is-gl .chapter:not(.is-on) *`).
 
+### What froze his iPhone (2026-12-22), and the rules since
+
+"After intro it goes black and freezes on my iPhone" / "stories freeze and … I can't move the circle". Three causes:
+
+- **The first touch opened every song at once** (18 files, about 70 MB in seconds). `audio.unlock` now starts each
+  song's element on a tenth of a second of silence made in code, and lets it go; a song's file is asked for only when
+  it plays. Never point an element at a real song just to unlock it.
+- **Seven of his works' films played together behind the exhibition's first screen**, and a film was shown before it had a
+  frame. `gl/kit.ts` keeps them (`Clip`): a film is asked for when its work is drawn, two play at most on a phone (six
+  on a computer), one rests 0.9 s after it was last seen and is let go after 12 s, and the painting stands until the
+  film has a frame. Phones take `<id>-2s.mp4` (two thirds of the size: `clipFile`, content/motion.ts).
+- **A voice line that did not load locked the whole page**: it was asked for again at once, for ever, with no frame
+  between. The reader keeps the line that failed (`lost`, ed/read.ts) and reads it in silence; a file that comes late joins in.
+  Anything that asks again when it fails must wait for something new first.
+
+Measured on the build, loaded by the end of the intro: exhibition 74.5 → 4.7 MB, editorial 74.4 → 5.4 MB. Changed films
+and pictures take new names (the host's cache keeps the old ones).
+
+### For search (2026-12-22)
+
+The page's plain text (noscript) holds the twelve stories whole, in his words: `docs/qa/page-words.mjs` writes
+`content/page-words.json` from the stories' data (run it after any change of words) and vite.config.ts puts them in.
+Still open: a page of its own for each story, to be shown to him first (docs/SEO-AUDIT-2026-12-13.md).
+
 ## Production standards
 
 - `npm run build` (tsc -b + vite) and `npm run lint` (oxlint) must pass.

@@ -58,7 +58,7 @@ export function useReading(
     keeps: (b: number) => boolean
     /** The button stands lower by so many lines: the wheel's name, or what stands under it, has two. */
     low: number
-  } & Pick<ReaderOptions, 'work' | 'ink' | 'onSay' | 'onWord' | 'stays'>,
+  } & Pick<ReaderOptions, 'work' | 'ink' | 'ahead' | 'onSay' | 'onWord' | 'stays'>,
 ): Reading {
   const { story, ref, phone, motion, hold, low } = o
   const now = useRef(o)
@@ -73,6 +73,8 @@ export function useReading(
   const place = useRef<{ id: string; on: boolean } | null>(null)
   const [left, setLeft] = useState<string | null>(null)
   const held = useRef(hold)
+  /** Each headline sized to its line (below). */
+  const fit = useRef(() => {})
 
   // It reads itself, from the title (or a link's passage), as soon as the title has come.
   useEffect(() => {
@@ -83,8 +85,18 @@ export function useReading(
     let mine: Reader | null = null
     const at = performance.now()
     const keep = kept(story)
+    // a slow connection: the visitor may have the page already when the voice's lines arrive, and it stays theirs
+    let from: number | null = null
+    const mark = () => void (from ??= scrollY)
+    addEventListener('wheel', mark, { passive: true })
+    addEventListener('touchstart', mark, { passive: true })
+    const unmark = () => {
+      removeEventListener('wheel', mark)
+      removeEventListener('touchstart', mark)
+    }
     void import('./read').then(async (m) => {
-      const lines = await m.linesOf(story)
+      const [lines] = await Promise.all([m.linesOf(story), fontsReady()])
+      unmark()
       if (!on || !lines) return
       const R = new m.Reader({
         story: el,
@@ -95,6 +107,8 @@ export function useReading(
         ink: (b) => now.current.ink?.(b) ?? m.AMBER,
         onSay: (id, b, k) => now.current.onSay?.(id, b, k),
         onWord: (b) => now.current.onWord?.(b),
+        ahead: (b) => now.current.ahead?.(b),
+        onSize: () => fit.current(),
         stays: (b) => now.current.stays?.(b) ?? false,
         onMode: (mode) => {
           modeRef.current = mode
@@ -127,16 +141,40 @@ export function useReading(
       }
       const first = link === null ? 0 : Math.max(0, R.lineAt(link))
       const wait = Math.max(0, (link === null ? 1.7 : 1.4) - (performance.now() - at) / 1000)
-      if (held.current) R.ready(first, true)
+      const theirs = link === null ? scrollY > 40 : from !== null && Math.abs(scrollY - from) > 40
+      if (theirs) R.ready(first)
+      else if (held.current) R.ready(first, true)
       else void R.start(first, 0, wait)
     })
     return () => {
       on = false
+      unmark()
       mine?.end()
       if (reader.current === mine) reader.current = null
+      // its lines stand whole again: their headlines are sized again
+      if (el.isConnected) fit.current()
       modeRef.current = 'idle'
     }
   }, [motion, phone, story, ref])
+
+  // The page is on its way to another story, or home (Edition.tsx): the reading stops at once. Chosen again from the Menu,
+  // the story is read again from its title.
+  useEffect(() => {
+    const going = () => reader.current?.leave()
+    const again = (e: Event) => {
+      const R = reader.current
+      if (!R) return
+      e.preventDefault()
+      R.leave()
+      void R.start(0, 0, 0.6)
+    }
+    addEventListener('ed-going', going)
+    addEventListener('ed-again', again)
+    return () => {
+      removeEventListener('ed-going', going)
+      removeEventListener('ed-again', again)
+    }
+  }, [])
 
   // The Menu over the page, or a hidden tab: it waits, and goes on by itself after.
   useEffect(() => {
@@ -157,23 +195,30 @@ export function useReading(
     const el = ref.current
     if (!el) return
     let on = true
-    const fit = () => {
+    fit.current = () => {
       for (const h of on ? el.querySelectorAll<HTMLElement>('.ed-hd') : []) {
         h.style.fontSize = ''
         const over = h.scrollWidth / h.clientWidth
         if (over > 1.001) h.style.fontSize = `calc(${getComputedStyle(h).fontSize} * ${(0.995 / over).toFixed(4)})`
       }
     }
-    void fontsReady().then(fit)
-    let W = innerWidth
+    void fontsReady().then(() => {
+      if (!on) return
+      fit.current()
+      // the headings' face came later than the page would wait for it
+      if (!document.fonts.check('900 100px Imbue')) void document.fonts.load('900 100px Imbue').then(() => on && !el.querySelector('.ws') && fit.current())
+    })
+    // the reader sizes them as it takes its lines up again (onSize); without one, here, once the page's scale has changed
+    // (Edition.tsx writes --u a frame after the resize)
+    let raf = 0
     const size = () => {
-      if (innerWidth === W) return
-      W = innerWidth
-      fit()
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => !reader.current && fit.current())))
     }
     addEventListener('resize', size)
     return () => {
       on = false
+      cancelAnimationFrame(raf)
       removeEventListener('resize', size)
     }
   }, [phone, ref])
@@ -191,7 +236,7 @@ export function useReading(
       if (count > 1 || t.closest('button, a') || String(getSelection() ?? '')) return
       reader.current?.tap(t)
     },
-    canvas: motion && <canvas ref={washRef} className="ed-wash" aria-hidden="true" />,
+    canvas: motion && <canvas key={phone ? 'p' : 'd'} ref={washRef} className="ed-wash" aria-hidden="true" />,
     button:
       motion &&
       (mode === 'reading' || mode === 'paused') &&

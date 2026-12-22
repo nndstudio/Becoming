@@ -19,7 +19,7 @@ import { audio } from '../audio/engine'
 import { ART_BASE, ARTWORKS, COLLECTION_IDS, type ArtworkId } from '../content/story'
 import { CHAPTER_III, caseOf } from '../content/design'
 import { ENVIRONMENTS } from '../content/manifest'
-import { motionOf } from '../content/motion'
+import { clipFile, motionOf } from '../content/motion'
 import { FRAMES, LIFE_DIR, MEDIA, type LifeFrameKey, type LifeMedia } from '../content/chapter-06'
 import { typeset } from '../content/typeset'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
@@ -31,7 +31,7 @@ import { fitBlack, fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf } from './frame'
 import { STORIES } from './stories'
 import { taleOf, type PrintKey, type Tale as TaleData, type TBlock } from './tales'
-import { Blot, Seal, alt, besideWheel, blotWork, panelIn, useRoom, type Where } from './Story'
+import { Blot, Seal, alt, besideWheel, blotWork, panelIn, useRoom, workAhead, type Where } from './Story'
 import { MENDS, sayTo, Seams, seamsTo, VoiceSeal } from './VoiceSeal'
 import { useReading } from './useReading'
 import { Accord, type AccordApi } from './Accord'
@@ -349,7 +349,8 @@ export const Tale = memo(function Tale({
   const accord = useRef<AccordApi>(null)
   // the wheel's name beside a story stands on two lines, or (phones) runs out to where the button is
   const nameLines = phone ? (st.name.length > 21 ? 3 : 0) : split(st.name.toUpperCase()).length - 1
-  const [low, setLow] = useState(nameLines)
+  const [subLines, setSubLines] = useState(0)
+  const low = nameLines + (phone ? 0 : subLines)
   const reading = useReading({
     story: st.id,
     ref,
@@ -381,6 +382,10 @@ export const Tale = memo(function Tale({
       if (!b!.media) return panelIn(host, b!.work, true, heart)
       host.classList.remove('is-away')
       return { print: printIn(host, b!.media, motion, true) }
+    },
+    ahead: (i) => {
+      const next = flat.findIndex((x, j) => j >= i && !!(phone ? x.block?.blot : x.block?.work))
+      if (next > 0) workAhead(ref.current, phone ? next : -1, flat[next].block!.work!)
     },
     stays: (i) => !phone && !!flat[i].block?.work && `w:${flat[i].block!.work}` === panelWork.current,
     // The Breaking's seal follows his line
@@ -475,7 +480,7 @@ export const Tale = memo(function Tale({
           const f = flat[i]
           const w = whereOf(tale, f)
           onWhere(w)
-          if (!phone) setLow((w.sub.includes('\n') ? 1 : 0) + nameLines)
+          if (!phone) setSubLines(w.sub.includes('\n') ? 1 : 0)
           accord.current?.show(f.block?.kind === 'pass' && !f.block.work && !f.block.media && f.sec >= 0, st.id === 'beginning' ? WORLD_TONES[f.sec] : undefined)
           if (modeRef.current !== 'reading') accord.current?.said(1)
           show(f)
@@ -1003,7 +1008,7 @@ function Spread({
     let made: ReturnType<typeof liveIn> | null = null
     let gone = false
     const make = () =>
-      (made ??= liveIn(host, import.meta.env.BASE_URL + clip.src!, tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current))
+      (made ??= liveIn(host, import.meta.env.BASE_URL + clipFile(clip), tale.id === 'listen' ? spread('listen').src : null, phone, artRef.current))
     if (entering) void Promise.race([ahead(S, true), wait(2500)]).then(() => !gone && make())
     const t = window.setTimeout(() => make().start(), entering ? 3600 : 700)
     return () => {

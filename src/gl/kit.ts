@@ -7,7 +7,7 @@ import { heartEnvelope } from '../audio/heart'
 import * as THREE from 'three'
 import { ARTWORKS, type ArtworkId, type Palette } from '../content/story'
 import { LIFE, type Effect } from '../content/life'
-import { motionOf } from '../content/motion'
+import { clipFile, motionOf } from '../content/motion'
 import { shaders } from './shaders'
 import { stage } from './store'
 
@@ -189,37 +189,113 @@ export function updateLife(time: number, dt: number, reduced: boolean, rms: numb
 
 const MAX_EFFECTS = 8
 /**
- * A work's generated motion (content/motion.ts), when the artist has supplied
- * one: a muted, looping, inline video, decoded only while life is on.
+ * A work's generated motion (content/motion.ts), when the artist has supplied one: a muted, looping, inline film. It is
+ * opened when the work is first drawn, plays only while it is being drawn, and gives its memory back once it has not
+ * been seen for a while; the painting stays until the film has a picture to show, and again whenever it has none. (All
+ * nine used to be opened and played with the stage, whatever was on the screen: more than an iPhone can decode at once,
+ * and it went black after the way in, 2026-12-22.)
  */
-const motionCache = new Map<ArtworkId, THREE.VideoTexture | null>()
-function motionTexture(art: ArtworkId): THREE.VideoTexture | null {
-  if (motionCache.has(art)) return motionCache.get(art)!
+interface Clip {
+  src: string
+  /** What the shader reads, shared by every mount of the work. */
+  map: { value: THREE.VideoTexture | null }
+  has: { value: number }
+  v: HTMLVideoElement | null
+  /** When the work was last drawn, and when its film may next be asked to play (ms). */
+  seen: number
+  ask: number
+  /** When it was first wanted: the painting waits still for its film this long, then lives by its own recipe. */
+  since: number
+}
+const CLIP_WAIT = 4000
+const clips = new Map<ArtworkId, Clip | null>()
+/** Films playing at once: a phone has few decoders. */
+const CLIPS = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 2 : 6
+const CLIP_REST = 900 // ms unseen before a film is paused
+const CLIP_DROP = 12000 // ms unseen before its file and its texture are let go
+let clipTimer = 0
+
+function clipOf(art: ArtworkId): Clip | null {
+  const had = clips.get(art)
+  if (had !== undefined) return had
   const m = motionOf(art)
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!m || LIFE_OFF || reduced || typeof document === 'undefined') {
-    motionCache.set(art, null)
-    return null
+  const clip = !m || LIFE_OFF || reduced || typeof document === 'undefined' ? null : { src: `${import.meta.env.BASE_URL}${clipFile(m)}`, map: { value: null }, has: { value: 0 }, v: null, seen: 0, ask: 0, since: 0 }
+  clips.set(art, clip)
+  return clip
+}
+
+/** The work is being drawn now (its material's onBeforeRender). */
+export function clipSeen(art: ArtworkId) {
+  const c = clipOf(art)
+  if (!c || document.hidden) return
+  const now = performance.now()
+  const dt = Math.min(100, now - c.seen)
+  c.seen = now
+  if (!clipTimer) clipTimer = window.setInterval(clipRound, 300)
+  if (!c.v) {
+    const v = document.createElement('video')
+    v.muted = true
+    v.defaultMuted = true
+    v.loop = true
+    v.playsInline = true
+    v.setAttribute('playsinline', '')
+    v.crossOrigin = 'anonymous'
+    v.preload = 'auto'
+    c.v = v
+    c.ask = 0
+    c.since = now
   }
-  const v = document.createElement('video')
-  v.src = `${import.meta.env.BASE_URL}${m.src!.replace(/^\//, '')}`
-  v.muted = true
-  v.loop = true
-  v.playsInline = true
-  v.crossOrigin = 'anonymous'
-  void v.play().catch(() => undefined)
-  const t = new THREE.VideoTexture(v)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.minFilter = THREE.LinearFilter
-  t.generateMipmaps = false
-  motionCache.set(art, t)
-  return t
+  const v = c.v
+  if (v.paused && now >= c.ask && [...clips.values()].filter((x) => x?.v && !x.v.paused).length < CLIPS) {
+    c.ask = now + 2000 // refused (a phone saving power): asked again a little later, the painting meanwhile
+    if (!v.getAttribute('src')) v.src = c.src
+    void v.play().catch(() => undefined)
+  }
+  if (!c.map.value && !v.paused && v.readyState >= 3 && v.currentTime > 0) {
+    const t = new THREE.VideoTexture(v)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.minFilter = THREE.LinearFilter
+    t.generateMipmaps = false
+    t.needsUpdate = true
+    c.map.value = t
+  }
+  c.has.value = c.map.value ? Math.min(1, c.has.value + dt / 600) : now - c.since < CLIP_WAIT ? 1e-6 : 0
+}
+
+/** Rests the films nobody sees, and lets go of those not seen for long. */
+function clipRound() {
+  const now = performance.now()
+  let any = false
+  for (const c of clips.values()) {
+    if (!c?.v) continue
+    any = true
+    const unseen = now - c.seen
+    if (unseen > CLIP_REST && !c.v.paused) {
+      c.v.pause()
+      c.ask = 0
+    }
+    if (unseen > CLIP_DROP) {
+      c.has.value = 0
+      c.map.value?.dispose()
+      c.map.value = null
+      c.v.pause()
+      c.v.removeAttribute('src')
+      c.v.load()
+      c.v = null
+    }
+  }
+  if (!any) {
+    window.clearInterval(clipTimer)
+    clipTimer = 0
+  }
 }
 const RAD = Math.PI / 180
 export function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | null {
   const recipe = LIFE[art]
   if (!recipe || recipe.effects.length === 0) return null
   const a = ARTWORKS[art]
+  const clip = clipOf(art)
   const K: number[] = Array.from({ length: MAX_EFFECTS }, () => 0)
   const A = Array.from({ length: MAX_EFFECTS }, () => new THREE.Vector4())
   const B = Array.from({ length: MAX_EFFECTS }, () => new THREE.Vector4())
@@ -280,9 +356,9 @@ export function lifeUniforms(art: ArtworkId): Record<string, THREE.IUniform> | n
     // supplied generated-motion clip (content/motion.ts), if any.
     uGain: { value: 1 },
     uPhase: { value: 0 },
-    uMotion: { value: motionTexture(art) },
-    uHasMotion: { value: motionTexture(art) ? 1 : 0 },
-    uMotionSide: { value: motionTexture(art) && motionOf(art)?.alpha === 'side' ? 1 : 0 },
+    uMotion: clip?.map ?? { value: null },
+    uHasMotion: clip?.has ?? { value: 0 },
+    uMotionSide: { value: clip && motionOf(art)?.alpha === 'side' ? 1 : 0 },
     uAR: { value: a.height / a.width },
     uN: { value: effects.length },
     uK: { value: K },
@@ -313,6 +389,7 @@ export function createMount(art: ArtworkId, texture: THREE.Texture, rectKey: str
     uniforms: { uMap: { value: texture }, uCrop: { value: new THREE.Vector4(...a.crop) }, uCutout: { value: 'cutout' in a && a.cutout ? 1 : 0 }, ...life?.uniforms },
     transparent: 'cutout' in a && !!a.cutout,
   })
+  if (life) artMat.onBeforeRender = () => clipSeen(art)
   const edgeMat = new THREE.ShaderMaterial({
     vertexShader: shaders.edge.vertex,
     fragmentShader: shaders.edge.fragment,

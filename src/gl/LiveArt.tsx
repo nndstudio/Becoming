@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { ARTWORKS, ART_BASE, type ArtworkId } from '../content/story'
 import { sequenceOf, seqAt } from '../content/sequences'
-import { configureTexture, lifeUniforms } from './kit'
+import { configureTexture, clipSeen, lifeUniforms } from './kit'
 import { shaders } from './shaders'
 
 export default function LiveArt({ art }: { art: ArtworkId }) {
@@ -53,6 +53,7 @@ export default function LiveArt({ art }: { art: ArtworkId }) {
       uPhase: { value: 0 },
     }
     const material = new THREE.ShaderMaterial({ vertexShader: shaders.art.vertex, fragmentShader: own ? shaders.life.fragment : shaders.art.fragment, uniforms: u, toneMapped: false, transparent: 'cutout' in a && !!a.cutout })
+    if (own) material.onBeforeRender = () => clipSeen(art)
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
     scene.add(mesh)
 

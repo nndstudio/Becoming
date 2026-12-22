@@ -89,6 +89,9 @@ interface Job {
   p: number
   al: number
   done: boolean
+  /** When it was asked for, and whether it comes in plainly (its files did not come in time). */
+  since: number
+  flat: boolean
   /** Drawn by the canvas (wash.ts), or washed in where it stands. */
   art: Painting | null
   el: HTMLElement
@@ -129,6 +132,10 @@ export interface ReaderOptions {
   onSay?: (id: string, b: number, k: number) => void
   /** A word of part b is being said. */
   onWord?: (b: number) => void
+  /** Part b will be next: its work is asked for now. */
+  ahead?: (b: number) => void
+  /** The page has another size, and its lines stand whole: what is measured by it is measured again. */
+  onSize?: () => void
   /** Whether the work being shown still stands beside part b (one whose heart beats stays alive while it does). */
   stays?: (b: number) => boolean
 }
@@ -153,6 +160,8 @@ export class Reader {
   private asked = 0
   private stuck = 0
   private hush = false
+  /** The line whose voice did not come: it is said in silence, and not asked for again until its file is here. */
+  private lost = -1
   /** In silence: when the line would have begun. */
   private zero = 0
   private token = 0
@@ -197,11 +206,24 @@ export class Reader {
       if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key) || (e.key === ' ' && !typing)) this.yield()
     })
     on('scroll', () => this.mode === 'reading' && Math.abs(scrollY - this.setY) > 6 && this.yield())
-    let W = innerWidth
+    // a control of an exhibit in use by the keyboard: the page is the visitor's
+    const focus = (e: FocusEvent) => (e.target as Element | null)?.closest?.('.ed-ex') && this.yield()
+    o.story.addEventListener('focusin', focus)
+    this.off.push(() => o.story.removeEventListener('focusin', focus))
+    // the page's scale (--u) follows a resize a frame later (Edition.tsx): what changed is asked then
+    const size = () => `${innerWidth} ${getComputedStyle(o.story).getPropertyValue('--u')}`
+    let was = size()
+    let wait = 0
     on('resize', () => {
-      if (innerWidth === W) return
-      W = innerWidth
-      this.again()
+      cancelAnimationFrame(wait)
+      wait = requestAnimationFrame(() => {
+        wait = requestAnimationFrame(() => {
+          const now = size()
+          if (this.dead || now === was) return
+          was = now
+          this.again()
+        })
+      })
     })
     const hear = audio.subscribe(() => this.hear())
     this.off.push(() => void hear())
@@ -298,10 +320,26 @@ export class Reader {
     if (this.mode === 'reading') this.pause()
   }
 
+  /** The page is on its way elsewhere: nothing more is read, nor begun. */
+  leave() {
+    this.token++
+    this.waiting = false
+    this.yield()
+  }
+
+  /** Its end; where its page still stands (another layout, motion off) every line is whole again, as React made it. */
   end() {
     this.dead = true
     this.token++
     this.quiet()
+    if (this.o.story.isConnected) {
+      this.still()
+      for (const c of this.cues) {
+        c.el.classList.remove('is-ahead')
+        if (c.back.length) this.mend(c)
+      }
+    }
+    this.mode = 'idle'
     cancelAnimationFrame(this.raf)
     this.off.forEach((f) => f())
     audio.readAloud(false)
@@ -324,7 +362,7 @@ export class Reader {
   private async awake() {
     try {
       const l = await navigator.wakeLock?.request('screen')
-      if (this.mode !== 'reading' || this.lock) void l?.release()
+      if (this.dead || this.mode !== 'reading' || this.lock) void l?.release()
       else this.lock = l ?? null
     } catch {
       /* not here, or not now */
@@ -338,6 +376,7 @@ export class Reader {
     const before = this.cues[this.i]
     this.i = i
     this.t = this.from = from
+    this.lost = -1
     this.pressed = false
     this.same = !!before && before !== c && before.b === c.b && this.i === this.cues.indexOf(before) + 1
     // the parts on the screen and the next one, ready before they are seen; the ones long read, as they were
@@ -359,7 +398,7 @@ export class Reader {
     const W = this.o.work(c.b)
     if (W) {
       this.seatWork()
-      const job = { of: c, p: 0, al: 0, done: false }
+      const job = { of: c, p: 0, al: 0, done: false, since: seconds() + after, flat: false }
       if ('print' in W) {
         W.print.classList.add('is-printing')
         W.print.style.setProperty('--p', '0')
@@ -367,9 +406,13 @@ export class Reader {
       } else {
         const arr = new Image()
         arr.src = W.arr
+        arr.onerror = () => {
+          if (this.work?.art?.arr === arr) this.work.flat = true
+        }
         this.work = { ...job, el: W.img, art: { img: W.img, arr, p: 0, al: 0, colour: W.colour, wet: this.inkOf(c.b).tint, heart: W.heart } }
       }
     }
+    this.o.ahead?.(c.b + 1)
     // the page comes to it in the narrator's pause
     const far = Math.abs(this.want - this.pos)
     let d = 0
@@ -414,6 +457,9 @@ export class Reader {
       c.line.src,
       (said) => {
         if (token !== this.token || line !== this.i || this.voice === 'none') return
+        // its file never came: this line in silence. (Asked for again at once, as every change of the sound calls
+        // hear(), it failed again at once, with no frame between: the whole page stood locked, his iPhone 2026-12-22.)
+        if (!said && this.voice === 'asked' && audio.canSay) this.lost = line
         this.voice = 'none'
         // stopped by the visitor (sound off, the voices off): on in silence, from where it was
         this.t = said ? c.line.dur : this.t
@@ -426,7 +472,7 @@ export class Reader {
 
   /** The sound or the voices came on: the voice joins in where the words are. */
   private hear() {
-    if (this.hush || this.mode !== 'reading' || this.due || this.voice !== 'none' || !audio.canSay) return
+    if (this.hush || this.mode !== 'reading' || this.due || this.voice !== 'none' || this.lost === this.i || !audio.canSay) return
     const c = this.cues[this.i]
     if (c.line.src && this.t > 0 && this.t < c.line.dur - 1) this.ask(c)
   }
@@ -539,9 +585,18 @@ export class Reader {
         this.t = Math.min(c.line.dur, t)
         this.stuck = now
       } else if (now - (this.voice === 'on' ? this.stuck : this.asked) > (this.voice === 'on' ? 1.2 : 2.6)) {
-        // the voice has not come, or stands still: on in silence
+        // the voice has not come, or stands still: on in silence, and the voice joins in if it comes yet
+        const line = (this.lost = this.i)
+        const token = this.token
+        const late = this.voice === 'asked'
         this.quiet()
         this.zero = now - this.t
+        if (late)
+          void audio.has(c.line.src).then((ok) => {
+            if (!ok || token !== this.token || this.lost !== line || this.i !== line) return
+            this.lost = -1
+            this.hear()
+          })
       }
     }
     const t = this.t
@@ -634,10 +689,12 @@ export class Reader {
       if (k >= 1) W.p = Math.min(1, W.p + dt * 0.3)
     }
     if (W.art) {
+      // its picture or its map has not come: it comes in plainly, never missing beside its words
+      if (!W.flat && now - W.since > 2.5 && !(W.art.img.naturalWidth && W.art.arr.naturalWidth)) W.flat = true
       W.art.p = W.p
-      W.art.al = W.al
+      W.art.al = W.flat ? 0 : W.al
       if (W.art.heart) W.art.beat = ss((W.p - 0.15) / 0.3) * beat(now)
-      if (!this.wash.ok) W.el.style.opacity = String(0.1 * W.al + 0.9 * W.p)
+      if (!this.wash.ok || W.flat) W.el.style.opacity = String(0.1 * W.al + 0.9 * W.p)
     } else W.el.style.setProperty('--p', Math.max(0.12 * W.al, W.p).toFixed(4))
     // one whose heart beats stays alive while it is beside the words
     if (W.p > 0.998 && now && !(W.art?.heart && this.wash.ok)) this.seatWork()
@@ -720,8 +777,11 @@ export class Reader {
   /** The page has another width: the lines are measured again where they now stand. */
   private again() {
     this.drops = []
+    const from = this.mode === 'reading' ? this.sentence(this.cues[this.i], this.t) : 0
+    this.quiet()
     for (const c of this.cues) if (c.back.length) this.mend(c)
-    if (this.mode === 'reading') void this.start(this.i, this.sentence(this.cues[this.i], this.t), 0.3)
+    this.o.onSize?.()
+    if (this.mode === 'reading') void this.start(this.i, from, 0.3)
     else this.from = 0
   }
 

@@ -104,14 +104,32 @@ function shareCard(): Plugin {
     generateBundle() {
       if (!site) return
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n` })
+      const day = new Date().toISOString().slice(0, 10)
       const imgs = works()
         .map((w) => `    <image:image><image:loc>${esc(`${site}/artwork/${w.file}`)}</image:loc></image:image>`)
         .join('\n')
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <changefreq>weekly</changefreq>\n${imgs}\n  </url>\n  <url>\n    <loc>${site}/meditation/</loc>\n  </url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${site}/</loc>\n    <lastmod>${day}</lastmod>\n${imgs}\n  </url>\n  <url>\n    <loc>${site}/meditation/</loc>\n    <lastmod>${day}</lastmod>\n  </url>\n</urlset>\n`,
       })
+    },
+  }
+}
+
+/**
+ * The twelve stories in the page's plain text (the noscript in index.html), whole and in his own words, for whatever
+ * reads the page without running it (the artist, 2026-12-22: "make sure the site is also seo friendly"). The words come
+ * from content/page-words.json, which docs/qa/page-words.mjs writes from the stories' own data.
+ */
+function pageWords(): Plugin {
+  return {
+    name: 'page-words',
+    transformIndexHtml(html) {
+      if (!html.includes('<!--stories-->')) return html
+      const stories = JSON.parse(readFileSync(new URL('./src/content/page-words.json', import.meta.url), 'utf8')) as { name: string; words: { h?: string; p?: string }[] }[]
+      const text = stories.map((s) => `<h2>${esc(s.name)}</h2>${s.words.map((w) => (w.h ? `<h3>${esc(w.h)}</h3>` : `<p>${esc(w.p!)}</p>`)).join('')}`)
+      return html.replace('<!--stories-->', () => text.join('\n        '))
     },
   }
 }
@@ -235,7 +253,7 @@ function roomPage(): Plugin {
 export default defineConfig({
   // BASE=./ builds a relocatable bundle (static hosts, previews, sub-paths).
   base: process.env.BASE ?? '/',
-  plugins: [react(), shareCard(), storyAddress(), roomPage()],
+  plugins: [react(), pageWords(), shareCard(), storyAddress(), roomPage()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1200,

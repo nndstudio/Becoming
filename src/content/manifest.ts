@@ -187,7 +187,7 @@ export const ENVIRONMENTS: Environment[] = [
     world: 'Real footage of a beach (the artist’s decision, 2026-12-10): waves breaking under sun glitter, licensed stock, labelled as atmospheric footage, never as the artist’s own beach. The designed shore (gl/sets/Shore.ts) is kept but no longer staged.',
     type: 'shore',
     video: {
-      src: 'film/shore-isola-rossa.mp4',
+      src: 'film/shore-isola-rossa-30.mp4',
       poster: 'film/shore-isola-rossa.jpg',
       status: 'ready',
       credit: 'Atmospheric footage, not the artist’s beach: Isola Rossa, Corsica (2017), by Benoît Prieur, CC0, Wikimedia Commons.',

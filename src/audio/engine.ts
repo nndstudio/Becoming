@@ -267,6 +267,11 @@ class AudioEngine {
       this.meter.connect(analyser)
       this.ctx = ctx
       this.bus = bus
+      // A call, Siri or the lock screen may stop the sound under the page (iPhone): it goes on when the page is back.
+      ctx.addEventListener('statechange', () => this.notify())
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.enabled && !this.declined && ctx.state !== 'running') void ctx.resume().catch(() => undefined)
+      })
       this.analyser = analyser
       this.freq = new Uint8Array(analyser.frequencyBinCount)
       this.wave = new Float32Array(analyser.fftSize)
@@ -316,29 +321,32 @@ class AudioEngine {
    * Phones (iOS above all) let an audio element start only from a tap, or
    * once a tap has started it. Every song changes later without one (a new
    * section, a song's end), so within the tap that turns sound on, every
-   * song's element is started silently (its fader is at 0) and held at once.
-   * Held, it lets go of its file (play() sets it again): a browser goes on
-   * downloading a song it has started, and the songs, nineteen at once,
-   * held back every picture of the edition's stories on a phone (measured
-   * 2026-12-21). An element a tap has started may start again without one,
-   * whatever it then plays (WebKit: the element's own session, its gesture
-   * restrictions lifted for good).
+   * song's element is started once, on a tenth of a second of silence made
+   * here, and held; play() gives it its song. Never on the song itself: the
+   * nineteen files opened together brought some 70 MB through in the first
+   * seconds of the way in, and his iPhone froze after it (2026-12-22). An
+   * element a tap has started may start again without one, whatever it then
+   * plays (WebKit: the element's own session, its gesture restrictions
+   * lifted for good).
    */
   private unlock() {
     if (!this.ctx) return
     for (const m of TRACKS) {
       const s = this.slot(m)
       if (!s || this.unlocked.has(s.el) || this.sceneSrc === BASE + m.src) continue
-      this.unlocked.add(s.el)
       const el = s.el
+      if (el.getAttribute('src') && (!el.paused || el.currentTime > 0)) continue // it has sounded already
+      this.unlocked.add(el)
+      el.src = silence()
+      const quiet = el.src
       void el.play().then(
         () => {
-          if (this.sceneSrc === BASE + m.src) return
+          if (el.src !== quiet) return // its song has been called for meanwhile
           el.pause()
           el.removeAttribute('src')
           el.load()
         },
-        () => this.unlocked.delete(el),
+        () => el.src === quiet && this.unlocked.delete(el),
       )
     }
   }
@@ -556,10 +564,8 @@ class AudioEngine {
     if (!s && this.ctx && this.bus) {
       const early = this.early?.src === src ? this.early.el : null
       const el = early ?? new Audio()
-      if (!early) {
-        el.src = src
-        el.preload = 'none' // only the song playing loads (phones); play() sets 'auto'
-      }
+      // only the song playing loads (phones): play() gives an element its file
+      if (!early) el.preload = 'none'
       el.loop = false
       const gain = this.ctx.createGain()
       gain.gain.value = 0
@@ -591,8 +597,8 @@ class AudioEngine {
     this.prog = k % TRACKS.length
     this.sceneSrc = BASE + music.src
     const now = this.ctx.currentTime
-    // its file again, if the tap that unlocked it let it go (unlock)
-    if (!s.el.getAttribute('src')) s.el.src = this.sceneSrc
+    // its file: until now the element had none, or the silence that unlocked it (unlock)
+    if (s.el.getAttribute('src') !== this.sceneSrc) s.el.src = this.sceneSrc
     s.el.preload = 'auto'
     const head = edgesOf(music).head ?? 0
     if (how === 'next') s.el.currentTime = head
@@ -959,7 +965,11 @@ class AudioEngine {
       b = fetch(BASE + src)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
         .then((a) => ctx.decodeAudioData(a))
-        .catch(() => null)
+        .catch(() => {
+          // not kept: a line that failed once (a tunnel, a slow moment) is asked for afresh the next time
+          this.buffers.delete(src)
+          return null
+        })
       this.buffers.set(src, b)
     }
     return b
@@ -1205,7 +1215,13 @@ class AudioEngine {
 
   /** Whether the guide can speak now: sound on, the voices on (the one Narrator switch), the DJ not playing. */
   get canSay() {
-    return this.enabled && !this.blocked && this.narratorOn && !this.djOn && !!this.ctx && !!this.bus
+    // (WebKit: 'interrupted' by a call or the lock screen; its clock stands still)
+    return this.enabled && !this.blocked && this.narratorOn && !this.djOn && !!this.ctx && !!this.bus && (this.ctx.state as string) !== 'interrupted'
+  }
+
+  /** Whether a line's file has come (it may be asked for already): for one that was too late to begin with its words. */
+  async has(src: string): Promise<boolean> {
+    return !!this.ctx && !!(await this.buffer(src))
   }
 
   /** True from the moment she is asked to say a line (it may still be on its way) until it ends or is stopped. */
@@ -1568,6 +1584,30 @@ function roomImpulse(ctx: AudioContext): AudioBuffer {
 }
 
 const EMPTY = new Uint8Array(1024)
+
+let quiet = ''
+/** A tenth of a second of silence as a WAV, made here: what a tap starts every song's element on (unlock). */
+function silence() {
+  if (quiet) return quiet
+  const n = 800
+  const b = new DataView(new ArrayBuffer(44 + n))
+  const word = (at: number, w: string) => [...w].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)))
+  word(0, 'RIFF')
+  b.setUint32(4, 36 + n, true)
+  word(8, 'WAVEfmt ')
+  b.setUint32(16, 16, true)
+  b.setUint16(20, 1, true) // PCM, one channel, 8000 samples a second, 8 bits
+  b.setUint16(22, 1, true)
+  b.setUint32(24, 8000, true)
+  b.setUint32(28, 8000, true)
+  b.setUint16(32, 1, true)
+  b.setUint16(34, 8, true)
+  word(36, 'data')
+  b.setUint32(40, n, true)
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128)
+  quiet = `data:audio/wav;base64,${btoa(String.fromCharCode(...new Uint8Array(b.buffer)))}`
+  return quiet
+}
 export const audio = new AudioEngine()
 
 if (import.meta.env.DEV) {

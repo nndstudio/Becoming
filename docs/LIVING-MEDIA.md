@@ -24,8 +24,9 @@ approved generated motion from his own artwork files on 2026-12-10 (CLAUDE.md
 principle 4). It cannot be produced from this build environment (no
 generation service is connected), so each slot in `src/content/motion.ts` is
 `missing`. To add one: run the prompt below on the artist's own
-high-resolution file, save the clip as `public/motion/<work>.mp4`, set the
-slot to `{ src: 'motion/<work>.mp4', status: 'ready', made: '<service, date>' }`,
+high-resolution file, save the clip as `public/motion/<work>-2.mp4` (x264, crf 21) and,
+for phones, two thirds of its size as `public/motion/<work>-2s.mp4` (crf 22), switch
+it on with `MOTION.<work> = ready('<date>', '<work>')`,
 check it against the original frame by frame, and it replaces that work's
 real-time life (reduced motion still shows the untouched work):
 

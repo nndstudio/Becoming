@@ -24,7 +24,7 @@ import { typeset } from '../content/typeset'
 import { originalOf } from '../FaithSeal'
 import { sealMarkup } from './geo'
 import { panel, SEAL_GOLD, title as titleArt } from './art'
-import { arrive, layerIn } from './arrive'
+import { ahead, arrive, layerIn } from './arrive'
 import { fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf, measure, smallHeight } from './frame'
 import { STORIES } from './stories'
@@ -266,6 +266,10 @@ export const Story = memo(function Story({
       if (panelWork.current === b.work || !panelRef.current) return null
       panelWork.current = b.work
       return panelIn(panelRef.current, b.work, colour)
+    },
+    ahead: (i) => {
+      const next = BLOCKS.slice(i).find((x) => x.blot && x.work)
+      if (next) workAhead(ref.current, phone ? BLOCKS.indexOf(next) : -1, next.work!)
     },
   })
   const { modeRef } = reading
@@ -574,6 +578,16 @@ export function blotWork(story: HTMLElement | null, i: number, colour: boolean, 
   img.style.opacity = '0'
   img.loading = 'eager'
   return { img, arr: fig.dataset.arr!, colour, heart }
+}
+
+/** The next work's picture and its map, asked for before its passage is reached (block i's own, on phones). */
+export function workAhead(story: HTMLElement | null, i: number, work: string) {
+  if (i < 0) return void ahead(panel(work, 'd'))
+  const fig = story?.querySelector<HTMLElement>(`[data-b="${i}"] .ed-blot[data-arr]:not(.ed-verse-gold)`)
+  const img = fig?.querySelector('img')
+  if (!fig || !img || fig.dataset.t || fig.dataset.read) return
+  img.loading = 'eager'
+  new Image().src = fig.dataset.arr!
 }
 
 /** Computers: a work put beside the words unseen, to be painted as its passage is read; the one before it goes. */

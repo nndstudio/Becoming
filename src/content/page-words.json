@@ -1,0 +1,1883 @@
+[
+ {
+  "id": "film",
+  "name": "Opening film",
+  "words": [
+   {
+    "p": "Welcome to BECOMING NN. Please enjoy your visit and be blessed."
+   },
+   {
+    "p": "You are entering"
+   },
+   {
+    "p": "BECOMING NN"
+   },
+   {
+    "p": "Artist. Musician. Designer."
+   }
+  ]
+ },
+ {
+  "id": "awakening",
+  "name": "Awakening",
+  "words": [
+   {
+    "p": "A life told through art, sound and faith."
+   }
+  ]
+ },
+ {
+  "id": "prologue",
+  "name": "Prologue",
+  "words": [
+   {
+    "p": "Not everything can be said in words."
+   },
+   {
+    "p": "There are parts of my life that are hard to put into words. Music and art have always helped me find a way to express them."
+   }
+  ]
+ },
+ {
+  "id": "beginning",
+  "name": "The Beginning",
+  "words": [
+   {
+    "p": "Before I knew who I would become."
+   },
+   {
+    "h": "A world shaped by faith"
+   },
+   {
+    "p": "Before I understood the world, I understood the feeling of a guitar in my hands."
+   },
+   {
+    "p": "There is something beautiful about remembering a time when life was uncomplicated. When the world seemed impossibly large, the future remained unwritten, and happiness could be found in the simplest of things."
+   },
+   {
+    "p": "I grew up in a Christian home. My father was a pastor, and my mother stayed at home, caring for our family. Faith was woven into the fabric of our everyday lives. The church was more than a place we visited on Sundays; it was part of the world in which I grew up."
+   },
+   {
+    "p": "Yet somewhere within that world, I began discovering something uniquely my own."
+   },
+   {
+    "h": "The first six strings"
+   },
+   {
+    "p": "I simply loved playing."
+   },
+   {
+    "p": "I was six years old when I first began playing guitar."
+   },
+   {
+    "p": "No one else in my family was particularly artistic or musical. There was no family tradition of musicians or artists for me to follow. Creativity was something I discovered for myself, something within me that seemed to grow stronger with each passing year."
+   },
+   {
+    "p": "I remember spending hours upon hours in my bedroom playing guitar. Entire afternoons would disappear into music. There was always another sound to discover, another melody to explore, another reason to keep playing."
+   },
+   {
+    "p": "I wasn't thinking about becoming a professional musician. I wasn't thinking about success or recognition."
+   },
+   {
+    "p": "I simply loved playing."
+   },
+   {
+    "h": "Where two important parts of my life came together"
+   },
+   {
+    "p": "As I grew older, I began playing guitar during worship at my father's church. It was a place where two important parts of my life came together — my love of music and my faith in God."
+   },
+   {
+    "p": "Music became more than an arrangement of notes. It became a way of expressing something deeper, something that existed beyond the limitations of spoken language."
+   },
+   {
+    "h": "Days without an ending"
+   },
+   {
+    "p": "Somewhere between six strings and the ocean, I was discovering who I was."
+   },
+   {
+    "p": "And then there was the ocean."
+   },
+   {
+    "p": "I remember taking the bus to the beach with friends, spending time surfing and enjoying the freedom that came with being young. Those days belonged to a simpler world. There was no need to understand where life was taking me. The ocean was there, my friends were there, and for a little while, that was enough."
+   },
+   {
+    "p": "Those memories remain precious to me."
+   },
+   {
+    "p": "The movement of the water. The sound of a guitar. The familiarity of my father's church. The seemingly endless possibilities of youth."
+   },
+   {
+    "h": "When passion became purpose"
+   },
+   {
+    "p": "At sixteen, what I loved began to become what I did."
+   },
+   {
+    "p": "By the time I was sixteen, something had changed. The countless hours spent playing guitar in my bedroom had begun to lead somewhere unexpected."
+   },
+   {
+    "p": "I started performing concerts and earning money as a musician."
+   },
+   {
+    "p": "What had begun ten years earlier as a childhood fascination was becoming a profession. Music was no longer something that existed exclusively within the walls of my bedroom or my father's church. It was becoming part of my journey into the wider world."
+   },
+   {
+    "p": "There was so much I had yet to experience. So much I had yet to understand about creativity, relationships, faith and life itself."
+   },
+   {
+    "p": "But something had already taken root within me."
+   },
+   {
+    "p": "A desire to create.\nA curiosity about the world.\nA need to express what I could not always put into words."
+   },
+   {
+    "h": "The boy within"
+   },
+   {
+    "p": "Perhaps becoming is also about remembering who we have always been."
+   },
+   {
+    "p": "Looking back now, after more than five decades of playing guitar, I realize that music has been one of the few constants throughout my life."
+   },
+   {
+    "p": "People have come and gone. Circumstances have changed. Life has taken directions I could never have anticipated."
+   },
+   {
+    "p": "Yet the desire to create has remained."
+   },
+   {
+    "p": "Sometimes I wonder about that six-year-old boy holding a guitar for the first time. What would he think if he could see the man I am today? Could he have imagined the places creativity would take him, the challenges he would encounter, or how important music and faith would become in helping him navigate life?"
+   },
+   {
+    "p": "I would like to think that somewhere within me, he still exists."
+   },
+   {
+    "p": "Still curious.\nStill creating.\nStill searching for something beautiful."
+   },
+   {
+    "p": "Perhaps growing older is not always about leaving behind the person we once were."
+   },
+   {
+    "p": "Perhaps it is also about rediscovering him."
+   },
+   {
+    "p": "And remembering where it all began."
+   }
+  ]
+ },
+ {
+  "id": "create",
+  "name": "I create",
+  "words": [
+   {
+    "p": "Art gives me another language. Color, movement and sound are ways of expressing things I cannot always put into words."
+   }
+  ]
+ },
+ {
+  "id": "listen",
+  "name": "I listen",
+  "words": [
+   {
+    "p": "There is beauty in the space between things. The silence between guitar notes. The quiet of a line on paper."
+   }
+  ]
+ },
+ {
+  "id": "explore",
+  "name": "I explore",
+  "words": [
+   {
+    "p": "I am an artist, a musician and a designer. I want to keep discovering what those disciplines can become together."
+   }
+  ]
+ },
+ {
+  "id": "design",
+  "name": "Beyond the Interface",
+  "words": [
+   {
+    "p": "The intersection of imagination, technology and humanity."
+   },
+   {
+    "h": "MUSIC TAUGHT ME TO LISTEN. ART TAUGHT ME TO SEE. DESIGN TAUGHT ME TO UNDERSTAND."
+   },
+   {
+    "p": "Creativity has never existed within a single medium for me."
+   },
+   {
+    "p": "Music taught me to listen. Art taught me to see. Design taught me to understand."
+   },
+   {
+    "p": "My journey into UX/UI design became another extension of the creative curiosity that had been with me since childhood."
+   },
+   {
+    "p": "I became fascinated by the relationship between people and technology. Not simply how something looked, but how it made someone feel. How they understood it. How they navigated it. How something complicated could become something remarkably intuitive."
+   },
+   {
+    "p": "I discovered that designing a meaningful experience required more than an understanding of typography, color and composition. It required empathy, curiosity, observation and the willingness to question what already existed."
+   },
+   {
+    "p": "Behind every interface was a human being."
+   },
+   {
+    "p": "That realization became increasingly important throughout my career."
+   },
+   {
+    "h": "PRECISION. MOVEMENT. EXPERIENCE."
+   },
+   {
+    "p": "Over fifteen years of designing digital experiences, I have had opportunities to contribute to projects spanning automotive, fashion, entertainment, healthcare, insurance, energy, enterprise technology and federal government."
+   },
+   {
+    "p": "From the visual sophistication of automotive brands such as Lexus, Audi, Mazda, Lamborghini and Aston Martin to the expressive identities of fashion brands such as Volcom, GUESS and True Religion, every project presented an entirely different creative challenge."
+   },
+   {
+    "p": "Each brand had its own personality. Its own audience. Its own language."
+   },
+   {
+    "h": "EACH BRAND HAD ITS OWN PERSONALITY."
+   },
+   {
+    "p": "I learned that design was not about imposing my own identity upon everything I created. It was about understanding what made each experience unique and finding a meaningful way to express it."
+   },
+   {
+    "h": "BEHIND EVERY INTERFACE IS A HUMAN BEING."
+   },
+   {
+    "p": "Working within healthcare, insurance and public services introduced another dimension to my understanding of design."
+   },
+   {
+    "p": "The experience was no longer simply about visual expression. It was about helping people navigate information, understand complex systems and accomplish things that mattered in their everyday lives."
+   },
+   {
+    "p": "My work involving organizations such as Kaiser Permanente, Allstate, Arizona Public Service, the Centers for Disease Control and Prevention, and the Substance Abuse and Mental Health Services Administration reinforced the importance of designing with humanity in mind."
+   },
+   {
+    "p": "Accessibility became more than a technical requirement."
+   },
+   {
+    "p": "It became a responsibility."
+   },
+   {
+    "h": "ORDER WITHIN COMPLEXITY. A SYSTEM HAS RHYTHM. AN INTERFACE HAS COMPOSITION. AN INTERACTION HAS MOVEMENT."
+   },
+   {
+    "p": "The longer I worked within this profession, the more I became fascinated by the invisible architecture behind digital experiences."
+   },
+   {
+    "p": "Design systems."
+   },
+   {
+    "p": "Typography."
+   },
+   {
+    "p": "Patterns."
+   },
+   {
+    "p": "Components."
+   },
+   {
+    "p": "Interactions."
+   },
+   {
+    "p": "The relationships between individual elements and the ways they could work together to create something greater than themselves."
+   },
+   {
+    "p": "There was something fascinating about bringing order to complexity."
+   },
+   {
+    "p": "Developing reusable components, exploring responsive behavior, establishing visual standards and creating systems that could evolve alongside the people and organizations using them."
+   },
+   {
+    "p": "To me, there was an almost musical quality to it."
+   },
+   {
+    "p": "A design system had rhythm."
+   },
+   {
+    "p": "An interface had composition."
+   },
+   {
+    "p": "An interaction had movement."
+   },
+   {
+    "p": "A digital experience could possess atmosphere, personality and emotion."
+   },
+   {
+    "h": "THREE CREATIVE LANGUAGES. ONE IMAGINATION."
+   },
+   {
+    "p": "The boundaries between my artistic, musical and professional identities began to disappear."
+   },
+   {
+    "p": "I was no longer simply designing interfaces."
+   },
+   {
+    "p": "I was exploring experiences."
+   },
+   {
+    "p": "Throughout my career, I have continued to question conventional approaches. I have challenged myself to think beyond established patterns and to explore what technology could become when combined with imagination."
+   },
+   {
+    "p": "Not every idea was understood."
+   },
+   {
+    "p": "Not every creative direction was embraced."
+   },
+   {
+    "p": "But the desire to explore remained an essential part of who I was."
+   },
+   {
+    "p": "I have always been fascinated by what exists beyond the familiar. Beyond the conventional layout. Beyond the predictable interaction. Beyond the boundaries of what we have been taught a website should be."
+   },
+   {
+    "p": "I wanted to understand what would happen if a digital experience could become something closer to a work of art."
+   },
+   {
+    "p": "Something that could make a person stop."
+   },
+   {
+    "p": "Look."
+   },
+   {
+    "p": "Listen."
+   },
+   {
+    "p": "Feel."
+   },
+   {
+    "p": "Remember."
+   },
+   {
+    "h": "BEYOND THE INTERFACE."
+   },
+   {
+    "p": "Even when illness began to change my physical abilities, that creative instinct did not disappear."
+   },
+   {
+    "p": "Returning to my profession after treatment became more than an attempt to reclaim financial independence. It was an opportunity to reconnect with a part of myself that I feared I might lose."
+   },
+   {
+    "p": "Despite the pain and exhaustion, my imagination remained alive."
+   },
+   {
+    "p": "And now, through BECOMING, I find myself bringing together everything I have spent my life exploring."
+   },
+   {
+    "p": "Art."
+   },
+   {
+    "p": "Music."
+   },
+   {
+    "p": "Typography."
+   },
+   {
+    "p": "Human experience."
+   },
+   {
+    "p": "Technology."
+   },
+   {
+    "p": "Movement."
+   },
+   {
+    "p": "Faith."
+   },
+   {
+    "p": "For perhaps the first time, all these creative disciplines have the opportunity to exist together without the limitations of a conventional professional project."
+   },
+   {
+    "p": "There is no client brief defining the boundaries of my imagination."
+   },
+   {
+    "p": "No corporate identity determining what I can express."
+   },
+   {
+    "p": "No requirement to create something that conforms to someone else’s expectations."
+   },
+   {
+    "p": "BECOMING is an opportunity to create something deeply personal."
+   },
+   {
+    "p": "To explore what happens when a lifetime of creative experience becomes a single, living expression."
+   },
+   {
+    "p": "Not simply to demonstrate what I can do."
+   },
+   {
+    "p": "But to communicate something about who I am."
+   },
+   {
+    "p": "After all these years, I am still fascinated by the possibilities."
+   },
+   {
+    "p": "Still questioning."
+   },
+   {
+    "p": "Still experimenting."
+   },
+   {
+    "p": "Still discovering."
+   },
+   {
+    "p": "Still becoming."
+   }
+  ]
+ },
+ {
+  "id": "believe",
+  "name": "I believe",
+  "words": [
+   {
+    "p": "Faith. Grace. Redemption. Eternity."
+   },
+   {
+    "p": "My faith is not simply something I carry through life. It is the foundation upon which I understand life itself."
+   },
+   {
+    "h": "Before I Knew Him, He Knew Me."
+   },
+   {
+    "p": "My journey of faith began long before I understood the complexities of life."
+   },
+   {
+    "p": "I grew up in a Christian home, the son of a pastor. The church was a familiar part of my childhood, and some of my earliest creative experiences were connected to worship."
+   },
+   {
+    "p": "I began playing guitar at six years old. As I grew older, I played during worship at my father’s church, discovering that music could express something deeper than words alone."
+   },
+   {
+    "p": "There was something beautiful about bringing together the things I loved — music, creativity and the presence of God."
+   },
+   {
+    "p": "But growing up in a Christian home and developing a personal relationship with Jesus Christ are two different things."
+   },
+   {
+    "p": "There comes a point when faith must become your own. When the things you were taught as a child become something you must personally explore, understand and embrace."
+   },
+   {
+    "p": "Over the years, through the beauty and difficulties of life, my relationship with Christ has become increasingly personal."
+   },
+   {
+    "p": "Not simply a collection of beliefs."
+   },
+   {
+    "p": "Not merely a tradition passed down through generations."
+   },
+   {
+    "p": "But a relationship that continues to shape my understanding of love, purpose, identity and existence."
+   },
+   {
+    "p": "We love him, because he first loved us."
+   },
+   {
+    "p": "— 1 John 4:19"
+   },
+   {
+    "h": "Jesus Christ Is the Center."
+   },
+   {
+    "p": "My faith is not grounded in the expectation that life will always be comfortable, predictable or free from suffering."
+   },
+   {
+    "p": "I believe because of who Jesus Christ is."
+   },
+   {
+    "p": "I believe in His life, His teachings, His sacrifice and His resurrection."
+   },
+   {
+    "p": "I believe that through Christ, we are offered forgiveness, redemption and reconciliation with God — not because we have somehow earned these things, but because of His love for us."
+   },
+   {
+    "p": "There is something extraordinary about a love that reaches humanity despite its imperfections."
+   },
+   {
+    "p": "A love that does not demand that we first become worthy of receiving it."
+   },
+   {
+    "p": "The cross represents that love to me."
+   },
+   {
+    "p": "It represents sacrifice beyond human comprehension. Mercy where judgment might otherwise exist. Forgiveness where condemnation might seem inevitable."
+   },
+   {
+    "p": "And the resurrection represents something equally profound."
+   },
+   {
+    "p": "Hope beyond what we can presently see."
+   },
+   {
+    "p": "But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us."
+   },
+   {
+    "p": "— Romans 5:8"
+   },
+   {
+    "p": "I do not follow Christ because I believe I have become a perfect person."
+   },
+   {
+    "p": "I follow Him because I understand how deeply I need His grace."
+   },
+   {
+    "h": "The Freedom to Simply Be."
+   },
+   {
+    "p": "For much of my life, I have struggled with the feeling that I needed to prove myself."
+   },
+   {
+    "p": "To demonstrate my abilities."
+   },
+   {
+    "p": "To justify my individuality."
+   },
+   {
+    "p": "To earn acceptance."
+   },
+   {
+    "p": "To show that I was capable, valuable and worthy of being respected."
+   },
+   {
+    "p": "That way of living can become exhausting."
+   },
+   {
+    "p": "Especially when your circumstances change and you can no longer perform at the level you once could."
+   },
+   {
+    "p": "My illness confronted me with that reality in ways I never anticipated."
+   },
+   {
+    "p": "When my physical strength diminished, when my independence became uncertain, and when even ordinary activities began requiring extraordinary effort, I found myself questioning the things upon which I had built my sense of identity."
+   },
+   {
+    "p": "But the Gospel reminds me of something radically different."
+   },
+   {
+    "p": "My relationship with God is not a performance."
+   },
+   {
+    "p": "His love is not a reward for productivity, physical strength, professional accomplishment or outward appearance."
+   },
+   {
+    "p": "His grace is a gift."
+   },
+   {
+    "p": "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:"
+   },
+   {
+    "p": "Not of works, lest any man should boast."
+   },
+   {
+    "p": "— Ephesians 2:8–9"
+   },
+   {
+    "p": "There is a profound freedom in understanding this."
+   },
+   {
+    "p": "I do not have to impress God."
+   },
+   {
+    "p": "I do not have to hide my weaknesses from Him."
+   },
+   {
+    "p": "I do not have to pretend that I have everything figured out."
+   },
+   {
+    "p": "I can come before Him exactly as I am — imperfect, weary, sometimes frightened, sometimes uncertain, but still loved."
+   },
+   {
+    "p": "That understanding continues to change the way I see myself."
+   },
+   {
+    "h": "When Heaven Seems Silent."
+   },
+   {
+    "p": "It is easier to speak about faith when life is going well."
+   },
+   {
+    "p": "It becomes something entirely different when you find yourself living with circumstances you cannot change."
+   },
+   {
+    "p": "My journey through medical treatment, extensive nerve damage, chronic pain and the loss of much of my physical independence has challenged me in ways I could never have imagined."
+   },
+   {
+    "p": "There have been days when I have struggled simply to stand."
+   },
+   {
+    "p": "Nights when walking became difficult."
+   },
+   {
+    "p": "Moments when the physical pain was accompanied by an overwhelming sense of loneliness."
+   },
+   {
+    "p": "There have been prayers spoken through exhaustion."
+   },
+   {
+    "p": "Prayers for healing."
+   },
+   {
+    "p": "Prayers for relief."
+   },
+   {
+    "p": "Prayers for understanding."
+   },
+   {
+    "p": "And sometimes, prayers without many words at all."
+   },
+   {
+    "p": "I would be dishonest if I said that I have never questioned why these things have happened."
+   },
+   {
+    "p": "I have wondered why healing has not come in the way I hoped it would."
+   },
+   {
+    "p": "I have wondered why some burdens seem to remain despite countless prayers."
+   },
+   {
+    "p": "I have experienced discouragement, anxiety and uncertainty about the future."
+   },
+   {
+    "p": "But I am learning that faith is not the absence of questions."
+   },
+   {
+    "p": "Faith is continuing to turn toward Christ even when those questions remain unanswered."
+   },
+   {
+    "p": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+   },
+   {
+    "p": "— Psalm 34:18"
+   },
+   {
+    "p": "There is a difference between believing that God will remove every difficulty and trusting that His presence remains with us through those difficulties."
+   },
+   {
+    "p": "I still pray for physical healing."
+   },
+   {
+    "p": "I still long for relief."
+   },
+   {
+    "p": "I still grieve the things my condition has taken from me."
+   },
+   {
+    "p": "But my relationship with Christ does not depend upon whether I receive the outcome I desire."
+   },
+   {
+    "p": "His presence is not measured by the absence of pain."
+   },
+   {
+    "p": "And my suffering does not determine the depth of His love for me."
+   },
+   {
+    "h": "I Do Not Always Have to Be Strong."
+   },
+   {
+    "p": "Throughout my life, I have often relied upon determination."
+   },
+   {
+    "p": "I have worked hard, pushed through difficulties and challenged myself to accomplish things that sometimes seemed beyond my reach."
+   },
+   {
+    "p": "But there is a point at which human strength reaches its limitations."
+   },
+   {
+    "p": "Illness has taught me that I cannot control everything."
+   },
+   {
+    "p": "I cannot always push harder."
+   },
+   {
+    "p": "I cannot always overcome a physical limitation through determination alone."
+   },
+   {
+    "p": "And I cannot carry every burden without becoming exhausted."
+   },
+   {
+    "p": "Learning to acknowledge weakness has been one of the most difficult parts of my journey."
+   },
+   {
+    "p": "Yet Scripture offers a perspective that challenges the way the world often defines strength."
+   },
+   {
+    "p": "My grace is sufficient for thee: for my strength is made perfect in weakness."
+   },
+   {
+    "p": "— 2 Corinthians 12:9"
+   },
+   {
+    "p": "These words have become increasingly meaningful to me."
+   },
+   {
+    "p": "They remind me that weakness does not disqualify me from God’s love or diminish my value as a human being."
+   },
+   {
+    "p": "There is no shame in needing rest."
+   },
+   {
+    "p": "There is no spiritual failure in acknowledging pain."
+   },
+   {
+    "p": "There is no requirement to continually demonstrate how much suffering I can endure."
+   },
+   {
+    "p": "Sometimes faith means continuing forward."
+   },
+   {
+    "p": "Sometimes faith means resting."
+   },
+   {
+    "p": "Sometimes faith means admitting that I cannot carry everything on my own."
+   },
+   {
+    "p": "Christ invites us into something more beautiful than a lifetime of trying to prove our strength."
+   },
+   {
+    "p": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+   },
+   {
+    "p": "— Matthew 11:28"
+   },
+   {
+    "p": "I am still learning how to receive that invitation."
+   },
+   {
+    "h": "God Sees the Heart."
+   },
+   {
+    "p": "One of the more painful aspects of life has been experiencing judgment from others."
+   },
+   {
+    "p": "Being misunderstood because of my appearance, my individuality, my artistic expression or the physical limitations brought about by illness."
+   },
+   {
+    "p": "Even within Christian environments, I have sometimes struggled with feeling accepted."
+   },
+   {
+    "p": "There have been moments when I wondered whether I needed to change the way I looked, the way I dressed or the way I expressed myself creatively in order to belong."
+   },
+   {
+    "p": "But I have increasingly come to understand that my relationship with Christ is not defined by the opinions of other people."
+   },
+   {
+    "p": "Scripture speaks directly to the difference between human perception and the way God sees us."
+   },
+   {
+    "p": "For man looketh on the outward appearance, but the LORD looketh on the heart."
+   },
+   {
+    "p": "— 1 Samuel 16:7"
+   },
+   {
+    "p": "That distinction matters deeply to me."
+   },
+   {
+    "p": "My outward appearance does not reveal the entirety of my relationship with God."
+   },
+   {
+    "p": "My tattoos, my hair, my clothing and my artistic individuality cannot communicate everything that exists within my heart."
+   },
+   {
+    "p": "Nor can someone understand the depth of another person’s faith simply by observing how closely they conform to certain outward expectations."
+   },
+   {
+    "p": "Jesus consistently demonstrated compassion toward people who were overlooked, misunderstood and rejected."
+   },
+   {
+    "p": "His example reminds me that Christianity should be recognizable through love, humility, mercy and compassion."
+   },
+   {
+    "p": "By this shall all men know that ye are my disciples, if ye have love one to another."
+   },
+   {
+    "p": "— John 13:35"
+   },
+   {
+    "p": "I do not want difficult experiences with people to become the foundation of how I understand God."
+   },
+   {
+    "p": "People are imperfect."
+   },
+   {
+    "p": "I am imperfect."
+   },
+   {
+    "p": "We all need grace."
+   },
+   {
+    "p": "I am learning to separate the judgments of others from the truth of who I am in Christ."
+   },
+   {
+    "p": "I am learning that I can remain faithful to God without surrendering my individuality simply to earn human acceptance."
+   },
+   {
+    "p": "There is a quiet freedom in that realization."
+   },
+   {
+    "h": "Choosing Not to Carry Everything."
+   },
+   {
+    "p": "Forgiveness is one of the most challenging expressions of faith."
+   },
+   {
+    "p": "It is easy to speak about forgiveness in principle. It becomes considerably more difficult when the wounds are personal."
+   },
+   {
+    "p": "Throughout my life, I have experienced disappointment, rejection and relationships that have left lasting emotional impressions."
+   },
+   {
+    "p": "There have been moments when I have carried the words and actions of others long after those moments had passed."
+   },
+   {
+    "p": "But I do not want bitterness to become the atmosphere in which I spend the remainder of my life."
+   },
+   {
+    "p": "I do not want the people who have hurt me to determine the condition of my heart."
+   },
+   {
+    "p": "Christ calls us toward forgiveness, even when forgiveness is difficult."
+   },
+   {
+    "p": "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you."
+   },
+   {
+    "p": "— Ephesians 4:32"
+   },
+   {
+    "p": "I am learning that forgiveness does not mean pretending that nothing happened."
+   },
+   {
+    "p": "It does not require remaining within unhealthy relationships or continually allowing someone to cause harm."
+   },
+   {
+    "p": "It means choosing not to allow resentment to become the defining force within my life."
+   },
+   {
+    "p": "There are things I cannot change."
+   },
+   {
+    "p": "Conversations I cannot rewrite."
+   },
+   {
+    "p": "Relationships I cannot restore on my own."
+   },
+   {
+    "p": "But I can continue asking God to help me release what I no longer need to carry."
+   },
+   {
+    "p": "I can seek peace without requiring everyone to understand me."
+   },
+   {
+    "p": "I can choose compassion without abandoning healthy boundaries."
+   },
+   {
+    "p": "And I can move forward without allowing the past to consume the beauty that remains in the present."
+   },
+   {
+    "p": "Forgiveness is still something I am learning."
+   },
+   {
+    "p": "Like so many aspects of faith, it is a continuing journey."
+   },
+   {
+    "h": "Making the Invisible Visible."
+   },
+   {
+    "p": "Art has become one of the ways I express my relationship with God."
+   },
+   {
+    "p": "There are things within the spiritual experience that I find difficult to communicate through ordinary language."
+   },
+   {
+    "p": "The depth of grace."
+   },
+   {
+    "p": "The mystery of existence."
+   },
+   {
+    "p": "The beauty of redemption."
+   },
+   {
+    "p": "The relationship between suffering and hope."
+   },
+   {
+    "p": "The presence of light within darkness."
+   },
+   {
+    "p": "Through artwork, music and design, I can explore those ideas in ways that feel deeply personal."
+   },
+   {
+    "p": "My Christian artwork is not simply religious imagery."
+   },
+   {
+    "p": "It is an expression of my contemplation of Christ, sacrifice, grace, identity and eternity."
+   },
+   {
+    "p": "When I create an image inspired by Jesus Christ, I am not simply considering composition, color or technique."
+   },
+   {
+    "p": "I am contemplating what that image means to me."
+   },
+   {
+    "p": "The symbolism of the cross."
+   },
+   {
+    "p": "The dignity of Christ."
+   },
+   {
+    "p": "The magnitude of His sacrifice."
+   },
+   {
+    "p": "The extraordinary beauty of redemption."
+   },
+   {
+    "p": "Music provides another language through which I can explore my faith."
+   },
+   {
+    "p": "From the years spent playing guitar in my bedroom to worshipping in my father’s church, performing professionally and exploring atmospheric soundscapes, music has remained an essential part of my creative identity."
+   },
+   {
+    "p": "There are moments when a single note can express something that an entire conversation cannot."
+   },
+   {
+    "p": "There are moments when creating becomes a quiet form of prayer."
+   },
+   {
+    "p": "Not every work of art needs to communicate faith through explicit religious symbolism."
+   },
+   {
+    "p": "Sometimes beauty itself becomes an invitation to contemplate something beyond ourselves."
+   },
+   {
+    "p": "And whatsoever ye do, do it heartily, as to the Lord, and not unto men."
+   },
+   {
+    "p": "— Colossians 3:23"
+   },
+   {
+    "p": "I want the things I create to reflect something meaningful."
+   },
+   {
+    "p": "Not because I need to demonstrate my faith to others."
+   },
+   {
+    "p": "But because my faith naturally influences the way I experience the world."
+   },
+   {
+    "p": "BECOMING is perhaps the most comprehensive expression of that relationship between creativity and faith that I have attempted."
+   },
+   {
+    "h": "Beyond the Things That Fade."
+   },
+   {
+    "p": "Living with a serious health condition has changed my relationship with time."
+   },
+   {
+    "p": "Things I once considered urgent no longer always seem as significant."
+   },
+   {
+    "p": "The need to impress others."
+   },
+   {
+    "p": "Professional recognition."
+   },
+   {
+    "p": "The desire to be understood by everyone."
+   },
+   {
+    "p": "The exhausting pursuit of acceptance."
+   },
+   {
+    "p": "I still care deeply about my work, my creativity and the things I hope to accomplish."
+   },
+   {
+    "p": "But I am increasingly reminded that life is more than the things we accumulate, the recognition we receive or the accomplishments we leave behind."
+   },
+   {
+    "p": "Our physical lives are finite."
+   },
+   {
+    "p": "Our circumstances change."
+   },
+   {
+    "p": "Our abilities change."
+   },
+   {
+    "p": "Everything around us is subject to time."
+   },
+   {
+    "p": "My hope in Christ extends beyond those limitations."
+   },
+   {
+    "p": "Jesus said unto her, I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live."
+   },
+   {
+    "p": "— John 11:25"
+   },
+   {
+    "p": "That promise is central to my understanding of eternity."
+   },
+   {
+    "p": "I do not know what tomorrow holds."
+   },
+   {
+    "p": "I do not know how many opportunities remain for me to create, explore, travel, experience beauty or share the things that matter most to me."
+   },
+   {
+    "p": "But I do know that I want to continue living meaningfully within the time I have."
+   },
+   {
+    "p": "I want to create art."
+   },
+   {
+    "p": "I want to make music."
+   },
+   {
+    "p": "I want to experience the beauty of the world."
+   },
+   {
+    "p": "I want to continue growing in my relationship with Christ."
+   },
+   {
+    "p": "I want to appreciate the ordinary moments that are so easily overlooked."
+   },
+   {
+    "p": "And I want to leave behind something that communicates more than my creative abilities."
+   },
+   {
+    "p": "Something that reflects the hope, vulnerability, faith and humanity behind them."
+   },
+   {
+    "p": "My hope in eternity does not diminish the importance of this life."
+   },
+   {
+    "p": "It makes the life before me more precious."
+   },
+   {
+    "h": "Loved Without Condition."
+   },
+   {
+    "p": "If there is one truth I want to remain at the center of my life, it is that the love of Christ is not fragile."
+   },
+   {
+    "p": "It does not disappear when I struggle."
+   },
+   {
+    "p": "It does not diminish when I experience doubt."
+   },
+   {
+    "p": "It does not become inaccessible when I am physically weak."
+   },
+   {
+    "p": "It is not dependent upon my ability to understand everything that happens to me."
+   },
+   {
+    "p": "One of the most powerful passages in Scripture reminds me of the permanence of that love."
+   },
+   {
+    "p": "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,"
+   },
+   {
+    "p": "Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."
+   },
+   {
+    "p": "— Romans 8:38–39"
+   },
+   {
+    "p": "There are days when I need to remember those words more than others."
+   },
+   {
+    "p": "Days when I feel alone."
+   },
+   {
+    "p": "Days when I feel misunderstood."
+   },
+   {
+    "p": "Days when my body reminds me of everything that has changed."
+   },
+   {
+    "p": "Days when I wonder whether I am becoming less of the person I once was."
+   },
+   {
+    "p": "But my identity in Christ is not measured by the condition of my body."
+   },
+   {
+    "p": "I am not defined by my illness."
+   },
+   {
+    "p": "I am not defined by rejection."
+   },
+   {
+    "p": "I am not defined by what others believe about me."
+   },
+   {
+    "p": "I am not defined exclusively by what I can accomplish."
+   },
+   {
+    "p": "I am a human being created by God, loved by Christ and still learning what it means to live within His grace."
+   },
+   {
+    "p": "That is where I want my identity to remain."
+   },
+   {
+    "h": "My Declaration of Faith"
+   },
+   {
+    "p": "I believe in God."
+   },
+   {
+    "p": "I believe in Jesus Christ, His sacrifice and His resurrection."
+   },
+   {
+    "p": "I believe in the transforming presence of the Holy Spirit."
+   },
+   {
+    "p": "I believe that salvation is a gift of grace received through faith."
+   },
+   {
+    "p": "I believe in forgiveness, redemption and the possibility of a renewed heart."
+   },
+   {
+    "p": "I believe that compassion is greater than judgment."
+   },
+   {
+    "p": "That mercy is greater than condemnation."
+   },
+   {
+    "p": "That love is greater than fear."
+   },
+   {
+    "p": "I believe that faith can coexist with uncertainty."
+   },
+   {
+    "p": "That hope can exist alongside suffering."
+   },
+   {
+    "p": "That beauty can emerge even within circumstances we would never have chosen."
+   },
+   {
+    "p": "I believe that my physical limitations do not diminish my humanity."
+   },
+   {
+    "p": "I believe that my creativity is a gift I can continue to express with gratitude."
+   },
+   {
+    "p": "I believe that I do not need to become someone else to be loved by Christ."
+   },
+   {
+    "p": "And when everything around me changes, when the familiar becomes unfamiliar, when my strength becomes insufficient and my understanding reaches its limitations, I believe that His love remains."
+   },
+   {
+    "p": "Not because I have earned it."
+   },
+   {
+    "p": "Not because I have perfected myself."
+   },
+   {
+    "p": "But because of who He is."
+   },
+   {
+    "p": "Jesus Christ."
+   },
+   {
+    "p": "My Savior."
+   },
+   {
+    "p": "My hope."
+   },
+   {
+    "p": "My foundation."
+   },
+   {
+    "p": "My faith."
+   },
+   {
+    "p": "Jesus Christ the same yesterday, and to day, and for ever."
+   },
+   {
+    "p": "— Hebrews 13:8"
+   }
+  ]
+ },
+ {
+  "id": "breaking",
+  "name": "The Breaking",
+  "words": [
+   {
+    "p": "When the life I knew was no longer mine."
+   },
+   {
+    "h": "THERE WAS A TIME WHEN I NEVER THOUGHT TWICE ABOUT WALKING."
+   },
+   {
+    "p": "There was a time when I never thought twice about standing up, walking across a room or simply getting out of bed in the morning."
+   },
+   {
+    "p": "My body carried me through life without demanding much of my attention. I could work, create, play music and move through the world independently."
+   },
+   {
+    "p": "I had spent decades building a life around creativity. Art, music and design were not simply things I did. They were extensions of who I was."
+   },
+   {
+    "p": "I had plans. Dreams. Ideas that had yet to become something real."
+   },
+   {
+    "p": "And then life took a direction I could never have anticipated."
+   },
+   {
+    "p": "Nothing quite prepares you for the moment when your health becomes the center of your existence. When conversations about the future are replaced by medical appointments, treatment plans and uncertainty."
+   },
+   {
+    "p": "Suddenly, the things that once seemed important begin to lose their significance."
+   },
+   {
+    "p": "You find yourself wanting something remarkably simple."
+   },
+   {
+    "p": "To have your life back."
+   },
+   {
+    "h": "THE TREATMENTS ENDED. THE CONSEQUENCES REMAINED."
+   },
+   {
+    "p": "My journey through chemotherapy and immunotherapy became one of the most difficult experiences of my life."
+   },
+   {
+    "p": "There is a particular kind of vulnerability that comes with placing your body in the hands of medicine. You move forward hoping that the treatment will restore your health, trusting that what you are enduring will eventually lead somewhere better."
+   },
+   {
+    "p": "But my journey became far more complicated."
+   },
+   {
+    "p": "The treatments ended, yet their consequences remained."
+   },
+   {
+    "p": "I began experiencing extensive nerve damage and peripheral neuropathy. My relationship with my own body was changing in ways I could neither fully understand nor control."
+   },
+   {
+    "p": "The very body that had carried me through decades of creativity, music and independence was becoming increasingly unfamiliar to me."
+   },
+   {
+    "p": "I wanted to believe that this was temporary."
+   },
+   {
+    "p": "That eventually I would wake up and everything would return to the way it had been."
+   },
+   {
+    "p": "But life was asking something different of me."
+   },
+   {
+    "p": "Something I wasn't prepared for."
+   },
+   {
+    "h": "A BODY I NO LONGER RECOGNIZED."
+   },
+   {
+    "p": "There is a profound difference between understanding pain and living inside it."
+   },
+   {
+    "p": "Pain changes the way you experience time. It changes how you sleep, how you think, how you move and how you understand the world around you."
+   },
+   {
+    "p": "The simplest daily activities can become enormous accomplishments."
+   },
+   {
+    "p": "Standing."
+   },
+   {
+    "p": "Walking."
+   },
+   {
+    "p": "Getting dressed."
+   },
+   {
+    "p": "Preparing a meal."
+   },
+   {
+    "p": "Making it through another day."
+   },
+   {
+    "p": "At one point, severe swelling caused me to gain more than fifty pounds of fluid, predominantly in my legs."
+   },
+   {
+    "p": "I experienced hospitalizations and emergencies that reminded me how quickly the independence I had always taken for granted could disappear."
+   },
+   {
+    "p": "There were moments when I could barely recognize the physical person I had become."
+   },
+   {
+    "p": "Looking at myself was difficult. Not simply because my appearance had changed, but because I was grieving the loss of a version of myself that I had known for so many years."
+   },
+   {
+    "p": "The man who could move freely."
+   },
+   {
+    "p": "The man who could accomplish whatever he put his mind to."
+   },
+   {
+    "p": "The man who rarely needed to ask anyone for help."
+   },
+   {
+    "p": "I missed him."
+   },
+   {
+    "p": "And sometimes, I still do."
+   },
+   {
+    "h": "WHAT THEY SEE. WHAT THEY CANNOT SEE."
+   },
+   {
+    "p": "One of the hardest things about living with chronic pain is how invisible it can be to everyone else."
+   },
+   {
+    "p": "People see you standing."
+   },
+   {
+    "p": "They see you working."
+   },
+   {
+    "p": "They hear you speaking."
+   },
+   {
+    "p": "They assume that because you are functioning, you must be doing better."
+   },
+   {
+    "p": "What they cannot see is the physical effort behind those ordinary moments. The pain that accompanies every movement. The exhaustion that accumulates throughout the day. The strength it takes to appear composed when your body is anything but comfortable."
+   },
+   {
+    "p": "There were days when my pain reached a level that made even the simplest things difficult to endure."
+   },
+   {
+    "p": "Yet somehow, life continued to demand that I participate."
+   },
+   {
+    "p": "Responsibilities did not disappear because I was suffering. Financial obligations remained. Expectations remained."
+   },
+   {
+    "p": "The world continued moving forward while I was trying to understand how to move forward within it."
+   },
+   {
+    "p": "And perhaps one of the deepest wounds was not always the physical pain itself."
+   },
+   {
+    "p": "It was the loneliness of feeling that very few people understood what I was experiencing."
+   },
+   {
+    "p": "I discovered that it was possible to be surrounded by people and still feel profoundly alone."
+   },
+   {
+    "p": "I wasn't looking for pity."
+   },
+   {
+    "p": "I simply wanted to be understood."
+   },
+   {
+    "h": "WHEN DID BEING STRONG BECOME SO EXHAUSTING?"
+   },
+   {
+    "p": "For much of my life, I had taken pride in my ability to persevere."
+   },
+   {
+    "p": "I worked hard. I gave everything I had to my creative endeavors. I believed in showing up, doing my best and continuing forward regardless of the obstacles placed before me."
+   },
+   {
+    "p": "But illness challenged that part of my identity."
+   },
+   {
+    "p": "There were moments when perseverance became exhausting."
+   },
+   {
+    "p": "When being strong no longer felt empowering."
+   },
+   {
+    "p": "When I wished I didn't have to demonstrate how much I could endure."
+   },
+   {
+    "p": "Depression and anxiety became part of the experience. Not because I had stopped appreciating life, but because the life I knew had changed so dramatically."
+   },
+   {
+    "p": "I struggled with uncertainty."
+   },
+   {
+    "p": "With my appearance."
+   },
+   {
+    "p": "With the possibility of never fully recovering."
+   },
+   {
+    "p": "With wondering whether the person I had become would still be accepted, respected or loved."
+   },
+   {
+    "p": "Some days, the emotional weight felt almost as overwhelming as the physical pain."
+   },
+   {
+    "p": "I began to realize how much of my identity had become intertwined with achievement, productivity and the acceptance of others."
+   },
+   {
+    "p": "When those things became uncertain, I was left facing a question that reached far deeper than my illness."
+   },
+   {
+    "p": "Who am I when I can no longer be everything I once was?"
+   },
+   {
+    "h": "I DID NOT HAVE TO PROVE THAT I WAS WORTHY OF LOVE."
+   },
+   {
+    "p": "Grace is not something we earn through performance."
+   },
+   {
+    "p": "Through all of this, my faith in Jesus Christ remained central to my life."
+   },
+   {
+    "p": "That does not mean I never questioned."
+   },
+   {
+    "p": "It does not mean I never felt discouraged, frightened or exhausted."
+   },
+   {
+    "p": "Faith did not make the physical pain disappear."
+   },
+   {
+    "p": "It did not prevent the difficult days or provide immediate answers to every question I carried."
+   },
+   {
+    "p": "There were times when I prayed simply for relief."
+   },
+   {
+    "p": "Times when I wanted to understand why so much of my life had become so difficult."
+   },
+   {
+    "p": "But beneath those questions remained something that had been part of my life since childhood."
+   },
+   {
+    "p": "The knowledge that Christ's love for me was not dependent upon my appearance, my accomplishments, my physical strength or my ability to meet the expectations of others."
+   },
+   {
+    "p": "I was reminded that grace is not something we earn through performance."
+   },
+   {
+    "p": "I did not have to prove that I was worthy of being loved."
+   },
+   {
+    "p": "I did not have to become someone else to be accepted by God."
+   },
+   {
+    "p": "Even within the uncertainty, even within the suffering, I could still find a place to rest in Him."
+   },
+   {
+    "p": "Perhaps that was one of the most important things I needed to rediscover."
+   },
+   {
+    "p": "Not how to become stronger."
+   },
+   {
+    "p": "But how to stop believing that I always had to be strong."
+   },
+   {
+    "p": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+   },
+   {
+    "p": "Psalm 34:18"
+   },
+   {
+    "p": "My grace is sufficient for thee: for my strength is made perfect in weakness."
+   },
+   {
+    "p": "2 Corinthians 12:9"
+   },
+   {
+    "p": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+   },
+   {
+    "p": "Matthew 11:28"
+   },
+   {
+    "h": "EVERY HOUR WAS AN ACCOMPLISHMENT. I WAS STILL CAPABLE OF CREATING."
+   },
+   {
+    "p": "Eventually, I began trying to rebuild parts of my life."
+   },
+   {
+    "p": "Returning to work was not a simple decision. It required me to confront the limitations of my body while attempting to reclaim some of the independence I had lost."
+   },
+   {
+    "p": "I began working part-time, gradually building the stamina to work longer hours."
+   },
+   {
+    "p": "Eventually, I returned to working full-time."
+   },
+   {
+    "p": "What might appear ordinary to someone else represented an enormous personal accomplishment for me."
+   },
+   {
+    "p": "Every hour carried its own physical challenges."
+   },
+   {
+    "p": "Every day required determination."
+   },
+   {
+    "p": "There was no dramatic moment when everything suddenly became better."
+   },
+   {
+    "p": "Progress came slowly, often accompanied by pain, uncertainty and exhaustion."
+   },
+   {
+    "p": "But somewhere within that struggle, I began reconnecting with parts of myself that I feared I might lose forever."
+   },
+   {
+    "p": "I was still capable of creating."
+   },
+   {
+    "p": "Still capable of expressing myself."
+   },
+   {
+    "p": "Still capable of imagining something beautiful."
+   },
+   {
+    "p": "My circumstances had changed."
+   },
+   {
+    "p": "My physical abilities had changed."
+   },
+   {
+    "p": "But the artist within me had not disappeared."
+   },
+   {
+    "h": "I AM MORE THAN MY ILLNESS."
+   },
+   {
+    "p": "I wish I could tell this story from the other side of complete recovery."
+   },
+   {
+    "p": "I wish I could say that the pain ended, that my body returned to what it once was, and that everything I had lost was restored."
+   },
+   {
+    "p": "But that would not be an honest account of my life."
+   },
+   {
+    "p": "I am still living with the consequences of what happened."
+   },
+   {
+    "p": "There are difficult mornings."
+   },
+   {
+    "p": "Exhausting afternoons."
+   },
+   {
+    "p": "Nights when even walking becomes a challenge."
+   },
+   {
+    "p": "There are days when I feel frustrated by the limitations of my own body and moments when I grieve the freedom I once possessed."
+   },
+   {
+    "p": "But there is also beauty."
+   },
+   {
+    "p": "There is music."
+   },
+   {
+    "p": "There is art."
+   },
+   {
+    "p": "There is the quiet companionship of my dog, Beauty."
+   },
+   {
+    "p": "There are moments when I become so immersed in creating something that, for a little while, the pain is no longer the only thing occupying my attention."
+   },
+   {
+    "p": "And there is Christ."
+   },
+   {
+    "p": "The same Christ I grew up worshipping in my father's church. The same faith that accompanied me through my early years as a musician. The same presence I continue to turn toward today."
+   },
+   {
+    "p": "I do not know everything the future holds."
+   },
+   {
+    "p": "But I know that I am more than my illness."
+   },
+   {
+    "p": "I am more than the limitations of my body."
+   },
+   {
+    "p": "I am more than what other people understand about me."
+   },
+   {
+    "p": "I am an artist."
+   },
+   {
+    "p": "A musician."
+   },
+   {
+    "p": "A man of faith."
+   },
+   {
+    "p": "A human being still learning how to live within a life that looks different from the one he once imagined."
+   },
+   {
+    "p": "And perhaps the breaking was not the end of my story."
+   },
+   {
+    "p": "Perhaps there are still things within me waiting to become something beautiful."
+   },
+   {
+    "p": "I am still here."
+   },
+   {
+    "p": "I am still creating."
+   },
+   {
+    "p": "I am still becoming."
+   }
+  ]
+ },
+ {
+  "id": "life",
+  "name": "The Life I Am Still Becoming",
+  "words": [
+   {
+    "p": "An honest reflection on career, beauty, personal battles, faith, and the person I am becoming."
+   },
+   {
+    "p": "There are days when I close my laptop and realize that, although my workday has ended, my mind hasn't quite caught up."
+   },
+   {
+    "p": "I'm still thinking about a project, something I could have done differently, or an idea that hasn't fully developed yet. Sometimes I spend far too long perfecting something that most people probably wouldn't notice. But I notice. And that has always mattered to me."
+   },
+   {
+    "p": "I suppose that is part of my personality. I care deeply about the things I create. I have a particular appreciation for design, detail, and the way something makes another person feel. I can also be incredibly demanding of myself, which is both one of my greatest strengths and, at times, one of my biggest frustrations."
+   },
+   {
+    "p": "Lately, I've been thinking more about where I am in life. Not because everything is going wrong, but because I find myself questioning what I want the next chapter to look like."
+   },
+   {
+    "h": "The career behind the person"
+   },
+   {
+    "p": "My professional life occupies a significant part of who I am."
+   },
+   {
+    "p": "I genuinely enjoy creativity, technology, and the opportunity to turn ideas into something tangible. There is a satisfaction in watching a project develop from an initial concept into something meaningful and beautifully executed."
+   },
+   {
+    "p": "But there is another side to working in a creative environment that people don't always see."
+   },
+   {
+    "p": "There are deadlines, expectations, revisions, conversations, and moments when what you envisioned doesn't quite translate into reality. There are days when the ideas come naturally, and others when even the simplest decisions require more energy than they should."
+   },
+   {
+    "p": "I take pride in my work, perhaps sometimes too much. I want to produce something exceptional, not simply something that meets the requirements. I often find myself thinking about how I can improve a project long after I could reasonably call it finished."
+   },
+   {
+    "p": "That ambition has helped me grow professionally, but I am also learning that my career cannot be the sole measure of how well I am doing in life."
+   },
+   {
+    "p": "I want to continue challenging myself. I want to learn new technologies, explore different creative opportunities, and remain relevant in an industry that changes almost daily."
+   },
+   {
+    "p": "At the same time, I want a life outside of my professional accomplishments. One that doesn't always feel like another project that needs to be completed."
+   },
+   {
+    "h": "My relationship with beauty"
+   },
+   {
+    "p": "Beauty has always fascinated me."
+   },
+   {
+    "p": "I notice colors, textures, light, architecture, the way someone presents themselves, and the small details that can completely change how something feels."
+   },
+   {
+    "p": "That appreciation extends to how I see myself."
+   },
+   {
+    "p": "I enjoy taking care of myself, exploring beauty, and expressing my personality through my appearance. There is something deeply personal about those experiences that goes far beyond what other people might see."
+   },
+   {
+    "p": "I don't believe that caring about beauty makes someone superficial. For me, it is another form of creativity and self-expression."
+   },
+   {
+    "p": "Of course, my relationship with my own appearance isn't always uncomplicated."
+   },
+   {
+    "p": "There are days when I feel confident and comfortable with myself, and days when I am considerably more critical. There are moments when I wish I could see myself with the same kindness and understanding that I offer other people."
+   },
+   {
+    "p": "I'm learning to appreciate beauty without expecting perfection from myself."
+   },
+   {
+    "p": "I want to enjoy getting older, discovering new things about myself, and evolving in the way I express who I am. I don't want to spend my life believing that happiness is waiting for some improved version of myself to arrive."
+   },
+   {
+    "h": "The things I don't always talk about"
+   },
+   {
+    "p": "Like most people, I have battles that are not necessarily visible to others."
+   },
+   {
+    "p": "Some of them are quite ordinary. The pressure I place on myself, overthinking decisions, questioning whether I am doing enough, and wondering whether I am making the right choices for my future."
+   },
+   {
+    "p": "I can have a productive day and still feel as though I should have accomplished more."
+   },
+   {
+    "p": "I can feel excited about the future while simultaneously feeling uncertain about it."
+   },
+   {
+    "p": "I sometimes find myself mentally working through problems that haven't even happened yet. It can be exhausting to live so much in anticipation of what might come next."
+   },
+   {
+    "p": "Not every struggle needs to become a dramatic story. Sometimes life is simply difficult in ways that are hard to explain. There isn't always a defining moment or a recognizable reason behind the way we feel."
+   },
+   {
+    "p": "I'm trying to become more comfortable with acknowledging those experiences rather than immediately attempting to solve them."
+   },
+   {
+    "p": "I don't always succeed."
+   },
+   {
+    "p": "And I think that is worth admitting."
+   },
+   {
+    "h": "Arizona, beyond my window"
+   },
+   {
+    "p": "Living in Arizona has given me access to a tremendous amount of natural beauty."
+   },
+   {
+    "p": "The mountains, the desert, the changing colors of the sky, and the seemingly endless landscape are things I never want to take for granted."
+   },
+   {
+    "p": "Whenever I can, I like to get away from my computer and go hiking in the desert."
+   },
+   {
+    "p": "There is something different about walking through a landscape where the sound of your footsteps, the wind, and the occasional movement of wildlife become more noticeable than the constant noise of everyday life."
+   },
+   {
+    "p": "The desert isn't always comfortable. The ground is uneven, the sun can be relentless, and some hikes make me question why I thought going farther was a good idea."
+   },
+   {
+    "p": "But I appreciate that about it."
+   },
+   {
+    "p": "Out there, I am not concerned with making something look perfect. I am paying attention to the trail, the temperature, my breathing, and how much farther I want to go."
+   },
+   {
+    "p": "Sometimes I think about work. Sometimes I think about my future. And occasionally, without making any deliberate effort, I find that I haven't been thinking about much of anything."
+   },
+   {
+    "p": "Those are the moments I value."
+   },
+   {
+    "p": "The desert doesn't resolve my problems. Everything I was dealing with before the hike is generally still waiting for me when I return."
+   },
+   {
+    "p": "It does, however, give me a little distance from those things."
+   },
+   {
+    "p": "And sometimes, that distance is enough to see them more clearly."
+   },
+   {
+    "h": "Making a place for meditation and prayer"
+   },
+   {
+    "p": "One thing I want to give more attention to in my life is spirituality."
+   },
+   {
+    "p": "I have been thinking about creating a dedicated place for meditation and prayer. Somewhere I can step away from the demands of the day and spend time being present with myself and with God."
+   },
+   {
+    "p": "It doesn't need to be elaborate."
+   },
+   {
+    "p": "What matters to me is having somewhere that feels peaceful, without the expectation of having to accomplish anything."
+   },
+   {
+    "p": "Meditation isn't always easy for me. My mind has a tendency to wander back toward work, responsibilities, conversations, and things I have yet to do. Sitting quietly can expose just how much mental activity I carry with me throughout the day."
+   },
+   {
+    "p": "Prayer feels personal in a different way."
+   },
+   {
+    "p": "Sometimes I want guidance. Sometimes I want strength. Sometimes I simply want to express gratitude for the things I already have, even when I am frustrated by the things I don't."
+   },
+   {
+    "p": "I don't expect to find an answer every time I pray."
+   },
+   {
+    "p": "I want to develop a relationship with stillness and faith that isn't dependent on everything in my life going well."
+   },
+   {
+    "p": "I want to remember that I can have ambitions, responsibilities, and uncertainty while still allowing myself moments of peace."
+   },
+   {
+    "h": "Thinking about the future"
+   },
+   {
+    "p": "I wonder quite often what my life will look like several years from now."
+   },
+   {
+    "p": "Professionally, I still have ambitions. Creatively, there is so much more I want to explore. Personally, I want to understand myself better and become more comfortable with the person I am."
+   },
+   {
+    "p": "I want to experience new places, spend more time outdoors, take better care of myself, and make room for the people and experiences that matter to me."
+   },
+   {
+    "p": "But I also want to enjoy the life I have now."
+   },
+   {
+    "p": "I don't want to look back several years from today and realize that I spent most of my time preparing for a future that I never allowed myself to experience in the present."
+   },
+   {
+    "p": "There will always be another project, another opportunity, another personal goal, or something about myself that I would like to improve."
+   },
+   {
+    "p": "I am beginning to recognize that there needs to be room for simply living among all of those ambitions."
+   },
+   {
+    "h": "Becoming NN"
+   },
+   {
+    "p": "This is part of the reason why Becoming NN is important to me."
+   },
+   {
+    "p": "I want this space to reflect more than beauty, creativity, or professional accomplishments. I want it to reflect the person behind all of those things."
+   },
+   {
+    "p": "The person who works hard, sometimes overthinks, appreciates beautiful things, enjoys the Arizona desert, questions the future, and is continuing to explore his relationship with faith and spirituality."
+   },
+   {
+    "p": "I don't have a perfectly organized life. I don't wake up every morning feeling inspired, and I certainly don't have everything figured out."
+   },
+   {
+    "p": "What I do have is curiosity, ambition, an appreciation for beauty, and a desire to continue discovering what makes life meaningful to me."
+   },
+   {
+    "p": "Tomorrow, I will probably open my laptop, return to my work, question a few creative decisions, and think about everything I want to accomplish."
+   },
+   {
+    "p": "Hopefully, I will also remember to step outside, take a breath, and appreciate where I am."
+   },
+   {
+    "p": "Not where I think I should be."
+   },
+   {
+    "p": "Just where I am."
+   },
+   {
+    "p": "For now, that is my story."
+   }
+  ]
+ },
+ {
+  "id": "becoming",
+  "name": "Still becoming",
+  "words": [
+   {
+    "p": "The first movement of an unfinished life."
+   }
+  ]
+ }
+]

@@ -20,7 +20,7 @@ uniform float uCutout;
 uniform float uTime;
 uniform float uLive;
 uniform sampler2D uMotion;  // generated motion from the artist's own file (content/motion.ts)
-uniform float uHasMotion;
+uniform float uHasMotion;   // how far it has come in over the painting (above 0: the painting rests for it)
 uniform float uMotionSide; // 1: colour left, alpha right (a cut-out's clip)
 uniform float uGain;        // the living collection: stronger, surging life (1 elsewhere)
 uniform float uPhase;       // its own clock
@@ -171,8 +171,9 @@ void main() {
     #include <colorspace_fragment>
     return;
   }
-  // A supplied clip replaces the real-time life: one sample of its frame.
-  if (uHasMotion > 0.5) {
+  // A supplied clip replaces the real-time life: one sample of its frame, coming in over the painting once it plays.
+  if (uHasMotion > 0.0) {
+    vec4 still = at(p);
     vec2 mq = vec2(p.x, 1.0 - p.y);
     vec4 m;
     if (uMotionSide > 0.5) {
@@ -186,9 +187,9 @@ void main() {
     // three uploads video frames undecoded (no sRGB texture format for video),
     // so decode here, as its own materials do; otherwise clips play washed out.
     m.rgb = mix(m.rgb / 12.92, pow((m.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), m.rgb));
-    float am = mix(1.0, m.a, uCutout);
+    float am = mix(1.0, mix(still.a, m.a, uHasMotion), uCutout);
     if (am < 0.004) discard;
-    gl_FragColor = vec4(mix(at(p).rgb, m.rgb, clamp(uLive, 0.0, 1.0)), am);
+    gl_FragColor = vec4(mix(still.rgb, m.rgb, clamp(uLive, 0.0, 1.0) * uHasMotion), am);
     #include <colorspace_fragment>
     return;
   }
