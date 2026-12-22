@@ -48,8 +48,8 @@ export function houseKind(motion: boolean): HouseKind {
   const q = new URLSearchParams(location.search).get('house')
   if (q === 'full' || q === 'short' || q === 'still') return q
   if (!motion) return 'still'
-  // the review preview always plays the whole way in
-  if (import.meta.env.VITE_REC === '1') return 'full'
+  // the review preview (VITE_HOUSE=full) always plays the whole way in
+  if (import.meta.env.VITE_HOUSE === 'full') return 'full'
   try {
     return localStorage.getItem(SEEN) ? 'short' : 'full'
   } catch {
