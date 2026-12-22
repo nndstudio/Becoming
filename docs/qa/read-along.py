@@ -1,10 +1,15 @@
 """A story that reads itself (the editorial edition, src/ed/read.ts): the lines the narrator never had (its title,
 subtitle, opening line, section names and headings) and the moment of every word of every line.
 
+    python3 -I docs/qa/read-along.py [<story>] …  the story (its id: breaking, beginning, …; I believe when none is named)
+
     python3 -I docs/qa/read-along.py --voice     make the missing lines (public/read/, the narrator's own voice and
                                                  instructions, docs/qa/narrate.mjs); --again <id> [<id>…] makes some anew
     python3 -I docs/qa/read-along.py --fetch     transcribe every line twice (word times), kept in the scratch folder
-    python3 -I docs/qa/read-along.py             time every word -> src/content/read-along/believe.json, and list what to look at
+    python3 -I docs/qa/read-along.py             time every word -> src/content/read-along/<story>.json, and list what to look at
+
+I believe's lines are listed here (lines); every other story's come from the page's own data (docs/qa/read-lines.mjs,
+Node). The Breaking's three verses were read as one: each is cut out of that recording, at the pauses between them.
 
 READ_ALONG_WORK names the scratch folder (default /tmp/read-along). Auth: the environment's network secret for
 api.openai.com, or OPENAI_API_KEY. Needs ffmpeg and curl. The site only reads the numbers: nothing is timed on it.
@@ -25,12 +30,16 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-WORK = os.environ.get('READ_ALONG_WORK', '/tmp/read-along')
+STORIES = 'film awakening prologue beginning create listen explore design believe breaking life becoming'.split()
+STORY = next((a for a in sys.argv[1:] if a in STORIES), 'believe')
+WORK = os.path.join(os.environ.get('READ_ALONG_WORK', '/tmp/read-along'), '' if STORY == 'believe' else STORY)
 OUT = os.path.join(ROOT, 'public', 'read')
-JSON = os.path.join(ROOT, 'src', 'content', 'read-along', 'believe.json')
+JSON = os.path.join(ROOT, 'src', 'content', 'read-along', STORY + '.json')
 NARRATION = json.load(open(os.path.join(ROOT, 'src', 'content', 'narration.json')))
 CHAPTER = json.load(open(os.path.join(ROOT, 'src', 'content', 'chapter-04.json')))
 PAD = 0.37
+# where a recording of several is cut (seconds), when its longest pauses are not the ones between them
+CUTS = {'breaking': [11.21, 21.17]}
 
 
 def key(text):
@@ -45,8 +54,18 @@ def key(text):
     return s.rjust(7, '0')
 
 
+def narrated(text):
+    """The key its recording is listed under: as he wrote it, or as it is shown (typeset.ts), as narrationOf finds it."""
+    k = key(text)
+    return k if k in NARRATION['lines'] else key(re.sub(r"(\w)'(?=\w)", r'\1’', text))
+
+
 def lines():
-    """Every line in order: id, its words as shown, what is said (None: the narrator has it), its file's key."""
+    """Every line in order: id, its words as shown, what is said (None: the narrator has it), its file's key (and,
+    for a part of that file, which part of how many)."""
+    if STORY != 'believe':
+        listed = json.loads(run('node', os.path.join(ROOT, 'docs', 'qa', 'read-lines.mjs'), STORY))
+        return [(l['id'], l['shown'], l['say'], narrated(l['text']) if l['say'] is None else '', *([l['cut'], l['of']] if 'cut' in l else [])) for l in listed]
     out = [('title', '', 'I believe.'), ('sub', CHAPTER['subtitle'], CHAPTER['subtitle']), ('intro', CHAPTER['intro'], CHAPTER['intro'])]
     for k, s in enumerate(CHAPTER['sections']):
         out.append((f't{k}', s['title'], s['title'] + '.'))
@@ -68,9 +87,11 @@ def digest(text):
 
 
 def src_of(line):
+    if len(line) > 4:
+        return f'read/{STORY}-{line[0]}-{digest(line[1])}.mp3'
     if line[2] is None:
         return NARRATION['lines'][line[3]]['src']
-    return f'read/believe-{line[0]}-{digest(line[2])}.mp3'
+    return f'read/{STORY}-{line[0]}-{digest(line[2])}.mp3'
 
 
 def auth():
@@ -87,6 +108,19 @@ def speak(line, instructions):
     trim = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse'
     run('ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', trim + ',loudnorm=I=-16:TP=-1.5:LRA=11', '-ac', '1', '-ar', '44100', '-b:a', '64k',
         '-map_metadata', '-1', dest)
+    return line[0]
+
+
+def cut(line):
+    """Its part of a recording of several, from the longest pauses in it (never inside the words)."""
+    src = os.path.join(ROOT, 'public', NARRATION['lines'][line[3]]['src'])
+    dur = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src))
+    inner = [(a, b) for a, b in pauses(src, dur) if a > 0.03 and b < dur - 0.03]
+    print(line[0], 'pauses', [(round(a, 2), round(b - a, 2)) for a, b in inner])
+    at = CUTS.get(STORY) or [(a + b) / 2 for a, b in sorted(sorted(inner, key=lambda x: x[0] - x[1])[: line[5] - 1])]
+    edge = [0, *at, dur]
+    run('ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-ss', str(edge[line[4]]), '-to', str(edge[line[4] + 1]), '-ac', '1', '-ar', '44100', '-b:a', '64k',
+        '-map_metadata', '-1', os.path.join(ROOT, 'public', src_of(line)))
     return line[0]
 
 
@@ -253,6 +287,9 @@ def main():
         todo = [l for l in L if l[2] and (l[0] in again if again else not os.path.exists(os.path.join(ROOT, 'public', src_of(l))))]
         with cf.ThreadPoolExecutor(6) as ex:
             print('made', *ex.map(lambda l: speak(l, said), todo))
+        for l in L:
+            if len(l) > 4 and not os.path.exists(os.path.join(ROOT, 'public', src_of(l))):
+                print('cut', cut(l))
         return
     if '--fetch' in args:
         with cf.ThreadPoolExecutor(10) as ex:
