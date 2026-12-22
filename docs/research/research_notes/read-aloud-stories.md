@@ -75,3 +75,34 @@ On computers it stays beside them.
 - The phone's screen must not sleep in nineteen minutes of listening (Screen Wake Lock where the browser has it).
 - Leaving and coming back: open at the passage last heard.
 - iPhone: a line's clock comes from the audio context, so words and voice cannot drift.
+
+## I believe: built and approved (2026-12-22)
+
+Built as designed the same day and approved after his review ("Approve I believe"). What was built and measured is in
+CLAUDE.md, "A story that reads itself". It waits on the review branch: "Let's not go live on these until each story is
+completed the same".
+
+## The second story: The Breaking (a design only, 2026-12-22; nothing is built until he approves it)
+
+**The same everywhere:** the voice makes the page; it moves in the breaths; Pause and Read on beside the wheel; a hand
+scroll gives the page back; a tap reads from that sentence; silent and reduced motion as in I believe. The narrator's 48
+passages and the three verses exist (591 s and 31 s). The title, his subtitle, the eight section names, his eight
+signatures and his line at the quiet presence do not: about 19 short lines in the same voice.
+
+**Its own, because this story is told at night:**
+
+1. **Words come as embers.** Waiting words are a faint trace in the dark; each glows as it is said, then cools to his
+   cream, over a wash of his own watercolour in the story's crimson.
+2. **The seal breaks with the voice, and is mended by it.** It stands whole until his words say otherwise; the cracks
+   run and the pieces part as his line is said, further apart through II to V. At VI, "I did not have to prove that I
+   was worthy of love", they close and gold runs into the cracks. The seams stay (never "restored": his words).
+3. **From there the whole story turns from crimson to gold:** the glow, the washes, the numbers.
+4. **His works are lit from their hearts.** The painted heart comes first and beats softly; the body gathers out of the
+   dark round it with the words. Faces keep their drawing.
+5. **Short lines stand alone and large:** "Standing. Walking. Getting dressed."
+6. **Scripture:** the Hebrew and Greek turn gold with the voice round the mended seal, one verse after another.
+7. **The end:** "I am still here. I am still creating. I am still becoming.", each growing to its full weight.
+
+To weigh in the build: the broken seal is five layers (move them only while it breaks or closes); a wash that lights the
+dark is screened, not multiplied; the crimson behind cream words must stay dark enough to read (measure it); the verses
+are one recording, three passages; the heart's beat is still with reduced motion.

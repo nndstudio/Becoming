@@ -1535,7 +1535,7 @@ mark" above.
   so a scroll to the end can stop 21–24 px short: scroll again after 300 ms.
 - **A story that reads itself** (the artist, 2026-12-21: "we need to lead the visitors through the story and this means
   the story needs to scroll by itself, animated. The words need to animate while the voice reads the sentences"; "one
-  story at a time. in phases"; the design approved 2026-12-22, "Approve the design"; built that day for his review).
+  story at a time. in phases"; the design approved 2026-12-22, "Approve the design"; built that day and approved after his review, "Approve I believe").
   **Nothing of this goes live until every narrated story reads itself the same way** (his word, 2026-12-22: "Let's not
   go live on these until each story is completed the same"): finished stories wait on the review branch, no zip. The
   first is **I believe**; research and the design: `docs/research/research_notes/read-aloud-stories.md`.
