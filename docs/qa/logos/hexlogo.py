@@ -7,7 +7,7 @@
 #
 # Writes BNN-01-Hexagon-{Desktop,Tablet,Mobile}-Black.svg (Mobile: the small version he chose, "Approve Option 1",
 # L3 below; the others for comparison in <out dir>/smalls) and masks for checking. Nothing in the repository: the
-# site's files are copies in src/assets/brand/marks/.
+# files the site drew until 2026-12-22 are in archive/logos/Hexagon-and-Star/drawn/.
 import math, os, re, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image

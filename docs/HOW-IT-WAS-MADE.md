@@ -70,23 +70,18 @@ it is shown through his own watercolour washes, and everything below is colour, 
 
 ## His logo (both editions)
 
-- **His two logos, three days each** (since 21 December 2026: his Hexagon and his Star; before, his Four Sacred Seals).
-  His Hexagon came as a picture and his Star from his Merkaba, so each was redrawn as clean lines and circles, his
-  design and measures kept, his letters traced from his own picture (Python: potrace, NumPy, SciPy, Pillow;
-  `docs/qa/logos/`); where the logo is small his lines stay and his letters are drawn larger, so BNN reads. The files
-  are read by a strict reader (Node) that stops at anything it does not understand, into the shapes, line weights and
-  letters the site draws. Each logo is inline SVG
-  in the page's own colour (`currentColor`), so it is ink on paper in the edition and cream or gold in the exhibition;
-  his lines keep their weight for each size, cut clear of his letters. The logo of the day is counted
-  from the visitor's own calendar, as the seal of the day is.
+- **His five seals, one a day** (since 22 December 2026: his BNN Monogram Collection; before, his Hexagon and Star, and
+  his Four Sacred Seals). His figures are read from his own SVG files by a strict reader (Node) that stops at anything
+  it does not understand. His letters were a trace of a picture, so the same letters were redrawn as twelve strokes of
+  one width on his own measures, with his metal and its edge as wider strokes beneath (`docs/qa/logos/monogram.cjs`).
+  Each logo is inline SVG: his gold gradients on black, his black on paper. Where the logo is small its lines are
+  heavier and its letters larger, so BNN reads. The logo of the day is counted from the visitor's own calendar.
 - **Revealed by line draw** (21 December 2026). Nothing is drawn by hand and nothing in his logo changes: a planner
   (TypeScript, pure arithmetic on his drawing) decides only the order, the starting point and the speed of each of his
   lines, as a draughtsman would draw it with compass and rule: a point at the centre, every circle swept by a compass,
-  every frame ruled from the axis both ways, every petal grown from its root, the nodes
-  closed in turn, then his letters traced along their outlines and filled. The browser does the drawing with CSS
-  animations alone: SVG strokes revealed by their dash offset, his letters' lines kept inside the letters by a clip path
-  or a mask (each engine draws one of them exactly on the letter's edge: a clip path in Safari, a mask in Chrome), and
-  the fades on registered CSS properties so nothing is redrawn as a layer. At its last frame the drawing hands over to
+  every frame ruled from the axis both ways, the nodes closed in turn, then the rails of his letters drawn, their metal
+  grown round them, and his stars and the drop. The browser does the drawing with CSS animations alone: SVG strokes
+  revealed by their dash offset and widened by their stroke width. At its last frame the drawing hands over to
   his logo itself, in the same frame, so it ends on his logo exactly (checked pixel for pixel).
 - **The light that travels round it** is his logo again, in light, seen through a cone that turns (a CSS conic
   gradient as a mask, its angle a registered property), with a soft glow (CSS drop shadows).

@@ -1,8 +1,8 @@
 /* ---------- The reveal of his logo by line draw (mark/Reveal.tsx, mark/reveal.ts) -------------------------------- */
 /* The artist, 2026-12-20: "please create new logo animation. Needs to be elegant not glitchy . Use intricate line draw
    or something that will reveal the logo. Don't want glitchy affect for the logo"; the mockup approved 2026-12-21
-   ("Approve reveal build"). These are the mockup's own rules, unchanged but for the names of its colours (--rv-…,
-   since the edition has an --ink of its own) and the wait, which is a class here (.is-wait).
+   ("Approve reveal build"), its rules kept for his five seals (2026-12-22). The names of its colours are --rv-…, since
+   the edition has an --ink of its own; the wait is a class here (.is-wait).
 
    A holder `.rv` stacks his logo whole and still (.rv-still) under the same logo being drawn (.rv-anim). Nothing
    moves until `.is-run` is set; when the drawing is done the still logo stands and the drawn one is put away, so the
@@ -114,20 +114,29 @@
 @keyframes rv-clear-p {
   to { --rv-o: 0; }
 }
-/* a letter: its outline traced, then the line grows inward until the letter is full; at that instant his own fill
-   takes its place */
-.rv.is-run .rv-l {
+/* the letters: a rail is drawn as any line, its metal beneath it at the rail's width (--w0); then the metal grows out
+   to its own width, and its dark edge comes from beneath it. A keyframe that names no end stops on the part's own
+   value, so each ends exactly as the still logo has it. */
+.rv.is-run .rv-metal {
   animation:
     rv-draw calc(var(--t) * 1s) cubic-bezier(0.5, 0, 0.2, 1) calc(var(--d) * 1s) both,
-    rv-flood calc(var(--ft) * 1s) cubic-bezier(0.6, 0, 0.35, 1) calc(var(--fd) * 1s) forwards,
-    rv-hide 2ms step-end calc((var(--fd) + var(--ft)) * 1s) forwards;
+    rv-grow calc(var(--ft) * 1s) cubic-bezier(0.4, 0, 0.2, 1) calc(var(--fd) * 1s) backwards;
 }
-@keyframes rv-flood {
-  to { stroke-width: calc(var(--fw) * 1px); }
+.rv.is-run .rv-edge {
+  animation: rv-come calc(var(--ft) * 1s) cubic-bezier(0.4, 0, 0.2, 1) calc(var(--fd) * 1s) backwards;
 }
-/* the same sum as the line's own going, so the two moments are one number to the last bit */
-.rv.is-run .rv-fill {
-  animation: rv-show 2ms step-end calc((var(--fd) + var(--ft)) * 1s) backwards;
+@keyframes rv-grow {
+  from { stroke-width: calc(var(--w0) * 1px); }
+}
+@keyframes rv-come {
+  from { stroke-width: calc(var(--w0) * 1px); visibility: hidden; }
+}
+/* his stars and the drop: they come up as light does, by their paint */
+.rv.is-run .rv-gem {
+  animation: rv-gem calc(var(--t) * 1s) ease-out calc(var(--d) * 1s) backwards;
+}
+@keyframes rv-gem {
+  from { fill-opacity: 0; stroke-opacity: 0; }
 }
 
 /* the pen: a point of light (of amber, on paper) at the head of each line */
@@ -271,23 +280,16 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
   to { opacity: 1; }
 }
 /* ---------- his gold ---------- */
-/* The artist, 2026-12-21: "is there anyway on my logo we can retain the gradients in it?"; the mockup approved, "Gold
-   on black only". Every copy of the logo carries his gold (Mark.tsx, Gold) and is painted in it where a place on
-   black sets --mk-gold (to any colour: the paint's fallback, never seen): the opening, the exhibition's top bar where
-   its ink is light (App.tsx), the chapter cards on a dark ground (ChapterCard.tsx), the edition's top bar over a
-   black or night story (ed.css). Elsewhere the logo is painted in the place's ink, exactly as before. The drawing
-   (Reveal.tsx) is painted as the still logo is, so it still ends exactly on it. The lights that travel round the
-   logo keep their own colour, and the seal pressed into a work its imprint and shadow. */
+/* The artist, 2026-12-21: "Gold on black only". Every copy of the logo carries his gold and his black (Mark.tsx,
+   Finish) and is painted in the gold where a place on black sets --mk-gold (to any colour: the paint's fallback, never
+   seen): the opening, the exhibition's top bar where its ink is light (App.tsx), the chapter cards on a dark ground
+   (ChapterCard.tsx), the edition's top bar over a black or night story (ed.css). Elsewhere it is black, in the place's
+   ink. The drawing (Reveal.tsx) is painted as the still logo is, so it ends exactly on it. The lights that travel
+   round the logo and the seal pressed into a work are one colour each (Mark.tsx, `flat`). */
 .curtain,
 .masthead.is-gold,
 .cc.is-gold {
   --mk-gold: currentColor;
-}
-.rv-orbit,
-.bm-light,
-.cc-light,
-.seal {
-  --mk-gold: initial;
 }
 
 /* pressed into a work: the seal's two layers, a shadow and an imprint, drawn in step (typography.css .seal) */

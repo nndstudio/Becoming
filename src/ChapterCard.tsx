@@ -156,7 +156,7 @@ export function ChapterCard({ enabled }: { enabled: boolean }) {
         <span className="cc-mark">
           <Reveal detail="Mobile" cut="card" play={play} motion={enabled}>
             <span key={play} className="nn-mark cc-light">
-              <Mark />
+              <Mark flat />
             </span>
           </Reveal>
         </span>

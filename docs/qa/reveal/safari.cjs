@@ -7,8 +7,7 @@
 //   3. shown standing in the same layout (the waiting logo made visible, the lights hidden).
 // The pictures are the whole window; compare.py then crops each round its place (the box this writes to wk.json) and
 // compares the end with the still: python3 -I docs/qa/reveal/compare.py <out dir> --safari [scale] <place...>
-// WebKit draws its letters' hand-over by a clip path and Chromium by a mask (src/mark/Reveal.tsx CLIP): a fault in one
-// engine need not show in the other, so check both.
+// A fault in one engine need not show in the other, so check both.
 const { open, sleep } = require('../webkit.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -55,7 +54,7 @@ const ready = async (wk) => {
       await sleep(P.T * 1000 + 1500)
       const live = await wk.run('return { summary: window.__live.summary(), log: window.__live.log }')
       const s = live.summary
-      faults += s.both + s.neither + s.early + s.letterBoth + s.letterNeither
+      faults += s.both + s.neither + s.early
       // 2: paused at moments, then the end with the lights hidden
       await wk.go(url)
       await ready(wk)

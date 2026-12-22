@@ -1,20 +1,19 @@
 /**
- * Which of his logos stands today (the artist, 2026-12-20: "use all 4 logo versions and have logo change every 3
- * days"; since 2026-12-21 his two, the Hexagon and the Star: "I'd like to use these logo's instead of the other
- * logo's", "Approve Option 1", "Approve Star"). The logos take their turn in their own order, three days each,
- * then round again, counted by the visitor's own calendar as the seal of the day is (`sealDay` in seals.ts): the
- * logo changes at the visitor's midnight, and a page left open keeps its logo until it is opened again. Pure
- * arithmetic on local dates: nothing is fetched or stored.
+ * Which of his logos stands today (the artist, 2026-12-22: "I'll want to have all of these used on various days of the
+ * week"; one a day in turn, as the mockup he approved, "Build five logos"). The logos take their turn in their own
+ * order, a day each, then round again, counted by the visitor's own calendar as the seal of the day is (`sealDay` in
+ * seals.ts): the logo changes at the visitor's midnight, and a page left open keeps its logo until it is opened again.
+ * Pure arithmetic on local dates: nothing is fetched or stored.
  *
  * QA: `?mark=<n>` shows logo n (1, 2, …) whatever the day.
  */
 
-/** Day 1, at local midnight (yyyy, m - 1, d): the day the logos go live on becomingnn.com (Monday 21 December
-    2026, his "go live by latest tonight", so that his Hexagon, logo 1, stands first). If that upload falls on a
-    later day, set it to that day before the upload; after it, never move it. */
-export const MARK_EPOCH = new Date(2026, 11, 21)
+/** Day 1, at local midnight (yyyy, m - 1, d): the first logo's, his Hexagonal seal's (Thursday 24 December 2026, as on
+    the mockup he approved). If the upload to becomingnn.com falls on another day, set it to that day before the zip is
+    built; after it, never move it. */
+export const MARK_EPOCH = new Date(2026, 11, 24)
 /** How many days each logo stands. */
-export const MARK_DAYS = 3
+export const MARK_DAYS = 1
 
 /** The visitor's day since day 1: 0 on it, negative before it. Rounded, since a day with a clock change is an hour
     longer or shorter than 24. */

@@ -1,354 +1,179 @@
-// His logos, read from their files (src/assets/brand/marks/: since 2026-12-21 his Hexagon and his Star, redrawn from
-// his own pictures by docs/qa/logos/ and approved by him; before them his pack "BECOMING NN - Four Sacred Seals",
-// 2026-12-20, now in archive/logos/; the record: docs/licences/becoming-nn-logos.md), for the site and for the
-// pictures made in Chromium.
+// His logos, read from his files, for the site and for the pictures made in Chromium. Since 2026-12-22 his BNN
+// Monogram Collection: one monogram on five figures of sacred geometry (archive/logos/BNN-Monogram-Collection/, his
+// files byte for byte; the record: docs/licences/becoming-nn-logos.md).
 //
-//   node docs/qa/marks.cjs            writes src/mark/drawings.json (the drawings the site draws: all three levels)
-//   node docs/qa/marks.cjs --check    reads every file and says what it holds, writing nothing; it fails if
-//                                     src/mark/drawings.json is not what the files give
+//   node docs/qa/marks.cjs            writes src/mark/drawings.json, which is all the site knows of them
+//   node docs/qa/marks.cjs --check    writes nothing; fails if src/mark/drawings.json is not what the files give
 //
 //   const { mark } = require('./marks.cjs')
-//   mark(1, 'Desktop', 452)           logo 1 as inline SVG in currentColor, 452 px, as the site draws it
+//   mark(1, 'Desktop', 452)           logo 1 in his gold as inline SVG, 452 px, as the site draws it on black
 //
-// To change the logos (the artist, 2026-12-20: "I'll be creating more evolved design for the logo next week but
-// let's use these for now"): put his new files in that folder under the same kind of name
-// (BNN-<number>-<Name>-<Level>-Black.svg), take the old ones out, run this, then the share pictures' scripts. The
-// site takes the logos, their number and their order from drawings.json; nothing else names them.
+// The figures are his, shape for shape. His upright and level lines are here too: his files paint them with a gradient
+// that a browser cannot lay on a line without width, so a browser leaves them out of the SVG; his own PNGs have them. This reader stops at anything it does not know, so a file is never drawn half
+// understood. The letters are his, redrawn (logos/monogram.cjs has why). His golds and his blacks come from his files.
 //
-// Each file is his logo's drawing, used as it is: lines of sacred geometry (circles, polygons, paths) in one weight, cut
-// clear of the letters by a mask, and the letters BNN as filled shapes. This script only reads it: it changes no
-// shape, weight or position. It stops at anything it does not know (another element, a link, a script, a style,
-// a canvas that is not 0 0 width height, a path that moves and draws nothing), so a file is never drawn half
-// understood. The one thing it adds is the view: a square about the drawing's own
-// centre that holds all of it, PAD units clear, so every logo fills its place alike.
+// Three levels of detail (the mockup he approved, 2026-12-22): Desktop is his own drawing; Mobile and Tablet, for
+// small sizes, have heavier lines and larger letters, and leave out his smallest rings and dots.
+//
+// To change the logos: put his new files in a folder of archive/logos/, name it in DIR and LOGOS, run this, then the
+// three share scripts. The site takes the logos, their number and their order from drawings.json.
 const fs = require('node:fs')
 const path = require('node:path')
+const { monogram } = require('./logos/monogram.cjs')
 
-const DIR = path.resolve(__dirname, '../../src/assets/brand/marks')
+const DIR = path.resolve(__dirname, '../../archive/logos/BNN-Monogram-Collection')
 const OUT = path.resolve(__dirname, '../../src/mark/drawings.json')
-/** The levels of detail the site draws (his own names): Mobile and Tablet where the logo is small, Desktop for the
-    opening, where it is drawn large as it is revealed (mark/Reveal.tsx), and on the share card. */
-const SITE = ['Mobile', 'Tablet', 'Desktop']
-const LEVELS = ['Mobile', 'Tablet', 'Desktop']
-const PAD = 4
-/** The logo the share pictures keep: a picture made once cannot follow the days (the board he approved, 2026-12-20). */
+const LOGOS = [
+  ['Hexagonal Seal', 'BNN_01_Hexagonal_Seal'],
+  ['Merkaba', 'BNN_02_Merkaba'],
+  ['Seed of Life', 'BNN_03_Seed_of_Life'],
+  ['Vesica Piscis', 'BNN_04_Vesica_Piscis'],
+  ['Eightfold Compass', 'BNN_05_Eightfold_Compass'],
+]
+/** The square shown: his drawings reach 56 to 944 of his 1000, and a small level's line 6 units further. */
+const VIEW = [46, 46, 908]
+/** Each level: the weights of his heavy, middle and fine lines (his own where null), and the monogram's measures. */
+const LEVELS = {
+  Mobile: { lines: [17.8, 13, 10.6], letters: { k: 1.11, w: 43, m: 15, g: 28 } },
+  Tablet: { lines: [14, 10.6, 8.6], letters: { k: 1.11, w: 43, m: 15, g: 28 } },
+  Desktop: { lines: null, letters: { k: 1, w: 42, m: 16, g: 30 } },
+}
+/** The logo the share pictures keep: a picture made once cannot follow the days. */
 const SHARE = 1
+/** The site's ink on paper, over which his black finish is laid (blacks(), below). */
+const INK = 0x10
 
-const fail = (file, why) => {
-  throw new Error(`${path.basename(file)}: ${why}`)
-}
+const load = (name, finish) => fs.readFileSync(path.join(DIR, `${name}_${finish}.svg`), 'utf8')
+const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w:-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]))
 
-/** The file as a tree of { tag, attrs, kids }: a small reader for these files, which stops at what it does not know. */
-function tree(file) {
-  const s = fs.readFileSync(file, 'utf8')
-  if (/<!|<\?|&/.test(s)) fail(file, 'holds a declaration, a comment or an entity')
-  const root = { tag: '#root', attrs: {}, kids: [] }
-  const open = [root]
-  const re = /<(\/?)([A-Za-z][\w-]*)((?:\s+[\w:-]+="[^"<>]*")*)\s*(\/?)>|([^<]+)/g
-  let last = 0
-  for (let m; (m = re.exec(s)); last = re.lastIndex) {
-    if (m.index !== last) fail(file, `cannot read it at character ${last}`)
-    const top = open[open.length - 1]
-    if (m[5] !== undefined) {
-      if (m[5].trim() && top.tag !== 'title' && top.tag !== 'desc') fail(file, `text outside its title: ${m[5].trim().slice(0, 40)}`)
-      continue
-    }
-    if (m[1]) {
-      if (top.tag !== m[2]) fail(file, `</${m[2]}> closes <${top.tag}>`)
-      open.pop()
-      continue
-    }
-    const attrs = {}
-    for (const a of m[3].matchAll(/([\w:-]+)="([^"]*)"/g)) attrs[a[1]] = a[2]
-    const node = { tag: m[2], attrs, kids: [] }
-    top.kids.push(node)
-    if (!m[4]) open.push(node)
+/** One figure: the lines kept outside the ring round the letters (`draw`), and that ring (`ring`). */
+function figure(name) {
+  const fail = (why) => {
+    throw new Error(`${name}: ${why}`)
   }
-  if (last !== s.length || open.length !== 1) fail(file, 'does not end where it should')
-  return root
-}
-
-/** Only these attributes, each of them present. */
-function only(file, node, names) {
-  for (const k of Object.keys(node.attrs)) if (!names.includes(k)) fail(file, `<${node.tag}> has ${k}="${node.attrs[k]}", which this script does not know`)
-  for (const k of names) if (!(k in node.attrs)) fail(file, `<${node.tag}> has no ${k}`)
-}
-const num = (file, v) => {
-  if (!/^-?\d+(\.\d+)?$/.test(v)) fail(file, `"${v}" is not a number`)
-  return +v
-}
-
-/** A path's commands as absolute segments [kind, ...points]; lines and Bézier curves only. */
-function segments(file, d) {
-  const out = []
-  const t = d.match(/[A-Za-z]|-?\d+(?:\.\d+)?/g) || []
-  if (t.join('') !== d.replace(/[\s,]+/g, '')) fail(file, `cannot read the path ${d.slice(0, 40)}`)
-  if (t[0] !== 'M') fail(file, `a path does not begin with a move: ${d.slice(0, 40)}`)
-  let i = 0
-  let x = 0
-  let y = 0
-  let sx = 0
-  let sy = 0
-  /** segments since the last move: a move that draws nothing (a dot, with round caps) is not measured, so it stops the reader */
-  let made = 1
-  const idle = () => fail(file, `a path moves and draws nothing: ${d.slice(0, 40)}`)
-  const n = () => {
-    if (i >= t.length || /[A-Za-z]/.test(t[i])) fail(file, `a path ends early: ${d.slice(0, 40)}`)
-    return +t[i++]
-  }
-  while (i < t.length) {
-    let c = t[i++]
-    if (!/^[MLHVQCZ]$/.test(c)) fail(file, `a path uses "${c}", which this script does not know`)
-    do {
-      const from = [x, y]
-      if (c === 'M') {
-        if (!made) idle()
-        made = 0
-        sx = n()
-        sy = n()
-        x = sx
-        y = sy
-        // SVG: further pairs after a move's first are lines to those points
-        c = 'L'
-        continue
-      }
-      // the points the command gives, the last of them where it ends
-      const pts = []
-      if (c === 'L') pts.push([n(), n()])
-      else if (c === 'H') pts.push([n(), y])
-      else if (c === 'V') pts.push([x, n()])
-      else if (c === 'Q') pts.push([n(), n()], [n(), n()])
-      else if (c === 'C') pts.push([n(), n()], [n(), n()], [n(), n()])
-      else pts.push([sx, sy])
-      const to = pts[pts.length - 1]
-      if (c !== 'Z' || to[0] !== x || to[1] !== y) made = out.push([c === 'Q' || c === 'C' ? c : 'L', from, ...pts])
-      x = to[0]
-      y = to[1]
-    } while (c !== 'Z' && i < t.length && !/[A-Za-z]/.test(t[i]))
-  }
-  if (!made) idle()
-  return out
-}
-
-/** The furthest a segment reaches: [minX, minY, maxX, maxY]. */
-function reach(seg) {
-  const pts = [seg[1], seg[seg.length - 1]]
-  const at = (t) => {
-    const u = 1 - t
-    if (seg[0] === 'Q') return [0, 1].map((k) => u * u * seg[1][k] + 2 * u * t * seg[2][k] + t * t * seg[3][k])
-    return [0, 1].map((k) => u * u * u * seg[1][k] + 3 * u * u * t * seg[2][k] + 3 * u * t * t * seg[3][k] + t * t * t * seg[4][k])
-  }
-  for (const k of [0, 1]) {
-    const ts = []
-    if (seg[0] === 'Q') {
-      const den = seg[1][k] - 2 * seg[2][k] + seg[3][k]
-      if (den) ts.push((seg[1][k] - seg[2][k]) / den)
-    } else if (seg[0] === 'C') {
-      // the derivative's roots: a t² + b t + c = 0
-      const a = -seg[1][k] + 3 * seg[2][k] - 3 * seg[3][k] + seg[4][k]
-      const b = 2 * (seg[1][k] - 2 * seg[2][k] + seg[3][k])
-      const c = seg[2][k] - seg[1][k]
-      if (Math.abs(a) < 1e-12) {
-        if (b) ts.push(-c / b)
-      } else {
-        const q = b * b - 4 * a * c
-        if (q >= 0) ts.push((-b + Math.sqrt(q)) / (2 * a), (-b - Math.sqrt(q)) / (2 * a))
-      }
-    }
-    for (const t of ts) if (t > 0 && t < 1) pts.push(at(t))
-  }
-  return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]
-}
-
-/** rotate(a cx cy), the one transform his files use: the same turn applied to a point. */
-function turn(file, transform) {
-  const m = /^rotate\((-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)\)$/.exec(transform)
-  if (!m) fail(file, `the transform "${transform}" is not a rotate(angle cx cy)`)
-  const [a, cx, cy] = [(+m[1] * Math.PI) / 180, +m[2], +m[3]]
-  return ([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]
-}
-
-const join = (a, b) => (a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b)
-const grow = (b, by) => [b[0] - by, b[1] - by, b[2] + by, b[3] + by]
-
-/** One file, read: what the site needs to draw it, and what it measures. */
-function read(file) {
-  const root = tree(file)
-  const svg = root.kids[0]
-  if (root.kids.length !== 1 || svg.tag !== 'svg') fail(file, 'is not one <svg>')
-  only(file, svg, ['xmlns', 'width', 'height', 'viewBox'])
-  const canvas = [num(file, svg.attrs.width), num(file, svg.attrs.height)]
-  if (svg.attrs.xmlns !== 'http://www.w3.org/2000/svg') fail(file, 'is not in the SVG namespace')
-  if (svg.attrs.viewBox !== `0 0 ${svg.attrs.width} ${svg.attrs.height}`) fail(file, 'its canvas is not 0 0 width height')
-  const [title, desc, defs, wrap, ...more] = svg.kids
-  if (more.length || title?.tag !== 'title' || desc?.tag !== 'desc' || defs?.tag !== 'defs' || wrap?.tag !== 'g') fail(file, 'is not title, desc, defs and one group')
-  for (const node of [title, desc, defs]) only(file, node, [])
-  if (title.kids.length || desc.kids.length) fail(file, 'its title or desc holds an element')
-
-  // the mask that keeps the geometry clear of the letters: a white field with one black shape cut out of it
-  const mask = defs.kids[0]
-  if (defs.kids.length !== 1 || mask.tag !== 'mask') fail(file, 'its defs are not one mask')
-  only(file, mask, ['id', 'maskUnits', 'x', 'y', 'width', 'height'])
-  if (mask.attrs.maskUnits !== 'userSpaceOnUse') fail(file, 'its mask is not in user units')
-  const field = ['x', 'y', 'width', 'height'].map((k) => num(file, mask.attrs[k]))
-  const [white, cut, ...extra] = mask.kids
-  if (extra.length || white?.tag !== 'rect' || cut?.tag !== 'path') fail(file, 'its mask is not a field and one shape')
-  only(file, white, ['width', 'height', 'fill'])
-  if (white.attrs.fill !== 'white' || num(file, white.attrs.width) !== field[2] || num(file, white.attrs.height) !== field[3] || field[0] || field[1])
-    fail(file, 'its mask is not a white field over the whole of it')
-  only(file, cut, ['d', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin'])
-  if (cut.attrs.fill !== 'black' || cut.attrs.stroke !== 'black' || cut.attrs['stroke-linejoin'] !== 'round') fail(file, 'its mask cuts in another way')
-  segments(file, cut.attrs.d)
-
-  // one group moved as a whole, holding the geometry and then the letters
-  only(file, wrap, ['transform'])
-  const shift = /^translate\((-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)\)$/.exec(wrap.attrs.transform)
-  if (!shift) fail(file, `its group's transform "${wrap.attrs.transform}" is not a translate(x y)`)
-  const [geo, letters, ...rest] = wrap.kids
-  if (rest.length || geo?.tag !== 'g' || letters?.tag !== 'g') fail(file, 'is not geometry and letters')
-  only(file, geo, ['id', 'mask', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'])
-  if (geo.attrs.mask !== `url(#${mask.attrs.id})` || geo.attrs.fill !== 'none' || geo.attrs.stroke !== '#000000' || geo.attrs['stroke-linecap'] !== 'round' || geo.attrs['stroke-linejoin'] !== 'round')
-    fail(file, 'its geometry is drawn in another way')
-  const line = num(file, geo.attrs['stroke-width'])
-
+  const svg = load(name, 'Gold')
+  if (!svg.includes('viewBox="0 0 1000 1000"') || /<(script|style|image|use|foreignObject)|href=/.test(svg)) fail('holds something this script does not know')
+  const zone = svg.match(/<clipPath id="outer-zone"><path[^>]* d="([^"]*)"/)
+  if (!zone || zone[1] !== 'M0 0H1000V1000H0Z M500 214 A286 286 0 1 0 500 786 A286 286 0 1 0 500 214Z') fail('its clip is not the ring round the letters')
+  const body = svg.match(/<g id="sacred-geometry" fill="none" stroke="url\(#frame\)" stroke-linecap="round" stroke-linejoin="round">([\s\S]*?)<\/g>\s*<g id="bnn-monogram">/)
+  if (!body) fail('has no sacred-geometry group as expected')
   const draw = []
-  let bounds = null
-  const shape = (node) => {
-    if (node.tag === 'g') {
-      only(file, node, ['id'])
-      return node.kids.forEach(shape)
+  let ring = null
+  let read = 0
+  for (const m of body[1].matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>/g)) {
+    read += m[0].length
+    const [, close, tag, rest] = m
+    const { ['stroke-width']: sw, opacity = '1', ...a } = attrs(rest)
+    if (tag === 'g') {
+      if (!close && rest.trim() !== 'clip-path="url(#outer-zone)"') fail(`a group: ${rest}`)
+      continue
     }
-    if (node.kids.length) fail(file, `<${node.tag}> holds something`)
-    if (node.tag === 'circle') {
-      only(file, node, ['cx', 'cy', 'r'])
-      const [cx, cy, r] = ['cx', 'cy', 'r'].map((k) => num(file, node.attrs[k]))
-      draw.push(['circle', { cx, cy, r }])
-      bounds = join(bounds, [cx - r, cy - r, cx + r, cy + r])
-    } else if (node.tag === 'polygon') {
-      only(file, node, ['points'])
-      const pts = node.attrs.points.split(' ').map((p) => p.split(',').map((v) => num(file, v)))
-      if (pts.length < 3 || pts.some((p) => p.length !== 2)) fail(file, `a polygon's points: ${node.attrs.points.slice(0, 40)}`)
-      draw.push(['polygon', { points: pts.map((p) => p.join(',')).join(' ') }])
-      for (const [x, y] of pts) bounds = join(bounds, [x, y, x, y])
-    } else if (node.tag === 'path') {
-      const turned = 'transform' in node.attrs
-      only(file, node, turned ? ['transform', 'd'] : ['d'])
-      const to = turned ? turn(file, node.attrs.transform) : (p) => p
-      for (const seg of segments(file, node.attrs.d)) bounds = join(bounds, reach([seg[0], ...seg.slice(1).map(to)]))
-      draw.push(['path', turned ? { d: node.attrs.d, transform: node.attrs.transform } : { d: node.attrs.d }])
-    } else fail(file, `<${node.tag}> in the geometry, which this script does not know`)
+    const known = { polygon: ['points'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'], path: ['d'] }[tag]
+    const filled = a.fill === 'url(#frame)' && tag === 'circle'
+    if (filled) delete a.fill
+    if (!known || Object.keys(a).sort().join() !== known.slice().sort().join() || !(+sw > 0)) fail(`<${tag}${rest}>`)
+    const line = { w: +sw, ...(+opacity < 1 ? { o: +opacity } : {}) }
+    const n = (v) => Math.round(+v * 100) / 100
+    if (tag === 'polygon') draw.push(['polygon', { points: a.points.trim().split(/\s+/).map((p) => p.split(',').map(n).join()).join(' ') }, line])
+    else if (tag === 'path') {
+      const p = a.d.match(/^M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)$/)
+      if (!p) fail(`a path: ${a.d}`)
+      draw.push(['path', { d: `M${n(p[1])} ${n(p[2])}L${n(p[3])} ${n(p[4])}` }, line])
+    } else if (tag === 'ellipse') {
+      // as four curves from its foot round to its foot, so the reveal can draw it from the top both ways
+      const [cx, cy, rx, ry] = known.map((k) => +a[k])
+      const c = 0.5522847
+      const pt = (x, y) => `${n(cx + rx * x)} ${n(cy + ry * y)}`
+      draw.push(['path', { d: `M${pt(0, 1)}C${pt(-c, 1)} ${pt(-1, c)} ${pt(-1, 0)}C${pt(-1, -c)} ${pt(-c, -1)} ${pt(0, -1)}C${pt(c, -1)} ${pt(1, -c)} ${pt(1, 0)}C${pt(1, c)} ${pt(c, 1)} ${pt(0, 1)}` }, line])
+    } else if (+a.r === 286 && +a.cx === 500 && +a.cy === 500) ring = ['circle', { cx: 500, cy: 500, r: 286 }, line]
+    else {
+      // a filled dot is one ring as wide as the dot: the same disc, and it can be drawn as the other nodes are
+      const r = filled ? (+a.r + +sw / 2) / 2 : +a.r
+      draw.push(['circle', { cx: n(a.cx), cy: n(a.cy), r: n(r) }, filled ? { w: n(2 * r) } : line])
+    }
   }
-  geo.kids.forEach(shape)
-  if (!draw.length || !bounds) fail(file, 'has no geometry')
-  // round caps and joins: a line reaches half its weight past its points, whichever way it runs
-  bounds = grow(bounds, line / 2)
-
-  only(file, letters, ['id', 'fill', 'stroke'])
-  if (letters.attrs.fill !== '#000000' || letters.attrs.stroke !== 'none') fail(file, 'its letters are drawn in another way')
-  const glyphs = letters.kids.map((node) => {
-    if (node.tag !== 'path' || node.kids.length) fail(file, `<${node.tag}> among the letters`)
-    const rule = 'fill-rule' in node.attrs
-    only(file, node, rule ? ['id', 'fill-rule', 'd'] : ['id', 'd'])
-    if (rule && node.attrs['fill-rule'] !== 'evenodd') fail(file, `a letter's fill-rule is ${node.attrs['fill-rule']}`)
-    for (const seg of segments(file, node.attrs.d)) bounds = join(bounds, reach(seg))
-    return rule ? [node.attrs.d, 'evenodd'] : [node.attrs.d]
-  })
-  if (!glyphs.length) fail(file, 'has no letters')
-
-  // The geometry, the letters and the mask's shape share one set of coordinates, inside the group's own move; the
-  // site draws them there and leaves the move out, since the view below is taken from the drawing itself.
-  const [x0, y0, x1, y1] = bounds
-  if (x0 < field[0] || y0 < field[1] || x1 > field[0] + field[2] || y1 > field[1] + field[3]) fail(file, 'draws outside its mask, which would cut it')
-  if (x0 + +shift[1] < 0 || y0 + +shift[2] < 0 || x1 + +shift[1] > canvas[0] || y1 + +shift[2] > canvas[1]) fail(file, 'draws outside its own canvas')
-  const half = Math.max(x1 - x0, y1 - y0) / 2 + PAD
-  const r2 = (v) => Math.round(v * 100) / 100
-  return {
-    view: [r2((x0 + x1) / 2 - half), r2((y0 + y1) / 2 - half), r2(2 * half)],
-    field,
-    clear: [cut.attrs.d, num(file, cut.attrs['stroke-width'])],
-    line,
-    draw,
-    letters: glyphs,
-    // not written to the site's data: for the checks
-    bounds: bounds.map(r2),
-    shift: [+shift[1], +shift[2]],
-  }
+  if (read !== body[1].length) fail('holds text among its shapes')
+  if (!ring || !draw.length) fail('has no ring round the letters')
+  return { draw, ring }
 }
 
-/** His logos in their own order, each with the levels of detail he sent: [{ n, name, base, levels: { Mobile: file, … } }]. */
-function files() {
-  const found = new Map()
-  for (const f of fs.readdirSync(DIR).sort()) {
-    const m = /^(BNN-(\d+)-([A-Za-z-]+))-(Desktop|Tablet|Mobile)-Black\.svg$/.exec(f)
-    if (!m) throw new Error(`${f}: not named BNN-<number>-<Name>-<Level>-Black.svg`)
-    if (!found.has(m[1])) found.set(m[1], { n: +m[2], name: m[3].replace(/-/g, ' '), base: m[1], levels: {} })
-    found.get(m[1]).levels[m[4]] = path.join(DIR, f)
+/** A figure at a level: his own weights, or the level's three, without his rings and dots of 12 units or less and the
+    Vesica's two short lines, which only carry a dot. */
+function atLevel({ draw, ring }, lines) {
+  if (!lines) return { draw, ring }
+  const heavy = ([tag, a, { w }]) => [tag, a, { w: w >= 4.9 ? lines[0] : w >= 3.9 ? lines[1] : lines[2] }]
+  const short = (d) => {
+    const v = d.match(/^M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)$/)
+    return !!v && Math.hypot(v[3] - v[1], v[4] - v[2]) < 50
   }
-  const all = [...found.values()].sort((a, b) => a.n - b.n)
-  if (!all.length) throw new Error(`no logos in ${DIR}`)
-  all.forEach((m, i) => {
-    if (m.n !== i + 1) throw new Error(`${m.base}: the logos should be numbered 1, 2, 3 … in the order they take their turn`)
-    for (const level of SITE) if (!m.levels[level]) throw new Error(`${m.base}: no ${level} file`)
-  })
-  return all
+  return { draw: draw.filter(([tag, a]) => (tag === 'circle' ? a.r > 12 : tag !== 'path' || !short(a.d))).map(heavy), ring: heavy(ring) }
 }
 
-/** The site's data: every logo at the levels the site draws. */
+/** The stops of one of a file's gradients. */
+const stops = (svg, id) => {
+  const g = svg.match(new RegExp(`<(linear|radial)Gradient id="${id}"[^>]*>([\\s\\S]*?)</`))
+  const list = g ? [...g[2].matchAll(/<stop offset="([\d.]+)" stop-color="(#[0-9a-f]{6})"\/>/g)].map((m) => [+m[1], m[2]]) : []
+  if (list.length < 2) throw new Error(`no gradient ${id}`)
+  return list
+}
+/** His black finish as the site can lay it over any place's ink: how much white makes his grey on ink. */
+const blacks = (svg, id) => stops(svg, id).map(([o, c]) => [o, Math.max(0, Math.round(((parseInt(c.slice(1, 3), 16) - INK) / (255 - INK)) * 1000) / 1000)])
+
 function drawings() {
+  const gold = load(LOGOS[0][1], 'Gold')
+  const black = load(LOGOS[0][1], 'Black')
+  const part = (re) => {
+    const all = LOGOS.map(([, f]) => (load(f, 'Gold').match(re) || [])[1])
+    if (!all[0] || all.some((d) => d !== all[0])) throw new Error('his monogram is not one and the same in every file')
+    return all[0]
+  }
+  const gems = { star: part(/<g id="left-star"><path d="([^"]*)"/), drop: part(/<path d="(M164 190[^"]*)"/), shine: part(/<path d="(M160\.2 209[^"]*)"/) }
+  const levels = Object.entries(LEVELS)
   return {
-    marks: files().map((m) => ({
-      name: m.name,
-      ...Object.fromEntries(
-        SITE.map((level) => {
-          const { view, field, clear, line, draw, letters } = read(m.levels[level])
-          return [level, { view, field, clear, line, draw, letters }]
-        }),
-      ),
-    })),
+    view: VIEW,
+    gold: Object.fromEntries(['frame', 'edge', 'metal', 'rail', 'gem'].map((id) => [id, stops(gold, id)])),
+    black: { rail: blacks(black, 'rail'), gem: blacks(black, 'gem') },
+    letters: Object.fromEntries(levels.map(([level, L]) => [level, monogram(gems, L.letters)])),
+    marks: LOGOS.map(([name, file]) => {
+      const F = figure(file)
+      return { name, ...Object.fromEntries(levels.map(([level, L]) => [level, atLevel(F, L.lines)])) }
+    }),
   }
 }
 
-const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-let count = 0
-
-/**
- * Logo n (from 1) at a level of detail, as inline SVG in currentColor, `size` px square: what src/mark/Mark.tsx
- * draws on the site, for the pictures made in Chromium.
- */
+/** Logo n (from 1) at a level, in his gold, as inline SVG `size` px square: what src/mark/Mark.tsx draws on black.
+    It is for pictures, one logo to a page (its gradients' names are fixed). */
 function mark(n, level, size) {
-  const m = files()[n - 1]
-  if (!m || !m.levels[level]) throw new Error(`no logo ${n} at ${level}`)
-  const d = read(m.levels[level])
-  const id = `mk${++count}`
-  const [fx, fy, fw, fh] = d.field
-  const shapes = d.draw.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(' ')}/>`).join('')
-  const letters = d.letters.map(([path, rule]) => `<path${rule ? ` fill-rule="${rule}"` : ''} d="${esc(path)}"/>`).join('')
+  const D = drawings()
+  const { draw, ring } = D.marks[n - 1][level]
+  const L = D.letters[level]
+  const st = (id) => D.gold[id].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')
+  const [x1, y1, x2, y2] = L.light
+  const at = (id) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st(id)}</linearGradient>`
+  const shape = ([tag, a, { w, o }]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')} stroke-width="${w}"${o ? ` stroke-opacity="${o}"` : ''}/>`
+  const rails = (name) => `<g stroke="url(#${name})" stroke-width="${L[name].w}">${L[name].rails.map(([d, c]) => `<path d="${d}"${c ? ` clip-path="url(#${c})"` : ''}/>`).join('')}${name === 'rail' ? '' : `<path d="${L.joins[0]}" stroke-width="${L.joins[1]}"/>`}</g>`
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" class="bnn" data-mark="${n}" width="${size}" height="${size}" viewBox="${d.view[0]} ${d.view[1]} ${d.view[2]} ${d.view[2]}" aria-hidden="true">` +
-    `<mask id="${id}" maskUnits="userSpaceOnUse" x="${fx}" y="${fy}" width="${fw}" height="${fh}"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#fff"/>` +
-    `<path d="${esc(d.clear[0])}" fill="#000" stroke="#000" stroke-width="${d.clear[1]}" stroke-linejoin="round"/></mask>` +
-    `<g mask="url(#${id})" fill="none" stroke="currentColor" stroke-width="${d.line}" stroke-linecap="round" stroke-linejoin="round">${shapes}</g>` +
-    `<g fill="currentColor">${letters}</g></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW[0]} ${VIEW[1]} ${VIEW[2]} ${VIEW[2]}" width="${size}" height="${size}" aria-hidden="true"><defs>` +
+    `<linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="940" y2="940">${st('frame')}</linearGradient>${at('edge')}${at('metal')}${at('rail')}` +
+    `<radialGradient id="gem" cx="0.34" cy="0.23" r="0.82">${st('gem')}</radialGradient>` +
+    Object.entries(L.cuts).map(([id, d]) => `<clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath>`).join('') +
+    `<mask id="clear" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/><circle cx="500" cy="500" r="286" fill="#000"/></mask></defs>` +
+    `<g fill="none" stroke="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><g mask="url(#clear)">${draw.map(shape).join('')}</g>${shape(ring)}</g>` +
+    `<g fill="none" stroke-miterlimit="6">${rails('edge')}${rails('metal')}${rails('rail')}</g>` +
+    `<g>${L.gems.map(([e, g]) => `<path d="${e}" fill="url(#edge)"/><path d="${g}" fill="url(#gem)" stroke="url(#metal)" stroke-width="${L.rim}"/>`).join('')}<path d="${L.shine}" fill="#fff3d2" fill-opacity="0.68"/></g></svg>`
   )
 }
 
-module.exports = { DIR, LEVELS, SITE, PAD, SHARE, files, read, drawings, mark }
+module.exports = { DIR, SHARE, drawings, mark }
 
 if (require.main === module) {
-  const check = process.argv.includes('--check')
-  for (const m of files())
-    for (const level of LEVELS) {
-      if (!m.levels[level]) continue
-      const d = read(m.levels[level])
-      console.log(`${String(m.n).padStart(2, '0')} ${m.name.padEnd(20)} ${level.padEnd(8)} ${String(d.draw.length).padStart(2)} shapes, line ${d.line}, clear ${d.clear[1]}, view ${d.view.join(' ')}`)
-    }
-  if (check && (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== JSON.stringify(drawings()) + '\n')) {
-    console.error('src/mark/drawings.json is not what these files give: run node docs/qa/marks.cjs')
-    process.exitCode = 1
-  }
-  if (!check) {
-    fs.mkdirSync(path.dirname(OUT), { recursive: true })
-    fs.writeFileSync(OUT, JSON.stringify(drawings()) + '\n')
-    console.log('wrote', path.relative(path.resolve(__dirname, '../..'), OUT), `(${fs.statSync(OUT).size} bytes)`)
+  const text = JSON.stringify(drawings()) + '\n'
+  if (process.argv.includes('--check')) {
+    const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text
+    console.log(same ? 'src/mark/drawings.json is what his files give' : 'src/mark/drawings.json is not what his files give: run node docs/qa/marks.cjs')
+    if (!same) process.exitCode = 1
+  } else {
+    fs.writeFileSync(OUT, text)
+    console.log(`wrote src/mark/drawings.json (${text.length} bytes, ${LOGOS.length} logos)`)
   }
 }

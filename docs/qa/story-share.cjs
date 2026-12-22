@@ -6,7 +6,7 @@
 //   node docs/qa/story-share.cjs <slug> <photograph> [object-position] [kicker]
 //   node docs/qa/story-share.cjs the-life-i-am-still-becoming public/stories/the-life-i-am-still-becoming/sedona-golden-hour-2000.webp "46% 62%" "Chapter VI"
 //
-// Writes public/stories/<slug>/share.jpg. The title comes from src/content/stories/<slug>.json.
+// Writes public/stories/<slug>/share-seal.jpg. The title comes from src/content/stories/<slug>.json.
 const { chromium } = require('playwright')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -55,7 +55,7 @@ h1 { max-width: 620px; margin: 22px auto 0; font: 400 80px/1.04 'Bodoni Moda'; l
   await p.evaluate(() => document.fonts.ready)
   const ok = await p.evaluate(() => document.fonts.check("400 80px 'Bodoni Moda'") && document.fonts.check("600 15px 'Space Grotesk'") && document.images[0].naturalWidth > 0)
   if (!ok) throw new Error('a font or the photograph did not load')
-  const out = path.join(root, 'public/stories', slug, 'share.jpg')
+  const out = path.join(root, 'public/stories', slug, 'share-seal.jpg')
   await p.screenshot({ path: out, type: 'jpeg', quality: 88 })
   await b.close()
   fs.unlinkSync(tmp)

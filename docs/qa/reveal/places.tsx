@@ -42,7 +42,7 @@ function App() {
           <a href="#">
             <Reveal className="brand-mark" detail="Mobile" cut="bar" play={place === 'bar' ? play : 1} motion={motion}>
               <span className="nn-mark bm-light" aria-hidden="true">
-                <Mark />
+                <Mark flat />
               </span>
             </Reveal>
             <span>Niels Nielsen / BECOMING</span>
@@ -52,7 +52,7 @@ function App() {
           <Reveal detail="Tablet" cut="seal" theme="shadow" beads={false} play={place === 'seal' ? play : 1} motion={motion} />
           <Reveal detail="Tablet" cut="seal" theme="imprint" play={place === 'seal' ? play : 1} motion={motion} />
           <span className={play ? 'nn-mark seal-light is-on' : 'nn-mark seal-light'} aria-hidden="true">
-            <Mark detail="Tablet" />
+            <Mark detail="Tablet" flat />
           </span>
         </span>
       </main>
@@ -66,7 +66,7 @@ function App() {
             <span className="cc-mark">
               <Reveal detail="Mobile" cut="card" play={play} motion={motion}>
                 <span key={play} className="nn-mark cc-light">
-                  <Mark />
+                  <Mark flat />
                 </span>
               </Reveal>
             </span>

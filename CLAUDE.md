@@ -683,8 +683,8 @@ the best interactive sites of 2026. Since then:
 - **His mark through the site** (the artist, 2026-12-11: "use my logo not
   the poster art" for the shared link; "make my logo animated through the
   entire website … cool effects using my logo so it actually integrates into
-  my art"): the share card is `public/share-card.png` (1200×630, his mark in
-  cream with a gold glow on black, made by `docs/qa/share-card.cjs`;
+  my art"): the share card is `public/share-card-seal.png` (1200×630, his logo in
+  his gold with a soft glow on black, made by `docs/qa/share-card.cjs`;
   `shareCard()` in vite.config.ts). In the masthead (`.brand-mark`,
   typography.css) a light travels round the mark every 6 s (since
   2026-12-21 once it is drawn: **The reveal**; his first mark,
@@ -706,103 +706,81 @@ the best interactive sites of 2026. Since then:
   logo, with nndesign.co's own effect, and the HUD is not touched. The
   guide's colour follows the story (`content/tone.ts`: the work's most vivid
   colour, each Chapter II world's light).
-- **His new mark** (the artist, 2026-12-20: "let's bring in my new logos for
-  the website now and get the new logo into both versions"): **his four
-  logos, in turn, three days each.** That day he first chose 01 Seed of his
-  fine-line marks ("I want to use seed logo for now and use temple axis as
-  part of some of the ornate designs in the background animated"); it was
-  built and never shown or uploaded (`Seed.tsx` is gone; his file stays).
-  Then he sent "BECOMING NN - Four Sacred Seals" ("I've created an updated
-  logo … this for both versions. Please review"; "You can also review and
-  add any necessary changes to them so make sure they're high quality"): a
-  bold, angular BNN on four figures (01 Vesica Trinity, 02 Seed of Life, 03
-  Crystalline Octagon, 04 Rose Window), each at three levels of detail, and
-  asked: "use all 4 logo versions and have logo change every 3 days"; "I'll
-  be creating more evolved design for the logo next week but let's use these
-  for now". The board of the four in place was approved ("Looks good"), and
-  the build ("Yes").
-  **Since 2026-12-21: his Hexagon and his Star, in turn.** He sent new
-  boards ("I've created updated high quality logo's for the website
-  again"; "I'd like to use these logo's instead of the other logo's if
-  possible. I think these are higher quality"; "Please tell me we can use
-  these and re animate them") and his gold Hexagon picture. Pictures and
-  traced boards both, so each was redrawn as a clean logo, his design and
-  measures kept: the Hexagon from his gold picture (true lines and circles;
-  the letters traced from it), the Star from his Merkaba (his "BNN
-  Metallic Logo Website Pack", Original Collection 02, the clean form of
-  the Star on his boards) with the Hexagon's own letters, so the two
-  match. Where the logo is small his lines stay and the letters are drawn
-  1.85 times larger ("Please retain the logo lines for the mobile
-  version"; "the monogram isn't clear at all on smaller sizes"; the top
-  bar he chose: "Approve Option 1"); the Star: "Approve Star". The
-  generators are `docs/qa/logos/` (hexlogo.py, starlogo.py: potrace;
-  they remake the six files byte for byte from his picture in
-  `archive/logos/Hexagon-and-Star/`); the four seals are kept in
-  `archive/logos/Four-Sacred-Seals/`.
-  **The files:** six black SVG files in
-  `assets/brand/marks/` (`BNN-<number>-<Name>-<Level>-Black.svg`).
-  `docs/qa/marks.cjs` reads them (a strict reader: it stops at any element,
-  attribute, path command or transform it does not know, at a canvas that is
-  not `0 0 width height` and at a path that moves and draws nothing, so a
-  file is never drawn half understood; `--check` fails when drawings.json is
-  not what the files give) and writes `src/mark/drawings.json`, which is all
-  the site knows of them: how many, their order, shapes, line weights,
-  clearance and letters. `mark/Mark.tsx` draws one as inline SVG in
-  currentColor (where the ground is black, in his gold: **His gold**,
-  below): his lines in his weight for that level (growing and
-  shrinking with the mark, as in his file), cut clear of the letters by his
-  own mask (one per copy, `useId`), his letters filled, on a square about
-  the drawing's own centre, 4 units clear. `detail` is his level for the
-  place (the board): 'Mobile' in both editions' top bars (`.brand-mark`,
-  `.ed-mark`: 48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
-  chapter cards; 'Tablet' for the seal pressed into a work; 'Desktop' for the
-  opening (since 2026-12-21, drawn at 240 px as it is revealed) and the share
-  card. Desktop holds every line (the dots, the finest pair of
-  triangles, the hexagon round the letters); Tablet (line 10) and Mobile
-  (line 14) keep his lines with the letters 1.85 times larger. A level
-  changes only at his word. The layers round it (the travelling
-  lights, the seal's shadow and imprint) are **The reveal**'s (below); on
-  phones the top bar's light was hidden from the build until
-  2026-12-21 (the rule that hides the name there caught the mark's last
-  layer; it now selects the link's own child). **To change the logos** (his evolved designs): put his files in that
-  folder under the same kind of name, take the old ones out, run
-  `node docs/qa/marks.cjs`, then the three share scripts; nothing else names
-  them. His BNN Side by Side packs (the artist, 2026-12-20: "Lastly save
-  these new updated logos to be added later") and his fine-line marks are
-  kept, undrawn, in `archive/logos/`; marks.cjs stops at the side-by-side
-  files until it is taught their drawing. So are his two packs of
-  2026-12-21 ("I have these also we can use as well"): the BNN Metallic
-  Logo Website Pack (19 BNN seals) and the BNN Sacred Symbols Website Pack
-  1 (nine figures without letters), not drawn until he picks, each shown
-  to him in place first.
+- **His logo** (the artist, 2026-12-20: "let's bring in my new logos for
+  the website now and get the new logo into both versions"). **Since
+  2026-12-22 his BNN Monogram Collection: five seals, one a day.** He sent
+  the board of the five ("I'll want to have all of these used on various
+  days of the week") and then their files; the mockup of the five in both
+  editions was approved: "Build five logos". One monogram on five figures:
+  Hexagonal seal, Merkaba, Seed of life, Vesica piscis, Eightfold compass.
+  Before them, each in turn: 01 Seed of his fine-line marks (never shown),
+  his Four Sacred Seals, his Hexagon and Star (2026-12-21 to update 34);
+  all kept in `archive/logos/`.
+  **The drawing.** `docs/qa/marks.cjs` reads his gold and black SVGs in
+  `archive/logos/BNN-Monogram-Collection/` (a strict reader: it stops at
+  anything it does not know; `--check` fails when drawings.json is not what
+  they give) and writes `src/mark/drawings.json`, all the site knows of
+  them. The figures are his shape for shape, a weight per line. His upright
+  and level lines are there too: his SVGs paint them with a bounding-box
+  gradient that no browser can lay on a line without width, so a browser
+  leaves them out; his PNGs show them. **His letters are redrawn**
+  (`docs/qa/logos/monogram.cjs`): in his files they are a trace of a
+  picture (rippled outlines, two broken feet), so the same letters, on his
+  measures, are twelve rails, each one stroke of one width; the metal and
+  its dark edge are the same rails, wider. The stars, the drop and every
+  colour are his.
+  **Three levels** (`detail` in `mark/Mark.tsx`): 'Desktop', his own
+  drawing, for the opening and the share card; 'Mobile' in both editions'
+  top bars (48 px, 40 on phones), the edition's Menu (`.edm-mark`) and the
+  chapter cards; 'Tablet' for the seal pressed into a work. The small two
+  have heavier lines and letters 11% larger, and leave out his rings and
+  dots of 12 units or less (and the Vesica's two short lines that carry a
+  dot): "Please retain the logo lines for the mobile version"; "the monogram
+  isn't clear at all on smaller sizes". A level changes only at his word.
+  **Gold on black only** (his words, 2026-12-21): his gold where the ground
+  is black, his black on paper. `Finish` in Mark.tsx puts both finishes'
+  gradients in every copy; each part's paint is `var(--mk-line | -edge |
+  -metal | -rail | -gem | -shine, <its ink>)`, and the svg's own style names
+  those as `url(#…) var(--mk-gold)`, so they hold only where a place sets
+  `--mk-gold: currentColor`. In ink the lines and the metal are
+  currentColor, and his greys on the rails and the gems are white laid
+  thinly over it, so they suit any dark ink. The addresses stand only in
+  style attributes (WebKit finds `url(#id)` from a stylesheet against the
+  sheet). Gold: the opening (`.curtain`); the exhibition's top bar where its
+  ink is light (`.masthead.is-gold`: `lightInk(palette.ink)`, or Chapter
+  II); a chapter card on a dark card (`.cc.is-gold`); the edition's bar over
+  a black or night story and while one turns or is zoned dark (ed.css).
+  `flat` draws it in one colour, without the metal, so BNN still reads: the
+  seal (it blends with the paint) and the lights that travel round the logo.
   **The turn** (`mark/turn.ts`): `MARK_EPOCH` is day 1 at the visitor's
-  local midnight (21 December 2026, his "go live by latest tonight", so
-  that the Hexagon stands first; if that upload falls later, set it
-  to the day of that upload, then never move it), `MARK_DAYS` 3, counted by
-  the visitor's own calendar as the seal of the day is; one logo for the
-  whole page, chosen as it loads (a page left open keeps its logo); before
-  day 1 the turn runs backwards.
-  `?mark=<n>` for QA. Checked in the site's own code in 13 time zones over
-  1116 days (372 changes, no fault); again for the two logos (2026-12-21),
-  in 16 time zones over 1114 days: the Hexagon on 21 December, each logo
-  three days, changing at the visitor's midnight, 372 changes, no fault. A shared link's picture cannot follow
-  the days and keeps 01 Hexagon (`SHARE` in marks.cjs: the share
-  card, the meditation room's and Chapter VI's pictures).
+  local midnight (24 December 2026, as on the mockup; if the upload falls on
+  another day, set it to that day before the zip is built, then never move
+  it), `MARK_DAYS` 1, counted by the visitor's own calendar as the seal of
+  the day is; one logo for the whole page, chosen as it loads; before day 1
+  the turn runs backwards. `?mark=<n>` for QA.
+  **The share pictures** cannot follow the days and keep 01 Hexagonal seal
+  (`SHARE` in marks.cjs): `share-card-seal.png`, and `share-seal.jpg` for
+  the room and Chapter VI. New names each time they change: the CDN keeps a
+  picture by its name.
+  **To change the logos:** his files in a folder of `archive/logos/`, named
+  in marks.cjs (`DIR`, `LOGOS`), `node docs/qa/marks.cjs`, the three share
+  scripts with new names, then the check below. Not drawn, each shown to him
+  in place first: the BNN Side by Side packs, the BNN Metallic pack (19
+  seals), the Sacred Symbols pack (nine figures without letters).
   **The reveal** (the artist, 2026-12-20: "please create new logo animation.
   Needs to be elegant not glitchy. Use intricate line draw or something that
   will reveal the logo. Don't want glitchy affect for the logo"; its mockup
-  approved 2026-12-21, "Approve reveal build", and built the same day): his
-  logo drawn as by compass and rule, then standing exactly as Mark.tsx draws
-  it. A point of light at the centre; every circle swept by a compass; every
-  frame ruled from the axis both ways; every petal grown from its root; the
-  nodes closed in turn; his letters traced, then filled. `mark/reveal.ts`
-  plans it from his drawing alone (in what order, from where and how fast
-  each of his lines is drawn; nothing in the drawing changes; the approved
-  mockup's numbers, checked 54 of 54); `mark/Reveal.tsx` draws it (a holder
-  `.rv`: the logo still, under the same logo being drawn, then the place's
-  light as children; `play` counts the drawings: 0 waits, the logo unseen,
-  and each new number draws it afresh); `mark/reveal.css` moves it. Its cuts
-  (`CUTS`): **the opening** (`hero`: his Desktop level at 240 px, 60vw on
+  approved 2026-12-21, "Approve reveal build"): his logo drawn as by compass
+  and rule, then standing exactly as Mark.tsx draws it. A point of light at
+  the centre; the ring round the letters swept, then every circle by a
+  compass, every frame ruled from the axis both ways; the nodes closed in
+  turn; the letters' rails drawn, their metal grown round them, his stars
+  and the drop last. `mark/reveal.ts` plans it from his drawing alone (in
+  what order, from where and how fast; nothing in the drawing changes);
+  `mark/Reveal.tsx` draws it (a holder `.rv`: the logo still, under the same
+  logo being drawn, then the place's light as children; `play` counts the
+  drawings: 0 waits, the logo unseen, and each new number draws it afresh);
+  `mark/reveal.css` moves it. Its cuts (`CUTS`): **the opening** (`hero`: his Desktop level at 240 px, 60vw on
   phones; 4 s, with the compass's arms (only where the browser registers
   custom properties, `CSSPropertyRule`: elsewhere a ring is drawn by its pen
   alone, as the seal's are), the pen's points of light and the figure first
@@ -835,18 +813,16 @@ the best interactive sites of 2026. Since then:
   later. The NNdesign emblem keeps its own glitch (another logo).
   **Its rules**, each found on the mockup in Chromium and WebKit: nothing in
   the drawing animates opacity or transform (paint opacity, `visibility`,
-  the registered `--rv-a` / `--rv-o` where `CSSPropertyRule` exists,
-  `.rv-prop`); rings on his `<circle>` by one circumference of dash, offsets
-  positive, fill `backwards`; the drawn logo and the still one change places
-  in the same frame by a `2ms step-end` animation with its keyframes at
-  `50%, to` (Critical implementation rules); a letter's fill and its line's
-  hide share `calc((var(--fd) + var(--ft)) * 1s)`; letters kept by a clip
-  path in WebKit (`/apple/i.test(navigator.vendor)`: Safari and every
-  browser on an iPhone) and by a mask elsewhere (`CLIP` in Reveal.tsx: each
-  engine matches the fill one way and not the other); unseen until drawn
-  (`.is-wait .rv-still`). reveal.css loads before App.css and typography.css
-  (ChapterCard imports it first), so a light's rules elsewhere need two
-  classes to pass `.nn-mark`'s. **The lights' room:** a CSS mask cuts at its
+  stroke width, the registered `--rv-a` / `--rv-o` where `CSSPropertyRule`
+  exists, `.rv-prop`); rings on his `<circle>` by one circumference of dash,
+  offsets positive, fill `backwards`; the drawn logo and the still one
+  change places in the same frame by a `2ms step-end` animation with its
+  keyframes at `50%, to` (Critical implementation rules); a part grows or
+  comes from a keyframe that names no end, so it stops on its own value;
+  unseen until drawn (`.is-wait .rv-still`). reveal.css loads before App.css
+  and typography.css (ChapterCard imports it first), so a light's rules
+  elsewhere need two classes to pass `.nn-mark`'s.
+  **The lights' room:** a CSS mask cuts at its
   element's box, glow included, and the logo reaches its box's edge, so each
   light (`.bm-light`, `.seal-light`, the cards' `.cc-light` in App.css) lies
   over the logo absolutely, `--room` larger on every side, its logo inset by
@@ -857,79 +833,23 @@ the best interactive sites of 2026. Since then:
   padding: 30px`): checked in WebKitGTK, the curtain's logo keeps its box
   (the drawing's end and the still logo: one box, 0 differing pixels). A new
   light takes the absolute form.
-  **To check it** (after his evolved logos or any change to the reveal):
+  **To check it** (after new logos or any change to the reveal):
   `docs/qa/reveal/` (a page of the places alone, `/docs/qa/reveal/?place=`,
   served by the dev server, never built; how to run each tool in its
   header): `seek.cjs` pauses each place at its moments and pictures its end
-  against the still logo (`compare.py`: 0 differing pixels; `NOPROP=1`, as
-  a browser without registered custom properties), `live.cjs`
-  samples every frame of the real site live (`sampler.js`: never both
-  logos, neither, the still too early or a letter twice), `safari.cjs` does
-  both in WebKit. Every place, every logo (`&mark=1..n`), both engines.
-  Checked so, 2026-12-21: every place clean in both engines, and the four
-  logos at every level in Chromium. Then reviewed independently (three
-  reviewers, each finding verified), and its confirmed findings fixed and
-  checked the same day: the seal waiting for the card, the card's logo on
-  the ink, the plans warmed, the paced chapters and the Temple counted from
-  the curtain's lift, the opening's light only while the stage is late, the
-  arms only where the properties register, the stage's fallback counted from
-  the exhibition.
-  Checked again for the Hexagon and the Star (2026-12-21): every place,
-  both logos (and the edition's phone bar): the end equals the still, 0
-  differing pixels, in Chromium (also with `NOPROP=1`) and in WebKitGTK
-  (but the Star's seal there: 39 pixels by at most 2 of 255, its shadow's
-  blend, the same before and after his gold);
-  live in Chromium (the exhibition, the edition on a computer and a
-  phone) no fault. In WebKitGTK in a cloud session the live sampler sees
-  only a few frames (the engine draws slowly there), so its paused moments
-  were looked at instead: drawn as in Chromium. `safari.cjs` now waits for
-  the places page's play hook (a fixed 900 ms was too short there).
-  Found then: the measure of how thick each letter's filling line must be
-  (`depthOf` in reveal.ts) tested every point of a grid against every edge,
-  which took 5 to 18 s a level on these traced letters (thousands of
-  edges), the page held still meanwhile (the edition's first page came
-  after about 8 s); it now finds the same numbers in tens of milliseconds
-  (24 plans of 24 identical: both logos, every level and place).
-  **The letters' lag** (2026-12-21): with more than three letters (his Hexagon's Desktop level has five, every other
-  level four) the lag between them shortens so the last is filled by the drawing's end (`ll` in reveal.ts); before,
-  the still logo took the drawing's place with the last letter part filled (the Hexagon's fifth at an eighth of its
-  fill, 0.56 s early in the opening). Three letters keep the approved timing. Checked the same day: every place, both
-  logos, the end equals the still (0 differing pixels) in Chromium, and live and paused in WebKitGTK (no fault).
-  **His gold** (the artist, 2026-12-21: "is there anyway on my logo we can
-  retain the gradients in it?"; the mockup with the gold of his Metallic
-  pack approved, and where: "Gold on black only"): where the ground is
-  black his logo is in his own gold; on paper and light grounds it keeps
-  the place's ink, exactly as before. `Gold` in Mark.tsx puts three
-  gradients in every copy (ids from its own `useId`): the line (a diagonal
-  of seven stops), the BNN letters' ink (cream to bronze, top to foot) and
-  the gems (the drop and the two diamonds, radial); Reveal.tsx draws with
-  the same. Each part paints `var(--mk-l | --mk-i | --mk-g, currentColor)`;
-  the svg's own style declares those as `url(#…) var(--mk-gold)`, so they
-  exist only where a place sets `--mk-gold: currentColor`; elsewhere they
-  are invalid and the part is in currentColor, as before (in Chromium a
-  gradient whose stops are all one colour is not drawn pixel for pixel as a
-  fill, so paper never gets one). The URLs stand only in style attributes
-  (WebKit finds `url(#id)` from a stylesheet against the sheet). Gold: the
-  opening (`.curtain`); the exhibition's top bar where its ink is light
-  (`.masthead.is-gold`, App.tsx: `lightInk(palette.ink)`, or Chapter II,
-  whose worlds light it cream); a chapter card on a dark card
-  (`.cc.is-gold`, I create's navy too); the edition's bar over a black or
-  night story and while one turns or is zoned dark (ed.css, by the classes
-  that make its ink cream). Ink: the paper stories, the edition's Menu, the
-  seal pressed into a work (`.seal`: it blends with the paint), the lights
-  (`.rv-orbit`, `.bm-light`, `.cc-light`: `--mk-gold: initial`), the share
-  pictures, the HUD. The opening's bloom keeps the gold (the mockup). The
-  paint changes at once with the ground; the ink's own transition still
-  runs on the way back. Checked 2026-12-21: on paper, before and after, 30
-  of 30 pictures identical (both logos; the edition's bar on a computer and
-  a phone, the bar and the card in ink, the seal; scales 1 to 3); every
-  gold place's end equals its still (0 differing pixels) in Chromium, with
-  `NOPROP=1` and in WebKitGTK (live, no fault); live in the exhibition (the
-  bar gold on film, prologue, Chapter II, I create and from design on, ink
-  on the Awakening, I listen and I explore; the cards alike) and in the
-  edition (gold over design, The Breaking and Still becoming; ink on paper
-  and at home). The places page has `&black` (the edition's bar over a
-  black story) and `&ink` (the bar and the card in the place's ink).
+  against the still logo (`compare.py`: 0 differing pixels; `NOPROP=1`, as a
+  browser without registered custom properties), `live.cjs` samples every
+  frame of the real site live (`sampler.js`: never both logos, neither, or
+  the still too early), `safari.cjs` does both in WebKit. Every place, every
+  logo (`&mark=1..n`), both engines; `&black` and `&ink` show the bars and
+  the card on the other ground.
+  Checked for the five seals (2026-12-22): every place, every logo, on both
+  grounds: the end equals the still, 0 differing pixels, in Chromium (the
+  opening also with `NOPROP=1`) and in WebKitGTK; live in the exhibition and
+  in the edition (computer, phone, reduced motion), no fault; the turn in 8
+  time zones over 1500 days, no fault. Not seen on a real iPhone yet. A
+  picture of a finished build taken by a script must be new: a leftover one
+  shows the logo before.
   **Next, each mockup first:** Temple Axis (05 of his fine-line marks) as an
   animated ornament in the background designs (the artist, 2026-12-20).
 - **Chapter IV — I believe** (the artist's handoff, 2026-12-11: "BECOMING /
@@ -1340,7 +1260,7 @@ in update 31 for his hand upload.
   Lock, asked again on return); an iPhone plays it with the ring switch on silent (`navigator.audioSession`); a call or
   the lock screen holds the sound and the session carries on where it was (Media Session: play and pause, the song's
   credit, the share picture as artwork); a page restored from the back-forward cache reloads.
-- **The share picture:** `public/meditation/share.jpg` (1200 × 630), made from the built room by
+- **The share picture:** `public/meditation/share-seal.jpg` (1200 × 630), made from the built room by
   `docs/qa/room-share.cjs` (its door at 9 s, at night): his mark and name, THE MEDITATION ROOM, and his first line in
   Bodoni Moda italic, in the story card's manner. With `VITE_SITE_URL`, `roomPage()` in vite.config.ts writes the
   room's canonical address, Open Graph and Twitter tags (his words as the description) and the sitemap lists
@@ -1654,11 +1574,11 @@ src/
   fonts.css / typography.css The type system (below) and its compositions
   assets/fonts/            Self-hosted WOFF2 (Latin); licences in public/fonts/OFL-*.txt,
                            Chipno's record in docs/licences/chipno.md
-  mark/                    His logo of the day as inline SVG in currentColor, on black
-                           in his gold (see
-                           "His new mark"): Mark.tsx, turn.ts (three days each),
-                           drawings.json (written by docs/qa/marks.cjs from his
-                           files in assets/brand/marks/)
+  mark/                    His logo of the day as inline SVG, in his gold on black and his
+                           black on paper (see "His logo"): Mark.tsx, turn.ts (one a day),
+                           Reveal.tsx, reveal.ts and reveal.css (its line draw),
+                           drawings.json (written by docs/qa/marks.cjs from his files in
+                           archive/logos/BNN-Monogram-Collection/)
   assets/brand/nn-mark.webp His first mark (Niels Art Studio), supplied
                            2026-12-10; kept, no longer drawn (only the old,
                            unrendered editorial.ts names it)

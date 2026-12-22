@@ -1,15 +1,15 @@
 /**
  * The reveal of his logo by line draw: the plan (the artist, 2026-12-20: "please create new logo animation. Needs to
  * be elegant not glitchy . Use intricate line draw or something that will reveal the logo. Don't want glitchy affect
- * for the logo"; its mockup approved 2026-12-21: "Approve reveal build").
+ * for the logo"; its mockup approved 2026-12-21: "Approve reveal build"; for his five seals since 2026-12-22).
  *
- * His logo is his own drawing (drawings.json, read from his files by docs/qa/marks.cjs) and nothing in it is changed:
- * this only decides in what order, from where and how fast each of his lines is drawn. A point at the centre; every
- * circle swept by a compass, every frame ruled from the axis both ways, every petal grown from its root; the nodes
- * closed in turn; then the letters traced and filled. Pure arithmetic on his drawing, the same as the approved
- * mockup's to the last digit (Reveal.tsx draws it; reveal.css moves it).
+ * His logo is his own drawing (drawings.json, from his files by docs/qa/marks.cjs) and nothing in it is changed: this
+ * only decides in what order, from where and how fast each of its lines is drawn. A point at the centre; every circle
+ * swept by a compass, every frame ruled from the axis both ways; the nodes closed in turn; then the letters' rails
+ * drawn, their metal grown round them, and the stars and the drop come in. Pure arithmetic on the drawing (Reveal.tsx
+ * draws it; reveal.css moves it).
  */
-import type { Drawing } from './Mark'
+import { VIEW, type Drawing, type Shape } from './Mark'
 
 export type Pt = [number, number]
 /** A piece of his path: a line, a quadratic or a cubic Bézier, from p[0] to its last point. */
@@ -17,8 +17,9 @@ export type Seg = { k: 'L' | 'Q' | 'C'; p: Pt[] }
 type Sub = { segs: Seg[]; closed: boolean; start: Pt }
 /** A circle drawn as a ring: begun at the angle a0, clockwise (dir 1) or the other way (-1). */
 export type Ring = { cx: number; cy: number; r: number; a0: number; dir: number; off?: number }
-type Kind = 'ring' | 'frame' | 'petal' | 'curve'
-/** A stroke of the pen: strokes that share a slot are drawn at once (a frame's two halves, a petal's, a pair). */
+type Kind = 'ring' | 'frame' | 'curve'
+/** A stroke of the pen: strokes that share a slot are drawn at once (a frame's two halves, a mirrored pair). `i` is
+    its shape: 0 the ring round the letters, then the figure's from 1. */
 export type Stroke = {
   kind: Kind
   i: number
@@ -26,8 +27,6 @@ export type Stroke = {
   len: number
   ring?: Ring
   segs?: Seg[]
-  transform?: string
-  shape?: string
   /** its moment and length, in the plan's own units, then in seconds */
   a: number
   u: number
@@ -36,8 +35,8 @@ export type Stroke = {
 }
 type Stage = { kind: Kind; items: Stroke[]; t0: number; t1: number }
 /** How one place draws it: its length in seconds, the compass's arms, the pen's points of light, and whether the
-    figure is first drawn through the letters' place (the opening). `clip` keeps a letter's line by a clip path. */
-export type CutSpec = { T: number; arms: boolean; beads: boolean; through: boolean; clip?: boolean }
+    figure is first drawn through the letters' place (the opening). */
+export type CutSpec = { T: number; arms: boolean; beads: boolean; through: boolean }
 
 const TAU = Math.PI * 2
 const EPS = 0.02
@@ -171,17 +170,18 @@ const stroke = (s: Omit<Stroke, 'a' | 'u' | 'd' | 't' | 'len'> & { len?: number 
 
 /** His drawing as the strokes of a pen, in his own order, grouped in stages (runs of one kind). */
 function strokesOf(D: Drawing) {
-  const Ox = D.view[0] + D.view[2] / 2
-  const Oy = D.view[1] + D.view[2] / 2
-  const small = D.view[2] * 0.12
+  const Ox = VIEW[0] + VIEW[2] / 2
+  const Oy = VIEW[1] + VIEW[2] / 2
+  const small = VIEW[2] * 0.12
   const on = (p: Pt) => Math.abs(p[0] - Ox) < EPS
   const out: Stroke[] = []
-  const nodes: { cx: number; cy: number; r: number }[] = []
+  const nodes: Node[] = []
   let slot = 0
-  D.draw.forEach((shape, i) => {
+  const lines: Shape[] = [D.ring, ...D.draw]
+  lines.forEach((shape, i) => {
     if (shape[0] === 'circle') {
       const a = shape[1]
-      if (a.r <= small) nodes.push({ cx: a.cx, cy: a.cy, r: a.r })
+      if (a.r <= small) nodes.push({ cx: a.cx, cy: a.cy, r: a.r, i })
       else {
         const off = dist([a.cx, a.cy], [Ox, Oy])
         // a ring about the centre begins at its top; any other begins at its point nearest the centre
@@ -212,47 +212,37 @@ function strokesOf(D: Drawing) {
     }
     const a = shape[1]
     for (const sp of subpaths(a.d)) {
-      const t = a.transform
       const segs = sp.segs
-      if (sp.closed && segs.length === 2 && segs[0].k !== 'L' && segs[1].k !== 'L') {
-        // a petal: both its sides grown from its root to its tip
-        const s = slot++
-        out.push(stroke({ kind: 'petal', i, shape: a.d, segs: [segs[0]], transform: t, slot: s }))
-        out.push(stroke({ kind: 'petal', i, shape: a.d, segs: [rev(segs[1])], transform: t, slot: s }))
-        continue
-      }
       if (sp.closed) {
-        const halves = t ? null : halvesOf(segs, Ox)
+        const halves = halvesOf(segs, Ox)
         const s = slot++
         if (halves) for (const h of halves) out.push(stroke({ kind: 'frame', i, segs: h, slot: s }))
-        else out.push(stroke({ kind: 'frame', i, segs, transform: t, slot: s }))
+        else out.push(stroke({ kind: 'frame', i, segs, slot: s }))
         continue
       }
-      if (!t) {
-        const p0 = segs[0].p[0]
-        const p1 = endOf(segs)
-        // a line through the centre: from the centre out, both ways
-        if (segs.length === 1 && segs[0].k === 'L' && dist(at(segs[0], 0.5), [Ox, Oy]) < EPS) {
-          const s = slot++
-          out.push(stroke({ kind: 'curve', i, segs: [{ k: 'L', p: [[Ox, Oy], p0] }], slot: s }))
-          out.push(stroke({ kind: 'curve', i, segs: [{ k: 'L', p: [[Ox, Oy], p1] }], slot: s }))
-          continue
-        }
-        // a curve mirrored about the axis with a joint on it: from the joint out, both ways
-        const k = segs.findIndex((s, j) => j < segs.length - 1 && on(s.p[s.p.length - 1]))
-        if (k >= 0 && Math.abs(p0[0] + p1[0] - 2 * Ox) < EPS && Math.abs(p0[1] - p1[1]) < EPS) {
-          const s = slot++
-          out.push(stroke({ kind: 'curve', i, segs: back(segs.slice(0, k + 1)), slot: s }))
-          out.push(stroke({ kind: 'curve', i, segs: segs.slice(k + 1), slot: s }))
-          continue
-        }
-        // a line that ends on the axis begins there
-        if (on(p1) && !on(p0)) {
-          out.push(stroke({ kind: 'curve', i, segs: back(segs), slot: slot++ }))
-          continue
-        }
+      const p0 = segs[0].p[0]
+      const p1 = endOf(segs)
+      // a line through the centre: from the centre out, both ways
+      if (segs.length === 1 && segs[0].k === 'L' && dist(at(segs[0], 0.5), [Ox, Oy]) < EPS) {
+        const s = slot++
+        out.push(stroke({ kind: 'curve', i, segs: [{ k: 'L', p: [[Ox, Oy], p0] }], slot: s }))
+        out.push(stroke({ kind: 'curve', i, segs: [{ k: 'L', p: [[Ox, Oy], p1] }], slot: s }))
+        continue
       }
-      out.push(stroke({ kind: 'curve', i, segs, transform: t, slot: slot++ }))
+      // a curve mirrored about the axis with a joint on it: from the joint out, both ways
+      const k = segs.findIndex((s, j) => j < segs.length - 1 && on(s.p[s.p.length - 1]))
+      if (k >= 0 && Math.abs(p0[0] + p1[0] - 2 * Ox) < EPS && Math.abs(p0[1] - p1[1]) < EPS) {
+        const s = slot++
+        out.push(stroke({ kind: 'curve', i, segs: back(segs.slice(0, k + 1)), slot: s }))
+        out.push(stroke({ kind: 'curve', i, segs: segs.slice(k + 1), slot: s }))
+        continue
+      }
+      // a line that ends on the axis begins there
+      if (on(p1) && !on(p0)) {
+        out.push(stroke({ kind: 'curve', i, segs: back(segs), slot: slot++ }))
+        continue
+      }
+      out.push(stroke({ kind: 'curve', i, segs, slot: slot++ }))
     }
   })
   for (const s of out) if (s.segs) s.len = lenOf(s.segs)
@@ -287,11 +277,10 @@ function strokesOf(D: Drawing) {
         order.push(...g)
       }
       st.items = order
-    } else if (st.kind !== 'petal') {
+    } else {
       // two strokes that mirror each other about the axis are ruled at once
       const seen = new Map<string, { s: Stroke; side: number; used: boolean }>()
       for (const s of st.items) {
-        if (s.transform) continue
         const segs = s.segs!
         const a0 = segs[0].p[0]
         const b0 = endOf(segs)
@@ -309,136 +298,12 @@ function strokesOf(D: Drawing) {
   return { stages, nodes, O: [Ox, Oy] as Pt }
 }
 
-/**
- * How far the innermost point of a letter lies from its outline (its counters count as outline: even-odd), to within
- * `step`. The line that fills a letter grows inward by this much and no more.
- *
- * The same answer as testing every point of the grid against every edge, to the last digit, found quickly (his
- * Hexagon's and Star's letters have thousands of edges, and that took seconds): each row of the grid finds the edges
- * it crosses once, and a point inside looks for its nearest edge in the cells about it, ring by ring, stopping when no
- * farther cell can hold a nearer edge, or as soon as an edge is no farther than the depth already found (it cannot
- * raise it).
- */
-function depthOf(subs: Sub[], step: number) {
-  const edges: [Pt, Pt][] = []
-  for (const sp of subs)
-    for (const g of sp.segs) {
-      if (g.k === 'L') edges.push([g.p[0], g.p[1]])
-      else for (let k = 0; k < 12; k++) edges.push([at(g, k / 12), at(g, (k + 1) / 12)])
-    }
-  if (!edges.length) return 0
-  let X0 = Infinity
-  let X1 = -Infinity
-  let Y0 = Infinity
-  let Y1 = -Infinity
-  for (const [a, b] of edges) {
-    X0 = Math.min(X0, a[0], b[0])
-    X1 = Math.max(X1, a[0], b[0])
-    Y0 = Math.min(Y0, a[1], b[1])
-    Y1 = Math.max(Y1, a[1], b[1])
-  }
-  const span = (e: [Pt, Pt], x: number, y: number) => {
-    const [a, b] = e
-    const vx = b[0] - a[0]
-    const vy = b[1] - a[1]
-    const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1)))
-    return Math.hypot(x - a[0] - t * vx, y - a[1] - t * vy)
-  }
-  // the edges by cell
-  const cs = step * 4
-  const nx = Math.max(1, Math.ceil((X1 - X0) / cs))
-  const ny = Math.max(1, Math.ceil((Y1 - Y0) / cs))
-  const ix = (x: number) => Math.min(nx - 1, Math.max(0, Math.floor((x - X0) / cs)))
-  const iy = (y: number) => Math.min(ny - 1, Math.max(0, Math.floor((y - Y0) / cs)))
-  const cells: number[][] = Array.from({ length: nx * ny }, () => [])
-  edges.forEach(([a, b], e) => {
-    for (let j = iy(Math.min(a[1], b[1])); j <= iy(Math.max(a[1], b[1])); j++)
-      for (let i = ix(Math.min(a[0], b[0])); i <= ix(Math.max(a[0], b[0])); i++) cells[j * nx + i].push(e)
-  })
-  // the nearest edge's distance, or any one no greater than `floor`
-  const far = (x: number, y: number, floor: number) => {
-    const ci = ix(x)
-    const cj = iy(y)
-    const border = Math.min(x - (X0 + ci * cs), X0 + (ci + 1) * cs - x, y - (Y0 + cj * cs), Y0 + (cj + 1) * cs - y)
-    let best = Infinity
-    for (let r = 0; r <= Math.max(nx, ny); r++) {
-      if (r > 0 && (r - 1) * cs + border >= best) break
-      for (let j = cj - r; j <= cj + r; j++) {
-        if (j < 0 || j >= ny) continue
-        const whole = j === cj - r || j === cj + r
-        for (let i = ci - r; i <= ci + r; i += whole ? 1 : 2 * r) {
-          if (i < 0 || i >= nx) continue
-          for (const e of cells[j * nx + i]) {
-            const d = span(edges[e], x, y)
-            if (d < best) {
-              best = d
-              if (best <= floor) return best
-            }
-          }
-        }
-      }
-    }
-    return best
-  }
-  // the grid's rows, and the edges each one crosses (a[1] > y !== b[1] > y: the lower end at or above it, the upper
-  // beyond it)
-  const rows: number[] = []
-  for (let y = Y0 + step / 2; y < Y1; y += step) rows.push(y)
-  const first = (v: number) => {
-    let lo = 0
-    let hi = rows.length
-    while (lo < hi) {
-      const m = (lo + hi) >> 1
-      if (rows[m] < v) lo = m + 1
-      else hi = m
-    }
-    return lo
-  }
-  const crossing: number[][] = rows.map(() => [])
-  edges.forEach(([a, b], e) => {
-    const lo = Math.min(a[1], b[1])
-    const hi = Math.max(a[1], b[1])
-    for (let r = first(lo); r < rows.length && rows[r] < hi; r++) crossing[r].push(e)
-  })
-  let depth = 0
-  for (let r = 0; r < rows.length; r++) {
-    const y = rows[r]
-    // where this row crosses the outline: a point is inside when an odd number of crossings lie beyond it
-    const xc: number[] = []
-    for (const e of crossing[r]) {
-      const [a, b] = edges[e]
-      xc.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]))
-    }
-    xc.sort((p, q) => p - q)
-    let k = 0
-    for (let x = X0 + step / 2; x < X1; x += step) {
-      while (k < xc.length && xc[k] <= x) k++
-      if ((xc.length - k) % 2 === 1) depth = Math.max(depth, far(x, y, depth))
-    }
-  }
-  return depth
-}
-
-/** The width of the line that fills each of his letters at a level: the slow part of a plan, so worked out once a
-    page for each drawing, whatever its cut. */
-const depthCache = new WeakMap<Drawing, number[]>()
-function depthsOf(D: Drawing) {
-  let fw = depthCache.get(D)
-  if (!fw) {
-    const step = D.view[2] / 240
-    fw = D.letters.map(([d]) => r2(2 * (depthOf(subpaths(d), step) + step) * 1.04))
-    depthCache.set(D, fw)
-  }
-  return fw
-}
-
 // ---------- its timing -----------------------------------------------------------------------------------------------
 
 // how long a stroke of each kind takes beside the others, and how far into one the next begins
 const PACE: Record<Kind, { u: number; st: number }> = {
   ring: { u: 1.25, st: 0.36 },
   frame: { u: 0.95, st: 0.34 },
-  petal: { u: 0.8, st: 0.22 },
   curve: { u: 0.7, st: 0.26 },
 }
 // how far through one stage the next begins
@@ -448,13 +313,17 @@ const BEATS = {
   geo: [0.035, 0.74], // the geometry
   nodes: [0.58, 0.88], // its nodes, closed in turn
   clear: [0.47, 0.74], // the lines under the letters give way
-  trace: [0.46, 0.26, 0.07], // the letters: the first begins, how long one is traced, the next one's lag
-  flood: 0.16, // and how long one fills
+  trace: [0.46, 0.26, 0.012], // the letters' rails: the first begins, how long one is drawn, the next one's lag
+  grow: 0.16, // how long the metal takes to grow round a rail
+  gems: [0.72, 0.16, 0.05], // the two stars and the drop: the first begins, how long one takes, the next one's lag
 }
 
-export type Dot = { ring: Ring; d: number; t: number; first: boolean }
-export type Letter = { d: string; rule?: 'evenodd'; subs: { d: string; len: number }[]; fw: number; td: number; tt: number; fd: number; ft: number }
-export type Plan = { T: number; O: Pt; strokes: Stroke[]; dots: Dot[]; letters: Letter[]; clear: number[] }
+type Node = { cx: number; cy: number; r: number; i: number }
+/** A small ring or dot of the figure: `i` its shape, as a stroke's. */
+export type Dot = { ring: Ring; i: number; d: number; t: number; first: boolean }
+/** A rail's moment and length, and its metal's; a gem's moment and length. */
+export type Rail = { d: number; t: number; fd: number; ft: number }
+export type Plan = { T: number; O: Pt; strokes: Stroke[]; dots: Dot[]; rails: Rail[]; gems: { d: number; t: number }[]; clear: number[] }
 
 /** The plan of one drawing: every stroke with its moment `d` and its length `t`, in seconds. */
 export function plan(D: Drawing, cut: CutSpec): Plan {
@@ -466,31 +335,21 @@ export function plan(D: Drawing, cut: CutSpec): Plan {
   let end = 0
   for (const st of stages) {
     const pace = PACE[st.kind]
-    const groups = new Map<string, Map<number, Stroke[]>>() // petals of one shape turn as one cascade; all else is one group
+    const slots = new Map<number, Stroke[]>()
     for (const s of st.items) {
-      const g = st.kind === 'petal' ? s.shape! : ''
-      if (!groups.has(g)) groups.set(g, new Map())
-      const slots = groups.get(g)!
       if (!slots.has(s.slot)) slots.set(s.slot, [])
       slots.get(s.slot)!.push(s)
     }
     const longest = Math.max(...st.items.map((s) => s.len))
-    let g0 = t0
     let stageEnd = t0
-    for (const slots of groups.values()) {
-      let j = 0
-      let last = g0
-      for (const slot of slots.values()) {
-        const a = g0 + j * pace.st * pace.u
-        for (const s of slot) {
-          s.a = a
-          s.u = pace.u * (0.6 + 0.4 * (s.len / longest))
-          last = Math.max(last, a + s.u)
-        }
-        j++
+    let j = 0
+    for (const slot of slots.values()) {
+      const a = t0 + j++ * pace.st * pace.u
+      for (const s of slot) {
+        s.a = a
+        s.u = pace.u * (0.6 + 0.4 * (s.len / longest))
+        stageEnd = Math.max(stageEnd, a + s.u)
       }
-      stageEnd = Math.max(stageEnd, last)
-      g0 += (last - g0) * 0.4
     }
     end = Math.max(end, stageEnd)
     st.t0 = t0
@@ -508,14 +367,14 @@ export function plan(D: Drawing, cut: CutSpec): Plan {
     }
 
   // the nodes, clockwise from the top, the circles of one node from the inner out
-  const at0 = new Map<string, { cx: number; cy: number; r: number }[]>()
+  const at0 = new Map<string, Node[]>()
   for (const n of nodes) {
     const k = `${Math.round(n.cx)} ${Math.round(n.cy)}`
     if (!at0.has(k)) at0.set(k, [])
     at0.get(k)!.push(n)
   }
   const groups = [...at0.values()]
-  const ang = (g: { cx: number; cy: number }[]) => (Math.atan2(g[0].cx - O[0], -(g[0].cy - O[1])) + TAU + 1e-6) % TAU
+  const ang = (g: Node[]) => (Math.atan2(g[0].cx - O[0], -(g[0].cy - O[1])) + TAU + 1e-6) % TAU
   groups.sort((p, q) => ang(p) - ang(q))
   const [n0, n1] = B.nodes
   const nt = 0.13 * T
@@ -529,28 +388,19 @@ export function plan(D: Drawing, cut: CutSpec): Plan {
     g.forEach((n, k) => {
       // begins at its point farthest from the centre
       const a0 = Math.atan2(n.cy - O[1], n.cx - O[0])
-      dots.push({ ring: { cx: n.cx, cy: n.cy, r: n.r, a0, dir: 1 }, d: r3(start + k * lag), t: r3(nt), first: k === 0 })
+      dots.push({ ring: { cx: n.cx, cy: n.cy, r: n.r, a0, dir: 1 }, i: n.i, d: r3(start + k * lag), t: r3(nt), first: k === 0 })
     })
   })
 
-  // the letters: each outline traced, then filled from its edge inward; the last one filled by the drawing's end (with
-  // more than three letters the lag between them shortens, else the last fill was cut off where the still logo takes
-  // the drawing's place: his Hexagon's fifth at an eighth of its fill)
+  // the letters: each rail drawn, then its metal grown round it; then the gems. All of it ends before the drawing does.
   const [l0, lt, lag0] = B.trace
-  const ll = Math.min(lag0, (1 - l0 - lt + 0.02 - B.flood) / Math.max(1, D.letters.length - 1))
-  const depths = depthsOf(D)
-  const letters = D.letters.map(([d, rule], i): Letter => {
-    const sps = subpaths(d)
-    const subs = sps.map((sp) => ({ d: dOf(sp.segs) + (sp.closed ? ' Z' : ''), len: lenOf(sp.segs) }))
-    // the line that fills it is centred on the outline, so it reaches half its weight inward
-    const fw = depths[i]
-    const td = (l0 + i * ll) * T
-    const tt = lt * T
-    const fd = td + tt - 0.02 * T
-    const ft = B.flood * T
-    return { d, rule, subs, fw, td: r3(td), tt: r3(tt), fd: r3(fd), ft: r3(ft) }
+  const rails = D.letters.rail.rails.map((_, i): Rail => {
+    const d = (l0 + i * lag0) * T
+    return { d: r3(d), t: r3(lt * T), fd: r3(d + lt * T * 0.8), ft: r3(B.grow * T) }
   })
-  return { T, O, strokes, dots, letters, clear: B.clear.map((v) => r3(v * T)) }
+  const [m0, mt, ml] = B.gems
+  const gems = D.letters.gems.map((_, i) => ({ d: r3((m0 + i * ml) * T), t: r3(mt * T) }))
+  return { T, O, strokes, dots, rails, gems, clear: B.clear.map((v) => r3(v * T)) }
 }
 
 // ---------- rings ----------------------------------------------------------------------------------------------------

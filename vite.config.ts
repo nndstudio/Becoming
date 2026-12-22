@@ -48,7 +48,7 @@ function shareCard(): Plugin {
         '@graph': [
           { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'BECOMING', description: d, inLanguage: 'en', author: niels, publisher: niels },
           { '@type': 'Person', '@id': `${site}/#niels`, name: 'Niels Nielsen', jobTitle: ['Artist', 'Musician', 'Designer'], url: `${site}/`, sameAs: ['https://nnart.co/', 'https://nndesign.co/'] },
-          { '@type': 'CreativeWork', '@id': `${site}/#becoming`, name: 'BECOMING', headline: 'BECOMING: an interactive autobiography', description: d, author: niels, creator: niels, inLanguage: 'en', image: `${site}/share-card.png`, url: `${site}/` },
+          { '@type': 'CreativeWork', '@id': `${site}/#becoming`, name: 'BECOMING', headline: 'BECOMING: an interactive autobiography', description: d, author: niels, creator: niels, inLanguage: 'en', image: `${site}/share-card-seal.png`, url: `${site}/` },
           // Chapter VI, his story (the artist, 2026-12-18), at its own address (storyAddress(), below).
           {
             '@type': 'Article',
@@ -57,7 +57,7 @@ function shareCard(): Plugin {
             description: STORY.subtitle,
             author: niels,
             inLanguage: 'en',
-            image: `${site}/stories/${STORY.slug}/share.jpg`,
+            image: `${site}/stories/${STORY.slug}/share-seal.jpg`,
             url: `${site}/stories/${STORY.slug}/`,
             isPartOf: { '@id': `${site}/#becoming` },
           },
@@ -89,14 +89,14 @@ function shareCard(): Plugin {
         `<meta property="og:title" content="BECOMING: Niels Nielsen, artist, musician and designer" />`,
         `<meta property="og:description" content="${esc(d)}" />`,
         // The artist's mark, not the artwork (the artist, 2026-12-11: "use my logo not the poster art").
-        `<meta property="og:image" content="${site}/share-card.png" />`,
+        `<meta property="og:image" content="${site}/share-card-seal.png" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
         `<meta property="og:image:alt" content="The mark of Niels Nielsen, glowing gold on black" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
         `<meta name="twitter:title" content="BECOMING: Niels Nielsen, artist, musician and designer" />`,
         `<meta name="twitter:description" content="${esc(d)}" />`,
-        `<meta name="twitter:image" content="${site}/share-card.png" />`,
+        `<meta name="twitter:image" content="${site}/share-card-seal.png" />`,
         `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
       ]
       return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`)
@@ -122,14 +122,14 @@ const STORY = JSON.parse(readFileSync(new URL('./src/content/stories/the-life-i-
 /**
  * The story's own address (the artist approved, 2026-12-18: the separate story page goes and its address
  * opens the chapter in the site): /stories/the-life-i-am-still-becoming/ is a small page that gives links
- * the story's title, words and share picture (Open Graph, Twitter; public/stories/<slug>/share.jpg) and
+ * the story's title, words and share picture (Open Graph, Twitter; public/stories/<slug>/share-seal.jpg) and
  * opens Chapter VI at once (/#life). /stories/ opens it too. Without JavaScript it shows the title and a link.
  */
 function storyAddress(): Plugin {
   const site = process.env.VITE_SITE_URL?.replace(/\/$/, '')
   const page = (up: string, path: string) => {
     const url = site ? `${site}/${path}` : ''
-    const img = site ? `${site}/stories/${STORY.slug}/share.jpg` : ''
+    const img = site ? `${site}/stories/${STORY.slug}/share-seal.jpg` : ''
     const tags = site
       ? [
           `<link rel="canonical" href="${url}" />`,
@@ -187,7 +187,7 @@ function storyAddress(): Plugin {
 /**
  * The meditation room's page (the artist, 2026-12-18; meditation/index.html, src/meditation/): on its own domain it
  * carries its own canonical address and share card (his words, and a picture of the room's door,
- * public/meditation/share.jpg), so a shared link shows the room. The build also checks that the room's music
+ * public/meditation/share-seal.jpg), so a shared link shows the room. The build also checks that the room's music
  * (content/meditation.ts) still matches the site's manifest: the same songs, credited the same, at the same gain.
  */
 function roomPage(): Plugin {
@@ -204,7 +204,7 @@ function roomPage(): Plugin {
     transformIndexHtml(html, ctx) {
       if (!site || ctx.path !== '/meditation/index.html') return html
       const url = `${site}/meditation/`
-      const img = `${site}/meditation/share.jpg`
+      const img = `${site}/meditation/share-seal.jpg`
       // what the picture shows (docs/qa/room-share.cjs): his first line over the room's door at night
       const alt = esc(`“${ROOM_LINES[0]}” over the door of the meditation room: the flower of life drawn in gold light on a dark blue, living mist`)
       const tags = [

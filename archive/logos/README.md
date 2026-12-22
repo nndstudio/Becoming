@@ -1,16 +1,41 @@
 # His logos, kept for later
 
 Niels Nielsen's own designs, as he sent them, unchanged (the record: `docs/licences/becoming-nn-logos.md`).
-Nothing in this folder is shipped or drawn by the site. The logos the site draws are in
-`src/assets/brand/marks/` (since 21 December 2026 redrawn from `Hexagon-and-Star/`, below).
+Nothing in this folder is shipped. The site draws its logos from `src/mark/drawings.json`, which `docs/qa/marks.cjs`
+writes from the first set below.
+
+## BNN-Monogram-Collection (sent 22 December 2026: "I'll want to have all of these used on various days of the week")
+
+**The site's logos since 22 December 2026, one a day in turn.** One monogram on five figures of sacred geometry, each in
+gold, black and white: 15 SVG files and his README, byte for byte as in his zip. The zip's PNGs (2400 px) are exports of
+the same drawings and are not kept.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| BNN_01_Hexagonal_Seal_Black.svg | 23,529 | 79786b2606bbf0f7968c62d07918974082a3bbbe2022c28c12258cd20b56af51 |
+| BNN_01_Hexagonal_Seal_Gold.svg | 23,527 | 6d96e0ebf97bfd0c5f807b3795997c92eef327180c655288d6804f6c68da76fc |
+| BNN_01_Hexagonal_Seal_White.svg | 23,529 | b2f11bb62e4ea51214073231e187fad1c33f5f3a89592bb5ce567bf19ff5236b |
+| BNN_02_Merkaba_Black.svg | 23,634 | f03db9ce8c7527289383b21c73f3f08dcc12bbf6c2090570284dca8d9e6e5d5d |
+| BNN_02_Merkaba_Gold.svg | 23,632 | 2d3f4748883984ee50dfcd4e716a877c4d84761b5c03d897d361b95ccb3a085f |
+| BNN_02_Merkaba_White.svg | 23,634 | 00c4007c0a2b8b5d0781657be9772196712a4fe23304237bc7418c321839b91e |
+| BNN_03_Seed_of_Life_Black.svg | 23,517 | af245290eb7ba038aacd85508d7f7ba5c7df92a88bc60de51715626e616413d5 |
+| BNN_03_Seed_of_Life_Gold.svg | 23,515 | e38c69b312dde241165267edd77981136bac061111783197d18f0f2d0d064721 |
+| BNN_03_Seed_of_Life_White.svg | 23,517 | dfcf436cac5e1a2d79388ced95b860ab5d33f9bb90ab20b5ea921f24c20beda5 |
+| BNN_04_Vesica_Piscis_Black.svg | 23,399 | 93e2ff2509008203ff7e2b293d44ad1a300ebe335d489160bb2b2e1de95c0010 |
+| BNN_04_Vesica_Piscis_Gold.svg | 23,397 | 822bcf82321c49bcd13843254b51d64a6d35bbd0226678d6db6b09a644a0393e |
+| BNN_04_Vesica_Piscis_White.svg | 23,399 | 57f95ee8bdbf418d9a9bfd7f3a93e89b4ee21854ad2c6c6ac313a98ec2556b19 |
+| BNN_05_Eightfold_Compass_Black.svg | 24,152 | 9c8159890c707835bd94ee86e99ddfc73be28e973e7d5cf3fa35eafad07b1101 |
+| BNN_05_Eightfold_Compass_Gold.svg | 24,150 | e22c9df266043855043b3da4da16e059bd501061afc057501ec31f77ab589799 |
+| BNN_05_Eightfold_Compass_White.svg | 24,152 | 81880a88ca01f21f92101890fbf3f9b133fb85d293ca80c4ab0e00d97010ce85 |
+| README.txt | 1,184 | 5327bafa945e7df5cbdb731a27b6df505d60a696426692c82001ca73370c72cf |
 
 ## Hexagon-and-Star (sent 21 December 2026: "I've created updated high quality logo's for the website again")
 
 His boards of the BNN monogram on sacred figures (among them the Hexagon, the Star and the two combined; one board
-titled "12 Stylized Variations") and his gold Hexagon as a picture. The site's two logos since 21 December 2026 are
+titled "12 Stylized Variations") and his gold Hexagon as a picture. The site's two logos from 21 to 22 December 2026 were
 redrawn from these, his design and measures kept: `BNN-01-Hexagon` from `Hexagon-gold-1024.png`, `BNN-02-Star` from
 his Merkaba (02 of the Metallic pack, below) with the Hexagon's letters. `docs/qa/logos/` remakes the six files in
-`src/assets/brand/marks/` from these byte for byte. Kept byte for byte as he sent them; the names are ours (his
+`drawn/` from these byte for byte. Kept byte for byte as he sent them; the names are ours (his
 uploads arrived under generated names). The fourth file he sent was the same as `board-c.svg`.
 
 | File | Bytes | SHA-256 |

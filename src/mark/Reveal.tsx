@@ -2,8 +2,9 @@
  * His logo, revealed by line draw (the artist, 2026-12-20: "please create new logo animation. Needs to be elegant not
  * glitchy . Use intricate line draw or something that will reveal the logo. Don't want glitchy affect for the logo";
  * the mockup approved 2026-12-21: "Approve reveal build"). Drawn by compass and rule: a point of light at the centre,
- * every circle swept by a compass, every frame ruled from the axis both ways, every petal grown from its root, the
- * nodes closed in turn, then his letters traced and filled. At the end his logo stands exactly as Mark.tsx draws it.
+ * every circle swept by a compass, every frame ruled from the axis both ways, the nodes closed in turn; then the rails
+ * of his letters drawn, their metal grown round them, and his stars and the drop come in (his five seals, since
+ * 2026-12-22). At the end his logo stands exactly as Mark.tsx draws it.
  *
  * A holder (`.rv`) stacks the logo whole and still under the same logo being drawn; the plan is reveal.ts, the motion
  * reveal.css. `play` counts the drawings: 0 while the place waits (the logo unseen), then each new number draws it
@@ -11,7 +12,7 @@
  * Children are further layers over it (a place's travelling light), which reveal.css starts once it is drawn.
  */
 import { createElement, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react'
-import { Gold, LINE_PAINT, MARKS, Mark, TODAY, golds, letterPaint, type Detail, type Drawing } from './Mark'
+import { Cuts, Finish, MARKS, Mark, TODAY, VIEW, VIEW_BOX, cut as cutTo, finish, paints, type Detail, type Drawing, type Shape } from './Mark'
 import { dOf, plan, r2, r3, ringBead, ringVars, type CutSpec, type Plan, type Ring } from './reveal'
 import './reveal.css'
 
@@ -28,15 +29,6 @@ export const CUTS: Record<Cut, CutSpec> = {
   card: { T: 1.3, arms: false, beads: false, through: false },
 }
 
-/**
- * How each letter's drawn line is kept inside the letter. The hand-over to his own filled letter must not show, and
- * the engines draw the two ways differently at the letter's edge (measured on the mockup, 2026-12-21, at two device
- * pixels a CSS pixel): in Chromium a mask of the letter matches the fill, and a clip path leaves one lighter pixel
- * column along the uprights; in WebKit (Safari, and every browser on an iPhone, which all report Apple) a clip path
- * matches the fill, and a mask is drawn a fraction of a pixel off all round the letter. So: a clip path in WebKit, a
- * mask elsewhere.
- */
-const CLIP = typeof navigator !== 'undefined' && /apple/i.test(navigator.vendor)
 /** Where custom properties can be registered, the fade of a whole group runs on one (reveal.css), and the compass's
     arms turn (--rv-a); elsewhere (Safari before 16.4, Firefox before 128) a ring is drawn by its pen alone, as the
     seal's are, rather than by an arm that cannot turn. */
@@ -62,50 +54,35 @@ export function warm(detail: Detail, cut: Cut, which = TODAY) {
 const vars = (o: Record<string, number | string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`--${k}`, String(v)])) as CSSProperties
 const round = (ring: Ring) => ({ cx: ring.cx, cy: ring.cy, r: ring.r })
 
-/** His logo being drawn: one SVG, every motion a CSS animation from `.is-run` (the mockup's `drawn`). */
-function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
+/** His logo being drawn: one SVG, every motion a CSS animation from `.is-run` (reveal.css). Each part is painted as
+    Mark.tsx paints it, in the same order, so it ends on the still logo. */
+function Drawn({ D, cut, id, flat }: { D: Drawing; cut: CutSpec; id: string; flat: boolean }) {
   const P = planOf(D, cut)
-  const [x, y, w, h] = D.field
-  const lw = D.line
+  const L = D.letters
+  const paint = paints(id, flat)
+  const lines: Shape[] = [D.ring, ...D.draw]
   let n = 0
   const el = (tag: string, props: Record<string, unknown>, time?: Record<string, number | string>, kids?: ReactNode[]): ReactElement =>
     createElement(tag, { key: n++, ...props, ...(time ? { style: { ...(props.style as CSSProperties), ...vars(time) } } : {}) }, ...(kids ?? []))
+  /** his own weight for a shape's line */
+  const pen = (i: number) => ({ strokeWidth: lines[i][2].w, strokeOpacity: lines[i][2].o })
 
-  const defs: ReactElement[] = [<Gold key="gold" id={id} />]
-  // his mask, as it is: the geometry kept clear of the letters
-  defs.push(
-    el('mask', { id: `${id}a`, maskUnits: 'userSpaceOnUse', x, y, width: w, height: h }, undefined, [
-      el('rect', { x, y, width: w, height: h, fill: '#fff' }),
-      el('path', { d: D.clear[0], fill: '#000', stroke: '#000', strokeWidth: D.clear[1], strokeLinejoin: 'round' }),
-    ]),
-  )
-  if (cut.through)
-    // and its other side: the lines under the letters, drawn whole at first, which give way as the letters come (a
-    // little wider than his, so the two meet without a seam). Neither mask ever moves.
-    defs.push(
-      el('mask', { id: `${id}b`, maskUnits: 'userSpaceOnUse', x, y, width: w, height: h }, undefined, [
-        el('path', { d: D.clear[0], fill: '#fff', stroke: '#fff', strokeWidth: D.clear[1] + 6, strokeLinejoin: 'round' }),
-      ]),
-    )
-
-  // his lines in his gold where the place turns it on (Mark.tsx, Gold), else in the pen's ink
-  const pen = { fill: 'none', stroke: 'currentColor', strokeWidth: lw, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  const penPaint = { stroke: LINE_PAINT }
   const under: ReactElement[] = [] // construction: the centre and the compass, beneath the lines
-  const geoA: ReactElement[] = []
-  const geoB: ReactElement[] = []
+  const geoA: ReactElement[] = [] // the figure, outside the ring round the letters
+  const geoB: ReactElement[] = [] // and through it, in the opening
+  const ring: ReactElement[] = []
   const beads: ReactElement[] = []
-  const core = Math.max(lw * 1.7, D.view[2] * 0.008)
-  const bead = (d: string, transform: string | undefined, time: Record<string, number>) => {
+  const core = Math.max(Math.min(...lines.map((s) => s[2].w)) * 1.7, VIEW[2] * 0.008)
+  const bead = (d: string, time: Record<string, number>) => {
     if (!cut.beads) return
-    beads.push(el('path', { className: 'rv-b rv-halo', d, transform, pathLength: 1, strokeWidth: r2(core * 3) }, time))
-    beads.push(el('path', { className: 'rv-b rv-core', d, transform, pathLength: 1, strokeWidth: r2(core) }, time))
+    beads.push(el('path', { className: 'rv-b rv-halo', d, pathLength: 1, strokeWidth: r2(core * 3) }, time))
+    beads.push(el('path', { className: 'rv-b rv-core', d, pathLength: 1, strokeWidth: r2(core) }, time))
   }
-  const beadOn = (ring: Ring, time: Record<string, number>) => {
+  const beadOn = (r: Ring, time: Record<string, number>) => {
     if (!cut.beads) return
-    const v = { ...ringBead(ring), ...time }
-    beads.push(el('circle', { className: 'rv-b rv-bo rv-halo', strokeWidth: r2(core * 3), ...round(ring) }, v))
-    beads.push(el('circle', { className: 'rv-b rv-bo rv-core', strokeWidth: r2(core), ...round(ring) }, v))
+    const v = { ...ringBead(r), ...time }
+    beads.push(el('circle', { className: 'rv-b rv-bo rv-halo', strokeWidth: r2(core * 3), ...round(r) }, v))
+    beads.push(el('circle', { className: 'rv-b rv-bo rv-core', strokeWidth: r2(core), ...round(r) }, v))
   }
 
   // the point everything is drawn from
@@ -120,9 +97,9 @@ function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
   for (const s of P.strokes) {
     const time = { d: s.d, t: s.t }
     const d = s.ring ? '' : dOf(s.segs!)
-    const line = () => (s.ring ? el('circle', { className: 'rv-o', ...round(s.ring) }, { ...ringVars(s.ring), ...time }) : el('path', { className: 'rv-s', d, transform: s.transform, pathLength: 1 }, time))
-    geoA.push(line())
-    if (cut.through) geoB.push(line())
+    const line = () => (s.ring ? el('circle', { className: 'rv-o', ...pen(s.i), ...round(s.ring) }, { ...ringVars(s.ring), ...time }) : el('path', { className: 'rv-s', ...pen(s.i), d, pathLength: 1 }, time))
+    ;(s.i ? geoA : ring).push(line())
+    if (cut.through && s.i) geoB.push(line())
     if (s.ring && cut.arms) {
       // the compass: an arm from the ring's centre to the pen, turning in step with the line. The unseen circle gives
       // the arm's box its centre, so it turns about the ring's own (the site's way, Intro.tsx).
@@ -138,52 +115,64 @@ function Drawn({ D, cut, id }: { D: Drawing; cut: CutSpec; id: string }) {
         ]),
       )
     } else if (s.ring) beadOn(s.ring, time)
-    else bead(d, s.transform, time)
+    else bead(d, time)
   }
   // the nodes, and a spark as each one closes
   for (const dot of P.dots) {
     const time = { d: dot.d, t: dot.t }
-    geoA.push(el('circle', { className: 'rv-o', ...round(dot.ring) }, { ...ringVars(dot.ring), ...time }))
+    geoA.push(el('circle', { className: 'rv-o', ...pen(dot.i), ...round(dot.ring) }, { ...ringVars(dot.ring), ...time }))
     if (cut.beads && dot.first) beads.push(el('circle', { className: 'rv-spark', cx: dot.ring.cx, cy: dot.ring.cy, r: r2(core * 0.9) }, time))
   }
 
-  // the letters: each outline traced inside its own shape (a line twice his weight, of which the shape keeps the
-  // inner half, so what shows is his weight), then the line grows inward until the letter is full; at that instant
-  // his own fill takes its place (a switch, never both: an edge drawn twice is a touch heavier than his)
-  const letters: ReactElement[] = []
-  P.letters.forEach((L, i) => {
-    const kid = `${id}l${i}`
-    let keep: Record<string, string>
-    if (cut.clip) {
-      defs.push(el('clipPath', { id: kid }, undefined, [el('path', { d: L.d, clipRule: L.rule })]))
-      keep = { clipPath: `url(#${kid})` }
-    } else {
-      defs.push(el('mask', { id: kid, maskUnits: 'userSpaceOnUse', x, y, width: w, height: h }, undefined, [el('path', { d: L.d, fill: '#fff', fillRule: L.rule })]))
-      keep = { mask: `url(#${kid})` }
-    }
-    const time = { d: L.td, t: L.tt, fd: L.fd, ft: L.ft, fw: L.fw }
-    const lines = L.subs.map((sp) => {
-      bead(sp.d, undefined, { d: L.td, t: L.tt })
-      return el('path', { className: 'rv-s rv-l', d: sp.d, pathLength: 1 }, time)
+  // the letters, in his own layers. Each rail is drawn along its length, its metal beneath it as a line of the same
+  // width; then the metal grows out to its own width, and its dark edge with it from beneath.
+  const w0 = L.rail.w
+  const layer = (name: 'edge' | 'metal' | 'rail') => {
+    const kids = L[name].rails.map(([d, c], i) => {
+      const { d: at, t, fd, ft } = P.rails[i]
+      if (name === 'rail') bead(d, { d: at, t })
+      const time = { d: at, t, fd, ft, w0 }
+      return el('path', { className: name === 'rail' ? 'rv-s' : name === 'metal' ? 'rv-s rv-metal' : 'rv-edge', d, clipPath: cutTo(id, c), pathLength: name === 'edge' ? undefined : 1 }, time)
     })
-    // each letter traced and filled in its own paint, so it ends as Mark.tsx draws it
-    letters.push(el('g', { ...keep, fill: 'none', stroke: 'currentColor', strokeWidth: r2(lw * 2), strokeLinejoin: 'round', strokeLinecap: 'round', style: { stroke: letterPaint(i) } }, undefined, lines))
-    letters.push(el('path', { className: 'rv-fill', d: L.d, fill: 'currentColor', fillRule: L.rule, style: { fill: letterPaint(i) } }, { fd: L.fd, ft: L.ft }))
+    const last = P.rails[P.rails.length - 1]
+    if (name !== 'rail') kids.push(el('path', { className: 'rv-edge', d: L.joins[0], strokeWidth: L.joins[1] }, { fd: last.fd, ft: last.ft, w0: 0 }))
+    return el('g', { strokeWidth: L[name].w, style: { stroke: paint[name] } }, undefined, kids)
+  }
+  const letters = flat ? [layer('rail')] : [layer('edge'), layer('metal'), layer('rail')]
+  // then his stars and the drop, each outlined as it fills, and the drop's highlight with it
+  L.gems.forEach(([edge, gem], i) => {
+    const time = P.gems[i]
+    if (!flat) letters.push(el('path', { className: 'rv-gem', d: edge, style: { fill: paint.edge } }, time))
+    letters.push(el('path', { className: 'rv-gem', d: gem, strokeWidth: flat ? undefined : L.rim, style: { fill: paint.gem, stroke: paint.metal } }, time))
   })
+  if (!flat) letters.push(el('path', { className: 'rv-gem', d: L.shine, fillOpacity: 0.68, style: { fill: paint.shine } }, P.gems[P.gems.length - 1]))
 
+  const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   return (
-    <svg className="bnn-draw" viewBox={`${D.view[0]} ${D.view[1]} ${D.view[2]} ${D.view[2]}`} style={golds(id)} aria-hidden="true">
-      <defs>{defs}</defs>
+    <svg className="bnn-draw" viewBox={VIEW_BOX} style={flat ? undefined : finish(id)} aria-hidden="true">
+      <defs>
+        {!flat && <Finish id={id} letters={L} />}
+        <Cuts id={id} D={D} />
+        {cut.through && (
+          // the lines inside the ring, drawn whole at first, which give way as the letters come (neither mask moves)
+          <mask id={`${id}in`} maskUnits="userSpaceOnUse" x={0} y={0} width={1000} height={1000}>
+            <circle {...(D.ring[1] as { cx: number; cy: number; r: number })} fill="#fff" />
+          </mask>
+        )}
+      </defs>
       <g className="rv-con">{under}</g>
       {cut.through && (
-        <g className="rv-geo rv-in" mask={`url(#${id}b)`} {...pen} style={{ ...vars({ d: P.clear[0], t: r3(P.clear[1] - P.clear[0]) }), ...penPaint }}>
+        <g className="rv-geo rv-in" mask={`url(#${id}in)`} {...line} style={{ ...vars({ d: P.clear[0], t: r3(P.clear[1] - P.clear[0]) }), stroke: paint.line }}>
           {geoB}
         </g>
       )}
-      <g className="rv-geo" mask={`url(#${id}a)`} {...pen} style={penPaint}>
-        {geoA}
+      <g className="rv-geo" {...line} style={{ stroke: paint.line }}>
+        <g mask={`url(#${id}out)`}>{geoA}</g>
+        {ring}
       </g>
-      <g className="rv-letters">{letters}</g>
+      <g className="rv-letters" fill="none" strokeMiterlimit={6}>
+        {letters}
+      </g>
       <g className="rv-beads" fill="none" strokeLinecap="round">
         {beads}
       </g>
@@ -225,16 +214,18 @@ export function Reveal({
   const id = `rv${useId().replace(/[^A-Za-z0-9]/g, '')}`
   const spec = CUTS[cut]
   const run = motion && play > 0
+  // pressed into a work, the logo is one colour (Mark.tsx, `flat`)
+  const flat = theme === 'imprint' || theme === 'shadow'
   const cls = ['rv', className, run ? 'is-run' : motion ? 'is-wait' : '', PROP ? 'rv-prop' : ''].filter(Boolean).join(' ')
   return (
     <span className={cls} data-theme={theme} style={{ ['--T' as string]: spec.T }} aria-hidden="true">
       {/* Each drawing is new elements (the key), so every part starts from its first moment. */}
       <span key={`s${play}`} className="rv-still">
-        <Mark detail={detail} which={which} />
+        <Mark detail={detail} which={which} flat={flat} />
       </span>
       {run && (
         <span key={`a${play}`} className="rv-anim">
-          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads, clip: CLIP }} id={`${id}p${play}`} />
+          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads }} id={`${id}p${play}`} flat={flat} />
         </span>
       )}
       {run && settle && (
@@ -244,7 +235,7 @@ export function Reveal({
       )}
       {run && settle && light && (
         <span key={`o${play}`} className="rv-orbit">
-          <Mark detail={detail} which={which} letters={false} />
+          <Mark detail={detail} which={which} letters={false} flat />
         </span>
       )}
       {children}

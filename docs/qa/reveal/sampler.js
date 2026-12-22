@@ -3,7 +3,6 @@
 //   both     the still logo and the drawn one at once (a heavier line for a frame);
 //   neither  nothing while it should be drawing or standing (a blink);
 //   early    the whole logo standing while it waits to be drawn (a flash);
-//   letterBoth / letterNeither  a letter's drawn line and his filled letter at once, or neither once its line was seen.
 // Seeking never shows these (a paused animation is always exact); only live play does (CLAUDE.md, "No step at the very
 // end of a CSS animation that must hold"). Load it before the page's own scripts (Playwright: addInitScript), then read
 // window.__live.summary(), .log ([ms, holder, name, still, drawn, run, wait] at every change) and .state().
@@ -14,8 +13,7 @@
     const cs = getComputedStyle(el)
     return cs.display !== 'none' && cs.visibility === 'visible'
   }
-  const L = (window.__live = { t0: performance.now(), log: [], both: [], neither: [], early: [], gaps: [], frames: 0, letterBoth: [], letterNeither: [], letterSwitches: 0, holders: [] })
-  const lastLetter = new Map()
+  const L = (window.__live = { t0: performance.now(), log: [], both: [], neither: [], early: [], gaps: [], frames: 0, holders: [] })
   const last = new Map()
   const name = (h) =>
     h.className.split(' ').filter((c) => !['rv', 'is-run', 'is-wait', 'rv-prop'].includes(c)).join(' ') ||
@@ -43,20 +41,6 @@
       if (r && s && a) L.both.push([t, i])
       if (r && s === false && a === false) L.neither.push([t, i])
       if (w && s) L.early.push([t, i])
-      if (r && a)
-        h.querySelectorAll('.rv-anim .rv-fill').forEach((f, li) => {
-          const g = f.previousElementSibling
-          const l = g && g.querySelector('.rv-l')
-          if (!l) return
-          const fs = shown(f)
-          const ls = shown(l)
-          // a letter's line, once seen, hands over to his fill in the same frame: never both, never neither between
-          const seen = lastLetter.get(f) || { line: false, fill: false }
-          if (fs && ls) L.letterBoth.push([t, i, li])
-          if (!fs && !ls && seen.line) L.letterNeither.push([t, i, li])
-          if (!seen.fill && fs) L.letterSwitches++
-          lastLetter.set(f, { line: seen.line || ls, fill: seen.fill || fs })
-        })
     })
     L.frames++
     requestAnimationFrame(tick)
@@ -80,9 +64,6 @@
     both: L.both.length,
     neither: L.neither.length,
     early: L.early.length,
-    letterBoth: L.letterBoth.length,
-    letterNeither: L.letterNeither.length,
-    letterSwitches: L.letterSwitches,
     gaps: L.gaps.length,
     worstGap: L.gaps.reduce((m, g) => Math.max(m, g[1]), 0),
     firstBoth: L.both.slice(0, 3),

@@ -51,7 +51,7 @@ const motion0 = () => typeof matchMedia === 'undefined' || !matchMedia('(prefers
     masthead or the seal, at his level of detail for its place (the board he approved; see Mark.tsx). */
 const Layer = ({ className = '', detail }: { className?: string; detail?: Detail }) => (
   <span className={`nn-mark ${className}`} aria-hidden="true">
-    <Mark detail={detail} />
+    <Mark detail={detail} flat />
   </span>
 )
 

@@ -5,8 +5,8 @@
 #
 #   python3 -I docs/qa/logos/starlogo.py archive/logos/Hexagon-and-Star/Hexagon-gold-1024.png <out dir>
 #
-# Writes BNN-02-Star-{Desktop,Tablet,Mobile}-Black.svg. Nothing in the repository: the site's files are copies in
-# src/assets/brand/marks/. His Merkaba: archive/logos/BNN-Metallic-Logo-Website-Pack/Original_Collection/02_Merkaba/.
+# Writes BNN-02-Star-{Desktop,Tablet,Mobile}-Black.svg. Nothing in the repository: the files the site drew until 2026-12-22 are in
+# archive/logos/Hexagon-and-Star/drawn/. His Merkaba: archive/logos/BNN-Metallic-Logo-Website-Pack/Original_Collection/02_Merkaba/.
 import math, os, re, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image

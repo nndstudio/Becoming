@@ -1,119 +1,183 @@
 /**
- * His mark: the logo of the day (the artist, 2026-12-21: "I'd like to use these logo's instead of the other logo's
- * if possible. I think these are higher quality"; "Please tell me we can use these and re animate them"). His two,
- * in turn (turn.ts): 01 his Hexagon and 02 his Star, the letters BNN on a figure of sacred geometry, redrawn from
- * his own pictures in true lines and circles (docs/qa/logos/, approved: "Approve Option 1", "Approve Star"). The
- * four seals before them (2026-12-20) are kept in archive/logos/Four-Sacred-Seals/.
+ * His mark: the logo of the day. Since 2026-12-22 his BNN Monogram Collection: one monogram on five figures of sacred
+ * geometry, the Hexagonal seal, the Merkaba, the Seed of life, the Vesica piscis and the Eightfold compass, one a day
+ * in turn (turn.ts; the artist: "I'll want to have all of these used on various days of the week"; the mockup
+ * approved: "Build five logos"). The logos before them are kept in archive/logos/.
  *
- * Drawn as the files draw it. `drawings.json` is the files read by docs/qa/marks.cjs, with no shape, weight or
- * position changed: the geometry's lines in one weight, cut clear of the letters by the file's own mask, and the
- * letters as filled shapes; the line weights grow and shrink with the mark. Only the colour is the site's:
- * currentColor, so the mark takes each place's ink, in both editions; and where the ground is black, his gold (Gold,
- * below). The view is a square about the drawing's own centre.
+ * `drawings.json` is his files read by docs/qa/marks.cjs: the figures shape for shape, and his letters redrawn cleanly
+ * on his own measures (docs/qa/logos/monogram.cjs). Every line's weight grows and shrinks with the mark.
  *
- * `detail` is the level of detail for the place: 'Mobile', the boldest, in the top bars and on the chapter cards;
- * 'Tablet' pressed into a work; 'Desktop', every line, for the opening, where it is drawn at about 240 px as it is
- * revealed (Reveal.tsx; the reveal's mockup, approved 2026-12-21), and on the share card (docs/qa/share-card.cjs).
- * Where the logo is small his lines stay and the letters are drawn 1.85 times larger, so BNN reads (the artist,
+ * `detail` is the level of detail for the place. 'Desktop' is his own drawing, for the opening, where it stands about
+ * 240 px as it is revealed (Reveal.tsx), and for the share card (docs/qa/share-card.cjs). 'Mobile' is for the top
+ * bars, the edition's Menu and the chapter cards, and 'Tablet' for the seal pressed into a work: his lines heavier,
+ * his letters 11% larger, his smallest rings and dots left out, so BNN reads where the logo is small (the artist,
  * 2026-12-21: "Please retain the logo lines for the mobile version"; "the monogram isn't clear at all on smaller
- * sizes"): Mobile with heavier lines than Tablet, the dots and the finest lines left to Desktop.
+ * sizes").
  */
 import { createElement, useId, type CSSProperties } from 'react'
 import DATA from './drawings.json'
 import { markToday } from './turn'
 
 export type Detail = 'Mobile' | 'Tablet' | 'Desktop'
-export type Shape = ['circle', { cx: number; cy: number; r: number }] | ['polygon', { points: string }] | ['path', { d: string; transform?: string }]
-export type Drawing = {
-  /** the square shown: x, y and its side, in the drawing's own units */
-  view: [number, number, number]
-  /** the mask's field: x, y, width, height */
-  field: [number, number, number, number]
-  /** the shape kept clear round the letters, and how far past it */
-  clear: [string, number]
-  /** the geometry's line weight */
-  line: number
-  draw: Shape[]
-  letters: ([string] | [string, 'evenodd'])[]
+/** A shape's line: its weight, and its strength where his file draws it fainter. */
+export type Line = { w: number; o?: number }
+export type Shape = ['circle', { cx: number; cy: number; r: number }, Line] | ['polygon', { points: string }, Line] | ['path', { d: string }, Line]
+/** One layer of the letters: twelve rails of one width, each a path and, where it has one, the cut it is kept to. */
+export type Rails = { w: number; rails: ([string] | [string, string])[] }
+/** His monogram, from the back: the metal's dark edge, the metal, the rails of light on it; then his two stars and the
+    drop (each its dark edge and itself), and the drop's highlight. */
+export type Letters = {
+  edge: Rails
+  metal: Rails
+  rail: Rails
+  /** small joins that the metal and its edge fill: their path and its width */
+  joins: [string, number]
+  /** the cuts the rails are kept to, by name */
+  cuts: Record<string, string>
+  gems: [string, string][]
+  /** the weight of a gem's rim */
+  rim: number
+  shine: string
+  /** the line his gradients run along across the letters: x1, y1, x2, y2 */
+  light: number[]
 }
-type Logo = { name: string } & Record<Detail, Drawing>
+/** One logo at one level: the ring round the letters, the figure's lines (kept outside that ring) and the letters. */
+export type Drawing = { ring: Shape; draw: Shape[]; letters: Letters }
+type Stops = [number, string][]
+type Data = {
+  view: [number, number, number]
+  gold: Record<'frame' | 'edge' | 'metal' | 'rail' | 'gem', Stops>
+  black: Record<'rail' | 'gem', [number, number][]>
+  letters: Record<Detail, Letters>
+  marks: ({ name: string } & Record<Detail, { ring: Shape; draw: Shape[] }>)[]
+}
+const { view, gold, black, letters: LETTERS, marks } = DATA as unknown as Data
 
-export const MARKS = (DATA as unknown as { marks: Logo[] }).marks
+/** The square every logo is shown on: x, y and its side. */
+export const VIEW = view
+const BOX = `${view[0]} ${view[1]} ${view[2]} ${view[2]}`
+export const VIEW_BOX = BOX
+const at = (m: Data['marks'][number], detail: Detail): Drawing => ({ ...m[detail], letters: LETTERS[detail] })
+export const MARKS = marks.map((m) => ({ name: m.name, Mobile: at(m, 'Mobile'), Tablet: at(m, 'Tablet'), Desktop: at(m, 'Desktop') }))
 /** The logo standing today (from 0): one for the whole page, so every place and layer shows the same. */
 export const TODAY = markToday(MARKS.length)
 
 const SVG: CSSProperties = { display: 'block', width: '100%', height: '100%', overflow: 'visible' }
 
 /**
- * His gold (the artist, 2026-12-21: "is there anyway on my logo we can retain the gradients in it?"; the mockup
- * approved: "Gold on black only"). Every copy of the logo carries three gradients, the polished gold of his BNN
- * Metallic pack: the lines' gold, running corner to corner; BNN's, lit from above; and the drop's and the diamonds',
- * each a gem lit from its upper left. They are used only where the place turns them on (`--mk-gold`, reveal.css:
- * where the ground is black); elsewhere every part is painted in the place's ink exactly as before, by the same
- * paint, so the logo on paper is unchanged to the pixel. The switch is a custom property: each copy names its own
- * gradients in its own style attribute (`--mk-l`, `--mk-i`, `--mk-g`: the address and then `var(--mk-gold)`, which
- * a place sets to any colour, the paint's fallback, never seen), so where `--mk-gold` is unset the name is invalid
- * and the part falls back to currentColor. Its addresses stand in style attributes, never in a style sheet, so every
- * engine finds them in the page itself.
+ * His gold and his black (the artist, 2026-12-21: "Gold on black only"). Every copy of the logo carries the gradients
+ * of both his finishes, read from his files, and is painted in his gold where the place turns it on (`--mk-gold`,
+ * reveal.css: where the ground is black), else in the place's ink with his black finish's light on the letters: his
+ * greys as white laid thinly over the ink. The switch is a custom property: each copy names its own gradients in its
+ * own style attribute (`--mk-line` and so on: the address and then `var(--mk-gold)`, which a place sets to any colour,
+ * the paint's fallback, never seen), so where `--mk-gold` is unset the name is invalid and the part takes its ink.
+ * The addresses stand in style attributes, never in a style sheet, so every engine finds them in the page itself.
  */
-const LINE: [number, string][] = [[0, '#c49646'], [0.2, '#f4dba4'], [0.36, '#b1853b'], [0.55, '#e8c57a'], [0.74, '#b88e48'], [0.88, '#cfac5c'], [1, '#b48232']]
-const INK: [number, string][] = [[0, '#fff4d6'], [0.35, '#eed098'], [0.7, '#cfaa6d'], [1, '#b1853b']]
-const GEM: [number, string][] = [[0, '#fff4d6'], [0.35, '#e8c57a'], [0.75, '#b1853b'], [1, '#8b591d']]
-const stops = (list: [number, string][]) => list.map(([offset, colour]) => <stop key={offset} offset={offset} stopColor={colour} />)
-
-/** The three gradients, inside a copy's own <defs> (`id`: the copy's own prefix). */
-export function Gold({ id }: { id: string }) {
+export function Finish({ id, letters }: { id: string; letters: Letters }) {
+  const [x1, y1, x2, y2] = letters.light
+  const line = { gradientUnits: 'userSpaceOnUse', x1, y1, x2, y2 } as const
+  const gem = { cx: 0.34, cy: 0.23, r: 0.82 }
+  const stops = (list: Stops) => list.map(([offset, colour]) => <stop key={offset} offset={offset} stopColor={colour} />)
+  const light = (list: [number, number][]) => list.map(([offset, o]) => <stop key={offset} offset={offset} stopColor="#fff" stopOpacity={o} />)
   return (
     <>
-      <linearGradient id={`${id}gl`} gradientUnits="userSpaceOnUse" x1={120} y1={60} x2={904} y2={964}>
-        {stops(LINE)}
+      <linearGradient id={`${id}line`} gradientUnits="userSpaceOnUse" x1={60} y1={60} x2={940} y2={940}>
+        {stops(gold.frame)}
       </linearGradient>
-      <linearGradient id={`${id}gi`} gradientUnits="userSpaceOnUse" x1={512} y1={330} x2={512} y2={700}>
-        {stops(INK)}
-      </linearGradient>
-      <radialGradient id={`${id}gg`} cx={0.38} cy={0.32} r={0.8}>
-        {stops(GEM)}
-      </radialGradient>
+      <linearGradient id={`${id}edge`} {...line}>{stops(gold.edge)}</linearGradient>
+      <linearGradient id={`${id}metal`} {...line}>{stops(gold.metal)}</linearGradient>
+      <linearGradient id={`${id}rail`} {...line}>{stops(gold.rail)}</linearGradient>
+      <linearGradient id={`${id}shine`}>{stops([[0, '#fff3d2']])}</linearGradient>
+      <radialGradient id={`${id}gem`} {...gem}>{stops(gold.gem)}</radialGradient>
+      <linearGradient id={`${id}rail-ink`} {...line}>{light(black.rail)}</linearGradient>
+      <radialGradient id={`${id}gem-ink`} {...gem}>{light(black.gem)}</radialGradient>
     </>
   )
 }
-/** A copy's names for its gradients, for its <svg>'s style. */
-export const golds = (id: string) =>
-  ({ '--mk-l': `url(#${id}gl) var(--mk-gold)`, '--mk-i': `url(#${id}gi) var(--mk-gold)`, '--mk-g': `url(#${id}gg) var(--mk-gold)` }) as CSSProperties
+type Part = 'line' | 'edge' | 'metal' | 'rail' | 'gem' | 'shine'
+/** A copy's names for its gold, for its <svg>'s style. */
+export const finish = (id: string) =>
+  Object.fromEntries((['line', 'edge', 'metal', 'rail', 'gem', 'shine'] as Part[]).map((k) => [`--mk-${k}`, `url(#${id}${k}) var(--mk-gold)`])) as CSSProperties
+/** Each part's paint. `flat`: the whole logo in the place's one colour. */
+export const paints = (id: string, flat: boolean): Record<Part, string> =>
+  flat
+    ? { line: 'currentColor', edge: 'none', metal: 'none', rail: 'currentColor', gem: 'currentColor', shine: 'none' }
+    : {
+        line: 'var(--mk-line, currentColor)',
+        edge: 'var(--mk-edge, currentColor)',
+        metal: 'var(--mk-metal, currentColor)',
+        rail: `var(--mk-rail, url(#${id}rail-ink))`,
+        gem: `var(--mk-gem, url(#${id}gem-ink))`,
+        shine: 'var(--mk-shine, rgb(255 255 255 / 0.43))',
+      }
 /** A light ink (#rrggbb): the place's words stand on a dark ground, and its logo is in his gold (the artist: "Gold on
     black only"); on a light ground the logo keeps the ink. */
 export const lightInk = (hex: string) => {
   const n = parseInt(hex.slice(1), 16)
   return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 128
 }
-/** The paint of his lines, and of each of his letters: BNN in its own gold, the drop and the two diamonds as gems,
-    the dots (his Hexagon's Desktop level) as the lines. */
-export const LINE_PAINT = 'var(--mk-l, currentColor)'
-export const letterPaint = (i: number) => (i === 0 ? 'var(--mk-i, currentColor)' : i <= 3 ? 'var(--mk-g, currentColor)' : LINE_PAINT)
 
-/** `letters={false}` draws his geometry alone: the opening's travelling light passes over the line work only. */
-export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true }: { detail?: Detail; which?: number; letters?: boolean }) {
-  // his mask, once for each copy on the page (several stand at once: a layer for the mark, one for its light)
-  const mask = `mk${useId().replace(/[^A-Za-z0-9]/g, '')}`
-  const { view, field, clear, line, draw, letters } = MARKS[which][detail]
-  const [x, y, width, height] = field
+/** The rails' cuts, and the mask that keeps the figure's lines outside the ring round the letters. */
+export function Cuts({ id, D }: { id: string; D: Drawing }) {
+  const c = D.ring[1] as { cx: number; cy: number; r: number }
   return (
-    <svg className="bnn" data-mark={which + 1} viewBox={`${view[0]} ${view[1]} ${view[2]} ${view[2]}`} style={{ ...SVG, ...golds(mask) }} aria-hidden="true">
-      <defs>
-        <Gold id={mask} />
-      </defs>
-      <mask id={mask} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
-        <rect x={x} y={y} width={width} height={height} fill="#fff" />
-        <path d={clear[0]} fill="#000" stroke="#000" strokeWidth={clear[1]} strokeLinejoin="round" />
+    <>
+      {Object.entries(D.letters.cuts).map(([name, d]) => (
+        <clipPath key={name} id={`${id}${name}`}>
+          <path d={d} clipRule="evenodd" />
+        </clipPath>
+      ))}
+      <mask id={`${id}out`} maskUnits="userSpaceOnUse" x={0} y={0} width={1000} height={1000}>
+        <rect width={1000} height={1000} fill="#fff" />
+        <circle {...c} fill="#000" />
       </mask>
-      <g mask={`url(#${mask})`} fill="none" stroke="currentColor" strokeWidth={line} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: LINE_PAINT }}>
-        {draw.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
+    </>
+  )
+}
+export const cut = (id: string, name?: string) => (name ? `url(#${id}${name})` : undefined)
+
+/**
+ * `flat` draws it in one colour, the place's: the figure, the rails and the gems, without the metal round them, so BNN
+ * still reads. It is for the seal pressed into a work and for the lights that travel round the logo.
+ * `letters={false}` draws the figure alone: the opening's travelling light passes over the line work only.
+ */
+export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true, flat = false }: { detail?: Detail; which?: number; letters?: boolean; flat?: boolean }) {
+  // its own names, once for each copy on the page (several stand at once: a layer for the mark, one for its light)
+  const id = `mk${useId().replace(/[^A-Za-z0-9]/g, '')}`
+  const D = MARKS[which][detail]
+  const L = D.letters
+  const P = paints(id, flat)
+  const shape = ([tag, attrs, line]: Shape, key?: number) => createElement(tag, { key, ...attrs, strokeWidth: line.w, strokeOpacity: line.o })
+  const layer = (name: 'edge' | 'metal' | 'rail') => (
+    <g strokeWidth={L[name].w} style={{ stroke: P[name] }}>
+      {L[name].rails.map(([d, c], i) => (
+        <path key={i} d={d} clipPath={cut(id, c)} />
+      ))}
+      {name !== 'rail' && <path d={L.joins[0]} strokeWidth={L.joins[1]} />}
+    </g>
+  )
+  return (
+    <svg className="bnn" data-mark={which + 1} viewBox={BOX} style={flat ? SVG : { ...SVG, ...finish(id) }} aria-hidden="true">
+      <defs>
+        {!flat && <Finish id={id} letters={L} />}
+        <Cuts id={id} D={D} />
+      </defs>
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: P.line }}>
+        <g mask={`url(#${id}out)`}>{D.draw.map(shape)}</g>
+        {shape(D.ring)}
       </g>
       {lettered && (
-        <g fill="currentColor">
-          {letters.map(([d, rule], i) => (
-            <path key={i} d={d} fillRule={rule} style={{ fill: letterPaint(i) }} />
+        <g fill="none" strokeMiterlimit={6}>
+          {!flat && layer('edge')}
+          {!flat && layer('metal')}
+          {layer('rail')}
+          {L.gems.map(([edge, gem], i) => (
+            <g key={i}>
+              {!flat && <path d={edge} style={{ fill: P.edge }} />}
+              <path d={gem} strokeWidth={flat ? undefined : L.rim} style={{ fill: P.gem, stroke: P.metal }} />
+            </g>
           ))}
+          {!flat && <path d={L.shine} fillOpacity={0.68} style={{ fill: P.shine }} />}
         </g>
       )}
     </svg>

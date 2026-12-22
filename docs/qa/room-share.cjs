@@ -7,7 +7,7 @@
 //   node docs/qa/room-share.cjs [room address] [seconds into the room] [hour]
 //   node docs/qa/room-share.cjs http://localhost:4173/meditation/ 9 22
 //
-// Writes public/meditation/share.jpg. The words come from src/content/meditation.ts (ROOM_LINES[0]), as he wrote them.
+// Writes public/meditation/share-seal.jpg. The words come from src/content/meditation.ts (ROOM_LINES[0]), as he wrote them.
 const { chromium } = require('playwright')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -62,7 +62,7 @@ h1 { margin: 20px 0 0; font: italic 400 80px/1.05 'Bodoni Moda'; letter-spacing:
   const ok = await p.evaluate(() => document.fonts.check("italic 400 80px 'Bodoni Moda'") && document.fonts.check("600 15px 'Space Grotesk'"))
   fs.unlinkSync(tmp)
   if (!ok) throw new Error('a font did not load')
-  const out = path.join(root, 'public/meditation/share.jpg')
+  const out = path.join(root, 'public/meditation/share-seal.jpg')
   fs.mkdirSync(path.dirname(out), { recursive: true })
   await p.screenshot({ path: out, type: 'jpeg', quality: 88 })
   await b.close()

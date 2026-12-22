@@ -139,7 +139,7 @@ function credits(song: RoomSong) {
       title: song.title,
       artist: song.artist,
       album: 'The meditation room',
-      artwork: [{ src: new URL('share.jpg', ADDRESS).href, sizes: '1200x630', type: 'image/jpeg' }],
+      artwork: [{ src: new URL('share-seal.jpg', ADDRESS).href, sizes: '1200x630', type: 'image/jpeg' }],
     })
   }
 }
