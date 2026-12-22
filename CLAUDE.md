@@ -1824,6 +1824,14 @@ the real projected work.
   between. The reader keeps the line that failed (`lost`, ed/read.ts) and reads it in silence; a file that comes late joins in.
   Anything that asks again when it fails must wait for something new first.
 
+- **The exhibition gave up at the first fault** ("after Inteo ends it goes to a back screen then the editorial version of
+  the site loads"): a lost graphics context, or one picture that did not load, took the stage down and the page opened
+  as the editorial edition. Now the page stays, words and wheel on the chapter's ground, and the stage is built again
+  behind them, a tier lighter (`onStageFailure`, App.tsx); only three falls in a minute inside a story hand that story
+  to the edition, never the wheel. A picture that fails is asked for again and never throws (`gl/picture.ts`); pictures go to
+  the graphics chip one at a time. Load the stage's pictures with `useArtTexture`, never drei's `useTexture`. The
+  House's canvas goes at once if its context is lost.
+
 Measured on the build, loaded by the end of the intro: exhibition 74.5 → 4.7 MB, editorial 74.4 → 5.4 MB. Changed films
 and pictures take new names (the host's cache keeps the old ones).
 

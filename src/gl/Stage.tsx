@@ -173,7 +173,7 @@ class StageBoundary extends Component<{ onError: (reason: string) => void; child
     return { failed: true }
   }
   componentDidCatch(error: unknown) {
-    console.warn('[BECOMING] WebGL stage failed, switching to editorial edition.', error)
+    console.warn('[BECOMING] The stage failed; it is built again (App.tsx onStageFailure).', error)
     this.props.onError(error instanceof Error ? error.message : 'WebGL stage error')
   }
   render() {

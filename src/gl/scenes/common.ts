@@ -1,14 +1,15 @@
-import { useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
-import { useTexture } from '@react-three/drei'
+import { useEffect, useMemo } from 'react'
+import { useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ARTWORKS, ART_BASE, type ArtworkId } from '../../content/story'
 import { configureTexture, type Shot } from '../kit'
+import { SurePicture, giveInTurn } from '../picture'
 
 export function useArtTexture(id: ArtworkId) {
   const gl = useThree((s) => s.gl)
-  const t = useTexture(ART_BASE + ARTWORKS[id].file) as THREE.Texture
-  return configureTexture(t, gl)
+  const t = configureTexture(useLoader(SurePicture, ART_BASE + ARTWORKS[id].file), gl)
+  useEffect(() => giveInTurn(gl, t), [gl, t])
+  return t
 }
 
 export function makeShot(s: {

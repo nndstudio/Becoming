@@ -782,6 +782,10 @@ function App() {
   /** The stage waits until the house has given its memory back; the ring's own song, until the entrance's has had its say. */
   const [stageOn, setStageOn] = useState(!house)
   const [navSong, setNavSong] = useState(!house)
+  /** The stage's falls of the last minute, how many it has had, and the one it is being built again after (onStageFailure). */
+  const falls = useRef<number[]>([])
+  const [fell, setFell] = useState(0)
+  const [again, setAgain] = useState(0)
   const songTimer = useRef(0)
   const [held, setHeld] = useState(openedOnEdition)
   /** The edition's curtain (his logo being drawn) is still down. */
@@ -815,6 +819,8 @@ function App() {
   /** The navigation (Navigator.tsx): after the opening, and from the Menu. */
   const [navOpen, setNavOpen] = useState(false)
   const closeNav = useCallback(() => setNavOpen(false), [])
+  const navUp = useRef(false)
+  useEffect(() => void (navUp.current = navOpen), [navOpen])
   /** The watercolour studio, open on a drawing (or closed). */
   const [studio, setStudio] = useState<PageId | null>(null)
   const [ready, setReady] = useState(!caps.webgl)
@@ -927,7 +933,7 @@ function App() {
 
   // The stage, once the house has gone, or at once if the visitor is already on the way into a story.
   useEffect(() => {
-    if (stageOn || inside) return
+    if (stageOn || inside || again) return
     if (gl && d.to !== 0 && !director.reduced) {
       setHouse(null)
       return setStageOn(true)
@@ -935,7 +941,7 @@ function App() {
     if (house) return
     const id = window.setTimeout(() => setStageOn(true), 1200)
     return () => window.clearTimeout(id)
-  }, [stageOn, inside, house, d.to, gl])
+  }, [stageOn, inside, house, d.to, gl, again])
 
   /** The house's doors stand, or never will. */
   const houseReady = useCallback(() => {
@@ -1127,12 +1133,47 @@ function App() {
   }, [ready, mode])
 
   const onStageReady = useCallback(() => setReady(true), [])
+  /**
+   * The stage fell: the phone took its graphics back (a call, another app, too much at once), or the drawing itself
+   * failed. The page stays as it is, its words and its wheel standing on the chapter's ground, and the stage is built
+   * again behind them, lighter. Only if it falls three times in a minute inside a story does the story go on in the
+   * editorial edition; never on the wheel, where nothing of the stage is seen (2026-12-22, his iPhone: "after Inteo ends
+   * it goes to a back screen then the editorial version of the site loads").
+   */
   const onStageFailure = useCallback((reason: string) => {
-    edStart.current = { index: director.to, beat: director.beat }
-    setMode('editorial')
-    setNotice(reason)
-    setReady(true)
+    console.warn('[BECOMING] The stage fell:', reason)
+    const now = performance.now()
+    falls.current = [...falls.current.filter((t) => now - t < 60000), now]
+    setStageOn(false)
+    setFell((n) => n + 1)
+    if (falls.current.length > 2 && !navUp.current) {
+      edStart.current = { index: director.to, beat: director.beat }
+      setMode('editorial')
+      setNotice(reason)
+      return setReady(true)
+    }
+    setAgain(falls.current.length)
   }, [])
+  // …and built again: once the page is in view, after a breath; after three falls on the wheel, once a story is chosen
+  const wait = again > 2 && navOpen
+  useEffect(() => {
+    if (!again || wait) return
+    let id = 0
+    const build = () => {
+      window.clearTimeout(id)
+      if (document.hidden) return
+      id = window.setTimeout(() => {
+        setAgain(0)
+        setStageOn(true)
+      }, 500 * again)
+    }
+    build()
+    document.addEventListener('visibilitychange', build)
+    return () => {
+      window.clearTimeout(id)
+      document.removeEventListener('visibilitychange', build)
+    }
+  }, [again, wait])
 
   useChapterText(root, gl, motion)
 
@@ -1328,7 +1369,7 @@ function App() {
         <div className="stage" aria-hidden="true">
           <Suspense fallback={null}>
             <Stage
-              tier={caps.tier}
+              tier={Math.max(0, caps.tier - fell) as QualityTier}
               reduced={!motion}
               rest={toRoom || !!house}
               eventSource={host}

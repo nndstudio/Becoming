@@ -185,6 +185,9 @@ export function House({
     const tall = () => scene.tall
     const lost = (e: Event) => {
       e.preventDefault()
+      // a canvas that has lost its context may stand black over the page (iPhone): it goes at once
+      canvas.style.display = 'none'
+      if (phase === 'after') return done()
       leave(true)
     }
     canvas.addEventListener('webglcontextlost', lost)
