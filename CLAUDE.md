@@ -1505,14 +1505,35 @@ mark" above.
   A name under the mouse lights in its story's colour, the chosen name's (`Wheel.setHover`, `.is-hover`; colour only,
   nothing else at rest changes), and so do the names beside a story; a click turns the wheel to it (`choose`), and the
   chosen name, clicked at rest, goes in ("click again to go in"). A tap on a name does the same on phones, where only
-  the names by the top show. At the arrival a drag is still one step to the first story; while a move cannot give way
-  (a spread, a story fading), one step is asked for, as before. The mouse wheel, a trackpad and the keys still turn one
-  story a gesture. Reduced motion: the ring still follows, no glide, a 0.2 s settle. The drag writes `pose.rot` and
-  `apply()` once a frame, no React render. A drag's own click is swallowed (not a tap after it); a press that moved off
-  is no click. The dial's long tick at 0° stays on computers (under its "0") and is a degree's tick on phones, where it
-  stood alone under the chosen diamond as a stray hairline (`dialMarkup(degrees, top)`). Checked 2026-12-21 in
-  Chromium (iPhone 13 touch through CDP, 1440 × 900 mouse, reduced motion) and WebKitGTK (mouse at both sizes: its
-  driver turns touch into mouse events, so WebKit's touch is his iPhone's to judge).
+  the names by the top show. At the arrival a drag is still one step to the first story (a finger's up or left, as the
+  swipe was; the mouse's whichever way it turns the wheel); while a move cannot give way (a spread, a story fading),
+  one step is asked for, as before. The mouse wheel, a trackpad and the keys still turn one story a gesture. Reduced
+  motion: the ring still follows, no glide, a 0.2 s settle. The drag writes `pose.rot` and `apply()` once a frame, no
+  React render. A drag's own click is swallowed (not a tap after it); a press that moved off is no click. The dial's
+  long tick at 0° stays on computers (under its "0") and is a degree's tick on phones, where it stood alone under the
+  chosen diamond as a stray hairline (`dialMarkup(degrees, top)`). Checked 2026-12-21 in Chromium (iPhone 13 touch
+  through CDP, 1440 × 900 mouse, reduced motion) and WebKitGTK (mouse at both sizes: its driver turns touch into mouse
+  events, so WebKit's touch is his iPhone's to judge).
+  **Checked again, independently** (2026-12-22, the built preview: eight checkers by touch, mouse, code and WebKit, each
+  finding reproduced by a second before it counted): the ring follows the finger 1:1 (worst 0.005°), every settle lands
+  exactly, the whole loop passes by touch and by mouse. Their faults, fixed the same night and each re-run on the fixed
+  build (the checkers' own scripts) with `edition-loop.cjs` in all three modes: **the opening's curtain** — the press or
+  tap that lifts it no longer chooses the story behind it (with less motion any click; with motion a press held about
+  0.7 s): a click counts only where this page heard its press (`press`, every pointer), and a finger's lift is marked
+  even when its touch began on the curtain (`touchEnded`); a finger held as the curtain is taken away is let go of at the
+  next touch (else no finger turned the wheel again until the Menu was opened). **Two fingers** are a pinch: no tap, no
+  turn (`multi`). **A phone turned mid-move**: between the layouts the move ends with the old wheel (the page stayed
+  busy: no tap, key or mouse wheel answered); within one, the wheel is put in the new frame's place when the move ends
+  (`stale`; it stood where the old frame had it), and the arrival's rise stands there at once. **A short drag's speed**
+  counts only its own turns (a gentle 30 px drag glided two stories). **Under the mouse**: no name is lit while the wheel
+  moves (it was carried away lit; the move's end lights the one under the mouse); the names beside a story light by over
+  and out (after a turn under a still mouse they stayed unlit: React's enter and leave are made from out events); the
+  two copies of a name at the foot's edges cross through nothing, 5° each (held there, both stood at half); a press on
+  the wheel takes the focus from Menu or Sound (Enter or Space pressed them); a gentle trackpad swipe turns the wheel (a
+  gesture begins at its first wheel event, `onWheelEvent`, not once Observer's tolerance is passed). In WebKitGTK the
+  curtain's click was re-run, and its TouchList iterates as an array (`Array.prototype.values`), as the touch code
+  needs. Found and not changed, to show him first: the computer's "Scroll to turn the wheel" hint stands over
+  INTERFACE (A2, 02 chosen) and STILL BECOMING (05), and the phone's on the ring's foot diamond at 390 × 664.
 - **Phones fit their real screen** (Preview 2): the phone board is a whole 390 × 844 screen; Safari shows 664 of it
   with its bars and about 750 without (an SE 553, a small Android in Chrome 584, a Pro Max 739). `smallHeight()`
   (frame.ts) reads 100svh, which does not change as the bars slide away, so nothing moves while the visitor reads;

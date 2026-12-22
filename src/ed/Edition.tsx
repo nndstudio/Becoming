@@ -208,6 +208,8 @@ export default function Edition({
     next: null as (() => void) | null,
     /** A step of the home page's wheel asked for while it turned: taken when it has turned. */
     queued: 0,
+    /** The screen changed size while a move was under way (a phone turned): the wheel is put in its place when it ends. */
+    stale: false,
     lastWheel: 0,
     streamUsed: true,
     turned: 0,
@@ -378,7 +380,15 @@ export default function Edition({
       Object.assign(w.pose, p)
     }
     w.apply(true)
+    // A move of the wheel's own under way as the layout changed (a phone turned to a computer's layout or back, in a
+    // step, a glide, the slide to a story's edge or the way back): its tween went with the old wheel, and this one
+    // stands where it was going, so the move is over (2026-12-22: else the page stayed busy, and a tap on the chosen
+    // name, the keys and the mouse wheel did nothing until a drag). A move that cannot give way ends on its own. Ended
+    // after this commit, since its end may take the next step.
+    const id = s.move
+    const over = s.busy && !s.hard ? requestAnimationFrame(() => fns.current.end(id)) : 0
     return () => {
+      cancelAnimationFrame(over)
       gsap.killTweensOf([w.pose, w.mix])
       w.destroy()
       wheelRef.current = null
@@ -478,6 +488,14 @@ export default function Edition({
     if (id !== s.move) return
     s.busy = false
     s.hard = false
+    // the screen changed size as it moved (a phone turned): the wheel to its place in this frame, not the old one's
+    // (2026-12-22: else it stood where the old orientation had it, half off the screen, until the next step)
+    const w = wheelRef.current
+    if (s.stale && w) {
+      Object.assign(w.pose, live.current.view === 'home' ? homePose(s.pos) : storyPose(s.story, w.pose.rot))
+      w.apply(true)
+    }
+    s.stale = false
     const next = s.next
     s.next = null
     const q = s.queued
@@ -1113,6 +1131,8 @@ export default function Edition({
       y0: number
       /** it went down on a button or a link: a tap there is the control's own */
       control: boolean
+      /** a second finger came down with it (a pinch): no tap, and the wheel no longer follows it */
+      multi: boolean
       /** the arrival: a swipe takes the first story, one step, as before */
       arrival: boolean
       as: 'drag' | 'swipe' | null
@@ -1140,6 +1160,7 @@ export default function Edition({
       x0: x,
       y0: y,
       control: isControl(target),
+      multi: false,
       arrival: s.pos === 0,
       as: null,
       axis: 'y',
@@ -1173,8 +1194,9 @@ export default function Edition({
         if (h.arrival || s.hard) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return
           h.as = 'swipe'
-          // up or left: on to the next story; down or right: back
-          fns.current.request((Math.abs(dx) > Math.abs(dy) ? -dx : -dy) > 0 ? 1 : -1)
+          // up or left: on to the next story; down or right: back. The mouse that takes hold of the wheel at the
+          // arrival takes the first story whichever way it turns it (2026-12-22: turned the other way, nothing moved)
+          fns.current.request(h.arrival && h.touch === null ? 1 : (Math.abs(dx) > Math.abs(dy) ? -dx : -dy) > 0 ? 1 : -1)
           return
         }
         if (Math.hypot(dx, dy) < TAP) return
@@ -1187,7 +1209,10 @@ export default function Edition({
         s.queued = 0
         gsap.killTweensOf(w.pose)
         h.rot0 = h.rot = w.pose.rot
-        h.seen = [{ t, rot: h.rot }]
+        // its speed is counted from its turns as a drag (the catch-up below is the first): counted from the wheel
+        // before the catch-up, the way the hand came before it was a drag passed in no time, and a short drag let go
+        // at once glided on too far (2026-12-22: a gentle 30 px drag turned two stories)
+        h.seen = []
         if (h.touch === null) html.classList.add('ed-grabbing')
         // the way it came before it was a drag counts: the wheel catches up with the hand
         px = h.x0
@@ -1258,7 +1283,9 @@ export default function Edition({
       const w = wheel()
       if (!w) return
       const free = !isControl(target) && !s.hard
-      const i = free ? w.nameAt(x, y) : -1
+      // no name lit while the wheel moves (a glide, a step): it would be carried away lit from under the mouse
+      // (2026-12-22); the move's end lights the one under it then (hoverAgain)
+      const i = free && !s.busy ? w.nameAt(x, y) : -1
       w.setHover(i)
       flag('is-point', i >= 0)
       flag('is-grab', free && i < 0 && w.polar(x, y).r <= NAME_BAND[1])
@@ -1280,36 +1307,63 @@ export default function Edition({
     const onTouchStart = (e: TouchEvent) => {
       const t = e.changedTouches[0]
       dragged = false
-      if (!hand && t) hand = grip(t.identifier, t.clientX, t.clientY, e.target)
+      // a finger this page no longer hears (its touch went on to a node taken out of the page, as the opening's curtain
+      // is once it has lifted) is let go of (2026-12-22: else no finger turned the wheel again until the Menu had been
+      // opened)
+      const held = hand?.touch
+      if (held !== null && held !== undefined && ![...e.touches].some((x) => x.identifier === held)) {
+        const h = hand!
+        hand = null
+        if (h.as) letGo(h, e.timeStamp, true)
+      }
+      if (!t) return
+      if (!hand) {
+        hand = grip(t.identifier, t.clientX, t.clientY, e.target)
+        return
+      }
+      // a second finger (a pinch): no tap, and the wheel settles where it is (2026-12-22: the first finger's lift chose
+      // the name under it, or the wheel followed it)
+      if (hand.touch !== null && !hand.multi) {
+        hand.multi = true
+        if (hand.as === 'drag') letGo(hand, e.timeStamp, true)
+      }
     }
     const onTouchMove = (e: TouchEvent) => {
       if (!hand || hand.touch === null) return
       if (e.cancelable) e.preventDefault()
+      if (hand.multi) return
       const t = mine(e)
       if (t) follow(hand, t.clientX, t.clientY, e.timeStamp)
     }
     const onTouchEnd = (e: TouchEvent) => {
+      // any finger's lift, the hand's or not (the touch that lifted the opening's curtain began before this was
+      // heard): the click a browser sends after it is no click; a finger's tap is taken here as it lifts
+      touchEnded = performance.now()
       const t = mine(e)
       if (!hand || !t) return
       const h = hand
       hand = null
-      touchEnded = performance.now()
-      if (h.as) return letGo(h, e.timeStamp, e.type === 'touchcancel')
-      // a tap: a name on the wheel (a control's tap is its own)
-      if (e.type === 'touchend' && !h.control) tap(t.clientX, t.clientY)
+      if (h.as) return letGo(h, e.timeStamp, e.type === 'touchcancel' || h.multi)
+      // a tap: a name on the wheel (a control's tap is its own, and a pinch is none)
+      if (e.type === 'touchend' && !h.control && !h.multi) tap(t.clientX, t.clientY)
     }
 
     // the mouse: it takes hold of the wheel (its names and its reach), lights the name under it, clicks a name
     const onPointerDown = (e: PointerEvent) => {
       const w = wheel()
-      if (e.pointerType === 'mouse') {
-        press = { x: e.clientX, y: e.clientY }
-        dragged = false
-      }
+      // where every press this page hears went down: a click counts where its press went down, and a click whose press
+      // was not heard (the press that lifted the opening's curtain, before the wheel took the page) is none (2026-12-22:
+      // it chose the story behind the curtain, and the arrival was skipped)
+      press = { x: e.clientX, y: e.clientY }
+      if (e.pointerType === 'mouse') dragged = false
       if (e.pointerType !== 'mouse' || e.button !== 0 || hand || !w || isControl(e.target)) return
       if (w.polar(e.clientX, e.clientY).r > NAME_BAND[1]) return
-      // no words chosen as the wheel turns, and the wheel kept hold of outside the window
+      // no words chosen as the wheel turns, and the wheel kept hold of outside the window; the focus leaves the control
+      // that had it, as a press anywhere else takes it (2026-12-22: else Enter or Space pressed the Menu or Sound, not
+      // the wheel)
       e.preventDefault()
+      const f = document.activeElement as HTMLElement | null
+      if (f && f !== document.body) f.blur?.()
       hand = grip(null, e.clientX, e.clientY, e.target)
       try {
         ;(e.target as Element).setPointerCapture?.(e.pointerId)
@@ -1333,6 +1387,8 @@ export default function Edition({
       else hoverAt(e.clientX, e.clientY, e.target)
     }
     const onClick = (e: MouseEvent) => {
+      const p = press
+      press = null
       // a drag let go of is no click, not even a button's (a tap after it is its own, and a key's click is the key's)
       if (dragged && e.detail > 0) {
         dragged = false
@@ -1340,9 +1396,10 @@ export default function Edition({
         e.stopPropagation()
         return
       }
-      // a finger's tap was taken as it lifted; a double click is one choice; a press that moved away is no click
+      // a finger's tap was taken as it lifted; a double click is one choice; a press not heard here, or one that moved
+      // away, is no click
       if (performance.now() - touchEnded < 800 || e.detail > 1 || isControl(e.target)) return
-      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= TAP) return
+      if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= TAP) return
       tap(e.clientX, e.clientY)
     }
     const onBlur = () => {
@@ -1356,10 +1413,15 @@ export default function Edition({
       unhover()
     }
 
-    // the mouse wheel and a trackpad: one story a gesture
+    // the mouse wheel and a trackpad: one story a gesture. A gesture begins with a wheel event after 160 ms without
+    // one, marked as each event comes in (2026-12-22: marked only once its deltas had passed Observer's tolerance, a
+    // gentle trackpad swipe, a few pixels a frame at first, never turned the wheel)
+    const onWheelEvent = () => {
+      const t = performance.now()
+      if (t - s.lastWheel > 160) s.streamUsed = false
+      s.lastWheel = t
+    }
     const step = (dir: number) => {
-      // a new gesture after 160 ms without a wheel frame (onWheel, called after this, records each frame)
-      if (performance.now() - s.lastWheel > 160) s.streamUsed = false
       if (s.streamUsed) return
       s.streamUsed = true
       fns.current.request(dir)
@@ -1370,9 +1432,6 @@ export default function Edition({
       wheelSpeed: -1,
       tolerance: 12,
       preventDefault: true,
-      onWheel: () => {
-        s.lastWheel = performance.now()
-      },
       onUp: () => step(1),
       onDown: () => step(-1),
       onLeft: () => step(1),
@@ -1398,6 +1457,7 @@ export default function Edition({
       fns.current.request(dir)
     }
     addEventListener('keydown', onKey)
+    addEventListener('wheel', onWheelEvent, { capture: true, passive: true })
     addEventListener('touchstart', onTouchStart, { passive: true })
     addEventListener('touchmove', onTouchMove, { passive: false })
     addEventListener('touchend', onTouchEnd)
@@ -1412,6 +1472,7 @@ export default function Edition({
     return () => {
       obs.kill()
       removeEventListener('keydown', onKey)
+      removeEventListener('wheel', onWheelEvent, { capture: true })
       removeEventListener('touchstart', onTouchStart)
       removeEventListener('touchmove', onTouchMove)
       removeEventListener('touchend', onTouchEnd)
@@ -1463,7 +1524,15 @@ export default function Edition({
         if (ph !== live.current.phone) return setPhone(ph)
         const w = wheelRef.current
         const s = st.current
-        if (!w || s.busy) return
+        if (!w) return
+        // a move under way goes on to its end, and the wheel is put in this frame's place then (end)
+        if (s.busy) {
+          s.stale = true
+          return
+        }
+        // the arrival's wheel rising (no move): it stands in this frame's place, not rising on to the old one's
+        // (2026-12-22: a phone turned as it rose left it below the screen, or over the title, until the first swipe)
+        if (live.current.view === 'home') gsap.killTweensOf(w.pose, 'y')
         Object.assign(w.pose, live.current.view === 'home' ? homePose(s.pos) : storyPose(s.story, w.pose.rot))
         w.apply(true)
         placePicks()
@@ -1632,11 +1701,14 @@ export default function Edition({
                   ? `Back to the wheel of stories, at ${STORIES[k].n}, ${STORIES[k].name}`
                   : `${k === (shown + 1) % 12 ? 'Next' : 'Previous'} story: ${STORIES[k].n}, ${STORIES[k].name}`
               }
-              // its name lights in its colour under the mouse, as on the home page's wheel
-              onPointerEnter={(e) => {
+              // its name lights in its colour under the mouse, as on the home page's wheel. Over and out, not enter and
+              // leave: React makes those from the browser's out events, and after a turn under a still mouse (the
+              // spread's nodes taken away from under it) the browser sends only an over (2026-12-22: the name then
+              // stayed unlit until the mouse left it and came back)
+              onPointerOver={(e) => {
                 if (e.pointerType === 'mouse') wheelRef.current?.setHover(k)
               }}
-              onPointerLeave={() => wheelRef.current?.setHover(-1)}
+              onPointerOut={() => wheelRef.current?.setHover(-1)}
               onClick={(e) => {
                 // a double click is one choice (without motion a move is over before its second click)
                 if (e.detail > 1) return

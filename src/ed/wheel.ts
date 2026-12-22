@@ -353,14 +353,17 @@ export class Wheel {
     const mode = this.mode
     for (let i = 0; i < 12; i++) {
       const A = mod(i * 30 + rot)
-      // home: a name sits on the foot between 100° and 260°, crossfading over twenty degrees; phones show the names
-      // near the top only (±40°)
-      const foot = smooth(95, 105, A) * (1 - smooth(255, 265, A))
+      // home: a name sits on the foot between 100° and 260°, its upright copy going out over five degrees before the
+      // foot's comes in over the next five, so the two are never seen over each other (2026-12-22: held there by the
+      // hand, both stood at half, unreadable; they crossfaded over ten degrees before); phones show the names near the
+      // top only (±40°)
+      const top = 1 - smooth(95, 100, A) * (1 - smooth(260, 265, A))
+      const foot = smooth(100, 105, A) * (1 - smooth(255, 260, A))
       const near = this.phone ? 1 - smooth(34, 44, apart(A, 0)) : 1
       // the home names are gone before the index names come (no two sets of names crossing as the wheel slides)
       const home = mode === 'home' || mode === 'index' ? (1 - smooth(0, 0.4, ix)) * near : 0
       const n = this.homeNames[i]
-      n.top.style.opacity = f(home * (1 - foot)) + ''
+      n.top.style.opacity = f(home * top) + ''
       n.foot.style.opacity = f(home * foot) + ''
       // a story (desktop): the names within 50° of 3 o'clock, radial
       const g = this.indexNames[i]
