@@ -1227,8 +1227,7 @@ presence. something that will immediately capture our audience" (2026-12-17); "a
 replicated or imagined" (2026-12-19); "it will be the entering of this world we've created so it needs to be beyond
 imagination" (2026-12-19). The board and the film were approved on 2026-12-22 ("Approve the intro", "Approve the
 film"); research, the film's sources and its measurements: `docs/research/house-of-light/`. Built from the film the
-same day; the build approved ("Approve intro build") and sent as update 36 (`assets/index-Bl4Cc0sN.js`) for his hand
-upload.
+same day; the build approved ("Approve intro build") and live since that evening in update 36.
 
 - **What happens:** two doors in sacred geometry on black water, a seam of light between them, his welcome beside it
   (`WELCOME`) and "Touch the light". The touch starts his Indie grooves; the doors open; his works stand as glass
@@ -1544,11 +1543,14 @@ mark" above.
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
   gallery's prints were missing from the built preview, though the dev server showed them.
-- **Live:** update 35 (his five seals, built from fa4808e) went up by hand on
+- **Live:** update 36 (The House of Light, built from ef2cd46) went up by hand on 2026-12-22, his evening.
+  becomingnn.com serves `assets/index-Bl4Cc0sN.js`; all 47 files byte for byte; the intro played live from the doors to
+  the wheel in both editions in Chromium, no errors. The next zip is diffed against update 36.
+- **Before it:** update 35 (his five seals, built from fa4808e) went up by hand on
   2026-12-22, 16:39 UTC, at the second upload. becomingnn.com serves
   `assets/index-COKSjKwP.js`; all 22 files byte for byte; both editions on
   computer and phone sizes and the room checked live in Chromium, no errors.
-  The next zip is diffed against update 35. The turn's day 1 (24 December) is
+  The turn's day 1 (24 December) is
   live now: never move it.
 - **Before it:** update 33 went up by hand on 2026-12-21 (his evening; 00:25 UTC on the 22nd, at the third upload: the first
   two went to another folder, so after he says an upload is up, look first at the server's index.html). becomingnn.com
