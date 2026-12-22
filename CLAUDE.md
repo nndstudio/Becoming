@@ -1831,9 +1831,15 @@ the real projected work.
   to the edition, never the wheel. A picture that fails is asked for again and never throws (`gl/picture.ts`); pictures go to
   the graphics chip one at a time. Load the stage's pictures with `useArtTexture`, never drei's `useTexture`. The
   House's canvas goes at once if its context is lost.
-- **The House's light over the page is plain alpha, never `mix-blend-mode`** (shaders.ts AFTERGLOW): a canvas multiplied
-  over the whole page for 4.7 s is the likeliest way for a phone to show black there. Its pictures go back to the phone at
-  the drop, and a clock takes it away should its frames stop.
+- **The black screen after the intro was one power of a number below zero** (shaders.ts RAYS, `pow(1.-f,1.3)`, f = 63/63):
+  Apple's chips make f a hair over 1, the power is then no number, it filled the rays' picture, and the light over the page
+  was solid black for its 4.7 s. Read from his own iPhone (`src/rec.ts`, the preview's recorder: every pixel 000000, its
+  alpha following 1 - 1.5 exp(-8.5 e) to the digit), after two guesses that were not it (the blend, a lost context).
+  Neither Chromium's software drawing nor WebKitGTK shows it. **In a shader, never take a power of `1. - x` without
+  `max(…, 0.)` or `clamp`**, whatever x is meant to be. `HouseScene.rays` also tries the light once, unseen (`dull`):
+  solid black there, and the light is left out. The fault can be forced for a test: a NaN for that power, carried through.
+- **The House's light over the page is plain alpha, never `mix-blend-mode`** (shaders.ts AFTERGLOW). Its pictures go back
+  to the phone at the drop, and a clock takes it away should its frames stop.
 
 Measured on the build, loaded by the end of the intro: exhibition 74.5 → 4.7 MB, editorial 74.4 → 5.4 MB. Changed films
 and pictures take new names (the host's cache keeps the old ones).

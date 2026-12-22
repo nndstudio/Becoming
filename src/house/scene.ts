@@ -125,6 +125,8 @@ export class HouseScene {
 
   private white: boolean
   private glass: Target | null = null
+  /** The light over the wheel came out as no picture on this machine: it is left out, and the page simply arrives. */
+  private dull = false
 
   constructor(canvas: HTMLCanvasElement, logo: number, white: boolean) {
     this.white = white
@@ -504,6 +506,19 @@ export class HouseScene {
     const u = this.use('rays', {}, { rose: this.tex.rose.t })
     gl.uniform2f(u.R, 512, 512)
     this.full()
+    // tried once, unseen, as it will stand two seconds after the drop: solid black is never this light (a stain on paper,
+    // or nothing at all), it is a sum that came out as no number, and it would cover the page
+    this.target('try', 8, 8, gl.RGBA8)
+    this.afterglow({ ring: 3, rot: 0, e: 2, white: this.white ? 1 : 0, z: 1, k: 0.55, fl: 0 }, 4, 4)
+    const px = new Uint8Array(8 * 8 * 4)
+    gl.readPixels(0, 0, 8, 8, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 250 && px[i] + px[i + 1] + px[i + 2] < 6) this.dull = true
+  }
+
+  private afterglow(floats: Record<string, number>, x: number, y: number) {
+    const u = this.use('after', floats, { glass: this.glass?.t, rays: this.rts.rays.t })
+    this.gl.uniform2f(u.C, x, y)
+    this.full()
   }
 
   /** The rose's light over the page's own wheel, `e` seconds after the drop; the ring's place in CSS pixels. */
@@ -519,13 +534,12 @@ export class HouseScene {
     gl.viewport(0, 0, w, h)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    const u = this.use(
-      'after',
+    if (this.dull) return
+    this.afterglow(
       { ring: ring.r * k, rot: (-ring.turn * Math.PI) / 180, e, white: white ? 1 : 0, z: 1 + 0.38 * Math.exp(-e * 2.6) + 0.03 * hit, k: (Math.exp(-e * 0.62) * 1.9 + hit) * (1 - x * x * (3 - 2 * x)), fl: Math.exp(-e * 8.5) * 3 },
-      { glass: this.glass?.t, rays: this.rts.rays.t },
+      ring.x * k,
+      h - ring.y * k,
     )
-    gl.uniform2f(u.C, ring.x * k, h - ring.y * k)
-    this.full()
   }
 
   /** The halls are behind: their pictures and targets go back at once, before the page's own graphics begin under the light. */

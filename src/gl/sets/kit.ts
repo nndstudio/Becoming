@@ -373,7 +373,7 @@ const waterFrag = withNoise(/* glsl */ `
   void main() {
     vec3 v = normalize(cameraPosition - vWorld);
     vec3 n = normalize(vNormal + vec3(snoise(vec3(vWorld.xz * 0.9, uTime * 0.4)), 0.0, snoise(vec3(vWorld.zx * 0.9 + 4.0, uTime * 0.4))) * 0.08);
-    float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+    float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
     vec3 c = mix(uDeep, uShallow, clamp(vCrest * 3.0 + 0.4, 0.0, 1.0));
     c = mix(c, uSky, 0.2 + 0.7 * fres);
     vec3 r = reflect(-v, n);

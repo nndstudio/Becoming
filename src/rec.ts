@@ -54,7 +54,8 @@ function record() {
   }
 
   const el = document.createElement('div')
-  el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;pointer-events:none;padding:2px 6px;font:9px/1.3 monospace;color:#8a8a8a;text-align:center'
+  // well above a phone's own bars, and readable on the black and on the white (his word, 2026-12-22)
+  el.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);z-index:9999;pointer-events:none;white-space:nowrap;padding:7px 14px;border-radius:99px;font:600 14px/1.3 monospace;color:#fff;background:rgba(20,20,20,.86);outline:1px solid rgba(255,255,255,.55)'
   document.documentElement.append(el)
   const tag = (s: string) => (el.textContent = `phone check ${run.id} · ${s}`)
   tag('recording')

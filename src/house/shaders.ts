@@ -88,7 +88,7 @@ void main(){vec2 px=gl_FragCoord.xy;float g0=ign(px),g1=ign(px.yx+37.);
    vec2 e=p.xz-vec2(eye.x,eye.z-5.2);float r=length(e);g+=normalize(e)*sin(r*7.-time*5.)*.030*ring*exp(-r*.32)*smoothstep(.1,.6,r);
    const int K=${soft ? 1 : taps};
    for(int k=0;k<K;k++){float a=(float(k)+(K>1?g0:.5))/float(K)-.5;
-    vec3 n=normalize(vec3(g.x*amp+(g1-.5)*.004,1.,g.y*amp+a*.022));vec3 rr=reflect(rd,n);rr.y=abs(rr.y);float fr=.10+.90*pow(1.-max(dot(-rd,n),0.),3.2);
+    vec3 n=normalize(vec3(g.x*amp+(g1-.5)*.004,1.,g.y*amp+a*.022));vec3 rr=reflect(rd,n);rr.y=abs(rr.y);float fr=.10+.90*pow(1.-clamp(dot(-rd,n),0.,1.),3.2);
     vec3 w=vec3(0);bool dR=false;if(doorZ<0.&&p.z>doorZ&&rr.z<0.){float t=(doorZ-p.z)/rr.z;vec3 q=p+rr*t;if(abs(q.x)>doorA||inArch(vec2(0.,q.y))<0.){dR=true;w=leaf(q.xy);}else if(doorA<.05){dR=true;w=seam(q.y);}}
 #ifdef SOFT
     w=vec3(0);if(!dR){float t2;far(p,rr,0.,0.,t2);float m=min(t2,60.);for(int i=0;i<6;i++){float t=(float(i)+g1)/6.*m;w+=scatter(p+rr*t)*exp(-t*fog*.6);}w*=m/6.*fog*.62;}
@@ -135,7 +135,7 @@ export const finish = (taps: number) => `#version 300 es
 precision highp float;uniform sampler2D hard,soft,sum,b0,b1,b2,b3;uniform vec2 R;uniform float expo,rush,ringT,flash,vig,seed,dark,mixA;out vec4 o;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+seed*.37);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){vec2 u=gl_FragCoord.xy/R,c=u-.5;float asp=R.x/R.y,rr=length(c*vec2(asp,1.));vec3 a=texture(hard,u).rgb+texture(soft,u).rgb;
- if(rush>.002){vec3 s=vec3(0);float W=0.,j=h(gl_FragCoord.xy);for(int i=0;i<${taps};i++){float t=(float(i)+j)/${taps}.,q=pow(1.-t,.8)+.12;s+=texture(sum,.5+c*(1.-rush*t)).rgb*q;W+=q;}a=mix(a,s/W*1.2,pow(clamp((rr-.10)/.35,0.,1.),.8));}
+ if(rush>.002){vec3 s=vec3(0);float W=0.,j=h(gl_FragCoord.xy);for(int i=0;i<${taps};i++){float t=(float(i)+j)/${taps}.,q=pow(max(1.-t,0.),.8)+.12;s+=texture(sum,.5+c*(1.-rush*t)).rgb*q;W+=q;}a=mix(a,s/W*1.2,pow(clamp((rr-.10)/.35,0.,1.),.8));}
  a*=expo;vec3 b=(texture(b0,u).rgb*.34+texture(b1,u).rgb*.28+texture(b2,u).rgb*.22+texture(b3,u).rgb*.20)*expo;a=a*.84+b*.40;
  // the touch: one ring of light
  if(ringT>0.&&ringT<2.2){float q=length(c*vec2(asp,1.)-vec2(0.,-.02));a+=vec3(1.,.72,.36)*exp(-pow((q-ringT*.62)/(.006+.018*ringT),2.))*.55*exp(-ringT*1.9);}
@@ -148,10 +148,12 @@ void main(){vec2 u=gl_FragCoord.xy/R,c=u-.5;float asp=R.x/R.y,rr=length(c*vec2(a
 export const GLASS = `#version 300 es
 precision highp float;uniform sampler2D rose;uniform vec2 R;out vec4 o;void main(){vec2 p=gl_FragCoord.xy/R*2.-1.;o=vec4(pow(textureLod(rose,vec2(p.x,-p.y)*.5+.5,2.).rgb,vec3(2.2))*smoothstep(.95,.93,length(p)),1);}`
 
-/** The rose's rays round the wheel, once (the drop): its glass drawn out from the centre. x,y: -1..1 = 3.7 rings. */
+/** The rose's rays round the wheel, once (the drop): its glass drawn out from the centre. x,y: -1..1 = 3.7 rings.
+    `max(1.-f,0.)`: on Apple's chips 63./63. comes out a hair over 1, and a power of a number below zero is no number: it
+    filled this picture, and the light over the wheel stood solid black on his iPhone (recorded there, 2026-12-22). */
 export const RAYS = `#version 300 es
 precision highp float;uniform sampler2D rose;uniform vec2 R;out vec4 o;const float X=3.7;
-void main(){vec2 q=(gl_FragCoord.xy/R*2.-1.)*X*.66;vec3 s=vec3(0);float W=0.;for(int i=0;i<64;i++){float f=float(i)/63.;vec2 p=q/(1.+1.5*f);float k=pow(1.-f,1.3)+.03,r=length(p);if(r<.95)s+=pow(textureLod(rose,vec2(p.x,-p.y)*.5+.5,4.).rgb,vec3(2.2))*k;W+=k;}o=vec4(s/W,1);}`
+void main(){vec2 q=(gl_FragCoord.xy/R*2.-1.)*X*.66;vec3 s=vec3(0);float W=0.;for(int i=0;i<64;i++){float f=float(i)/63.;vec2 p=q/(1.+1.5*f);float k=pow(max(1.-f,0.),1.3)+.03,r=length(p);if(r<.95)s+=pow(textureLod(rose,vec2(p.x,-p.y)*.5+.5,4.).rgb,vec3(2.2))*k;W+=k;}o=vec4(s/W,1);}`
 
 /**
  * After the drop the real wheel stands under this canvas, and the rose's light falls over it and fades: light added on
