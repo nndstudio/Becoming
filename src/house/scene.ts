@@ -509,6 +509,7 @@ export class HouseScene {
   /** The rose's light over the page's own wheel, `e` seconds after the drop; the ring's place in CSS pixels. */
   after(e: number, white: boolean, ring: { x: number; y: number; r: number; turn: number }) {
     const gl = this.gl
+    this.lighten()
     const { width: w, height: h } = this.canvas
     const k = w / innerWidth
     // his snare at 29.24
@@ -525,6 +526,19 @@ export class HouseScene {
     )
     gl.uniform2f(u.C, ring.x * k, h - ring.y * k)
     this.full()
+  }
+
+  /** The halls are behind: their pictures and targets go back at once, before the page's own graphics begin under the light. */
+  private lighten() {
+    if (!Object.keys(this.tex).length) return
+    for (const { t } of Object.values(this.tex)) this.gl.deleteTexture(t)
+    this.tex = {}
+    for (const [name, r] of Object.entries(this.rts)) {
+      if (r === this.glass || name === 'rays') continue
+      this.gl.deleteTexture(r.t)
+      this.gl.deleteFramebuffer(r.f)
+      delete this.rts[name]
+    }
   }
 
   /** Everything given back: a phone holds little, and the exhibition's stage comes next. */

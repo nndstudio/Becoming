@@ -19,9 +19,9 @@ const shot = makeShot({ pos: [0, 0, 6], target: [0, 0, -1], arrive: [0, 0.6, 3],
 // that fill the dark; and the last words, in the story's italic, nearest
 // the visitor and quietest.
 const WORDS = [
-  { text: 'NOT', italic: false, opacity: 1, em: 1.25, wide: [-0.44, 0.27, -1.4], tall: [-0.42, 0.3, -1.4] },
-  { text: 'EVERYTHING', italic: false, opacity: 0.96, em: 1.25, wide: [-0.3, 0.1, -0.3], tall: [-0.42, 0.16, -0.3] },
-  { text: 'CAN BE SAID', italic: false, opacity: 0.86, em: 1.25, wide: [-0.12, -0.08, 1.0], tall: [-0.42, 0.02, 1.0] },
+  { text: 'NOT', italic: false, opacity: 1, em: 1.25, wide: [-0.44, 0.24, -1.4], tall: [-0.42, 0.3, -1.4] },
+  { text: 'EVERYTHING', italic: false, opacity: 0.96, em: 1.25, wide: [-0.3, 0.08, -0.3], tall: [-0.42, 0.16, -0.3] },
+  { text: 'CAN BE SAID', italic: false, opacity: 0.86, em: 1.25, wide: [-0.12, -0.09, 1.0], tall: [-0.42, 0.02, 1.0] },
   { text: 'in words.', italic: true, opacity: 0.72, em: 1, wide: [0.16, -0.26, 2.8], tall: [-0.2, -0.12, 2.8] },
 ] as const
 
@@ -61,13 +61,14 @@ export function Prologue({ index, camera, reduced }: SceneProps) {
     if (!ph.live) return
     const f = frameOf(state)
     const D = restDepth(shot)
-    // The slow approach: about a metre over the first half minute.
-    const k = reduced ? 0 : smooth(dwell() / 30) * 1.05
+    // The slow approach: about half a metre over the first half minute (a whole one carried NOT off the page, under the top bar).
+    const k = reduced ? 0 : smooth(dwell() / 30) * 0.47
     travel.pos.copy(shot.pos).setZ(shot.pos.z - k)
     travel.target.copy(shot.target).setZ(shot.target.z - k)
     placeCamera(camera, travel, ph.enter, ph.exit, look, reduced)
 
-    const em = f.portrait ? 0.072 : 0.13
+    // clear of the top bar on a wide screen, also once the camera has come nearer
+    const em = f.portrait ? 0.072 : 0.122
     set.words.forEach((w, i) => {
       const [fx, fy, dz] = f.portrait ? WORDS[i].tall : WORDS[i].wide
       const depth = D + dz

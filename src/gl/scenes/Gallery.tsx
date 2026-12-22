@@ -29,6 +29,13 @@ import { createLiving } from '../living'
 import { frameOf, useDeferredTextures } from './common'
 
 const D = 6
+/** The foot of the closing words on a phone, in CSS pixels at rest (their reveal moves nothing it reads). */
+function wordsFoot() {
+  const links = document.querySelector<HTMLElement>('.becoming-intro .outro-links')
+  const copy = links?.closest<HTMLElement>('.becoming-intro')
+  return links && copy ? copy.offsetTop + links.offsetTop + links.offsetHeight : 0
+}
+
 const MAX_UP = 1.35 // a work is never shown larger than this times its natural size (CSS pixels)
 
 export function Gallery({ index, camera, reduced }: SceneProps) {
@@ -56,7 +63,7 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
     (i) => set.ready.delete(i),
   )
 
-  const view = useMemo(() => ({ want: '', enter: 0, since: new Map<number, number>() }), [])
+  const view = useMemo(() => ({ want: '', enter: 0, foot: 0, read: 0, since: new Map<number, number>() }), [])
   const fwd = useMemo(() => new THREE.Vector3(), [])
   const right = useMemo(() => new THREE.Vector3(), [])
   const c = useMemo(() => new THREE.Vector3(), [])
@@ -90,6 +97,11 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
     const vh = visibleHeight(D)
     const vw = vh * f.aspect
     const arrive = reduced ? 0 : 1 - smooth(ph.enter)
+    // the words can wrap anew as a font lands or the phone turns: looked at again now and then
+    if (f.portrait && view.enter < 1 && Math.abs(now - view.read) > 0.4) {
+      view.foot = wordsFoot()
+      view.read = now
+    }
     const on = !reduced && LIFE_U.uLive.value > 0
 
     /**
@@ -106,7 +118,10 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
       // The box the page gives the work.
       // The cover sits beside the closing words, clear of the headline.
       const boxW = f.portrait ? vw * 0.86 : vw * (cover ? 0.38 : 0.5)
-      const boxH = f.portrait ? vh * (cover ? 0.34 : 0.52) : vh * (cover ? 0.6 : 0.74)
+      // On a phone it hangs under them, and above the hint to go on (2026-12-22: on a short iPhone the links lay across it).
+      const under = view.foot + 18
+      const room = f.height - Math.max(84, f.height * 0.115) - under
+      const boxH = f.portrait ? (cover ? Math.min(vh * 0.34, (Math.max(90, room) / f.height) * vh) : vh * 0.52) : vh * (cover ? 0.6 : 0.74)
       let h = Math.min(boxH, boxW / imgAR)
       // No more than MAX_UP x its natural size (CSS pixels): small web copies stay crisp.
       h = Math.min(h, ((a.height * bh * MAX_UP) / f.height) * vh)
@@ -115,7 +130,8 @@ export function Gallery({ index, camera, reduced }: SceneProps) {
       const settle = reduced ? 1 : 1 + 0.035 * Math.exp(-t * 1.6) + arrive * 0.03
       ;(m.uniforms.uCrop.value as THREE.Vector4).set(a.crop[0], a.crop[1], a.crop[2], a.crop[3])
       const cx = f.portrait ? 0 : side * vw * (cover ? 0.26 : 0.2)
-      const cy = f.portrait ? vh * (cover ? -0.22 : 0.12) : -vh * (cover ? 0.06 : 0.01)
+      const top = cover && f.portrait ? vh * (0.5 - under / f.height) - h / 2 : 0
+      const cy = f.portrait ? (cover ? Math.min(vh * -0.22, top) : vh * 0.12) : -vh * (cover ? 0.06 : 0.01)
       c.copy(camera.position).addScaledVector(fwd, D).addScaledVector(right, cx + offset * vw * 1.0)
       c.y += cy
       m.update(camera, c, w * settle, h * settle)

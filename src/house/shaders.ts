@@ -156,8 +156,9 @@ void main(){vec2 q=(gl_FragCoord.xy/R*2.-1.)*X*.66;vec3 s=vec3(0);float W=0.;for
 /**
  * After the drop the real wheel stands under this canvas, and the rose's light falls over it and fades: light added on
  * black, the glass's colours laid on the paper as a stain on white. On black what is drawn is that light and how much of
- * the page shows through it (premultiplied); on white it is the stain alone, and the canvas multiplies the page
- * (house.css), so his lettering and lines stay exactly their own ink. The wheel beneath is the page's own throughout.
+ * the page shows through it (premultiplied). On white the same way: the stain exactly on the paper, the page's ink a
+ * little coloured while the light is strong. No mix-blend-mode over the page: a canvas blended with a whole page is the
+ * one part of this that a phone may give up as a black sheet (his iPhone, 2026-12-22). The wheel beneath is the page's own.
  */
 export const AFTERGLOW = `#version 300 es
 precision highp float;uniform sampler2D glass,rays;uniform vec2 C;uniform float ring,rot,e,white,z,k,fl;out vec4 o;const float X=3.7;
@@ -168,4 +169,4 @@ void main(){vec2 d=(gl_FragCoord.xy-C)/ring;float Q=length(d);vec2 w=mat2(cos(ro
  if(white<.5){vec3 l=clamp((G*.30*exp(-pow((q-1.)/.42,2.))+O*1.5*clamp((q-.45)/.6,0.,1.)*exp(-max(Q-1.,0.)*.75))*k,0.,.93);l+=fl*vec3(1.,.86,.62)*exp(-Q*Q*.25);l=mix(l,.8+.2*(1.-exp(-(l-.8)/.2)),step(.8,l));
   float rev=ss(0.,.5,e*2.6+.25-Q*.62);vec3 c=g(l);o=vec4(c,1.-rev*(1.-max(c.r,max(c.g,c.b))));}
  else{vec3 T=pow(tint(O,3.4*k),vec3(clamp((q-.98)/.25,0.,1.)*exp(-max(Q-1.2,0.)*.8))),T0=tint(G*1.2,2.6);float m=exp(-e*2.6),in1=clamp((1.45-q)/.05,0.,1.);T=T*(1.-in1*m)+T0*in1*m;T=g(T);
-  o=vec4(mix(T,vec3(1.),clamp(fl*.5,0.,1.)),1.);}}`
+  T=mix(T,vec3(1.),clamp(fl*.5,0.,1.));float lo=min(T.r,min(T.g,T.b));o=vec4(T-lo,1.-lo);}}`

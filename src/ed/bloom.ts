@@ -88,6 +88,9 @@ function texture(im: HTMLImageElement, mips: boolean) {
   return t
 }
 
+/** Which bloom has the one canvas now. */
+let runs = 0
+
 function context() {
   if (renderer || failed) return renderer
   try {
@@ -155,6 +158,7 @@ export async function bloom(layer: HTMLElement, img: HTMLImageElement, arrSrc: s
   r.setPixelRatio(Math.min(2, devicePixelRatio || 1))
   r.setSize(w, h, false)
   const canvas = r.domElement
+  runs += 1
   layer.append(canvas)
   const draw = () => r.render(scene, camera)
   draw()
@@ -163,9 +167,15 @@ export async function bloom(layer: HTMLElement, img: HTMLImageElement, arrSrc: s
     const done = () => {
       if (finished) return
       finished = true
+      const p = uniforms.p.value
       tween.kill()
       show()
-      if (canvas.parentNode === layer) canvas.remove()
+      // the picture is painted beneath before the canvas goes: at once, the work blinked out for a frame. A new bloom
+      // takes the canvas itself, and is left alone.
+      const turn = (runs += 1)
+      const off = () => turn === runs && canvas.parentNode === layer && canvas.remove()
+      if (p === 1) void Promise.race([img.decode().catch(() => undefined), wait(400)]).then(() => requestAnimationFrame(() => requestAnimationFrame(off)))
+      else off()
       tMap.dispose()
       tArr.dispose()
       if (current?.done === done) current = null

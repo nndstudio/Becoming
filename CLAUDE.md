@@ -1831,6 +1831,9 @@ the real projected work.
   to the edition, never the wheel. A picture that fails is asked for again and never throws (`gl/picture.ts`); pictures go to
   the graphics chip one at a time. Load the stage's pictures with `useArtTexture`, never drei's `useTexture`. The
   House's canvas goes at once if its context is lost.
+- **The House's light over the page is plain alpha, never `mix-blend-mode`** (shaders.ts AFTERGLOW): a canvas multiplied
+  over the whole page for 4.7 s is the likeliest way for a phone to show black there. Its pictures go back to the phone at
+  the drop, and a clock takes it away should its frames stop.
 
 Measured on the build, loaded by the end of the intro: exhibition 74.5 → 4.7 MB, editorial 74.4 → 5.4 MB. Changed films
 and pictures take new names (the host's cache keeps the old ones).

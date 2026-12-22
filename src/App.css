@@ -3512,6 +3512,11 @@
   font-size: clamp(56px, 7.4vw, 140px);
   margin-bottom: 10px;
 }
+/* The tight lines of a heading are revealed behind a mask: room in it for the tail of a g. */
+.is-gl .copy h2 .line-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
 .outro-links {
   display: flex;
   gap: 28px;
@@ -4041,6 +4046,30 @@
   .is-gl .ch-becoming .copy {
     top: 10vh;
     bottom: auto;
+  }
+  .outro-links {
+    gap: 18px;
+  }
+  /* A short phone: the closing words draw in, so the work beneath them keeps its size. */
+  @media (max-height: 720px) {
+    .is-gl .ch-becoming .copy h2 {
+      font-size: clamp(40px, 11.4vw, 50px);
+      margin: 4px 0 6px;
+    }
+    .is-gl .ch-becoming .copy h2 + p {
+      max-width: none;
+      margin-bottom: 8px;
+    }
+    .studio-logo.is-outro {
+      margin-bottom: 12px;
+    }
+    .studio-logo.is-outro .studio-logo-mark {
+      width: 64px;
+    }
+    .outro-links {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
   }
   .is-gl .works-label {
     display: none;
@@ -4674,7 +4703,8 @@
   position: fixed;
   z-index: 26;
   left: 50%;
-  bottom: 74px;
+  bottom: 88px; /* above the hint to go on */
+  white-space: nowrap;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -8310,6 +8340,33 @@
 .guide-panel::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
 .guide-offer { border-left: 2px solid var(--g); }
 .guide-label { letter-spacing: 0.3em; }
+/* What the guide says of itself stands beside its drop, on the foot's own line: above it, it lay across his words on a
+   phone (2026-12-18, 2026-12-22). The hint to go on and the drop's own label give it the place while it is there. */
+.guide:not(.is-nav) .guide-offer {
+  position: absolute;
+  right: calc(58px + 12px);
+  bottom: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 100px));
+}
+.guide:has(.guide-offer) .guide-label {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .guide:not(.is-nav) .guide-offer {
+    right: calc(50px + 8px);
+    padding: 7px 11px;
+    max-width: calc(100vw - 78px);
+    letter-spacing: 0.01em;
+  }
+  body:has(.guide:not(.is-nav) > .guide-offer) .scroll-hint.is-shown {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  body:has(.strum-cue) .guide-offer {
+    display: none;
+  }
+}
 .guide-row button { border-radius: 2px; }
 .guide-new {
   border-radius: 2px;

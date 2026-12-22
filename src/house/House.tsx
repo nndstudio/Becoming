@@ -292,6 +292,8 @@ export function House({
       arrive()
       cb.current.onDrop(false)
       el.classList.add('is-after')
+      // by the clock too, should the frames stop: the light never stays over the page
+      later(done, (AFTER + 2) * 1000)
       if (white && way !== 'still') {
         paper.current!.hidden = false
         el.classList.add('is-white')

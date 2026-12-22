@@ -128,10 +128,7 @@
   transition: opacity 0.6s ease;
 }
 
-/* on white: the light multiplies the page, and the paper under it opens from the wheel's centre */
-.house.is-white {
-  mix-blend-mode: multiply;
-}
+/* on white: the paper under the light opens from the wheel's centre */
 .house-paper {
   position: fixed;
   inset: 0;
