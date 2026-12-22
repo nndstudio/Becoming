@@ -1492,6 +1492,27 @@ mark" above.
   next and previous by name, the logo, Back, the Menu and The navigation, Enter during a turn, a name then the logo, a
   dark story then the logo, a turn then Back, quick clicks, Carry) on a computer, a phone (touch) and with reduced
   motion, and fails on any move left half made.
+- **The wheel under the hand** (the artist, 2026-12-20 on his iPhone: "make the wheel more fluid and touch sensitive";
+  2026-12-21: "touch sensitive with a mouse hover as well"; his choices that day: the wheel follows the finger, glides on
+  a little and settles on the nearest story; on a computer the names light up). One effect in Edition.tsx holds every
+  home-page gesture (the mouse wheel through GSAP Observer, the keys, touch and mouse), so a flag that holds the page
+  still switches them all off. A finger turns the ring 1:1 along its arc (`RING × pose.s` px a radian; up or left on,
+  as the swipe was) from 8 px on; less is a tap. Let go, the wheel glides on by the finger's speed (0.22 s of it, two
+  stories beyond at most) and settles exactly on the nearest story through `stepTo(p, glide)`, which does a step's
+  every part (name, heart, count and its note on the beat, the pictures fetched ahead); `turnTo` takes the short way
+  round, a whole turn on unseen. The mouse takes hold anywhere within the names' reach (`NAME_BAND`): open hand
+  (`is-grab`), closed while turning (`html.ed-grabbing`); it turns about the centre, the point under it following it.
+  A name under the mouse lights in its story's colour, the chosen name's (`Wheel.setHover`, `.is-hover`; colour only,
+  nothing else at rest changes), and so do the names beside a story; a click turns the wheel to it (`choose`), and the
+  chosen name, clicked at rest, goes in ("click again to go in"). A tap on a name does the same on phones, where only
+  the names by the top show. At the arrival a drag is still one step to the first story; while a move cannot give way
+  (a spread, a story fading), one step is asked for, as before. The mouse wheel, a trackpad and the keys still turn one
+  story a gesture. Reduced motion: the ring still follows, no glide, a 0.2 s settle. The drag writes `pose.rot` and
+  `apply()` once a frame, no React render. A drag's own click is swallowed (not a tap after it); a press that moved off
+  is no click. The dial's long tick at 0° stays on computers (under its "0") and is a degree's tick on phones, where it
+  stood alone under the chosen diamond as a stray hairline (`dialMarkup(degrees, top)`). Checked 2026-12-21 in
+  Chromium (iPhone 13 touch through CDP, 1440 × 900 mouse, reduced motion) and WebKitGTK (mouse at both sizes: its
+  driver turns touch into mouse events, so WebKit's touch is his iPhone's to judge).
 - **Phones fit their real screen** (Preview 2): the phone board is a whole 390 × 844 screen; Safari shows 664 of it
   with its bars and about 750 without (an SE 553, a small Android in Chrome 584, a Pro Max 739). `smallHeight()`
   (frame.ts) reads 100svh, which does not change as the bars slide away, so nothing moves while the visitor reads;

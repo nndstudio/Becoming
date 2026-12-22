@@ -3,9 +3,10 @@
  * the paper and the music stay; only the story changes.
  *
  * - The home page. A1, the arrival: BECOMING drawn out of its construction lines, the wheel rising under it like the
- *   sun, his portrait blooming at its heart. A2: the visitor's scroll or swipe (GSAP Observer), the arrow keys or Page
- *   Up and Down turn the wheel one story a step; the story at the top prints its work into the heart, its name grows
- *   from Imbue's hairline to its Black, his line follows, and its number turns on the song's beat with its note.
+ *   sun, his portrait blooming at its heart. A2: the visitor's scroll (GSAP Observer), the arrow keys or Page Up and
+ *   Down turn the wheel one story a step; a finger or the mouse drags it, and it glides on into place; a name lights
+ *   under the mouse and takes a click. The story at the top prints its work into the heart, its name grows from
+ *   Imbue's hairline to its Black, his line follows, and its number turns on the song's beat with its note.
  * - Entering a story (A3, A4): the wheel slides to the left edge (computers) or sinks to the foot (phones) and waits
  *   there while the story is read, counting its passages (Story.tsx for I believe, Tale.tsx for the other eleven). The
  *   address follows (#believe), so Back and a shared link work; the music follows the director.
@@ -25,7 +26,8 @@ import { go } from '../director/director'
 import { CHAPTER_INDEX, WELCOME } from '../content/story'
 import { typeset } from '../content/typeset'
 import { drawn, measure, X, Y, type AX, type AY, type Frame } from './frame'
-import { Wheel, type Pose } from './wheel'
+import { NAME_BAND, Wheel, type Pose } from './wheel'
+import { RING } from './geo'
 import { STORIES } from './stories'
 import { ahead, arrive, loadBloom, wait } from './arrive'
 import { GROUND_NIGHT, opening, rise } from './art'
@@ -93,6 +95,8 @@ function posFor(i: number, rot: number) {
 const nearTurn = (r: number, from: number) => r + 360 * Math.round((from - r) / 360)
 /** The names round the home wheel reach this far from its centre (wheel units): a phone's A2 keeps them clear. */
 const NAMES_OUT = 140
+/** How the home page's wheel glides into place once a drag lets go of it: its pace and ease (stepTo). */
+type Glide = { duration: number; ease: string }
 
 /** A spread over the screen, or its time run out: a move never waits for ever on a picture, the network or a shader
  * (a spread takes 1.5 s; its bloom waits at most 2.5 s for three.js and 2.5 s more for its pictures). */
@@ -165,6 +169,8 @@ export default function Edition({
   const wheelRef = useRef<Wheel | null>(null)
   /** The wheel's names beside a story, as targets (placePicks). */
   const picksRef = useRef<HTMLElement>(null)
+  /** The home page's wheel lights the name under the mouse again, once a move has ended (the gestures' effect). */
+  const hoverAgain = useRef<(() => void) | null>(null)
 
   // Where it opens: a link into I believe opens the story at its passage; a link to another story turns the home
   // page to it; otherwise the arrival.
@@ -204,7 +210,6 @@ export default function Edition({
     queued: 0,
     lastWheel: 0,
     streamUsed: true,
-    touchUsed: false,
     turned: 0,
     arrived: false,
     step: first.beat ?? 0,
@@ -453,6 +458,8 @@ export default function Edition({
     s.busy = true
     s.hard = hard
     picksRef.current?.removeAttribute('data-placed')
+    // the names move: none stays lit where the mouse no longer is
+    wheelRef.current?.setHover(-1)
     return ++s.move
   }
   /** Move `id` has done what cannot be cut short: what was asked meanwhile is done now. */
@@ -478,6 +485,7 @@ export default function Edition({
     if (next) return next()
     if (q && live.current.view === 'home') return request(q)
     placePicks()
+    hoverAgain.current?.()
   }
   /** What the visitor asks (a tap, a key, the Menu, the address): done now, or once the move under way can give way. */
   const ask = (fn: () => void) => {
@@ -516,11 +524,12 @@ export default function Edition({
     }, after)
   }
 
-  /** Turns the home page to place `p` (one story a step). */
-  const stepTo = (p: number) => {
+  /** Turns the home page to place `p` (one story a step). `glide`: the wheel let go of after a drag, gliding on into
+   * place at this pace: the same step for the story it settles on, and only back into place on the story it was on. */
+  const stepTo = (p: number, glide?: Glide) => {
     const w = wheelRef.current
     const s = st.current
-    if (!w || p === s.pos || live.current.view !== 'home') return
+    if (!w || (p === s.pos && !glide) || live.current.view !== 'home') return
     const was = s.pos
     const m = live.current.motion
     const id = begin(false)
@@ -529,22 +538,27 @@ export default function Edition({
     s.tl?.progress(1)
     s.tl = null
     s.queued = 0
+    // the wheel turns (after the story's name is in: on a phone the wheel keeps clear of it, homePose)
+    const turn = () => {
+      const to = homePose(p)
+      const settle = () => end(id)
+      if (m || glide) gsap.to(w.pose, { ...to, ...(glide ?? { duration: 0.9, ease: 'power3.inOut' }), overwrite: true, onUpdate: () => w.apply(), onComplete: settle })
+      else {
+        gsap.killTweensOf(w.pose)
+        Object.assign(w.pose, to)
+        w.apply()
+        settle()
+      }
+    }
+    if (p === was) return turn()
     s.pos = p
     const i = activeOf(p)
     flushSync(() => setPos(p))
     w.setActive(i)
     w.setHeart(STORIES[i].id, heartIn)
     // 0.6 s after the step has settled
-    restOn(i, 1500)
-    const to = homePose(p)
-    const settle = () => end(id)
-    if (m) gsap.to(w.pose, { ...to, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: settle })
-    else {
-      gsap.killTweensOf(w.pose)
-      Object.assign(w.pose, to)
-      w.apply()
-      settle()
-    }
+    restOn(i, (glide?.duration ?? 0.9) * 1000 + 600)
+    turn()
     // A1 and A2 cross over
     if ((was === 0) !== (p === 0)) {
       gsap.to(a1Ref.current, { autoAlpha: p === 0 ? 1 : 0, duration: m ? 0.5 : 0, delay: m && p === 0 ? 0.3 : 0, overwrite: true })
@@ -573,6 +587,30 @@ export default function Edition({
       return
     }
     stepTo(Math.max(0, s.pos + dir))
+  }
+
+  /** The home page's wheel to place p, the short way round (a drag let go of, a name chosen). A place before the first
+   * (the arrival's) is the same story a whole turn on, and the wheel's turn moves on by that whole turn too, unseen. */
+  const turnTo = (p: number, glide?: Glide) => {
+    const w = wheelRef.current
+    if (!w || live.current.view !== 'home') return
+    const k = p < 1 ? Math.ceil((1 - p) / 12) : 0
+    w.pose.rot -= 360 * k
+    stepTo(p + 12 * k, glide)
+  }
+
+  /** A story's name on the home page's wheel, clicked or tapped (at `at`): the wheel turns to it, the short way round.
+   * The chosen story's own name, once the wheel stands still on it, takes the visitor in, as Enter does. */
+  const choose = (i: number, at: Pt) => {
+    const w = wheelRef.current
+    const s = st.current
+    if (!w || live.current.view !== 'home') return
+    if (s.pos > 0 && activeOf(s.pos) === i) {
+      if (!s.busy) enter(i, null, true, at)
+      return
+    }
+    // story i's place nearest the wheel's turn now
+    turnTo(i + 12 * Math.round((-w.pose.rot / 30 - i) / 12))
   }
 
   /** The wheel from the home page to its place beside story i (A3): a slide to the left edge (computers) or a sink to
@@ -873,9 +911,9 @@ export default function Edition({
     else if (s.pos === 0) stepTo(1)
   }
 
-  const fns = useRef({ enter, turn, leave, stepTo, request, home, open, toWheel, ask })
+  const fns = useRef({ enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose })
   useLayoutEffect(() => {
-    fns.current = { enter, turn, leave, stepTo, request, home, open, toWheel, ask }
+    fns.current = { enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose }
   })
   /** What the visitor asks, done now or as soon as the move under way allows (`ask`), by the moves as they then are. */
   const please = useCallback((what: (f: typeof fns.current) => void) => fns.current.ask(() => what(fns.current)), [])
@@ -962,6 +1000,7 @@ export default function Edition({
       if (!near || !w) return
       const c = w.el.cloneNode(true) as HTMLElement
       c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'))
+      c.querySelectorAll('.is-hover').forEach((e) => e.classList.remove('is-hover'))
       c.classList.add('is-night')
       host.replaceChildren(c)
     }
@@ -1046,40 +1085,298 @@ export default function Edition({
     return () => removeEventListener('popstate', on)
   }, [please])
 
-  // The home page turns with the wheel or a swipe (one story a gesture: a trackpad's long glide is one gesture until it
-  // has been still for 160 ms) and with the keys. Not while a dialog is open, nor in a story.
+  // The home page turns with the hand (the artist, 2026-12-20, on his iPhone: "make the wheel more fluid and touch
+  // sensitive for the user on mobile"; 2026-12-21: "touch sensitive with a mouse hover as well", and "the navigation
+  // wheel needs to be effortless"). His choice (2026-12-21): the wheel follows a finger as it drags, glides on a little
+  // and settles on the nearest story; on a computer a story's name lights in its colour under the mouse, a click turns
+  // the wheel to it, and the mouse drags the wheel as a finger does. The mouse wheel, a trackpad and the keys still turn
+  // it one story a gesture (a trackpad's long glide is one gesture until it has been still for 160 ms). Not while a
+  // dialog is open, nor in a story; all in this one effect, so whatever must hold the home page still can switch it off.
   useEffect(() => {
     if (view !== 'home' || paused) return
     const s = st.current
-    const go1 = (self: Observer, dir: number) => {
-      const touch = /^(touch|pointer)/.test(self.event?.type ?? '')
-      if (touch) {
-        if (s.touchUsed) return
-        s.touchUsed = true
-      } else {
-        // a new gesture after 160 ms without a wheel frame (onWheel, called after this, records each frame)
-        if (performance.now() - s.lastWheel > 160) s.streamUsed = false
-        if (s.streamUsed) return
-        s.streamUsed = true
+    const html = document.documentElement
+    const wheel = () => wheelRef.current
+    /** A press that moves less than this (CSS pixels) is a tap. At the arrival, or while a move cannot give way, a
+     * swipe this long takes one step, as before (GSAP Observer's tolerance). */
+    const TAP = 8
+    const SWIPE = 12
+    /** The wheel let go of glides on by its speed times this (seconds), to at most two stories beyond where it was. */
+    const GLIDE = 0.22
+    /** A finger (its touch) or the mouse (null) on the page. Past a tap it is a drag, the wheel following it as a move
+     * of its own, or a swipe that has taken its one step. */
+    interface Hand {
+      touch: number | null
+      x: number
+      y: number
+      x0: number
+      y0: number
+      /** it went down on a button or a link: a tap there is the control's own */
+      control: boolean
+      /** the arrival: a swipe takes the first story, one step, as before */
+      arrival: boolean
+      as: 'drag' | 'swipe' | null
+      axis: 'x' | 'y'
+      move: number
+      /** the wheel's turn as the drag took hold of it, and now */
+      rot0: number
+      rot: number
+      /** its last turns, for its speed as it lets go */
+      seen: { t: number; rot: number }[]
+    }
+    let hand: Hand | null = null
+    let raf = 0
+    let touchEnded = -1e9
+    /** a drag has just let go: the click its own press may still bring is no click (the next press clears it) */
+    let dragged = false
+    let mouse: { x: number; y: number } | null = null
+    /** where the mouse's button last went down: a click is a click where it went down, not where a move ended */
+    let press: { x: number; y: number } | null = null
+    const isControl = (t: EventTarget | null) => !!(t as Element | null)?.closest?.('button, a, input, textarea, select, [contenteditable]')
+    const grip = (touch: number | null, x: number, y: number, target: EventTarget | null): Hand => ({
+      touch,
+      x,
+      y,
+      x0: x,
+      y0: y,
+      control: isControl(target),
+      arrival: s.pos === 0,
+      as: null,
+      axis: 'y',
+      move: 0,
+      rot0: 0,
+      rot: 0,
+      seen: [],
+    })
+
+    // the wheel where the hand has turned it, once a frame (no render: its pose and apply(), as GSAP moves it)
+    const paint = () => {
+      raf = 0
+      const w = wheel()
+      if (!w || hand?.as !== 'drag' || hand.move !== s.move) return
+      w.pose.rot = hand.rot
+      w.apply()
+    }
+
+    /** The hand moved to (x, y) at time t. */
+    const follow = (h: Hand, x: number, y: number, t: number) => {
+      const w = wheel()
+      if (!w || h.as === 'swipe') return
+      let px = h.x
+      let py = h.y
+      h.x = x
+      h.y = y
+      if (!h.as) {
+        const dx = x - h.x0
+        const dy = y - h.y0
+        // a swipe takes one step: at the arrival (to the first story), or while a move cannot give way
+        if (h.arrival || s.hard) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return
+          h.as = 'swipe'
+          // up or left: on to the next story; down or right: back
+          fns.current.request((Math.abs(dx) > Math.abs(dy) ? -dx : -dy) > 0 ? 1 : -1)
+          return
+        }
+        if (Math.hypot(dx, dy) < TAP) return
+        // a drag: the wheel's own move (a step or the way back under way gives way to it), following from here on
+        h.as = 'drag'
+        h.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+        h.move = fns.current.begin(false)
+        s.tl?.progress(1)
+        s.tl = null
+        s.queued = 0
+        gsap.killTweensOf(w.pose)
+        h.rot0 = h.rot = w.pose.rot
+        h.seen = [{ t, rot: h.rot }]
+        if (h.touch === null) html.classList.add('ed-grabbing')
+        // the way it came before it was a drag counts: the wheel catches up with the hand
+        px = h.x0
+        py = h.y0
       }
+      // another move has taken the wheel (a key, the logo): the hand has let it go
+      if (h.move !== s.move) return
+      const R = RING * w.pose.s
+      if (h.touch === null) {
+        // the mouse has hold of the wheel: it turns with the hand about its centre (gently near the centre)
+        const ax = px - w.pose.x
+        const ay = py - w.pose.y
+        const bx = x - w.pose.x
+        const by = y - w.pose.y
+        let da = Math.atan2(bx, -by) - Math.atan2(ax, -ay)
+        if (da > Math.PI) da -= 2 * Math.PI
+        else if (da < -Math.PI) da += 2 * Math.PI
+        h.rot += ((da * 180) / Math.PI) * Math.min(1, (Math.hypot(ax, ay) + Math.hypot(bx, by)) / 2 / (0.6 * R))
+      } else {
+        // a finger: the ring along its arc as far as the finger has gone (up or left: on to the next story)
+        h.rot = h.rot0 + (((h.axis === 'x' ? x - h.x0 : y - h.y0) / R) * 180) / Math.PI
+      }
+      h.seen.push({ t, rot: h.rot })
+      if (h.seen.length > 12) h.seen.shift()
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+
+    /** The hand let go at time t (`cut`: the browser took the touch, or the window the mouse: no glide). The wheel
+     * glides on with its speed, a little, and settles on the nearest story: the step to that story (stepTo). */
+    const letGo = (h: Hand, t: number, cut: boolean) => {
+      dragged = h.as === 'drag'
+      html.classList.remove('ed-grabbing')
+      cancelAnimationFrame(raf)
+      raf = 0
+      const w = wheel()
+      if (h.as !== 'drag' || !w || h.move !== s.move) return
+      w.pose.rot = h.rot
+      w.apply()
+      const m = live.current.motion
+      // its speed in degrees a second over about its last 100 ms (a slow device's few moves included); none if it was
+      // held still before it let go
+      const b = h.seen[h.seen.length - 1]
+      let a = b
+      for (let k = h.seen.length - 2; k >= 0 && t - a.t < 100; k--) a = h.seen[k]
+      const v = !m || cut || b.t - a.t < 8 || b.t - a.t > 250 || t - b.t > 80 ? 0 : Math.max(-1500, Math.min(1500, ((b.rot - a.rot) * 1000) / (b.t - a.t)))
+      const here = Math.round(-h.rot / 30)
+      const p = Math.max(here - 2, Math.min(here + 2, Math.round(-(h.rot + v * GLIDE) / 30)))
+      const d = -30 * p - h.rot
+      const glide = !m
+        ? // reduced motion: no glide, a short settle
+          { duration: 0.2, ease: 'power2.out' }
+        : Math.abs(v) > 40 && Math.sign(v) === Math.sign(d)
+          ? // on at the hand's speed, slowing into place
+            { duration: Math.max(0.3, Math.min(1, (3 * Math.abs(d)) / Math.abs(v))), ease: 'power3.out' }
+          : // from rest: a step's ease, as long as the turn needs
+            { duration: Math.max(0.3, Math.min(0.9, 0.3 + (Math.abs(d) / 30) * 0.6)), ease: 'power3.inOut' }
+      fns.current.turnTo(p, glide)
+    }
+
+    /** A tap or a click at (x, y): a story's name on the wheel is chosen. */
+    const tap = (x: number, y: number) => {
+      const i = wheel()?.nameAt(x, y) ?? -1
+      if (i >= 0) please((f) => f.choose(i, { x, y }))
+    }
+
+    /** The mouse at (x, y) over `target`: the name under it lit (and the hand to click it), or the wheel to take hold of. */
+    const hoverAt = (x: number, y: number, target: EventTarget | null) => {
+      const w = wheel()
+      if (!w) return
+      const free = !isControl(target) && !s.hard
+      const i = free ? w.nameAt(x, y) : -1
+      w.setHover(i)
+      flag('is-point', i >= 0)
+      flag('is-grab', free && i < 0 && w.polar(x, y).r <= NAME_BAND[1])
+    }
+    hoverAgain.current = () => {
+      if (mouse && !hand) hoverAt(mouse.x, mouse.y, document.elementFromPoint(mouse.x, mouse.y))
+    }
+    const unhover = () => {
+      wheel()?.setHover(-1)
+      flag('is-point', false)
+      flag('is-grab', false)
+    }
+
+    // a finger (touch events, as before: the page never scrolls or zooms under the wheel)
+    const mine = (e: TouchEvent) => {
+      const id = hand?.touch
+      return id === null || id === undefined ? undefined : [...e.changedTouches].find((t) => t.identifier === id)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      dragged = false
+      if (!hand && t) hand = grip(t.identifier, t.clientX, t.clientY, e.target)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!hand || hand.touch === null) return
+      if (e.cancelable) e.preventDefault()
+      const t = mine(e)
+      if (t) follow(hand, t.clientX, t.clientY, e.timeStamp)
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = mine(e)
+      if (!hand || !t) return
+      const h = hand
+      hand = null
+      touchEnded = performance.now()
+      if (h.as) return letGo(h, e.timeStamp, e.type === 'touchcancel')
+      // a tap: a name on the wheel (a control's tap is its own)
+      if (e.type === 'touchend' && !h.control) tap(t.clientX, t.clientY)
+    }
+
+    // the mouse: it takes hold of the wheel (its names and its reach), lights the name under it, clicks a name
+    const onPointerDown = (e: PointerEvent) => {
+      const w = wheel()
+      if (e.pointerType === 'mouse') {
+        press = { x: e.clientX, y: e.clientY }
+        dragged = false
+      }
+      if (e.pointerType !== 'mouse' || e.button !== 0 || hand || !w || isControl(e.target)) return
+      if (w.polar(e.clientX, e.clientY).r > NAME_BAND[1]) return
+      // no words chosen as the wheel turns, and the wheel kept hold of outside the window
+      e.preventDefault()
+      hand = grip(null, e.clientX, e.clientY, e.target)
+      try {
+        ;(e.target as Element).setPointerCapture?.(e.pointerId)
+      } catch {
+        // the press is over already
+      }
+    }
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || !hand || hand.touch !== null) return
+      const h = hand
+      hand = null
+      if (h.as) letGo(h, e.timeStamp, e.type === 'pointercancel')
+      hoverAt(e.clientX, e.clientY, e.target)
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      mouse = { x: e.clientX, y: e.clientY }
+      // the button let go of where the window did not hear it
+      if (hand && hand.touch === null && !(e.buttons & 1)) return onPointerUp(e)
+      if (hand && hand.touch === null) follow(hand, e.clientX, e.clientY, e.timeStamp)
+      else hoverAt(e.clientX, e.clientY, e.target)
+    }
+    const onClick = (e: MouseEvent) => {
+      // a drag let go of is no click, not even a button's (a tap after it is its own, and a key's click is the key's)
+      if (dragged && e.detail > 0) {
+        dragged = false
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      // a finger's tap was taken as it lifted; a double click is one choice; a press that moved away is no click
+      if (performance.now() - touchEnded < 800 || e.detail > 1 || isControl(e.target)) return
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= TAP) return
+      tap(e.clientX, e.clientY)
+    }
+    const onBlur = () => {
+      const h = hand
+      if (h?.touch !== null) return
+      hand = null
+      if (h.as) letGo(h, performance.now(), true)
+    }
+    const onLeave = () => {
+      mouse = null
+      unhover()
+    }
+
+    // the mouse wheel and a trackpad: one story a gesture
+    const step = (dir: number) => {
+      // a new gesture after 160 ms without a wheel frame (onWheel, called after this, records each frame)
+      if (performance.now() - s.lastWheel > 160) s.streamUsed = false
+      if (s.streamUsed) return
+      s.streamUsed = true
       fns.current.request(dir)
     }
     const obs = Observer.create({
       target: window,
-      type: 'wheel,touch',
+      type: 'wheel',
       wheelSpeed: -1,
       tolerance: 12,
       preventDefault: true,
       onWheel: () => {
         s.lastWheel = performance.now()
       },
-      onPress: () => {
-        s.touchUsed = false
-      },
-      onUp: (self) => go1(self, 1),
-      onDown: (self) => go1(self, -1),
-      onLeft: (self) => go1(self, 1),
-      onRight: (self) => go1(self, -1),
+      onUp: () => step(1),
+      onDown: () => step(-1),
+      onLeft: () => step(1),
+      onRight: () => step(-1),
     })
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
@@ -1101,12 +1398,58 @@ export default function Edition({
       fns.current.request(dir)
     }
     addEventListener('keydown', onKey)
+    addEventListener('touchstart', onTouchStart, { passive: true })
+    addEventListener('touchmove', onTouchMove, { passive: false })
+    addEventListener('touchend', onTouchEnd)
+    addEventListener('touchcancel', onTouchEnd)
+    addEventListener('pointerdown', onPointerDown)
+    addEventListener('pointermove', onPointerMove, { passive: true })
+    addEventListener('pointerup', onPointerUp)
+    addEventListener('pointercancel', onPointerUp)
+    addEventListener('click', onClick, true)
+    addEventListener('blur', onBlur)
+    html.addEventListener('pointerleave', onLeave)
     return () => {
       obs.kill()
       removeEventListener('keydown', onKey)
+      removeEventListener('touchstart', onTouchStart)
+      removeEventListener('touchmove', onTouchMove)
+      removeEventListener('touchend', onTouchEnd)
+      removeEventListener('touchcancel', onTouchEnd)
+      removeEventListener('pointerdown', onPointerDown)
+      removeEventListener('pointermove', onPointerMove)
+      removeEventListener('pointerup', onPointerUp)
+      removeEventListener('pointercancel', onPointerUp)
+      removeEventListener('click', onClick, true)
+      removeEventListener('blur', onBlur)
+      html.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(raf)
       s.queued = 0
+      hoverAgain.current = null
+      html.classList.remove('ed-grabbing')
+      unhover()
+      // a hand on the wheel as the home page stops answering it (a dialog opened over it): the wheel goes back to its
+      // story, and its move ends
+      const h = hand
+      hand = null
+      const w = wheel()
+      if (h?.as === 'drag' && w && h.move === s.move) {
+        const back = homeRot(s.pos)
+        gsap.to(w.pose, {
+          rot: nearTurn(back, w.pose.rot),
+          duration: live.current.motion ? 0.3 : 0,
+          ease: 'power2.out',
+          overwrite: true,
+          onUpdate: () => w.apply(),
+          onComplete: () => {
+            w.pose.rot = back
+            w.apply()
+            fns.current.end(h.move)
+          },
+        })
+      }
     }
-  }, [view, paused, please])
+  }, [view, paused, please, flag])
 
   // The screen's size: the frames, the wheel's place; the wheel made again when the layout changes.
   useEffect(() => {
@@ -1289,6 +1632,11 @@ export default function Edition({
                   ? `Back to the wheel of stories, at ${STORIES[k].n}, ${STORIES[k].name}`
                   : `${k === (shown + 1) % 12 ? 'Next' : 'Previous'} story: ${STORIES[k].n}, ${STORIES[k].name}`
               }
+              // its name lights in its colour under the mouse, as on the home page's wheel
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') wheelRef.current?.setHover(k)
+              }}
+              onPointerLeave={() => wheelRef.current?.setHover(-1)}
               onClick={(e) => {
                 // a double click is one choice (without motion a move is over before its second click)
                 if (e.detail > 1) return

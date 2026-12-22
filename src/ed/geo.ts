@@ -63,11 +63,14 @@ export function coreMarkup(parts: { seed?: boolean; flower?: boolean; metatron?:
   return out.join('')
 }
 
-/** The dial: a tick for every degree, longer every ten and thirty, its two rings, and the degrees every thirty. */
-export function dialMarkup(degrees = true) {
+/** The dial: a tick for every degree, longer every ten and thirty, its two rings, and the degrees every thirty. With
+ * `top` false (phones) the tick at 0° is a degree's like its neighbours: a phone shows no degrees under the long ticks,
+ * and that one stood alone in the middle of the wheel, under the chosen story's diamond, as a stray hairline (the
+ * artist, 2026-12-20, on his iPhone: "a hairline in the navigation in the middle that seems out of place"). */
+export function dialMarkup(degrees = true, top = true) {
   const t: string[] = []
   for (let d = 0; d < 360; d++) {
-    const r1 = d % 30 === 0 ? 92.5 : d % 10 === 0 ? 94 : 95.4
+    const r1 = d === 0 && !top ? 95.4 : d % 30 === 0 ? 92.5 : d % 10 === 0 ? 94 : 95.4
     const [x1, y1] = pol(r1, d)
     const [x2, y2] = pol(97, d)
     t.push(`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`)

@@ -122,16 +122,20 @@ const ok = (cond, what, extra) => {
     const r = await b.boundingBox()
     await tapAt({ x: r.x + r.width / 2, y: r.y + r.height / 2 })
   }
-  // a swipe up on a phone (the wheel's next story), as a finger does
+  // a swipe up on a phone (the wheel's next story), as a finger does: the ring follows the finger (2026-12-21), so the
+  // finger goes up one story's arc of the ring (at the arrival, any swipe is the step to the first story) and is held
+  // a moment before it lifts, so the wheel does not glide on
   const cdp = phone ? await ctx.newCDPSession(page) : null
-  const swipe = async (dy = -220) => {
+  const swipe = async () => {
     const x = 195
     const y0 = 520
+    const dy = -(await page.evaluate(() => (Math.PI / 6) * 112 * window.__edition.wheel.pose.s))
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] })
     for (let k = 1; k <= 8; k++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (dy * k) / 8 }] })
       await sleep(16)
     }
+    await sleep(120)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
   const turnWheel = async (n = 1) => {

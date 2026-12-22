@@ -1,10 +1,10 @@
 /**
  * The editorial edition's wheel (the approved boards, 2026-12-19): the navigation's sacred geometry drawn in ink on
  * paper, the twelve stories round its ring, a treated work at its heart. One wheel for the whole edition, never
- * rebuilt: on the home page it turns with the visitor's scroll or swipe; inside a story it waits at the left edge
- * (desktop) or the foot (phones) and counts the passages. Drawn as SVG in wheel units (geo.ts) and sized in CSS
- * pixels, so its hairlines stay one pixel at any size (`vector-effect: non-scaling-stroke`, ed.css); moved by GSAP
- * through `pose` and `apply()`, never by React.
+ * rebuilt: on the home page it turns with the visitor's scroll, swipe or drag, and a name lights under the mouse;
+ * inside a story it waits at the left edge (desktop) or the foot (phones) and counts the passages. Drawn as SVG in
+ * wheel units (geo.ts) and sized in CSS pixels, so its hairlines stay one pixel at any size (`vector-effect:
+ * non-scaling-stroke`, ed.css); moved by GSAP, or by the hand, through `pose` and `apply()`, never by React.
  */
 import { arcD, coreMarkup, dialMarkup, f, pol, RING, ringMarkup, split, topOffset } from './geo'
 import { STORIES } from './stories'
@@ -27,6 +27,9 @@ export type NameMode = 'home' | 'index' | 'foot' | 'none'
 
 const NAME_R = 124.5
 const HEART = 104
+/** The home ring's names under a pointer (wheel units, nameAt): from just inside the ring and its diamonds to beyond
+ * the names. Its outer edge is also as far as the mouse can take hold of the wheel. */
+export const NAME_BAND = [RING - 4, 146] as const
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
@@ -98,7 +101,7 @@ export class Wheel {
       `<radialGradient id="${uid}-fr" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="69"><stop offset="0.48" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>` +
       `<mask id="${uid}-face" maskUnits="userSpaceOnUse" x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}"><rect x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}" fill="url(#${uid}-fr)"/></mask></defs>` +
       `<g class="w-over" mask="url(#${uid}-face)">${coreMarkup()}</g>` +
-      `<g class="w-dial">${dialMarkup(true)}</g>` +
+      `<g class="w-dial">${dialMarkup(true, !phone)}</g>` +
       `<g class="w-ring">${ringMarkup(true)}</g>` +
       `<g class="w-rot"></g><g class="w-idx"></g><g class="w-ticks"></g>` +
       `<text class="w-footname" text-anchor="middle" x="0" y="${f(-(RING + 5.8))}"></text>` +
@@ -128,10 +131,12 @@ export class Wheel {
       this.rotG.append(d)
       this.diamonds.push(d)
 
-      // home: along the arc, upright on the upper half and along the foot on the lower
+      // home: along the arc, upright on the upper half and along the foot on the lower; its own colours for when it
+      // lights under the mouse (setHover)
       const g = document.createElementNS(NS, 'g')
       g.setAttribute('class', 'w-name')
       g.setAttribute('transform', `rotate(${i * 30})`)
+      g.style.setProperty('--name-l', st.text)
       const on = (id: string, r: number, foot: boolean, text: string) =>
         `<text><textPath href="#${id}" startOffset="${topOffset(r, foot)}" text-anchor="middle">${esc(text)}</textPath></text>`
       const [tA, tB, fA, fB] = arcs
@@ -146,6 +151,7 @@ export class Wheel {
       // a story's index (desktop): out from the ring at 3 o'clock, sized for the story pose (k 3.9)
       const ig = document.createElementNS(NS, 'g')
       ig.setAttribute('class', 'w-iname')
+      ig.style.setProperty('--name-t', st.tone)
       const fs = 4.23
       const x = RING + 5.64
       ig.innerHTML =
@@ -228,6 +234,40 @@ export class Wheel {
       return { x, y, rot: 0, l: -w / 2, t: top, w, h: bottom - top }
     }
     return null
+  }
+
+  /** A point on the screen (CSS pixels) as the wheel sees it: its distance from the centre in wheel units, and its
+   * angle in degrees (0 at the top, clockwise). */
+  polar(x: number, y: number) {
+    const dx = x - this.pose.x
+    const dy = y - this.pose.y
+    return { r: Math.hypot(dx, dy) / this.pose.s, a: mod((Math.atan2(dx, -dy) * 180) / Math.PI) }
+  }
+
+  /** The story whose name on the home ring is under the screen point (x, y), or -1. Each name holds its twelfth of the
+   * ring, from just inside the ring to beyond the name (NAME_BAND), so every point of the band belongs to a story; only
+   * where the name is shown (phones: near the top). */
+  nameAt(x: number, y: number) {
+    if (this.mode !== 'home' || this.mix.index > 0.01) return -1
+    const { r, a } = this.polar(x, y)
+    if (r < NAME_BAND[0] || r > NAME_BAND[1]) return -1
+    const i = ((Math.round((a - this.pose.rot) / 30) % 12) + 12) % 12
+    if (this.phone && apart(i * 30 + this.pose.rot, 0) > 40) return -1
+    return i
+  }
+
+  /** Story i's name lit in its own colour under the mouse (-1: none), as the chosen story's is: on the home ring, and
+   * beside a story on computers (ed.css .is-hover). */
+  setHover(i: number) {
+    if (i === this.hover) return
+    if (this.hover >= 0) this.lit(this.hover, false)
+    this.hover = i
+    if (i >= 0) this.lit(i, true)
+  }
+  private hover = -1
+  private lit(i: number, on: boolean) {
+    ;(this.homeNames[i].top.parentNode as SVGGElement).classList.toggle('is-hover', on)
+    this.indexNames[i].classList.toggle('is-hover', on)
   }
 
   /** The label under the active name in a story (desktop): its section, "01 · The Foundation". */
