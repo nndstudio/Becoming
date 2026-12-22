@@ -1227,7 +1227,8 @@ presence. something that will immediately capture our audience" (2026-12-17); "a
 replicated or imagined" (2026-12-19); "it will be the entering of this world we've created so it needs to be beyond
 imagination" (2026-12-19). The board and the film were approved on 2026-12-22 ("Approve the intro", "Approve the
 film"); research, the film's sources and its measurements: `docs/research/house-of-light/`. Built from the film the
-same day, for his review.
+same day; the build approved ("Approve intro build") and sent as update 36 (`assets/index-Bl4Cc0sN.js`) for his hand
+upload.
 
 - **What happens:** two doors in sacred geometry on black water, a seam of light between them, his welcome beside it
   (`WELCOME`) and "Touch the light". The touch starts his Indie grooves; the doors open; his works stand as glass
