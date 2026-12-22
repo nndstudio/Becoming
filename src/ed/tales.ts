@@ -36,7 +36,7 @@ export interface TBlock {
   say?: string
   /** Beside the words on computers: a treated work (public/ed/panel-<work>-d.webp), '' for none. */
   work: string
-  /** Phones: a work that begins here, arriving below the block. */
+  /** Phones: a work that begins here, standing above the words. */
   blot?: string
   /** A picture printed into the paper (Chapter VI's films and photographs, by its frame; The Beginning's footage of the
    * shore, 'shore'). */
@@ -207,7 +207,7 @@ const breaking = (): Tale => ({
         'pass',
         ps.map((i) => s.paragraphs[i]),
         step,
-        { work: art, blot: p === 1 || (p > 1 && art !== before) ? art : undefined },
+        { work: art, blot: art && art !== before ? art : undefined },
       )
     })
     if (k === SCRIPTURE_AFTER) {

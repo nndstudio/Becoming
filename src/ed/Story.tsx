@@ -16,7 +16,6 @@
  * visitor stops at, as before.
  */
 import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
 import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
 import { CHAPTER_IV, FAITH_STARTS, FAITH_STEPS, faithArtOf, sectionArtAt } from '../content/faith'
@@ -30,7 +29,7 @@ import { fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf, measure, smallHeight } from './frame'
 import { STORIES } from './stories'
 import { Carry, Rise, type Night } from './Turn'
-import type { Mode, Reader } from './read'
+import { useReading } from './useReading'
 import type { Pt } from './spread'
 
 const S = CHAPTER_IV.sections
@@ -102,7 +101,7 @@ const BLOCKS: Block[] = (() => {
 const spoken = (b: Block) => (b.kind === 'pass' || b.kind === 'verse' || b.kind === 'litany' || b.kind === 'close' ? b.paras.map((i) => S[b.k].paragraphs[i]).join('\n\n') : null)
 
 /** A section's name beside the wheel: on two lines where it would reach the words. */
-const besideWheel = (name: string) => {
+export const besideWheel = (name: string) => {
   const at = name.lastIndexOf(' ', 25)
   return name.length > 29 ? `${name.slice(0, at)}\n${name.slice(at + 1)}` : name
 }
@@ -169,24 +168,6 @@ export function Seal({ id, R, cite }: { id: string; R: number; cite: string }) {
       <g dangerouslySetInnerHTML={{ __html: m.inner }} />
     </svg>
   )
-}
-
-// The line a visitor stopped at, kept in the browser (never sent): the title offers it when they come back.
-const KEPT = 'becoming.read.believe'
-const keptPlace = () => {
-  try {
-    return localStorage.getItem(KEPT)
-  } catch {
-    return null
-  }
-}
-const keepPlace = (id: string | null) => {
-  try {
-    if (id) localStorage.setItem(KEPT, id)
-    else localStorage.removeItem(KEPT)
-  } catch {
-    /* private mode */
-  }
 }
 
 /** The first scripture of a section: its seal carries it. */
@@ -265,17 +246,29 @@ export const Story = memo(function Story({
   const room = useRoom(phone)
   const tfit = room ? Math.max(0.7, Math.min(1, (844 - lackOf(room.u, room.vh) - FOOT.name - 90) / 467)) : 1
 
-  // The story reading itself (read.ts).
-  const washRef = useRef<HTMLCanvasElement>(null)
-  const reader = useRef<Reader | null>(null)
+  // The story reading itself (read.ts, useReading.tsx).
   const panelWork = useRef('')
-  const [mode, setMode] = useState<Mode>('idle')
-  const [low, setLow] = useState(false)
-  const modeRef = useRef<Mode>('idle')
-  // where the reading was, kept as the layout changes and between visits
-  const place = useRef<{ id: string; on: boolean } | null>(null)
-  const [left, setLeft] = useState<string | null>(null)
-  const held = useRef(hold)
+  const [low, setLow] = useState(0)
+  const reading = useReading({
+    story: 'believe',
+    ref,
+    phone,
+    motion,
+    hold,
+    low,
+    link: beat ? BLOCKS.reduce((best, b, j) => (b.step <= beat && b.k >= 0 ? j : best), 0) : null,
+    keeps: (b) => BLOCKS[b].k >= 0,
+    work: (i) => {
+      const b = BLOCKS[i]
+      if (!b.blot || !b.work) return null
+      const colour = b.work === 'inri'
+      if (phone) return blotWork(ref.current, i, colour)
+      if (panelWork.current === b.work || !panelRef.current) return null
+      panelWork.current = b.work
+      return panelIn(panelRef.current, b.work, colour)
+    },
+  })
+  const { modeRef } = reading
 
   // The title: his drawing printed through I BELIEVE, arriving along his wash from the left as the wheel comes in;
   // 09 drawn in outline on the song's beat, his line rising after it.
@@ -350,7 +343,7 @@ export const Story = memo(function Story({
           const b = BLOCKS[i]
           const w = whereOf(b)
           onWhere(w)
-          setLow(w.sub.includes('\n'))
+          setLow(w.sub.includes('\n') ? 1 : 0)
           show(b)
           // without motion the narrator reads the passage the visitor stops at; else the story reads itself
           root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: motion ? null : spoken(b) } }))
@@ -424,7 +417,7 @@ export const Story = memo(function Story({
       el.removeEventListener('ed-look', look)
       gsap.killTweensOf(parts)
     }
-  }, [motion, phone])
+  }, [motion, phone, modeRef])
 
   // A link to a passage: open there, once the faces are in (so it stays where it is put).
   useEffect(() => {
@@ -444,139 +437,6 @@ export const Story = memo(function Story({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // It reads itself, from the title (or a link's passage), as soon as the title has come.
-  useEffect(() => {
-    const el = ref.current
-    const canvas = washRef.current
-    if (!motion || !el || !canvas) return
-    let on = true
-    let mine: Reader | null = null
-    const at = performance.now()
-    void import('./read').then(async (m) => {
-      const lines = await m.linesOf('believe')
-      if (!on || !lines) return
-      const R = new m.Reader({
-        story: el,
-        canvas,
-        lines,
-        phone,
-        work: (i) => {
-          const b = BLOCKS[i]
-          if (!b.blot || !b.work) return null
-          const colour = b.work === 'inri'
-          if (phone) {
-            const fig = el.querySelector<HTMLElement>(`[data-b="${i}"] .ed-blot[data-arr]:not(.ed-verse-gold)`)
-            const img = fig?.querySelector('img')
-            // it stands already
-            if (!fig || !img || fig.dataset.t || fig.dataset.read) return null
-            fig.dataset.read = '1'
-            img.style.opacity = '0'
-            img.loading = 'eager'
-            return { img, arr: fig.dataset.arr!, colour }
-          }
-          const host = panelRef.current
-          if (!host || panelWork.current === b.work) return null
-          panelWork.current = b.work
-          for (const old of host.children) {
-            old.classList.add('is-leaving')
-            window.setTimeout(() => old.remove(), 700)
-          }
-          const P = panel(b.work, 'd')
-          const layer = document.createElement('div')
-          const img = new Image()
-          img.alt = alt(b.work)
-          img.style.opacity = '0'
-          img.src = P.src
-          layer.append(img)
-          host.append(layer)
-          host.classList.remove('is-away')
-          return { img, arr: P.arr, colour }
-        },
-        onMode: (now) => {
-          modeRef.current = now
-          setMode(now)
-          if (place.current) place.current.on = now === 'reading'
-          if (now !== 'reading') el.dispatchEvent(new Event('ed-look'))
-          if (now === 'done') keepPlace(null)
-        },
-        onLine: (id, b) => {
-          place.current = { id, on: true }
-          if (BLOCKS[b].k < 0) return
-          keepPlace(id)
-          setLeft(null)
-        },
-      })
-      mine = reader.current = R
-      if (import.meta.env.DEV || new URLSearchParams(location.search).has('qa')) (window as unknown as { __reader?: Reader }).__reader = R
-      const was = place.current
-      if (was) {
-        // the layout changed under it
-        const i = R.lineOf(was.id)
-        if (was.on && !held.current) void R.start(i, 0, 0.4)
-        else R.ready(i)
-        return
-      }
-      const link = beat ? R.lineAt(BLOCKS.reduce((best, b, j) => (b.step <= beat && b.k >= 0 ? j : best), 0)) : 0
-      if (!beat) {
-        const id = keptPlace()
-        const i = id ? R.lineOf(id) : -1
-        if (i > 0) setLeft(id)
-      }
-      const wait = Math.max(0, (beat ? 1.4 : 1.7) - (performance.now() - at) / 1000)
-      if (held.current) R.ready(link, true)
-      else void R.start(link, 0, wait)
-    })
-    return () => {
-      on = false
-      mine?.end()
-      if (reader.current === mine) reader.current = null
-      modeRef.current = 'idle'
-    }
-    // as the story opens, or its layout changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [motion, phone])
-
-  // The Menu over the page, or a hidden tab: it waits, and goes on by itself after.
-  useEffect(() => {
-    held.current = hold
-    const R = reader.current
-    if (!R) return
-    if (hold) R.hold()
-    else R.release()
-  }, [hold])
-  useEffect(() => {
-    const on = () => (document.hidden ? reader.current?.hold() : !held.current && reader.current?.release())
-    document.addEventListener('visibilitychange', on)
-    return () => document.removeEventListener('visibilitychange', on)
-  }, [])
-
-  // Each headline as large as its longest word allows.
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let on = true
-    const fit = () => {
-      for (const h of on ? el.querySelectorAll<HTMLElement>('.ed-hd') : []) {
-        h.style.fontSize = ''
-        const over = h.scrollWidth / h.clientWidth
-        if (over > 1.001) h.style.fontSize = `calc(${getComputedStyle(h).fontSize} * ${(0.995 / over).toFixed(4)})`
-      }
-    }
-    void fontsReady().then(fit)
-    let W = innerWidth
-    const size = () => {
-      if (innerWidth === W) return
-      W = innerWidth
-      fit()
-    }
-    addEventListener('resize', size)
-    return () => {
-      on = false
-      removeEventListener('resize', size)
-    }
-  }, [phone])
-
-  const goOn = () => (mode === 'reading' ? reader.current?.pause() : reader.current?.resume())
   const O = phone ? outlineFigures(STORIES[BELIEVE].n, 20, 92, 96) : outlineFigures(STORIES[BELIEVE].n, 376, 108, 128)
 
   return (
@@ -585,26 +445,10 @@ export const Story = memo(function Story({
       className="ed-story is-read"
       aria-labelledby="ed-story-title"
       style={room ? ({ '--lack': `${lackOf(room.u, room.vh)}` } as CSSProperties) : undefined}
-      onClick={(e) => {
-        // a tap on a passage: from there (never as words are being chosen, nor on a link)
-        const t = e.target as Element
-        if (e.detail > 1 || t.closest('button, a') || String(getSelection() ?? '')) return
-        reader.current?.tap(t)
-      }}
+      onClick={(e) => reading.tap(e.target as Element, e.detail)}
     >
-      {motion && <canvas ref={washRef} className="ed-wash" aria-hidden="true" />}
-      {motion &&
-        (mode === 'reading' || mode === 'paused') &&
-        ref.current &&
-        createPortal(
-          <button type="button" className={`ed-lab ed-say${low ? ' is-low' : ''}`} onClick={goOn}>
-            <svg viewBox="0 0 11 12" aria-hidden="true">
-              <path d={mode === 'reading' ? 'M1 0H4V12H1ZM7 0H10V12H7Z' : 'M1 0L11 6L1 12Z'} />
-            </svg>
-            {mode === 'reading' ? 'Pause' : 'Read on'}
-          </button>,
-          ref.current.closest('.ed')!,
-        )}
+      {reading.canvas}
+      {reading.button}
       {!phone && <div ref={panelRef} className="ed-panel is-away" aria-hidden="true" />}
 
       {/* A4: the title */}
@@ -626,9 +470,9 @@ export const Story = memo(function Story({
         <p className="ed-title-sub" data-say="sub">
           {CHAPTER_IV.subtitle}
         </p>
-        {motion && left && (
-          <button type="button" className="ed-lab ed-left" onClick={() => void reader.current?.start(reader.current.lineOf(left))}>
-            Read on from {S[+left.slice(1).split('.')[0]].number}
+        {motion && reading.left && (
+          <button type="button" className="ed-lab ed-left" onClick={reading.readLeft}>
+            Read on from {S[+reading.left.slice(1).split('.')[0]].number}
           </button>
         )}
       </header>
@@ -720,6 +564,35 @@ export const Story = memo(function Story({
     </article>
   )
 })
+
+/** Phones: the work above part i, to be painted as its passage is read (read.ts); null when it stands already. */
+export function blotWork(story: HTMLElement | null, i: number, colour: boolean, heart?: [number, number]) {
+  const fig = story?.querySelector<HTMLElement>(`[data-b="${i}"] .ed-blot[data-arr]:not(.ed-verse-gold)`)
+  const img = fig?.querySelector('img')
+  if (!fig || !img || fig.dataset.t || fig.dataset.read) return null
+  fig.dataset.read = '1'
+  img.style.opacity = '0'
+  img.loading = 'eager'
+  return { img, arr: fig.dataset.arr!, colour, heart }
+}
+
+/** Computers: a work put beside the words unseen, to be painted as its passage is read; the one before it goes. */
+export function panelIn(host: HTMLElement, work: string, colour: boolean, heart?: [number, number]) {
+  for (const old of host.children) {
+    old.classList.add('is-leaving')
+    window.setTimeout(() => old.remove(), 700)
+  }
+  const P = panel(work, 'd')
+  const layer = document.createElement('div')
+  const img = new Image()
+  img.alt = alt(work)
+  img.style.opacity = '0'
+  img.src = P.src
+  layer.append(img)
+  host.append(layer)
+  host.classList.remove('is-away')
+  return { img, arr: P.arr, colour, heart }
+}
 
 /** His work arriving below a passage on phones, its edges his washes. */
 export function Blot({ work, motion }: { work: string; motion: boolean }) {

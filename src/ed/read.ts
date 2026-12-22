@@ -6,7 +6,7 @@
  * The page says what is read and in what order: every element with `data-say` is one of the narrator's lines, its words
  * those of `content/read-along/<story>.json` (docs/qa/read-along.py), where each word has its moment. The reader goes
  * from line to line: the page glides to the next in the narrator's pause, the voice says it, each word takes ink as it
- * is said over a wash of amber (wash.ts), a headline's letters swell from Imbue's hairline to its Black, his work is
+ * is said over a wash of the story's colour (wash.ts), a headline's letters swell from Imbue's hairline to its Black, his work is
  * painted in beside or above the words, the ring of a scripture's seal turns gold and his wax seal presses in at its end.
  *
  * With sound off (or the voices off, or the DJ on) the words keep the voice's pace in silence, and the voice joins in
@@ -27,12 +27,22 @@ export interface Line {
 }
 export type Mode = 'idle' | 'reading' | 'paused' | 'done'
 
-/** His work for the passage being read: its picture on the page (unseen while it is painted), its arrival map. */
-export interface Work {
-  img: HTMLImageElement
-  arr: string
-  colour: boolean
+/** His work for the passage being read: its picture on the page (unseen while it is painted) and its arrival map; or a
+ * film or photograph of his (`print`), which is washed in where it stands (`--p`, ed.css .is-printing). */
+export type Work = { img: HTMLImageElement; arr: string; colour: boolean; heart?: [number, number] } | { print: HTMLElement }
+
+/** The colours of a story read aloud: its ink, the ink while wet (words, a headline's letters), what waits, and the wash
+ * under them. Colours 0..255, but `wash` and `tint` (left in a work while it is wet) 0..1. */
+export interface Ink {
+  ink: number[]
+  wet: number[]
+  wetLetter: number[]
+  trace: string
+  wash: number[]
+  tint: number[]
 }
+/** Ink on paper, in his amber: I believe's, as approved. */
+export const AMBER: Ink = { ink: [16, 16, 16], wet: [190, 112, 14], wetLetter: [176, 98, 8], trace: 'rgba(16,16,16,.2)', wash: [0.97, 0.72, 0.32], tint: [0.72, 0.42, 0.1] }
 
 interface Word {
   e: HTMLElement
@@ -42,6 +52,8 @@ interface Word {
   y: number
   w: number
   h: number
+  /** Its ink once dry, where it has its own. */
+  own?: number[]
 }
 interface Letter {
   /** Its place, the width of its Black. */
@@ -53,9 +65,12 @@ interface Letter {
   y: number
   w: number
   h: number
+  own?: number[]
 }
 interface Cue {
   id: string
+  /** Nothing is said here: the page stands at it this long (an exhibit, a work of the gallery). */
+  rest: number
   el: HTMLElement
   /** The part of the story it stands in (`data-b`), and that part's number. */
   block: HTMLElement
@@ -68,7 +83,16 @@ interface Cue {
   /** A scripture's ring: its letters said and still to say. */
   ring: { said: Element; rest: Element; text: string[] } | null
 }
-type Live = { word?: Word; letter?: Letter; s: number }
+type Live = { word?: Word; letter?: Letter; s: number; ink: Ink }
+interface Job {
+  of: Cue
+  p: number
+  al: number
+  done: boolean
+  /** Drawn by the canvas (wash.ts), or washed in where it stands. */
+  art: Painting | null
+  el: HTMLElement
+}
 
 const cl = (x: number) => Math.max(0, Math.min(1, x))
 const ss = (x: number) => {
@@ -80,9 +104,11 @@ const io = (x: number) => {
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2
 }
 const tone = (a: number[], b: number[], k: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`
-const INK = [16, 16, 16]
-const WET = [190, 112, 14]
-const WET_LETTER = [176, 98, 8]
+/** A heart's beat, twice in 1.15 seconds (the approved mockup's). */
+const beat = (now: number) => {
+  const x = (now % 1.15) / 1.15
+  return 0.75 * Math.exp(-(((x - 0.12) / 0.06) ** 2)) + 0.45 * Math.exp(-(((x - 0.36) / 0.07) ** 2))
+}
 /** Seconds a word stays wet, and before its ink begins to dry. */
 const DRIES = 1.5
 const seconds = () => performance.now() / 1000
@@ -97,6 +123,14 @@ export interface ReaderOptions {
   onMode: (mode: Mode) => void
   /** The line being read (kept so the visitor can come back to it). */
   onLine: (id: string, b: number) => void
+  /** The colours part b is read in (his amber on paper when not given). */
+  ink?: (b: number) => Ink
+  /** How much of a line has been said (0..1), as it is said; 1 for every line once nothing waits. */
+  onSay?: (id: string, b: number, k: number) => void
+  /** A word of part b is being said. */
+  onWord?: (b: number) => void
+  /** Whether the work being shown still stands beside part b (one whose heart beats stays alive while it does). */
+  stays?: (b: number) => boolean
 }
 
 export class Reader {
@@ -128,7 +162,9 @@ export class Reader {
   private want = 0
   private pos = 0
   private setY = 0
-  private work: (Painting & { of: Cue; done: boolean }) | null = null
+  private work: Job | null = null
+  /** The line before was in the same part: the page only goes on. */
+  private same = false
   private raf = 0
   private last = 0
   private off: (() => void)[] = []
@@ -138,11 +174,13 @@ export class Reader {
 
   constructor(private o: ReaderOptions) {
     this.wash = new Wash(o.canvas, o.phone)
-    for (const el of o.story.querySelectorAll<HTMLElement>('[data-say]')) {
-      const id = el.dataset.say!
-      const line = o.lines[id]
+    let rests = 0
+    for (const el of o.story.querySelectorAll<HTMLElement>('[data-say], [data-rest]')) {
+      const rest = +(el.dataset.rest ?? 0)
+      const id = el.dataset.say ?? `r${rests++}`
+      const line = rest ? { src: '', dur: rest, w: [] } : o.lines[id]
       const block = el.closest<HTMLElement>('[data-b]')
-      if (line && block) this.cues.push({ id, el, block, b: +block.dataset.b!, line, words: [], letters: [], back: [], ring: null })
+      if (line && block) this.cues.push({ id, rest, el, block, b: +block.dataset.b!, line, words: [], letters: [], back: [], ring: null })
     }
     const on = <K extends keyof WindowEventMap>(k: K, f: (e: WindowEventMap[K]) => void) => {
       addEventListener(k, f, { passive: true })
@@ -189,7 +227,8 @@ export class Reader {
     this.soft = 1
     this.o.story.classList.add('is-reading')
     this.cues.forEach((c, k) => {
-      c.el.classList.toggle('is-ahead', k > i || (k === i && !from))
+      c.el.classList.toggle('is-ahead', !c.rest && (k > i || (k === i && !from)))
+      this.o.onSay?.(c.id, c.b, k < i ? 1 : 0)
       if (k < i) this.whole(c)
     })
     audio.readAloud(true)
@@ -300,6 +339,7 @@ export class Reader {
     this.i = i
     this.t = this.from = from
     this.pressed = false
+    this.same = !!before && before !== c && before.b === c.b && this.i === this.cues.indexOf(before) + 1
     // the parts on the screen and the next one, ready before they are seen; the ones long read, as they were
     for (const x of this.cues) {
       if (x.b >= c.b && x.b <= c.b + 1) {
@@ -315,12 +355,20 @@ export class Reader {
     this.nl = c.letters.findIndex((l) => l.a >= from)
     if (this.nl < 0) this.nl = c.letters.length
     this.place(c)
-    if (before && before.b !== c.b) this.seat(before)
+    if (before && before.b !== c.b) this.seat(before, c.b)
     const W = this.o.work(c.b)
     if (W) {
-      const arr = new Image()
-      arr.src = W.arr
-      this.work = { img: W.img, arr, p: 0, al: 0, colour: W.colour, of: c, done: false }
+      this.seatWork()
+      const job = { of: c, p: 0, al: 0, done: false }
+      if ('print' in W) {
+        W.print.classList.add('is-printing')
+        W.print.style.setProperty('--p', '0')
+        this.work = { ...job, art: null, el: W.print }
+      } else {
+        const arr = new Image()
+        arr.src = W.arr
+        this.work = { ...job, el: W.img, art: { img: W.img, arr, p: 0, al: 0, colour: W.colour, wet: this.inkOf(c.b).tint, heart: W.heart } }
+      }
     }
     // the page comes to it in the narrator's pause
     const far = Math.abs(this.want - this.pos)
@@ -333,7 +381,13 @@ export class Reader {
     this.due = seconds() + after + Math.max(0, d - 0.05)
     this.voice = 'none'
     // the next lines' voices, fetched ahead
-    audio.prepare(this.cues.slice(i, i + 3).map((x) => x.line.src))
+    audio.prepare(
+      this.cues
+        .slice(i, i + 6)
+        .map((x) => x.line.src)
+        .filter(Boolean)
+        .slice(0, 3),
+    )
     this.o.onLine(c.id, c.b)
   }
 
@@ -344,7 +398,11 @@ export class Reader {
     // where it stands may have moved as the page settled (a title fitted to the screen, a picture come)
     this.place(c)
     this.zero = seconds() - this.t
-    this.ask(c)
+    if (c.line.src) this.ask(c)
+  }
+
+  private inkOf(b: number) {
+    return this.o.ink?.(b) ?? AMBER
   }
 
   private ask(c: Cue) {
@@ -370,7 +428,7 @@ export class Reader {
   private hear() {
     if (this.hush || this.mode !== 'reading' || this.due || this.voice !== 'none' || !audio.canSay) return
     const c = this.cues[this.i]
-    if (this.t > 0 && this.t < c.line.dur - 1) this.ask(c)
+    if (c.line.src && this.t > 0 && this.t < c.line.dur - 1) this.ask(c)
   }
 
   private quiet() {
@@ -402,17 +460,28 @@ export class Reader {
     const b = (c.el.closest('[data-scene]') ?? c.block).getBoundingClientRect()
     const foot = innerHeight - (phone ? 150 : 56) * u
     let base = b.top + y
-    if (c.block.dataset.stop === 'middle') base = r.top + y - Math.max(90 * u, (foot + 84 * u - r.height) / 2)
+    if ((c.el.dataset.stop ?? c.block.dataset.stop) === 'middle') base = r.top + y - Math.max(90 * u, (foot + 84 * u - r.height) / 2)
+    // the end of a story: all of it, and nothing of the next
+    else if (c.el.dataset.stop === 'foot') base = r.bottom + y - innerHeight
+    // The Breaking's seal breaks as its line is said, a work is painted: they stay in view with the headline
+    else if (c.letters.length && phone && (c.block.querySelector('.ed-vseal') || c.block.classList.contains('has-art'))) base = Math.max(base, r.bottom + y - foot)
     else if (c.letters.length && phone) base = Math.max(base, r.bottom + y - foot, r.top + y - 170 * u)
+    // within a part the page only goes on
+    else if (this.same) base = Math.max(base, this.pos)
     const last = (c.block.querySelector<HTMLElement>('[data-last]') ?? c.el).getBoundingClientRect()
     const end = document.documentElement.scrollHeight - innerHeight
     this.base = Math.min(end, Math.max(0, base))
     this.max = Math.min(end, Math.max(this.base, last.bottom + y - foot))
+    if (c.el.dataset.stop === 'foot') this.max = this.base
+    // a tall exhibit is passed through, long enough to be looked at
+    if (c.rest) c.line.dur = Math.max(c.rest, 2 + (this.max - this.base) / (innerHeight * 0.3))
     this.want = this.glide(c, this.t)
   }
 
   /** The page's place at second t of the line: at its top while its words fit, then on line by line. */
   private glide(c: Cue, t: number) {
+    // (nothing further to pass: 0 / 0 at one second would lose the page's place for good)
+    if (c.rest) return this.max - this.base < 1 ? this.base : this.base + (this.max - this.base) * ss((t - 1) / (c.line.dur - 2))
     if (this.max <= this.base + 2 || !c.words.length) return this.base
     const k = Math.max(0, c.words.findIndex((w) => w.b > t))
     const w = c.words[t >= c.line.dur ? c.words.length - 1 : k]
@@ -456,7 +525,7 @@ export class Reader {
     if (!reading) this.soft = Math.max(0, this.soft - dt * 2.4)
     this.drops = this.drops.filter((d) => now - d.s < DRY)
     if (!this.soft) this.drops = []
-    this.wash.draw(now, scrollY, this.drops, this.soft, this.work && !this.work.done ? this.work : null)
+    this.wash.draw(now, scrollY, this.drops, this.soft, this.work && !this.work.done ? this.work.art : null)
     if (reading && !this.due && this.voice === 'none' && this.t >= c.line.dur) this.next()
     if (this.mode === 'reading' || this.drops.length || this.live.length || this.work) this.raf = requestAnimationFrame(this.tick)
   }
@@ -476,17 +545,20 @@ export class Reader {
       }
     }
     const t = this.t
+    const ink = this.inkOf(c.b)
+    this.o.onSay?.(c.id, c.b, cl(t / c.line.dur))
     for (; this.nw < c.words.length && c.words[this.nw].a <= t; this.nw++) {
       const w = c.words[this.nw]
       const s = now - (t - w.a)
-      this.live.push({ word: w, s })
-      if (/[\p{L}\p{N}]/u.test(w.e.textContent ?? '')) this.drops.push({ x: w.x, y: w.y + w.h * 0.06, w: w.w, h: w.h, s: s - 0.06, k: this.dropN++, letter: false })
+      this.live.push({ word: w, s, ink })
+      this.o.onWord?.(c.b)
+      if (/[\p{L}\p{N}]/u.test(w.e.textContent ?? '')) this.drops.push({ x: w.x, y: w.y + w.h * 0.06, w: w.w, h: w.h, s: s - 0.06, k: this.dropN++, letter: false, col: ink.wash })
     }
     for (; this.nl < c.letters.length && c.letters[this.nl].a <= t; this.nl++) {
       const l = c.letters[this.nl]
       const s = now - (t - l.a)
-      this.live.push({ letter: l, s })
-      this.drops.push({ x: l.x, y: l.y, w: l.w, h: l.h, s, k: 200 + this.dropN++, letter: true })
+      this.live.push({ letter: l, s, ink })
+      this.drops.push({ x: l.x, y: l.y, w: l.w, h: l.h, s, k: 200 + this.dropN++, letter: true, col: ink.wash })
     }
     if (this.scroll === null) this.want = this.glide(c, t)
     if (c.ring) {
@@ -512,15 +584,15 @@ export class Reader {
 
   /** The words and letters taking ink, and drying. */
   private ink(now: number) {
-    this.live = this.live.filter(({ word, letter, s }) => {
+    this.live = this.live.filter(({ word, letter, s, ink }) => {
       const t = now - s
       if (word) {
         const p = cl(t / Math.max(0.16, word.b - word.a))
         const dry = ss((t - (word.b - word.a) - 0.1) / DRIES)
         if (dry >= 1) return (this.rest(word.e, true), false)
-        const c = tone(WET, INK, dry)
+        const c = tone(ink.wet, word.own ?? ink.ink, dry)
         word.e.className = 'wd is-wet'
-        word.e.style.backgroundImage = p >= 1 ? `linear-gradient(${c},${c})` : `linear-gradient(94deg,${c} ${(p * 120 - 20).toFixed(1)}%,rgba(16,16,16,.2) ${(p * 120).toFixed(1)}%)`
+        word.e.style.backgroundImage = p >= 1 ? `linear-gradient(${c},${c})` : `linear-gradient(94deg,${c} ${(p * 120 - 20).toFixed(1)}%,${ink.trace} ${(p * 120).toFixed(1)}%)`
         word.e.style.transform = `translateY(${(-1.6 * Math.sin(Math.PI * cl(t / 0.7))).toFixed(2)}px)`
         return true
       }
@@ -530,7 +602,7 @@ export class Reader {
       if (dry >= 1) return (this.restLetter(l, true), false)
       l.e.className = 'is-wet'
       l.e.style.fontWeight = String(Math.round(100 + 800 * p))
-      l.e.style.color = tone(WET_LETTER, INK, dry)
+      l.e.style.color = tone(ink.wetLetter, l.own ?? ink.ink, dry)
       return true
     })
   }
@@ -554,16 +626,33 @@ export class Reader {
     }
     // its trace comes up as the page reaches it
     W.al = Math.min(1, W.al + dt * 1.6)
-    const n = c.words.length
-    if (W.of === c && n && !this.due) {
-      const k = Math.min(n - 1, Math.max(0, c.words.findIndex((w) => w.b > this.t)))
-      const w = this.t >= c.words[n - 1].b ? 1 : (k + cl((this.t - c.words[k].a) / Math.max(0.12, c.words[k].b - c.words[k].a))) / n
+    if (W.of.b !== c.b) W.p = Math.min(1, W.p + dt * 0.8)
+    else if (!this.due) {
+      const k = this.share(c)
       // eased, so it does not step from word to word
-      W.p += (Math.max(W.p, w) - W.p) * (1 - Math.exp(-dt * 5))
-      if (w >= 1) W.p = Math.min(1, W.p + dt * 0.3)
+      W.p += (Math.max(W.p, k) - W.p) * (1 - Math.exp(-dt * 5))
+      if (k >= 1) W.p = Math.min(1, W.p + dt * 0.3)
     }
-    if (!this.wash.ok) W.img.style.opacity = String(0.1 * W.al + 0.9 * W.p)
-    if (W.p > 0.998 && now) this.seatWork()
+    if (W.art) {
+      W.art.p = W.p
+      W.art.al = W.al
+      if (W.art.heart) W.art.beat = ss((W.p - 0.15) / 0.3) * beat(now)
+      if (!this.wash.ok) W.el.style.opacity = String(0.1 * W.al + 0.9 * W.p)
+    } else W.el.style.setProperty('--p', Math.max(0.12 * W.al, W.p).toFixed(4))
+    // one whose heart beats stays alive while it is beside the words
+    if (W.p > 0.998 && now && !(W.art?.heart && this.wash.ok)) this.seatWork()
+  }
+
+  /** How much of its part has been said: by words, or by time where the part has several lines. */
+  private share(c: Cue) {
+    const n = c.words.length
+    const all = this.cues.filter((x) => x.b === c.b)
+    if (all.length > 1 || !n) {
+      const before = all.slice(0, all.indexOf(c)).reduce((s, x) => s + x.line.dur, 0)
+      return cl((before + this.t) / all.reduce((s, x) => s + x.line.dur, 0))
+    }
+    const k = Math.min(n - 1, Math.max(0, c.words.findIndex((w) => w.b > this.t)))
+    return this.t >= c.words[n - 1].b ? 1 : (k + cl((this.t - c.words[k].a) / Math.max(0.12, c.words[k].b - c.words[k].a))) / n
   }
 
   private seatWork() {
@@ -571,17 +660,22 @@ export class Reader {
     if (!W || W.done) return
     W.done = true
     // whole and the same as the canvas has it: they change places in one frame
-    W.img.style.opacity = ''
+    this.whole1(W)
     this.leaveWork()
+  }
+  private whole1(W: Job) {
+    if (W.art) return void (W.el.style.opacity = '')
+    W.el.classList.remove('is-printing')
+    W.el.style.removeProperty('--p')
   }
   private leaveWork() {
     this.work = null
     this.wash.drop()
   }
 
-  /** A part that has been read stands whole. */
-  private seat(c: Cue) {
-    if (this.work?.of.b === c.b) this.seatWork()
+  /** A part that has been read stands whole (its work too, unless it stays alive beside part `to`). */
+  private seat(c: Cue, to = -1) {
+    if (this.work && !(this.work.art?.heart && to >= 0 && this.o.stays?.(to))) this.seatWork()
     c.block.querySelector('.ed-verse-gold')?.classList.add('is-pressed')
     for (const x of this.cues) if (x.b === c.b && x.ring) this.gild(x, 1)
   }
@@ -605,11 +699,14 @@ export class Reader {
     this.live.forEach(({ word, letter }) => (word ? this.rest(word.e, true) : this.restLetter(letter!, true)))
     this.live = []
     this.scroll = null
+    this.cues.forEach((c) => this.o.onSay?.(c.id, c.b, 1))
     if (this.work && !this.work.done) {
-      const { img } = this.work
-      img.style.transition = 'opacity 0.5s'
-      img.style.opacity = '1'
-      window.setTimeout(() => (img.style.transition = img.style.opacity = ''), 600)
+      const { el, art } = this.work
+      if (art) {
+        el.style.transition = 'opacity 0.5s'
+        el.style.opacity = '1'
+        window.setTimeout(() => (el.style.transition = el.style.opacity = ''), 600)
+      } else this.whole1(this.work)
       this.leaveWork()
     }
   }
@@ -632,7 +729,7 @@ export class Reader {
 
   /** Parts a line into its words (a headline into its letters), the text kept whole for a screen reader. */
   private part(c: Cue) {
-    if (!c.back.length) {
+    if (!c.back.length && !c.rest) {
       const head = c.el.dataset.head !== undefined
       const walk = document.createTreeWalker(c.el, NodeFilter.SHOW_TEXT)
       const texts: Text[] = []
@@ -646,6 +743,9 @@ export class Reader {
       while (walk.nextNode()) if (!walk.currentNode.parentElement!.closest('.sr-only') && walk.currentNode.textContent!.trim()) texts.push(walk.currentNode as Text)
       let n = 0
       for (const node of texts) {
+        // a word in a colour of its own (`data-ink`) dries to it
+        const has = node.parentElement!.closest<HTMLElement>('[data-ink]')
+        const own = has ? getComputedStyle(has).color.match(/[\d.]+/g)?.slice(0, 3).map(Number) : undefined
         const read = document.createElement('span')
         read.className = 'sr-only'
         read.textContent = node.textContent
@@ -671,7 +771,7 @@ export class Reader {
           if (!head) {
             e.className = 'wd'
             e.textContent = s
-            return void c.words.push({ e, a, b, x: 0, y: 0, w: 0, h: 0 })
+            return void c.words.push({ e, a, b, x: 0, y: 0, w: 0, h: 0, own })
           }
           e.className = 'hw'
           const all = [...s]
@@ -681,7 +781,7 @@ export class Reader {
             l.textContent = ch
             box.append(l)
             e.append(box)
-            c.letters.push({ box, e: l, a: a + ((b - a) * k) / all.length, d: Math.max(0.34, (b - a) * 0.7), x: 0, y: 0, w: 0, h: 0 })
+            c.letters.push({ box, e: l, a: a + ((b - a) * k) / all.length, d: Math.max(0.34, (b - a) * 0.7), x: 0, y: 0, w: 0, h: 0, own })
           })
         })
         node.replaceWith(read, seen)
@@ -750,5 +850,9 @@ export class Reader {
   }
 }
 
-/** The lines of a story, once (a file of its own: only a visitor of that story asks for it). */
-export const linesOf = (id: 'believe') => Promise.race([({ believe: () => import('../content/read-along/believe.json') })[id]().then((m) => m.default as Record<string, Line>), wait(8000)])
+/** The lines of a story, once (a file of its own each: only a visitor of that story asks for it). */
+const FILES = import.meta.glob<{ default: Record<string, Line> }>('../content/read-along/*.json')
+export const linesOf = (id: string) => {
+  const ask = FILES[`../content/read-along/${id}.json`]
+  return ask ? Promise.race([ask().then((m) => m.default), wait(8000)]) : Promise.resolve(undefined)
+}

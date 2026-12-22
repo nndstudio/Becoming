@@ -82,7 +82,7 @@ Built as designed the same day and approved after his review ("Approve I believe
 CLAUDE.md, "A story that reads itself". It waits on the review branch: "Let's not go live on these until each story is
 completed the same".
 
-## The second story: The Breaking (a design only, 2026-12-22; nothing is built until he approves it)
+## The second story: The Breaking (built 2026-12-22 as designed here, for his review)
 
 **The same everywhere:** the voice makes the page; it moves in the breaths; Pause and Read on beside the wheel; a hand
 scroll gives the page back; a tap reads from that sentence; silent and reduced motion as in I believe. The narrator's 48
@@ -106,3 +106,10 @@ signatures and his line at the quiet presence do not: about 19 short lines in th
 To weigh in the build: the broken seal is five layers (move them only while it breaks or closes); a wash that lights the
 dark is screened, not multiplied; the crimson behind cream words must stay dark enough to read (measure it); the verses
 are one recording, three passages; the heart's beat is still with reduced motion.
+
+## All twelve (2026-12-22)
+
+His word after this design: "just continue on to each story. I like the direction you're going." The other ten follow
+it, each in its own colours; what each has of its own, and what was checked, is in CLAUDE.md, "All twelve read
+themselves". Two things were not on a board and wait for his eye: the six strings of The Beginning, plucked by each
+word, and the gold grid of Beyond the Interface, drawn as each section is read.

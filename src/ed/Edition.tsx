@@ -1697,6 +1697,7 @@ export default function Edition({
               onZone={zoneTo}
               onOver={onOver}
               onStudio={onStudio}
+              hold={paused || menuOpen}
             />
           )}
         </div>

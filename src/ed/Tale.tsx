@@ -5,6 +5,11 @@
  * ink as gold lines), then its sections (an opening, his passages in one calm column, his works beside them: the same
  * reading as I believe, Story.tsx), and its end, rising into the next story (Turn.tsx).
  *
+ * Each reads itself (read.ts, useReading.tsx), as I believe does, in its own colours (INKS): `data-say` marks each of
+ * the narrator's lines (docs/qa/read-lines.mjs gives them the same names), `data-rest` a thing the page stands at for a
+ * while in silence (an exhibit, a work of the gallery). The Breaking's words come as embers, its seal is broken and
+ * mended by the voice (VoiceSeal.tsx), its works are lit from their hearts, and from the quiet presence on it is gold.
+ *
  * Where the reader is goes to the wheel (`onWhere`) and to the narrator (`ed-where`), as in I believe. Calm by default;
  * with reduced motion every block is its still.
  */
@@ -17,7 +22,6 @@ import { ENVIRONMENTS } from '../content/manifest'
 import { motionOf } from '../content/motion'
 import { FRAMES, LIFE_DIR, MEDIA, type LifeFrameKey, type LifeMedia } from '../content/chapter-06'
 import { typeset } from '../content/typeset'
-import { BreakingSeal } from '../BreakingSeal'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
 import { SystemDemo } from '../SystemDemo'
 import { Arrow } from '../Arrow'
@@ -27,7 +31,12 @@ import { fitBlack, fontsReady, outlineFigures } from './type'
 import { FOOT, lackOf } from './frame'
 import { STORIES } from './stories'
 import { taleOf, type PrintKey, type Tale as TaleData, type TBlock } from './tales'
-import { Blot, Clauses, Lead, Seal, alt, useRoom, type Where } from './Story'
+import { Blot, Seal, alt, besideWheel, blotWork, panelIn, useRoom, type Where } from './Story'
+import { MENDS, sayTo, Seams, seamsTo, VoiceSeal } from './VoiceSeal'
+import { useReading } from './useReading'
+import { Accord, type AccordApi } from './Accord'
+import { split } from './geo'
+import type { Ink } from './read'
 import { Carry, Rise, type Night } from './Turn'
 import type { Pt } from './spread'
 
@@ -153,27 +162,70 @@ interface Flat {
   p: number
   n: number
   step: number
-  /** Phones: a picture printed below it (its frame changes here). */
+  /** Its lines' name (docs/qa/read-lines.mjs): `i<j>` before the first section, `p<section>.<j>` in one. */
+  say: string
+  /** Phones: a picture printed above it (its frame changes here). */
   frame?: PrintKey
+}
+
+const short = (p: string) => p.trim().split(/\s+/).length <= 5
+/** Few words: they stand large. */
+const few = (paras: string[]) => paras.join(' ').trim().split(/\s+/).length <= 17
+/** A headline's size by its length: 1 the largest. */
+const sizeOf = (text: string) => (text.length > 70 ? 4 : text.length > 42 ? 3 : text.length > 24 ? 2 : 1)
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const unit = (hex: string) => rgb(hex).map((v) => v / 255)
+/** Ink on paper: wet in a colour, over a wash of it. */
+const onPaper = (wet: string, wash: string): Ink => ({ ink: [16, 16, 16], wet: rgb(wet), wetLetter: rgb(wet), trace: 'rgba(16,16,16,.2)', wash: unit(wash), tint: unit(wet) })
+/** Light on the dark: a word glows, then cools to his cream. */
+const onDark = (hot: string, wash: number[], tint: string): Ink => ({ ink: [236, 231, 222], wet: rgb(hot), wetLetter: rgb(hot), trace: 'rgba(236,231,222,.24)', wash, tint: unit(tint) })
+const MAGENTA = onPaper('#b80b62', '#f58fc0')
+/** The Breaking: embers over crimson, then, from the quiet presence on, gold. */
+const EMBER = onDark('#ff6854', [0.52, 0.055, 0.06], '#8a1a18')
+const MENDED = onDark('#ffce76', [0.5, 0.29, 0.07], '#b9812f')
+/** The Beginning: each world in its own light (content/tone.ts), the sea its sea. */
+const WORLDS = [onPaper('#9a4521', '#f2c27a'), onPaper('#9a5a08', '#ffd49a'), onPaper('#8a6206', '#f4c867'), onPaper('#0f6a86', '#8fd3e6'), onPaper('#b80b62', '#ff9acb'), onPaper('#a8327a', '#ffa9d2')]
+const WORLD_TONES = ['#9a4521', '#9a5a08', '#8a6206', '#0f6a86', '#b80b62', '#a8327a']
+/** What the voice draws beside the passages that have no work of his (Accord.tsx). */
+const ACCORD: Partial<Record<string, 'strings' | 'grid'>> = { beginning: 'strings', design: 'grid' }
+const INKS: Partial<Record<string, (sec: number) => Ink>> = {
+  beginning: (k) => WORLDS[k] ?? WORLDS[0],
+  listen: () => onPaper('#6d675c', '#cfc8b8'),
+  explore: () => onPaper('#b3261e', '#f0a79b'),
+  design: () => onDark('#ffe2a0', [0.42, 0.31, 0.12], '#a88a4a'),
+  becoming: () => onDark('#ff8cc4', [0.42, 0.05, 0.22], '#a01a5c'),
+  breaking: (k) => (k < MENDS ? EMBER : MENDED),
+  life: () => onPaper('#a8542a', '#f0b48c'),
+}
+/** The painted hearts of The Breaking's works, in their panels (computers, phones), measured from their pixels. */
+const HEARTS: Partial<Record<string, [[number, number], [number, number]]>> = {
+  n42: [[0.725, 0.586], [0.722, 0.748]],
+  n43: [[0.626, 0.361], [0.624, 0.36]],
+  n44: [[0.655, 0.399], [0.64, 0.39]],
+  n45: [[0.72, 0.416], [0.72, 0.407]],
+  n46: [[0.79, 0.27], [0.74, 0.22]],
+  n47: [[0.74, 0.506], [0.739, 0.594]],
+  n48: [[0.624, 0.478], [0.625, 0.537]],
 }
 
 const passages = (bs: TBlock[]) => bs.filter((b) => b.kind === 'pass' || b.kind === 'state')
 function flatten(t: TaleData): Flat[] {
-  const out: Flat[] = [{ kind: 'title', sec: -1, p: -1, n: 0, step: 0 }]
+  const out: Flat[] = [{ kind: 'title', sec: -1, p: -1, n: 0, step: 0, say: '' }]
   let frame: PrintKey | undefined = t.title.media
-  const push = (b: TBlock, sec: number, ps: TBlock[]) => {
-    const f: Flat = { kind: 'block', sec, block: b, p: ps.indexOf(b), n: ps.length, step: b.step }
+  const push = (b: TBlock, sec: number, ps: TBlock[], say: string) => {
+    const f: Flat = { kind: 'block', sec, block: b, p: ps.indexOf(b), n: ps.length, step: b.step, say }
     if (b.media && b.media !== frame) f.frame = frame = b.media
     out.push(f)
   }
   const ip = passages(t.intro)
-  t.intro.forEach((b) => push(b, -1, ip))
+  t.intro.forEach((b, j) => push(b, -1, ip, `i${j}`))
   t.sections.forEach((s, k) => {
     const ps = passages(s.blocks)
-    out.push({ kind: 'open', sec: k, p: -1, n: ps.length, step: s.step })
-    s.blocks.forEach((b) => push(b, k, ps))
+    out.push({ kind: 'open', sec: k, p: -1, n: ps.length, step: s.step, say: `${k}` })
+    s.blocks.forEach((b, j) => push(b, k, ps, `p${k}.${j}`))
   })
-  if (t.signoff) out.push({ kind: 'signoff', sec: t.sections.length - 1, p: -1, n: 0, step: out[out.length - 1].step })
+  if (t.signoff) out.push({ kind: 'signoff', sec: t.sections.length - 1, p: -1, n: 0, step: out[out.length - 1].step, say: '' })
   return out
 }
 
@@ -258,6 +310,7 @@ export const Tale = memo(function Tale({
   onZone,
   onOver,
   onStudio,
+  hold,
 }: {
   /** The story (its index in STORIES). */
   index: number
@@ -276,6 +329,8 @@ export const Tale = memo(function Tale({
   onOver: (on: boolean) => void
   /** I create: the watercolour studio. */
   onStudio?: () => void
+  /** Something stands over the page (the Menu, the opening): the reading waits. */
+  hold: boolean
 }) {
   const st = STORIES[index]
   const tale = taleOf(st.id)!
@@ -288,6 +343,60 @@ export const Tale = memo(function Tale({
   const prints = useMemo(() => flat.some((f) => f.block?.media), [flat])
   const [typed, setTyped] = useState(false)
   const [viewing, setViewing] = useState<ArtworkId | null>(null)
+  /** What stands beside the words (computers): `w:<work>` or `m:<print>`. */
+  const panelWork = useRef('')
+
+  const accord = useRef<AccordApi>(null)
+  // the wheel's name beside a story stands on two lines, or (phones) runs out to where the button is
+  const nameLines = phone ? (st.name.length > 21 ? 3 : 0) : split(st.name.toUpperCase()).length - 1
+  const [low, setLow] = useState(nameLines)
+  const reading = useReading({
+    story: st.id,
+    ref,
+    phone,
+    motion,
+    hold: hold || viewing !== null,
+    low,
+    link: beat ? flat.reduce((best, f, j) => (f.step <= beat && f.kind !== 'title' ? j : best), 0) : null,
+    keeps: (b) => b > 0,
+    ink: (b) => INKS[st.id]?.(flat[b].sec) ?? MAGENTA,
+    work: (i) => {
+      const f = flat[i]
+      const b = f.block
+      const heart = b && HEARTS[b.work]?.[phone ? 1 : 0]
+      if (phone) {
+        if (b?.blot) return blotWork(ref.current, i, true, heart)
+        const print = f.frame && ref.current?.querySelector<HTMLElement>(`[data-b="${i}"] .ed-pblot`)
+        if (!print || print.dataset.t || print.dataset.read) return null
+        print.dataset.read = '1'
+        const img = print.querySelector('img')
+        if (img) img.style.opacity = ''
+        return { print }
+      }
+      const host = panelRef.current
+      const want = b?.media ? `m:${b.media}` : b?.work ? `w:${b.work}` : ''
+      if (!host || !want || want === panelWork.current) return null
+      panelWork.current = want
+      host.classList.toggle('is-print', !!b!.media)
+      if (!b!.media) return panelIn(host, b!.work, true, heart)
+      host.classList.remove('is-away')
+      return { print: printIn(host, b!.media, motion, true) }
+    },
+    stays: (i) => !phone && !!flat[i].block?.work && `w:${flat[i].block!.work}` === panelWork.current,
+    // The Breaking's seal follows his line
+    onWord: () => accord.current?.word(),
+    onSay: (id, b, k) => {
+      const at = flat[b]
+      if (at.block?.kind === 'pass') accord.current?.said((at.p + k) / at.n)
+      if (st.id !== 'breaking') return
+      const el = ref.current?.querySelector<HTMLElement>(`[data-b="${b}"]`)
+      if (id[0] === 'h') {
+        sayTo(el ?? null, k)
+        if (flat[b].sec === MENDS) el?.classList.toggle('is-gold', k > 0.6)
+      } else if (flat[b].block?.kind === 'verse') seamsTo(el ?? null, k)
+    },
+  })
+  const { modeRef } = reading
 
   useEffect(() => {
     let on = true
@@ -305,8 +414,9 @@ export const Tale = memo(function Tale({
     // the end (the rise and Next): the work beside the words goes, as at I believe's closing verse
     const end = el.querySelector<HTMLElement>('.ed-end')
     let current = -1
-    let shown = ''
     let away = true
+    // the page laid out again: what stood beside the words has gone with it
+    panelWork.current = ''
     const credit = (text: string) => {
       const c = creditRef.current
       if (!c) return
@@ -331,8 +441,8 @@ export const Tale = memo(function Tale({
         leave()
         return
       }
-      if (want !== shown) {
-        shown = want
+      if (want !== panelWork.current) {
+        panelWork.current = want
         // a print is pressed into the paper (multiply); his works stand as their treatments are, untouched by it
         host.classList.toggle('is-print', !!b!.media)
         if (b!.media) printIn(host, b!.media, motion)
@@ -363,9 +473,13 @@ export const Tale = memo(function Tale({
           if (i === current) continue
           current = i
           const f = flat[i]
-          onWhere(whereOf(tale, f))
+          const w = whereOf(tale, f)
+          onWhere(w)
+          if (!phone) setLow((w.sub.includes('\n') ? 1 : 0) + nameLines)
+          accord.current?.show(f.block?.kind === 'pass' && !f.block.work && !f.block.media && f.sec >= 0, st.id === 'beginning' ? WORLD_TONES[f.sec] : undefined)
+          if (modeRef.current !== 'reading') accord.current?.said(1)
           show(f)
-          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: spokenOf(f) } }))
+          root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: motion ? null : spokenOf(f) } }))
         }
       },
       { rootMargin: '-40% 0px -59% 0px' },
@@ -408,20 +522,25 @@ export const Tale = memo(function Tale({
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue
-          io.unobserve(e.target)
-          if (e.target.classList.contains('ed-blot')) {
-            const fig = e.target as HTMLElement
+          const fig = e.target as HTMLElement
+          // while the story reads itself its works are painted by the voice (read.ts)
+          if (fig.classList.contains('ed-blot') && (modeRef.current === 'reading' || fig.dataset.read)) continue
+          io.unobserve(fig)
+          if (fig.classList.contains('ed-blot')) {
             fig.dataset.t = String(performance.now())
             const img = fig.querySelector('img')
             if (img && fig.dataset.arr) void arrive(fig, img, fig.dataset.arr, motion)
             else if (img) img.style.opacity = ''
-          } else if (motion) reveal(e.target as HTMLElement)
+          } else if (motion) reveal(fig)
         }
       },
       { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
     )
     if (motion) parts.forEach((p) => io.observe(p))
     blots.forEach((b) => io.observe(b))
+    // the reading stopped: the works on the screen arrive as they do under the visitor's own scroll
+    const look = () => blots.forEach((b) => (io.unobserve(b), !b.dataset.t && io.observe(b)))
+    el.addEventListener('ed-look', look)
     const turning = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-turning', e.isIntersecting)), { rootMargin: '40% 0px 40% 0px' })
     if (motion) el.querySelectorAll('.ed-seal').forEach((s) => turning.observe(s))
     // Chapter VI's lamps play only while on screen
@@ -437,9 +556,10 @@ export const Tale = memo(function Tale({
       io.disconnect()
       turning.disconnect()
       films.disconnect()
+      el.removeEventListener('ed-look', look)
       gsap.killTweensOf(parts)
     }
-  }, [motion, phone, typed])
+  }, [motion, phone, typed, modeRef])
 
   // A link to a passage: open there, once the faces are in.
   useEffect(() => {
@@ -463,7 +583,9 @@ export const Tale = memo(function Tale({
   } as CSSProperties
 
   return (
-    <article ref={ref} className={`ed-story ed-tale is-${ground}`} style={tones} data-story={st.id} aria-labelledby="ed-story-title">
+    <article ref={ref} className={`ed-story ed-tale is-read is-${ground}`} style={tones} data-story={st.id} aria-labelledby="ed-story-title" onClick={(e) => reading.tap(e.target as Element, e.detail)}>
+      {reading.canvas}
+      {reading.button}
       {!phone && (
         <div
           ref={panelRef}
@@ -472,9 +594,10 @@ export const Tale = memo(function Tale({
           aria-hidden="true"
         />
       )}
+      {ACCORD[st.id] && <Accord kind={ACCORD[st.id]!} phone={phone} api={accord} />}
       {!phone && prints && <p ref={creditRef} className="ed-credit ed-print-credit is-away" />}
 
-      <Spread tale={tale} index={index} phone={phone} motion={motion} entering={entering} typed={typed} onOver={onOver} />
+      <Spread tale={tale} index={index} phone={phone} motion={motion} entering={entering} typed={typed} onOver={onOver} left={motion && reading.left ? leftOf(tale, reading.left) : null} onLeft={reading.readLeft} />
 
       {tale.intro.length > 0 && (
         <div className="ed-sec ed-tale-intro">
@@ -499,6 +622,7 @@ export const Tale = memo(function Tale({
       ))}
 
       <div className="ed-end is-tale">
+        <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />
         <Rise phone={phone} motion={motion} from={index} onNext={onNext} onNight={onNight} />
       </div>
       <Carry phone={phone} from={index} onNext={onNext} onZone={onZone} />
@@ -508,16 +632,26 @@ export const Tale = memo(function Tale({
   )
 })
 
+/** Where a visitor who came back had stopped: his section's number, or nothing to name. */
+const leftOf = (t: TaleData, id: string) => {
+  const s = /^[a-z](\d+)/.exec(id)
+  return `Read on${s && id[0] !== 'i' && id[0] !== 'r' && t.sections[+s[1]]?.number ? ` from ${t.sections[+s[1]].number}` : ''}`
+}
+
+/** A section's name over its passages. The Life's sections are named by their headings (its kicks are their numerals). */
+const nameOf = (t: TaleData, s: TaleData['sections'][number]) => (t.id === 'life' ? [s.kick, s.heading] : [s.number, s.kick]).filter(Boolean).join(' · ')
+
 /** Where the reader is, for the wheel: the section under the story's name, its passages as ticks. */
 function whereOf(t: TaleData, f: Flat): Where {
   if (f.kind === 'title') return { sub: '', n: 0, at: -1, dim: false, step: 0 }
   const s = f.sec >= 0 ? t.sections[f.sec] : null
-  const sub = s ? [s.number, s.kick].filter(Boolean).join(' · ') : ''
+  // at its opening the section's name is beside its number already
+  const sub = !s ? '' : f.kind === 'open' ? s.number : besideWheel(nameOf(t, s))
   return { sub, n: f.n > 1 ? f.n : 0, at: f.p, dim: f.block?.kind === 'verse', step: f.step }
 }
 
 /** A picture of Chapter VI printed into the paper beside the words (computers): a new layer over the last, which goes. */
-function printIn(host: HTMLElement, k: PrintKey, motion: boolean) {
+function printIn(host: HTMLElement, k: PrintKey, motion: boolean, read = false) {
   for (const old of [...host.children] as HTMLElement[]) {
     if (old.classList.contains('is-leaving')) continue
     old.classList.add('is-leaving')
@@ -550,11 +684,13 @@ function printIn(host: HTMLElement, k: PrintKey, motion: boolean) {
     layer.append(img)
   }
   if (vintageOf(k)) layer.append(grainEl())
-  if (motion) {
+  // read aloud, it is washed in by the voice (read.ts)
+  if (motion && !read) {
     layer.style.opacity = '0'
     host.append(layer)
     gsap.to(layer, { opacity: 1, duration: 1.1, ease: 'power1.inOut' })
   } else host.append(layer)
+  return layer
 }
 
 /** The title spreads whose work has generated motion from his own file (content/motion.ts, the artist's decision of
@@ -702,6 +838,8 @@ function Spread({
   entering,
   typed,
   onOver,
+  left: leftAt,
+  onLeft,
 }: {
   tale: TaleData
   index: number
@@ -710,6 +848,9 @@ function Spread({
   entering: boolean
   typed: boolean
   onOver: (on: boolean) => void
+  /** "Read on from IV", for a visitor who stopped there. */
+  left: string | null
+  onLeft: () => void
 }) {
   const st = STORIES[index]
   const C = (phone ? P : D)[tale.id]!
@@ -971,14 +1112,15 @@ function Spread({
             </span>
           ))}
         </h2>
+        <span data-say="title" />
         <i className="ed-spread-gap" style={{ height: px(G.gap) }} />
         {T.sub && (
-          <p className="ed-spread-sub" data-tr="">
+          <p className="ed-spread-sub" data-tr="" data-say="sub">
             {typeset(T.sub)}
           </p>
         )}
         {T.lead && (
-          <p className={b3 ? 'ed-spread-sub' : 'ed-spread-lead'} data-tr="">
+          <p className={b3 ? 'ed-spread-sub' : 'ed-spread-lead'} data-tr="" data-say="lead">
             {typeset(T.lead)}
           </p>
         )}
@@ -993,6 +1135,13 @@ function Spread({
               : T.by}
           </p>
         )}
+        {/* a story that is its title: the work is looked at a while before the page goes on */}
+        {!tale.sections.length && <span data-rest={3.4} style={{ position: 'absolute', top: 0 }} />}
+        {leftAt && (
+          <button type="button" className="ed-lab ed-left" onClick={onLeft}>
+            {leftAt}
+          </button>
+        )}
       </div>
     </header>
   )
@@ -1006,10 +1155,10 @@ function Opening({ i, tale, k, index, phone }: { i: number; tale: TaleData; k: n
   const R = phone ? 160 : 330
   const long = s.number.length > 2
   return (
-    <div className={`ed-open is-${tale.id}`} data-b={i}>
+    <div className={`ed-open is-${tale.id}${breaking && k >= MENDS ? ' is-gold' : ''}`} data-b={i} style={tale.id === 'beginning' ? ({ '--amber': WORLD_TONES[k], '--amber-t': WORLD_TONES[k] } as CSSProperties) : undefined}>
       {breaking && (
         <div className="ed-open-seal ed-bseal" data-rv="seal">
-          <BreakingSeal scene={k} kind="card" />
+          <VoiceSeal scene={k} />
         </div>
       )}
       {s.number && (
@@ -1028,29 +1177,29 @@ function Opening({ i, tale, k, index, phone }: { i: number; tale: TaleData; k: n
         </svg>
       )}
       <div className="ed-open-col">
-        <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick" data-rv="rise">
+        <h3 id={`ed-${s.id}`} className="ed-h4 ed-kick">
           {s.number && <span className="sr-only">{s.number}. </span>}
-          {s.kick}
+          <span data-say={`t${k}`}>{s.kick}</span>
         </h3>
         {s.heading && (
-          <p className="ed-h3" data-rv="rise" data-d="0.12">
-            <Clauses text={s.heading} />
+          <p className={`ed-hd is-${sizeOf(s.heading)}`} data-say={`h${k}`} data-head="">
+            {typeset(s.heading)}
           </p>
         )}
         {s.sig && (
-          <p className="ed-sig" data-rv="rise" data-d="0.12" data-unspoken="">
+          <p className="ed-hd is-sig" data-say={`h${k}`} data-head="" data-unspoken="">
             {s.sig.map((l, j) => (
               <span key={j}>{l}</span>
             ))}
           </p>
         )}
         {s.after && (
-          <p className="ed-lead ed-after" data-rv="rise" data-d="0.24">
+          <p className="ed-lead ed-after" data-say={`a${k}`}>
             {typeset(s.after)}
           </p>
         )}
         {s.lead && (
-          <p className="ed-lead" data-rv="rise" data-d="0.24">
+          <p className="ed-lead" data-say={`l${k}`}>
             {typeset(s.lead)}
           </p>
         )}
@@ -1079,53 +1228,59 @@ function BlockView({
 }) {
   const b = f.block!
   const s = f.sec >= 0 ? tale.sections[f.sec] : null
-  const label = s ? [s.number, s.kick].filter(Boolean).join(' · ') : ''
+  const label = s ? nameOf(tale, s) : ''
+  const world = tale.id === 'beginning' && f.sec >= 0 ? ({ '--amber': WORLD_TONES[f.sec], '--amber-t': WORLD_TONES[f.sec] } as CSSProperties) : undefined
   if (b.kind === 'pass') {
+    // a run of short lines, each standing alone: "Standing. Walking. Getting dressed."
+    const cries = !few(b.paras) && b.paras.filter(short).length > 2
     const litany = b.paras.length > 2 && b.paras.every((p) => p.trim().split(/\s+/).length <= 3)
+    // The Breaking's last three lines, each growing to its full weight
+    const last = tale.id === 'breaking' && f.sec === tale.sections.length - 1 && f.p >= f.n - 3
+    const art = phone && (b.blot || f.frame)
     return (
-      <div className="ed-pass" data-b={i}>
+      <div className={`ed-pass${few(b.paras) ? ` is-large${b.paras.join(' ').length > 64 ? ' is-many' : ''}` : ''}${last ? ' is-last' : ''}${art ? ' has-art' : ''}`} data-b={i} style={world}>
+        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+        {phone && f.frame && <PrintBlot k={f.frame} motion={motion} />}
+        {phone && f.frame && creditOf(f.frame) && <p className="ed-credit ed-pcredit">{creditOf(f.frame)}</p>}
         {label && (
           <p className="ed-h4 ed-kick" aria-hidden="true">
             {label}
           </p>
         )}
         {f.n > 1 && (
-          <span className="ed-lab ed-pn">
+          <span className="sr-only">
             Passage {f.p + 1} of {f.n}
           </span>
         )}
-        <div className={`ed-words${litany ? ' is-litany' : ''}`} data-rv="rise">
-          {b.paras.map((x, j) => (
-            <p key={j}>{j === 0 && !litany ? <Lead text={x} /> : typeset(x)}</p>
-          ))}
-        </div>
-        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
-        {phone && f.frame && <PrintBlot k={f.frame} motion={motion} />}
-        {phone && f.frame && creditOf(f.frame) && <p className="ed-credit ed-pcredit">{creditOf(f.frame)}</p>}
+        {last ? (
+          <p className="ed-hd" data-say={f.say} data-head="">
+            {typeset(b.paras.join(' '))}
+          </p>
+        ) : (
+          <div className={`ed-words${litany ? ' is-litany' : ''}`} data-say={f.say}>
+            {b.paras.map((x, j) => (
+              <p key={j} className={cries && short(x) ? 'is-cry' : undefined}>{typeset(x)}</p>
+            ))}
+          </div>
+        )}
       </div>
     )
   }
   if (b.kind === 'state') {
     const [first, ...rest] = b.paras
     return (
-      <div className="ed-state" data-b={i}>
-        {rest.length ? (
-          <>
-            <p className="ed-h4 ed-state-kick" data-rv="rise">
-              {first}
-            </p>
-            {rest.map((x, j) => (
-              <p key={j} className="ed-state-line" data-rv="rise" data-d="0.12">
-                {x}
-              </p>
-            ))}
-          </>
-        ) : (
-          <p className="ed-state-line" data-rv="rise">
+      <div className={`ed-state${phone && b.blot ? ' has-art' : ''}`} data-b={i}>
+        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+        {rest.length > 0 && (
+          <p className="ed-h4 ed-state-kick" data-say={`${f.say}.k`}>
             {first}
           </p>
         )}
-        {phone && b.blot && <Blot work={b.blot} motion={motion} />}
+        {(rest.length ? rest : [first]).map((x, j) => (
+          <p key={j} className={`ed-hd is-${sizeOf(x)}`} data-say={f.say} data-head="">
+            {x}
+          </p>
+        ))}
       </div>
     )
   }
@@ -1133,22 +1288,23 @@ function BlockView({
     const len = b.paras.join(' ').length
     return (
       <div className="ed-verse-block is-seal" data-b={i}>
-        <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 90 ? ' is-long' : ''}`} data-rv="rise">
+        <blockquote className={`ed-verse${len > 170 ? ' is-longer' : len > 60 ? ' is-long' : ''}`} data-say={f.say}>
           {b.paras.map((v, j) => (
             <p key={j}>{typeset(v)}</p>
           ))}
           <cite className="cite">{b.cite}</cite>
         </blockquote>
-        <div className="ed-verse-art" data-rv="seal">
+        <div className="ed-verse-art" data-rv="seal" data-last="">
           <Seal id={`ed-t${i}`} R={phone ? 160 : 310} cite={b.cite!} />
+          {tale.id === 'breaking' && <Seams />}
         </div>
       </div>
     )
   }
-  return <Exhibit i={i} b={b} tale={tale} phone={phone} motion={motion} onStudio={onStudio} onView={onView} />
+  return <Exhibit i={i} f={f} b={b} tale={tale} phone={phone} motion={motion} onStudio={onStudio} onView={onView} />
 }
 
-/** Phones: a picture of Chapter VI printed into the paper below his words, where its frame changes. */
+/** Phones: a picture of Chapter VI printed into the paper above his words, where its frame changes. */
 function PrintBlot({ k, motion }: { k: PrintKey; motion: boolean }) {
   const film = motion ? filmOf(k) : null
   const pos = PRINT_AT[k] ?? focusOf(k, false)
@@ -1177,11 +1333,27 @@ function PrintBlot({ k, motion }: { k: PrintKey; motion: boolean }) {
   )
 }
 
+/** The narrator's lines in an exhibit, and what the page stands at in silence, for how long at least. */
+const EX_SAY: Partial<Record<string, [string, string][]>> = {
+  brands: [['.dz-brand-list', 'n']],
+  case: [['.dz-case-name', 'n'], ['.dz-case-title', 't'], ['.dz-case-about', 'a']],
+  disciplines: [['.dz-disc-title', 'n']],
+  directory: [['.dz-dir-title', 'n']],
+  gateway: [['.dz-gate-statement', 'n']],
+}
+const EX_REST: Partial<Record<string, [string, number]>> = {
+  case: ['.dz-work', 3.2],
+  disciplines: ['.dz-ring-stage', 4],
+  system: ['.dz-exhibit', 5],
+  directory: ['.dz-dir', 4.5],
+}
+
 /** The exhibits: I create's watercolour studio; Beyond the Interface's opening and its exhibits (his brands, case
  * studies, disciplines, the design system, the directory, the gateway: DesignChapter.tsx's own, set in Couture on
  * black); the gallery. */
 function Exhibit({
   i,
+  f,
   b,
   tale,
   phone,
@@ -1190,6 +1362,7 @@ function Exhibit({
   onView,
 }: {
   i: number
+  f: Flat
   b: TBlock
   tale: TaleData
   phone: boolean
@@ -1198,16 +1371,30 @@ function Exhibit({
   onView: (id: ArtworkId) => void
 }) {
   const [kind, id = ''] = (b.ex ?? '').split(':')
+  const ref = useRef<HTMLDivElement>(null)
+  // what is said of it, and what the page stands at (DesignChapter.tsx is the exhibition's too: marked here)
+  useLayoutEffect(() => {
+    for (const [sel, name] of EX_SAY[kind] ?? []) {
+      const el = ref.current?.querySelector<HTMLElement>(sel)
+      if (el) el.dataset.say = `${f.say}.${name}`
+    }
+    const [sel, s] = EX_REST[kind] ?? []
+    const el = sel ? ref.current?.querySelector<HTMLElement>(sel) : null
+    if (el) {
+      el.dataset.rest = String(s)
+      el.dataset.stop = 'middle'
+    }
+  }, [kind, f.say])
   if (kind === 'studio')
     return (
-      <div className="ed-ex ed-studio" data-b={i}>
+      <div className="ed-ex ed-studio" data-b={i} data-rest={2.6} data-stop="middle">
         <button className="ed-studio-go" data-rv="rise" onClick={onStudio} disabled={!onStudio}>
           <span className="ed-studio-name">Paint in watercolour</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
     )
-  if (kind === 'opening') return <DesignOpening i={i} />
+  if (kind === 'opening') return <DesignOpening i={i} say={f.say} />
   if (kind === 'gallery') return <Gallery i={i} phone={phone} motion={motion} onView={onView} />
   const props = { className: `dz-exhibit dz-${kind} is-current`, 'data-movement': b.step, inert: undefined }
   let ex = null
@@ -1221,7 +1408,7 @@ function Exhibit({
   else if (kind === 'gateway') ex = <Gateway {...props} />
   if (!ex) return null
   return (
-    <div className={`ed-ex ed-dz is-${kind}`} data-b={i} data-story={tale.id}>
+    <div ref={ref} className={`ed-ex ed-dz is-${kind}`} data-b={i} data-story={tale.id}>
       {ex}
     </div>
   )
@@ -1229,29 +1416,29 @@ function Exhibit({
 
 /** Beyond the Interface opens on his own mock-up (2026-12-11): ART. MUSIC. DESIGN., his figures, his line and NNDESIGN.CO,
  * set in Couture in his gold on black. */
-function DesignOpening({ i }: { i: number }) {
+function DesignOpening({ i, say }: { i: number; say: string }) {
   const O = CHAPTER_III.opening
   return (
     <div className="ed-ex ed-dopen" data-b={i}>
       <p className="ed-h6 ed-dopen-crumb" data-rv="rise">
         {O.crumb.join(' / ')}
       </p>
-      <p className="ed-dopen-words" data-rv="rise" data-d="0.1">
+      <p className="ed-dopen-words ed-hd" data-say={`${say}.w`} data-head="">
         {O.words.map((w, j) => (
-          <span key={w} className={j === O.words.length - 1 ? 'is-gold' : undefined}>
+          <span key={w} className={j === O.words.length - 1 ? 'is-gold' : undefined} data-ink={j === O.words.length - 1 ? '' : undefined}>
             {w}
           </span>
         ))}
       </p>
-      <dl className="ed-dopen-stats" data-rv="rise" data-d="0.2">
-        {O.stats.map((s) => (
-          <div key={s.label}>
-            <dt>{s.value}</dt>
+      <dl className="ed-dopen-stats">
+        {O.stats.map((s, j) => (
+          <div key={s.label} data-say={`${say}.s${j}`}>
+            <dt data-ink="">{s.value}</dt>
             <dd className="ed-lab">{s.label}</dd>
           </div>
         ))}
       </dl>
-      <p className="ed-dopen-line" data-rv="rise" data-d="0.3">
+      <p className="ed-dopen-line" data-say={`${say}.l`}>
         {O.line}
       </p>
       <a className="ed-dopen-link" href={O.link.url} target="_blank" rel="noopener noreferrer" data-rv="rise" data-d="0.4">
@@ -1279,7 +1466,7 @@ function Gallery({ i, phone, motion, onView }: { i: number; phone: boolean; moti
         const w = Math.min(mw, mh * r)
         const h = w / r
         return (
-          <figure key={id} className={`ed-gal-item${k % 2 ? ' is-right' : ''}`}>
+          <figure key={id} className={`ed-gal-item${k % 2 ? ' is-right' : ''}`} data-rest={3.4} data-stop="middle">
             <div className="ed-gal-work" style={{ width: px(w), height: px(h), ['--mask' as string]: `url(${PRINT.g})` }}>
               <img src={`${ART_BASE}${a.file}`} alt={a.alt} loading="lazy" decoding="async" style={motion ? { opacity: 0 } : undefined} onLoad={(e) => motion && gsap.to(e.currentTarget, { opacity: 1, duration: 1.2, ease: 'power1.inOut' })} />
             </div>

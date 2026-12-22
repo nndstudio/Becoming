@@ -263,6 +263,11 @@ html.ed-grabbing * {
 .ed.is-story .ed-footveil.is-away {
   opacity: 0;
 }
+/* a story read aloud waits in words down to the wheel: none of them shows through its name */
+.ed.is-story:has(.ed-tale.is-read) .ed-footveil {
+  height: calc(var(--u) * 170px);
+  background: linear-gradient(var(--ground-0), var(--ground) 36%);
+}
 
 /* ---- the wheel (ed/wheel.ts) ---- */
 .ed-wheel {
@@ -1205,7 +1210,17 @@ html.ed-grabbing * {
    ========================================================================== */
 /* a seal still turning into its place reaches past the page's edge */
 .ed-story.is-read {
+  /* what waits, a headline's letters that wait, a scripture's ring as it is said */
+  --wait: rgba(16, 16, 16, 0.2);
+  --wait-hd: rgba(16, 16, 16, 0.34);
+  --said: #a8701a;
   overflow-x: clip;
+}
+.ed-story.is-read.is-night,
+.ed-story.is-read.is-black {
+  --wait: rgba(236, 231, 222, 0.24);
+  --wait-hd: rgba(236, 231, 222, 0.4);
+  --said: #f0c878;
 }
 .is-read > :not(.ed-wash, .ed-panel) {
   z-index: 1;
@@ -1222,7 +1237,7 @@ html.ed-grabbing * {
   transition: color 0.6s;
 }
 .is-read.is-reading .is-ahead {
-  color: rgba(16, 16, 16, 0.2);
+  color: var(--wait);
 }
 .is-read .ws {
   white-space: nowrap;
@@ -1237,7 +1252,7 @@ html.ed-grabbing * {
   transition: color 0.6s;
 }
 .is-read.is-reading .wd:not(.is-in, .is-wet) {
-  color: rgba(16, 16, 16, 0.2);
+  color: var(--wait);
 }
 /* room round the word for its swashes: the ink is a background cut to the letters, which ends at the box */
 .is-read .wd.is-wet {
@@ -1269,7 +1284,7 @@ html.ed-grabbing * {
 }
 .is-reading .ed-hd b:not(.is-in, .is-wet) {
   font-weight: 100;
-  color: rgba(16, 16, 16, 0.34);
+  color: var(--wait-hd);
 }
 .ed-story:not(.is-reading) .ed-hd b {
   transition:
@@ -1352,10 +1367,10 @@ html.ed-grabbing * {
   transition: fill 0.4s;
 }
 .is-read .ed-verse-art .is-said {
-  fill: #a8701a;
+  fill: var(--said);
 }
 .is-reading .ed-verse-art .is-rest {
-  fill: rgba(16, 16, 16, 0.2);
+  fill: var(--wait);
 }
 /* his wax seal, pressed in as the verse ends */
 .is-read .ed-verse-gold img {
@@ -1398,8 +1413,11 @@ html.ed-grabbing * {
   height: 12px;
   fill: currentColor;
 }
-.ed-say.is-low {
+.ed-say.is-low1 {
   top: calc(50% + var(--u) * 70px);
+}
+.ed-say.is-low2 {
+  top: calc(50% + var(--u) * 86px);
 }
 .ed-left {
   position: absolute;
@@ -1421,6 +1439,10 @@ html.ed-grabbing * {
   top: auto;
   bottom: calc(var(--u) * 68px);
   margin: 0;
+}
+.ed.is-phone .ed-say.is-low3 {
+  /* the wheel's name runs out to where the button is: it stands over it */
+  bottom: calc(var(--u) * 96px);
 }
 .ed.is-phone .ed-left {
   left: calc(var(--u) * 24px + var(--cl));
@@ -1476,6 +1498,13 @@ html.ed-grabbing * {
 .ed.is-phone .is-read [data-b] > .ed-blot:not(.ed-verse-gold) canvas {
   object-fit: contain;
 }
+.ed.is-phone .is-read [data-b] > .ed-pblot img,
+.ed.is-phone .is-read [data-b] > .ed-pblot canvas {
+  object-fit: cover !important;
+}
+.is-read .ed-pcredit {
+  margin-bottom: calc(var(--u) * 22px);
+}
 .ed.is-phone .is-read .ed-words {
   margin-top: calc(var(--u) * 14px);
   font-size: calc(var(--u) * 23px);
@@ -1483,6 +1512,11 @@ html.ed-grabbing * {
 }
 .ed.is-phone .is-read .ed-words p + p {
   margin-top: calc(var(--u) * 10px);
+}
+/* the next story's name waits below while the last words are said */
+.ed.is-phone .is-read .ed-dz.is-gateway {
+  box-sizing: border-box;
+  min-height: 92svh;
 }
 .ed.is-phone .is-read .is-large .ed-words {
   margin-top: calc(var(--u) * 22px);
@@ -1760,6 +1794,13 @@ html.ed-on.ed-g-black body {
 .ed-end.is-tale {
   min-height: max(72svh, calc(var(--u) * 600px));
 }
+/* where the reading ends: the end's foot at the screen's (read.ts) */
+.ed-end-stop {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+}
 /* phones: the rise follows the last words closely (I believe's end, which holds his declaration, keeps its screen) */
 .ed.is-phone .ed-end.is-tale {
   min-height: calc(var(--u) * 272px + 18svh);
@@ -1993,6 +2034,148 @@ html.ed-on.ed-g-black body {
   color: var(--ink);
   text-wrap: balance;
 }
+/* what the voice draws beside the words (Accord.tsx) */
+.is-read > .ed-accord {
+  --accord: var(--amber);
+  position: fixed;
+  z-index: 0;
+  right: 0;
+  top: calc(var(--oy) * 0.5);
+  width: calc(var(--u) * 540px);
+  height: calc(var(--u) * 900px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--accord);
+  pointer-events: none;
+  transition: opacity 0.9s;
+}
+.ed-accord.is-away {
+  opacity: 0;
+}
+.ed-accord.is-strings {
+  /* they come out of the paper and go into it again */
+  -webkit-mask: linear-gradient(transparent, #000 16% 80%, transparent);
+  mask: linear-gradient(transparent, #000 16% 80%, transparent);
+}
+.ed-rosette {
+  stroke-width: 1;
+  opacity: 0.4;
+}
+.ed-accord.is-grid {
+  stroke-width: 1;
+}
+.ed.is-phone .is-read > .ed-accord {
+  left: var(--cl);
+  right: auto;
+  top: auto;
+  bottom: calc(var(--u) * 118px);
+  width: calc(var(--u) * 390px);
+  height: calc(var(--u) * 200px);
+  opacity: 0.42;
+}
+.ed.is-phone .is-read > .ed-accord.is-strings {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+}
+.ed.is-phone .is-read > .ed-accord.is-away,
+.ed.is-phone .is-read > .ed-accord.is-over {
+  opacity: 0;
+}
+.ed.is-phone .is-read > .ed-accord.is-over {
+  transition-duration: 0.25s;
+}
+
+/* ---- read aloud (read.ts): what the other stories add to I believe's page ---- */
+.ed-hd.is-2 {
+  font-size: calc(var(--u) * 88px);
+}
+.ed-hd.is-3 {
+  font-size: calc(var(--u) * 70px);
+  line-height: 0.98;
+}
+.ed-hd.is-4 {
+  font-size: calc(var(--u) * 54px);
+  line-height: 1.02;
+}
+/* his signature, a line of his to a line */
+.ed-hd.is-sig {
+  font-size: calc(var(--u) * 78px);
+  line-height: 1;
+}
+.ed-hd.is-sig > span {
+  display: block;
+  white-space: nowrap;
+}
+.is-read .is-large.is-many .ed-words {
+  font-size: calc(var(--u) * 46px);
+  line-height: 1.14;
+}
+.ed.is-phone .is-read .is-large.is-many .ed-words {
+  font-size: calc(var(--u) * 34px);
+  line-height: 1.14;
+}
+.is-read .ed-words .is-cry {
+  font-size: 1.55em;
+  line-height: 1.12;
+}
+.ed.is-phone .is-read .ed-words .is-cry {
+  font-size: 1.36em;
+}
+.is-read .is-litany p + p {
+  margin-top: 0.12em !important;
+}
+.is-read .ed-state {
+  box-sizing: border-box;
+  width: calc(var(--u) * 640px);
+  min-height: 100svh;
+  padding: calc(50svh - var(--u) * 150px) 0 calc(var(--u) * 110px);
+}
+.is-read .ed-state .ed-hd {
+  text-transform: uppercase;
+}
+/* the last three lines of The Breaking, over his work, each to its full weight */
+.is-read .ed-pass.is-last {
+  width: calc(var(--u) * 560px);
+}
+.is-read .ed-pass.is-last .ed-hd {
+  font-size: calc(var(--u) * 116px);
+}
+/* The Breaking's seal under the voice (VoiceSeal.tsx): its cracks are drawn by the line being said */
+.ed-vseal .bs-crack,
+.ed-vseams .bs-crack {
+  vector-effect: none;
+}
+.is-reading .ed-vseal .bs-shard {
+  will-change: transform;
+}
+.ed-vseams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ed-open.is-breaking .ed-open-n text {
+  transition: fill 1.6s;
+}
+.ed-open.is-breaking.is-gold .ed-open-n text {
+  fill: #e8b254;
+}
+/* a film or photograph of his, washed in by the voice: out from its middle, as his ink spreads */
+.ed-print.is-printing,
+.ed-pblot.is-printing {
+  --edge: calc(var(--p, 0) * 150%);
+  -webkit-mask-image: var(--mask), radial-gradient(farthest-corner at 50% 42%, #000 calc(var(--edge) - 50%), transparent var(--edge)) !important;
+  mask-image: var(--mask), radial-gradient(farthest-corner at 50% 42%, #000 calc(var(--edge) - 50%), transparent var(--edge)) !important;
+  -webkit-mask-size: 100% 94%, 100% 100% !important;
+  mask-size: 100% 94%, 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-composite: source-in !important;
+  mask-composite: intersect !important;
+}
+.ed-pblot.is-printing {
+  -webkit-mask-size: 100% 100%, 100% 100% !important;
+  mask-size: 100% 100%, 100% 100% !important;
+}
 .ed-tale-intro {
   padding: calc(var(--u) * 40px) 0 calc(var(--u) * 80px);
 }
@@ -2127,6 +2310,10 @@ html.ed-on.ed-g-black body {
   font: 400 calc(var(--u) * 104px) / 0.9 var(--f-black);
   letter-spacing: 0.01em;
   color: var(--ink);
+}
+.ed-dopen-words.ed-hd {
+  font-family: var(--f-head);
+  font-weight: 900;
 }
 .ed-dopen-words span {
   display: block;
@@ -2380,6 +2567,31 @@ dialog.ed-viewer::backdrop {
 }
 .ed.is-phone .ed-state-line {
   font-size: calc(var(--u) * 46px);
+}
+.ed.is-phone .ed-hd.is-2 {
+  font-size: calc(var(--u) * 72px);
+}
+.ed.is-phone .ed-hd.is-3 {
+  font-size: calc(var(--u) * 54px);
+}
+.ed.is-phone .ed-hd.is-4 {
+  font-size: calc(var(--u) * 42px);
+}
+.ed.is-phone .ed-hd.is-sig {
+  font-size: calc(var(--u) * 58px);
+}
+.ed.is-phone .is-read .ed-state {
+  width: calc(var(--u) * 344px);
+  padding: calc(var(--u) * (240px - 0.5px * var(--lack, 0))) 0 calc(var(--u) * 190px);
+}
+.ed.is-phone .is-read .ed-state.has-art {
+  padding-top: calc(var(--u) * 78px);
+}
+.ed.is-phone .is-read .ed-pass.is-last .ed-hd {
+  font-size: calc(var(--u) * 76px);
+}
+.ed.is-phone .is-read .ed-pass.is-last:not(.has-art) {
+  padding-top: calc(var(--u) * (260px - 0.6px * var(--lack, 0)));
 }
 .ed.is-phone .ed-signoff {
   margin-left: calc(var(--u) * 24px + var(--cl));

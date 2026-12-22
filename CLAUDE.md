@@ -1559,6 +1559,32 @@ mark" above.
   on the clear part of the screen at its moment at seven sizes; the voice and the words within 0.03 s; Pause, Read on,
   hand scroll, tap, sound off and on, Menu, the end, leaving and coming back, on a phone and a computer; WebKitGTK; no
   WebGL; reduced motion; `edition-loop.cjs`. Not yet seen on a real iPhone: its smoothness is his to judge.
+- **All twelve read themselves** (his word, 2026-12-22, after The Breaking's design: "just continue on to each story. I
+  like the direction you're going."; built that day, for his review; still nothing live until he says so).
+  `useReading.tsx` is the one hook behind `Story.tsx` and `Tale.tsx`: the reader, its button, where the visitor
+  stopped, taps, the Menu's hold. `Tale.tsx` tags every line (`data-say`), and an exhibit or a work with nothing to
+  say is looked at (`data-rest`, seconds; a tall one is glided past).
+  **Each its own:** `INKS` (the ink's colours: The Beginning's six worlds, `WORLD_TONES`; The Breaking's embers, then
+  gold from VI; the others their story's), `HEARTS` (works lit from their hearts), short statements large, a run of
+  short lines larger. **The Breaking's seal** (`VoiceSeal.tsx`, its pieces in `src/seal-pieces.ts`, shared with
+  `BreakingSeal.tsx`) cracks, parts and is mended by the voice, the gold seams staying; `MENDS` is the section.
+  **`Accord.tsx`**, beside passages that have no work of his: The Beginning's six guitar strings, one plucked by each
+  word (Resonance, on paper), and Beyond the Interface's fine gold grid and spiral, drawn by the share of the section
+  said. New, not on a board: for his eye. On phones it lies under the words and gives way (`is-over`) when any word
+  comes near: his words are never crossed.
+  **The end:** `.ed-end-stop` (`data-stop="foot"`) brings the next story's rise to the screen's foot and stops there;
+  it never goes in by itself. The Life's sections are named by their headings (`nameOf`; their kicks are numerals).
+  **Found in the build, and I believe had the first too:** a pause with nothing further to pass asked for 0 / 0 at
+  exactly one second, and the page then stood still for good (`glide` in read.ts).
+  **Tools:** `docs/qa/read-lines.mjs` (the lines a story needs), `read-along.py` (makes and times them, story by
+  story), `read-stills.cjs` (any line at any share; without lines, the words against the timings and the widths),
+  `read-run.cjs` (a story read to its end in real time).
+  **Checked 2026-12-22** in Chromium: every word of the eleven has its timing (section names equal to their headline
+  are not read twice), nothing wider than its place at 390, 320 (the three longest) and 1440; the short stories and the
+  ends of The Breaking, The Life and Beyond the Interface run to where they stop; voice and words within 0.06 s;
+  Pause, Read on, hand scroll and tap in four stories, on a phone and a computer; reduced motion and no WebGL in the
+  four long ones; no word crossed at three sizes; `edition-loop.cjs` in all three modes (85 checks). In WebKitGTK the four
+  long stories read. Not yet: a long story read whole in real time; a real iPhone.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
   `BASE=./ VITE_START=editorial npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
