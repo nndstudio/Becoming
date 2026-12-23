@@ -1847,6 +1847,11 @@ html.ed-on.ed-lift body {
 .ed.is-zone:not(.is-zone-dark) .ed-top {
   --ink: #101010;
 }
+/* on paper his black logo has a gold light behind BNN (mark/Mark.tsx, Glow; the artist, 2026-12-23: "Gold light") */
+.ed-top,
+.edm-mark {
+  --mk-glow: inline;
+}
 /* his logo in his white where the bar's ink is cream, over a black or night story (mark/reveal.css, "his gold"; the
    artist, 2026-12-23: "Always white"): the same states as the ink's, so the two change together */
 .ed.is-g-night .ed-top,
@@ -1854,10 +1859,12 @@ html.ed-on.ed-lift body {
 .ed.is-turning-dark .ed-top,
 .ed.is-zone-dark .ed-top {
   --mk-gold: currentColor;
+  --mk-glow: none;
 }
 .ed.is-turning:not(.is-turning-dark) .ed-top,
 .ed.is-zone:not(.is-zone-dark) .ed-top {
   --mk-gold: initial;
+  --mk-glow: inline;
 }
 
 /* the end of a story and the page carried on in the rise (Turn.tsx) */

@@ -103,6 +103,23 @@ export function Finish({ id, letters, white = false }: { id: string; letters: Le
     </>
   )
 }
+/** A warm light behind BNN, in his gold, over the figure and under the letters: his black logo on the edition's paper
+    (the artist, 2026-12-23: "we'll need to have a glow behind the bNN so it stands out more"; from two lights on a
+    mockup, "Gold light"). A plain gradient, no filter, so every engine draws the same light. It shows only where the
+    logo is black: `--mk-glow` (ed.css). */
+const GLOW: [number, string, number][] = [[0, '#fff2cd', 1], [0.4, '#ffeebf', 0.97], [0.58, '#ffe5a9', 0.86], [0.68, '#ffdd97', 0.55], [0.84, '#ffe1a2', 0.17], [1, '#ffe9b8', 0]]
+export function Glow({ id, className, style }: { id: string; className?: string; style?: CSSProperties }) {
+  return (
+    <>
+      <radialGradient id={`${id}glow`}>
+        {GLOW.map(([offset, colour, o]) => (
+          <stop key={offset} offset={offset} stopColor={colour} stopOpacity={o} />
+        ))}
+      </radialGradient>
+      <circle className={className} cx={500} cy={500} r={430} style={{ ...style, fill: `url(#${id}glow)`, display: 'var(--mk-glow, none)' }} />
+    </>
+  )
+}
 type Part = 'line' | 'edge' | 'metal' | 'rail' | 'gem' | 'shine'
 /** A copy's names for its gold, for its <svg>'s style. */
 export const finish = (id: string) =>
@@ -150,7 +167,7 @@ export const cut = (id: string, name?: string) => (name ? `url(#${id}${name})` :
  * still reads. It is for the seal pressed into a work and for the lights that travel round the logo.
  * `letters={false}` draws the figure alone: the opening's travelling light passes over the line work only.
  */
-export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true, flat = false, white = false }: { detail?: Detail; which?: number; letters?: boolean; flat?: boolean; white?: boolean }) {
+export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true, flat = false, white = false, glow = false }: { detail?: Detail; which?: number; letters?: boolean; flat?: boolean; white?: boolean; glow?: boolean }) {
   // its own names, once for each copy on the page (several stand at once: a layer for the mark, one for its light)
   const id = `mk${useId().replace(/[^A-Za-z0-9]/g, '')}`
   const D = MARKS[which][detail]
@@ -175,6 +192,7 @@ export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = tru
         <g mask={`url(#${id}out)`}>{D.draw.map(shape)}</g>
         {shape(D.ring)}
       </g>
+      {glow && <Glow id={id} />}
       {lettered && (
         <g fill="none" strokeMiterlimit={6}>
           {!flat && layer('edge')}

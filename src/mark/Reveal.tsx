@@ -12,7 +12,7 @@
  * Children are further layers over it (a place's travelling light), which reveal.css starts once it is drawn.
  */
 import { createElement, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react'
-import { Cuts, Finish, MARKS, Mark, TODAY, VIEW, VIEW_BOX, cut as cutTo, finish, paints, type Detail, type Drawing, type Shape } from './Mark'
+import { Glow, Cuts, Finish, MARKS, Mark, TODAY, VIEW, VIEW_BOX, cut as cutTo, finish, paints, type Detail, type Drawing, type Shape } from './Mark'
 import { NIGHT } from './turn'
 import { dOf, plan, r2, r3, ringBead, ringVars, type CutSpec, type Plan, type Ring } from './reveal'
 import { Ornament } from './Ornament'
@@ -59,7 +59,7 @@ const round = (ring: Ring) => ({ cx: ring.cx, cy: ring.cy, r: ring.r })
 
 /** His logo being drawn: one SVG, every motion a CSS animation from `.is-run` (reveal.css). Each part is painted as
     Mark.tsx paints it, in the same order, so it ends on the still logo. */
-function Drawn({ D, cut, id, flat, white }: { D: Drawing; cut: CutSpec; id: string; flat: boolean; white: boolean }) {
+function Drawn({ D, cut, id, flat, white, glow }: { D: Drawing; cut: CutSpec; id: string; flat: boolean; white: boolean; glow: boolean }) {
   const P = planOf(D, cut)
   const L = D.letters
   const paint = paints(id, flat)
@@ -173,6 +173,8 @@ function Drawn({ D, cut, id, flat, white }: { D: Drawing; cut: CutSpec; id: stri
         <g mask={`url(#${id}out)`}>{geoA}</g>
         {ring}
       </g>
+      {/* the light behind BNN comes up as the letters fill */}
+      {glow && <Glow id={id} className="rv-gem" style={vars({ d: r3(P.rails[0].fd), t: r3(cut.T - P.rails[0].fd) })} />}
       <g className="rv-letters" fill="none" strokeMiterlimit={6}>
         {letters}
       </g>
@@ -194,6 +196,7 @@ export function Reveal({
   settle = false,
   light = true,
   beads = true,
+  glow = false,
   children,
 }: {
   /** his level of detail for the place (Mark.tsx) */
@@ -212,6 +215,8 @@ export function Reveal({
   light?: boolean
   /** the pen's points of light, where the cut has them (the seal's shadow has none) */
   beads?: boolean
+  /** the gold light behind his black letters (Mark.tsx, Glow) */
+  glow?: boolean
   children?: ReactNode
 }) {
   const id = `rv${useId().replace(/[^A-Za-z0-9]/g, '')}`
@@ -228,11 +233,11 @@ export function Reveal({
       {detail === 'Grand' && <Ornament which={which} play={play} motion={motion} T={spec.T} white={white} light={settle && light} />}
       {/* Each drawing is new elements (the key), so every part starts from its first moment. */}
       <span key={`s${play}`} className="rv-still">
-        <Mark detail={detail} which={which} flat={flat} white={white} />
+        <Mark detail={detail} which={which} flat={flat} white={white} glow={glow} />
       </span>
       {run && (
         <span key={`a${play}`} className="rv-anim">
-          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads }} id={`${id}p${play}`} flat={flat} white={white} />
+          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads }} id={`${id}p${play}`} flat={flat} white={white} glow={glow} />
         </span>
       )}
       {run && settle && (

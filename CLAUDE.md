@@ -853,6 +853,13 @@ the best interactive sites of 2026. Since then:
   padding: 30px`): checked in WebKitGTK, the curtain's logo keeps its box
   (the drawing's end and the still logo: one box, 0 differing pixels). A new
   light takes the absolute form.
+  **The gold light behind his black logo** (the artist, 2026-12-23: "we'll
+  need to have a glow behind the bNN so it stands out more"; of two on a
+  mockup, "Gold light"): on the edition's paper, in its top bar and Menu, a
+  gold gradient lies over the figure and under the letters (`Glow` in
+  Mark.tsx, a plain gradient, no filter). `--mk-glow` (ed.css) shows it only
+  where the logo is black; it goes where `--mk-gold` turns the logo white. In
+  the drawing it comes up, by its paint, as the letters fill.
   **The five sacred seals** (the artist, 2026-12-23: "extremely intricate
   sacred symbol designs around it"; "Approve all five"; "very very beautiful
   animated for each of those as well"; "maybe have sacred symbol behing BNN

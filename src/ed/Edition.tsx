@@ -2124,7 +2124,7 @@ export default function Edition({
             please((f) => f.home())
           }}
         >
-          <Reveal detail="Mobile" cut="bar" play={markPlay} motion={motion} />
+          <Reveal detail="Mobile" cut="bar" play={markPlay} motion={motion} glow />
         </a>
         <div className="ed-ctl">
           {!phone && onExhibition && (

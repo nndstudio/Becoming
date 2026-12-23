@@ -357,7 +357,7 @@ export default function Menu(props: MenuProps) {
   const top = (
     <div className="edm-top">
       <button className="edm-mark" aria-label="BECOMING, the home page" onClick={() => (onClose(), onWheel())}>
-        <Mark />
+        <Mark glow />
       </button>
       <div className="edm-ctl">
         {onExhibition && (
