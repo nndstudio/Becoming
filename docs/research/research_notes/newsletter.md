@@ -19,6 +19,6 @@ unfinished addresses, no network, a wrong answer, a double send (one email), the
 down (kept, handed over at the next yes), a wrong link. Not tried: a real email, his real account, a real iPhone.
 
 ## Before it goes live
-1. A group for BECOMING in his MailerLite account (at his word) and its number.
-2. `becoming-private/config.php` beside the site: `mailerlite_group`, and the key if nnart.co's is not to be shared.
+1. Done 2026-12-23 ("Create the list"): the group BECOMING in his MailerLite account; its number is `LETTERS_GROUP`.
+2. The key: nnart.co's own settings beside the site, if this site's PHP may read them; else `becoming-private/config.php`.
 3. After the upload: one real sign-up, and that the CDN does not keep `letter.php?yes=` answers.

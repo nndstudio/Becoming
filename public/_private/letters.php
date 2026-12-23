@@ -19,7 +19,7 @@ const LETTERS_KEEP = 7 * 86400;   // an address nobody confirmed is forgotten
 const LETTERS_DONE = 60 * 86400;  // its link still says "on the list" for this long, without the address
 const LETTERS_FROM = 'art@nnart.co';
 const LETTERS_NAME = 'Niels Nielsen, BECOMING';
-const LETTERS_GROUP = ''; // BECOMING's list at MailerLite (a number, not a secret); config.php may name another
+const LETTERS_GROUP = '207676614040881017'; // BECOMING's list at MailerLite (a number, not a secret); config.php may name another
 
 function reply(int $code, array $body): never {
   http_response_code($code);
