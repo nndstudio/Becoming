@@ -1394,14 +1394,16 @@ mark" above.
   number on the song's beat with its note. Entering a story (A3, A4): the wheel slides to the left edge (computers) or
   sinks to the foot (phones) and counts the passages; the address follows (`#believe`); every story opens (`open` in
   stories.ts). The Menu opens a story through the edition (`openStory`).
-- **Phones, in a story: the wheel turns under the thumb** (his approved mockup, 2026-12-23: "be able to switch stories
-  with ease"). `Edition.tsx`'s own effect on `.ed-rim`, the foot of the screen from over the story's name down: any slide not
-  plainly up or down, or a finger resting 220 ms, lifts the wheel (`is-wheeling`: the words step back, the reader holds); it turns about a
-  story every sixth of the screen's width; the story at the top as it lets go opens (`turn`), the same one carries on.
-  The browser takes no part there (`touch-action: none`, every touch's default prevented: on his iPhone it took a
-  thumb's arc for a scroll): the rim scrolls the page itself for a finger going up or down, and takes the taps on the
-  names. Every way out of a slide goes through
-  `calm()`.
+- **Phones, in a story: a touch brings the whole wheel up** (his approved mockup, 2026-12-23: "on touch, the wheel comes
+  back up to its original position"; it replaced a wheel turned at the foot, "still not very Intuitive using my thumb").
+  A touch on `.ed-rim` (the foot of the screen, from over the story's name down) calls `lift()` at once: the home page's
+  wheel stands over the story (`up`, `is-up`, `st.up`), which stays mounted, held and unseen at its place. The same finger
+  goes on turning it (`lifted`, taken over by the home gestures' effect, which answers wherever `free()` is true). Letting
+  go opens nothing: the artwork, the name or Enter does. `keep()` (Keep reading, Escape) goes back to the very word;
+  `drop()` makes it the home page for good, and every other way out goes through it first. A touch on Pause or Read on
+  is the button's until it slides. A finger on phones: a story every 1/5.5 of the screen's width, from 4 px, and a slide
+  a third of the way goes on to the next. Keep what the touch does before the first frame small (no inherited style or
+  `inert` on the story until the wheel is up). The browser takes no part at the rim (`touch-action: none`).
 - **Type (Couture, the artist's choice, 2026-12-19):** headings in Imbue (a condensed Didone, variable opsz 10–100,
   wght 100–900), his words in Cormorant Garamond 500 (italic for leads, verses and H3), Greek in EB Garamond, labels in
   Space Grotesk (H4–H6 at 16.96 px, his design-system direction). Numbers drawn as outlines from Imbue's own glyphs

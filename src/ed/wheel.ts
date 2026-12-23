@@ -29,9 +29,6 @@ const NAME_R = 124.5
 /** Phones, in a story: the neighbours' names along the ring, and how far apart two lines of one stand. */
 const NEAR_R = RING + 4.6
 const NEAR_LINE = 4.2
-/** The story's name over the ring in a story (phones), and while a finger turns the wheel there (setBig). */
-const FOOT_SIZE = 6.9
-const BIG_SIZE = 15
 const HEART = 104
 /** The home ring's names under a pointer (wheel units, nameAt): from just inside the ring and its diamonds to beyond
  * the names. Its outer edge is also as far as the mouse can take hold of the wheel. */
@@ -211,28 +208,7 @@ export class Wheel {
     this.footNums.forEach((n, k) => n.classList.toggle('is-on', k === i))
     // the index names grow from the active story's size (they are drawn at 21 px for it, 16.5 for the rest)
     this.footName.textContent = `${st.n}\u2002${st.name.toUpperCase()}`
-    this.sizeFoot()
     if (prev < 0) this.apply(true)
-  }
-
-  /** Phones, in a story: the name over the ring grows while a finger turns the wheel (Edition.tsx), as large as the
-   * screen's width lets it. */
-  setBig(on: boolean) {
-    this.big = on
-    this.sizeFoot()
-  }
-  private big = false
-  private sizeFoot() {
-    if (!this.phone) return
-    let size = FOOT_SIZE
-    if (this.big) {
-      // its width at the size it has at rest, whatever size it has now
-      const now = parseFloat(getComputedStyle(this.footName).fontSize) || FOOT_SIZE
-      const w = (this.footName.getBBox().width / now) * FOOT_SIZE
-      size = Math.max(FOOT_SIZE, Math.min(BIG_SIZE, w ? (FOOT_SIZE * 0.9 * innerWidth) / (w * this.pose.s) : FOOT_SIZE))
-    }
-    this.footName.style.fontSize = size === FOOT_SIZE ? '' : `${f(size)}px`
-    this.footName.setAttribute('y', f(-(RING + 5.8 + ((size - FOOT_SIZE) / (BIG_SIZE - FOOT_SIZE)) * 2.7)) + '')
   }
 
   /**

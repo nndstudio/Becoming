@@ -348,7 +348,7 @@ export const Tale = memo(function Tale({
 
   const accord = useRef<AccordApi>(null)
   // the wheel's name beside a story stands on two lines, or (phones) runs out to where the button is
-  const nameLines = phone ? (st.name.length > 21 ? 3 : 0) : split(st.name.toUpperCase()).length - 1
+  const nameLines = phone ? (st.name.length > (innerWidth < 360 ? 19 : 21) ? 3 : 0) : split(st.name.toUpperCase()).length - 1
   const [subLines, setSubLines] = useState(0)
   const low = nameLines + (phone ? 0 : subLines)
   const reading = useReading({

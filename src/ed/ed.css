@@ -1694,11 +1694,9 @@ html.ed-on.ed-g-black body {
   outline-offset: 2px;
 }
 
-/* phones, in a story: the wheel under the thumb (the artist, 2026-12-23: "be able to switch stories with ease"; his
-   approved mockup). The foot of the screen, from over the story's name down, is the wheel's: a finger there turns it, or
-   scrolls the page (Edition.tsx; never the browser's own gesture, touch-action none). It lies over the names' targets,
-   which it answers for. While the wheel turns, the story's words step back and the paper comes up behind it. Nothing of
-   it is drawn. */
+/* phones, in a story: a touch at the foot brings the whole wheel up (the artist, 2026-12-23; Edition.tsx lift). The foot
+   of the screen, from over the story's name down, is the wheel's (never the browser's own gesture, touch-action none).
+   The story waits under the wheel, unseen, at its place. */
 .ed-rim {
   position: absolute;
   left: 0;
@@ -1725,23 +1723,25 @@ html.ed-on.ed-g-black body {
 .ed.is-phone .ed-reading {
   transition: opacity 0.35s;
 }
-.ed.is-phone.is-wheeling .ed-reading {
-  opacity: 0.15;
-}
-.ed.is-phone .ed-footveil {
-  transition: opacity 0.5s, height 0.35s;
-}
-.ed.is-phone.is-story.is-wheeling .ed-footveil {
-  height: calc(var(--u) * 330px);
-}
-.w .w-ticks {
-  transition: opacity 0.3s;
-}
-.ed.is-wheeling .w-ticks {
+/* (nothing its words inherit: they would all be styled again before the wheel answers; the home page over it takes the
+   taps) */
+.ed.is-up .ed-reading {
   opacity: 0;
+  transition: opacity 0.25s;
 }
-.ed.is-wheeling .ed-say {
+.ed.is-up .ed-home {
+  pointer-events: auto;
+}
+.ed.is-up .ed-say {
   visibility: hidden;
+}
+.ed.is-up .ed-rim {
+  pointer-events: none;
+}
+/* a dark story's ground turns to paper under the wheel, and back */
+html.ed-on.ed-lift,
+html.ed-on.ed-lift body {
+  transition: background-color 0.35s;
 }
 
 /* the spread over the whole screen (spread.ts): the edition's, and the Menu's own inside its dialog (B2) */
@@ -2594,13 +2594,13 @@ dialog.ed-viewer::backdrop {
 }
 
 /* phones */
-.ed.is-phone.is-over:not(.is-wheeling) .ed-footveil {
+.ed.is-phone.is-story.is-over .ed-footveil {
   opacity: 0;
 }
-.ed.is-phone.is-over:not(.is-wheeling) .ed-say {
+.ed.is-phone.is-story.is-over .ed-say {
   color: var(--cream);
 }
-.ed.is-phone.is-over:not(.is-wheeling) .w {
+.ed.is-phone.is-story.is-over .w {
   --line: var(--cream);
   --ink: var(--cream);
   --ground: #07080a;
