@@ -19,6 +19,7 @@ const LETTERS_KEEP = 7 * 86400;   // an address nobody confirmed is forgotten
 const LETTERS_DONE = 60 * 86400;  // its link still says "on the list" for this long, without the address
 const LETTERS_FROM = 'art@nnart.co';
 const LETTERS_NAME = 'Niels Nielsen, BECOMING';
+const LETTERS_GROUP = ''; // BECOMING's list at MailerLite (a number, not a secret); config.php may name another
 
 function reply(int $code, array $body): never {
   http_response_code($code);
@@ -42,7 +43,7 @@ function letters_config(): array {
   };
   $c = $read('becoming');
   if (empty($c['mailerlite_key'])) $c['mailerlite_key'] = (string)($read('nnart')['mailerlite_key'] ?? '');
-  return $c += ['mailerlite_group' => '', 'from' => LETTERS_FROM, 'site' => 'https://becomingnn.com', 'api' => 'https://connect.mailerlite.com/api'];
+  return $c += ['mailerlite_group' => LETTERS_GROUP, 'from' => LETTERS_FROM, 'site' => 'https://becomingnn.com', 'api' => 'https://connect.mailerlite.com/api'];
 }
 
 /** Only from the site's own pages. */

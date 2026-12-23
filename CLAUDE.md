@@ -1659,7 +1659,7 @@ mark" above.
   **QA:** `edition-loop.cjs phone` fails ten checks, the same ten on 035f623: its swipe and its tap on the foot's name
   are from before a touch lifted the whole wheel. The script needs bringing up to date; the wheel is as he approved it.
 - **The newsletter** (the artist, 2026-12-23: "a section for a newsletter for updates on the website where people can
-  sign up"; the mockup approved: "Approve the design"; built that day for his review). One line for the address, a string
+  sign up"; the mockup approved: "Approve the design"; the build approved the same day: "Approve the sign-up"). One line for the address, a string
   of light on black and a stroke of ink on paper, and his sacred seal of the day as Send. **Files:**
   `content/newsletter.ts` (every word, the address check, `join`), `news/SignUp.tsx` (the form in its three places),
   `news/Page.tsx` (its own page, from both Menus; never a pop-up), `news/String.tsx`, `news/news.css` (the boards'
