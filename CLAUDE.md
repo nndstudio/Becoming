@@ -1670,9 +1670,13 @@ mark" above.
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
   gallery's prints were missing from the built preview, though the dev server showed them.
-- **Live:** update 36 (The House of Light, built from ef2cd46) went up by hand on 2026-12-22, his evening.
-  becomingnn.com serves `assets/index-Bl4Cc0sN.js`; all 47 files byte for byte; the intro played live from the doors to
-  the wheel in both editions in Chromium, no errors. The next zip is diffed against update 36.
+- **Live:** update 43 (Beyond the Interface to use, paper 4, I listen's ink brown, the five sacred seals; built from
+  e22879e) went up by hand on 2026-12-23. becomingnn.com serves `assets/index-BfQxf-iZ.js`; all 60 files byte for byte;
+  the new story checked live in Chromium on phone and computer sizes, no errors. The next zip is diffed against it.
+- **Before it:** updates 37 and 38 (2026-12-23); update 36 (The House of Light, built from ef2cd46) went up by hand on
+  2026-12-22, his evening.
+  becomingnn.com served `assets/index-Bl4Cc0sN.js`; all 47 files byte for byte; the intro played live from the doors to
+  the wheel in both editions in Chromium, no errors.
 - **Before it:** update 35 (his five seals, built from fa4808e) went up by hand on
   2026-12-22, 16:39 UTC, at the second upload. becomingnn.com serves
   `assets/index-COKSjKwP.js`; all 22 files byte for byte; both editions on
