@@ -1695,25 +1695,27 @@ html.ed-on.ed-g-black body {
 }
 
 /* phones, in a story: the wheel under the thumb (the artist, 2026-12-23: "be able to switch stories with ease"; his
-   approved mockup). The part of the wheel that shows takes a finger's slide sideways; up and down still scrolls the
-   page. While it turns, the story's words step back and the paper comes up behind it. Nothing of it is drawn. */
+   approved mockup). The foot of the screen, from over the story's name down, is the wheel's: a finger there turns it, or
+   scrolls the page (Edition.tsx; never the browser's own gesture, touch-action none). It lies over the names' targets,
+   which it answers for. While the wheel turns, the story's words step back and the paper comes up behind it. Nothing of
+   it is drawn. */
 .ed-rim {
   position: absolute;
   left: 0;
-  top: 0;
-  border-radius: 50%;
+  right: 0;
+  top: calc(100% - 100px);
+  bottom: 0;
   pointer-events: auto;
-}
-.ed-rim,
-.ed.is-phone .ed-pick {
-  touch-action: pan-y;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
 }
-/* the names stay where a finger took hold of one, out of reach while the wheel moves (not display: none, so the slide
-   that began on one goes on) */
+/* over Pause and Read on, and over the spread: a slide made as the next story opens counts */
+.ed.is-phone .ed-picks {
+  z-index: 10;
+}
 .ed.is-phone .ed-picks:not([data-placed]) {
   display: block;
 }
@@ -1812,8 +1814,16 @@ html.ed-on.ed-g-black body {
   color: #101010;
 }
 /* while it spreads the wheel turns in it, above it (in cream where it is dark); the veils give way */
-.ed.is-turning .ed-wheel {
+.ed.is-turning .ed-wheel,
+.ed.is-phone.is-story.is-turning .ed-wheel {
   z-index: 9;
+}
+/* phones: the story's name and its diamond over that story's own colour: in cream on a dark one, in ink on a light */
+.ed.is-phone.is-turning .w.is-night .w-footname,
+.ed.is-phone.is-turning .w.is-night .w-dia.is-on,
+.ed.is-phone.is-turning .w.is-dawn .w-footname,
+.ed.is-phone.is-turning .w.is-dawn .w-dia.is-on {
+  fill: var(--ink);
 }
 .ed.is-turning .ed-wheel-night.is-on {
   opacity: 0;
