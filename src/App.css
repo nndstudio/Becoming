@@ -8469,8 +8469,19 @@
     letter-spacing: 0.01em;
     white-space: nowrap;
   }
-  .is-gl :is(.brk-passage, .fth-passage, .dz-passage) {
+  .is-gl .chapter :is(.brk-passage, .fth-passage, .dz-passage) {
     zoom: 0.78;
+    left: 7.9vw;
+    width: 58vw;
+    max-width: none;
+  }
+  .is-gl .chapter .fth-passage {
+    zoom: 0.68;
+    left: 9vw;
+    width: 68vw;
+  }
+  .is-gl .chapter :is(.brk-passage, .fth-passage, .dz-passage) > * {
+    max-width: none;
   }
 }
 /* The smallest phones: the hint keeps one line, and gives way to the story's own words where there is no room for both. */
