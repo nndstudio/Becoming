@@ -1442,6 +1442,17 @@ mark" above.
   'home', 'index' (a story, computers), 'foot' (a story, phones); colours from CSS variables on `.w`), `geo.ts`,
   `frame.ts` (the boards' frames: u is CSS pixels per board pixel, 1440 × 900 and 390 × 844; `drawn` for object-fit),
   `stories.ts`, `type.ts`, `art.ts` + `art.json`, `arrive.ts`, `bloom.ts`, `ed.css`.
+- **His antique paper** (the artist, 2026-12-23: "old antique paper styling";
+  of his six scans, "Let's go ahead and use 4"): the edition's ground, in
+  place of the plain white. `docs/qa/ed-paper.py` makes it from
+  `archive/papers/`; ed.css lays it as `--sheet`, always by its own width from
+  the top of the screen (`--sheet-w`), so the ground, the veils under the bar
+  and over the foot wheel and the Menu meet without a seam. `--ground` is its
+  flat tone. The sheet stays still while the story scrolls. The night and
+  black stories keep their dark grounds; out of them the paper itself rises
+  and blooms. Small colours on it are deepened to 4.5:1 or more (stories.ts
+  `text`, Tale.tsx). Another sheet: change N in the script, then the names in
+  ed.css and art.ts, and `--ground` and art.json's `dawn` to the tone it prints.
 - **His works, treated** (`docs/qa/ed-treat.py`, from his washes, ink and clips: `docs/licences/editorial-washes-and-
   clips.md`): every edge is one of his washes; the wheel's hearts, I believe's title printed through his drawing, the
   works beside the reading (on phones below it), his wax seal pressed in gold, and the night, each with an arrival map

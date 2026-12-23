@@ -157,6 +157,7 @@ export class Wheel {
       const ig = document.createElementNS(NS, 'g')
       ig.setAttribute('class', 'w-iname')
       ig.style.setProperty('--name-t', st.tone)
+      ig.style.setProperty('--name-l', st.text)
       const fs = 4.23
       const x = RING + 5.64
       ig.innerHTML =

@@ -185,18 +185,18 @@ const MAGENTA = onPaper('#b80b62', '#f58fc0')
 const EMBER = onDark('#ff6854', [0.52, 0.055, 0.06], '#8a1a18')
 const MENDED = onDark('#ffce76', [0.5, 0.29, 0.07], '#b9812f')
 /** The Beginning: each world in its own light (content/tone.ts), the sea its sea. */
-const WORLDS = [onPaper('#9a4521', '#f2c27a'), onPaper('#9a5a08', '#ffd49a'), onPaper('#8a6206', '#f4c867'), onPaper('#0f6a86', '#8fd3e6'), onPaper('#b80b62', '#ff9acb'), onPaper('#a8327a', '#ffa9d2')]
-const WORLD_TONES = ['#9a4521', '#9a5a08', '#8a6206', '#0f6a86', '#b80b62', '#a8327a']
+const WORLDS = [onPaper('#964320', '#f2c27a'), onPaper('#854e07', '#ffd49a'), onPaper('#785605', '#f4c867'), onPaper('#0e637d', '#8fd3e6'), onPaper('#b80b62', '#ff9acb'), onPaper('#9d2f72', '#ffa9d2')]
+const WORLD_TONES = ['#964320', '#854e07', '#785605', '#0e637d', '#b80b62', '#9d2f72']
 /** What the voice draws beside the passages that have no work of his (Accord.tsx). */
 const ACCORD: Partial<Record<string, 'strings' | 'grid'>> = { beginning: 'strings', design: 'grid' }
 const INKS: Partial<Record<string, (sec: number) => Ink>> = {
   beginning: (k) => WORLDS[k] ?? WORLDS[0],
-  listen: () => onPaper('#6d675c', '#cfc8b8'),
+  listen: () => onPaper('#625d53', '#cfc8b8'),
   explore: () => onPaper('#b3261e', '#f0a79b'),
   design: () => onDark('#ffe2a0', [0.42, 0.31, 0.12], '#a88a4a'),
   becoming: () => onDark('#ff8cc4', [0.42, 0.05, 0.22], '#a01a5c'),
   breaking: (k) => (k < MENDS ? EMBER : MENDED),
-  life: () => onPaper('#a8542a', '#f0b48c'),
+  life: () => onPaper('#8f4724', '#f0b48c'),
 }
 /** The painted hearts of The Breaking's works, in their panels (computers, phones), measured from their pixels. */
 const HEARTS: Partial<Record<string, [[number, number], [number, number]]>> = {

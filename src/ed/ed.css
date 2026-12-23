@@ -40,7 +40,7 @@
 
 html.ed-on,
 html.ed-on body {
-  background: #f6f4ef;
+  background: #ead9cc;
   color-scheme: light;
 }
 html.ed-lock,
@@ -68,16 +68,16 @@ html.ed-grabbing * {
 
 .ed,
 .edm {
-  --ground: #f6f4ef;
+  --ground: #ead9cc;
   --ink: #101010;
   --line: #101010;
   --soft: rgba(16, 16, 16, 0.62);
   --faint: rgba(16, 16, 16, 0.16);
   --amber: #f2a93b;
-  --amber-t: #9a5a08;
+  --amber-t: #854e07;
   --cream: #ece7de;
   --crimson: #b3262c;
-  --ground-0: rgba(246, 244, 239, 0);
+  --ground-0: rgba(234, 217, 204, 0);
   --words-soft: rgba(16, 16, 16, 0.74);
   --f-head: 'Imbue', 'Bodoni Moda', Georgia, serif;
   --f-black: 'Imbue Black', 'Imbue', 'Bodoni Moda', Georgia, serif;
@@ -88,6 +88,28 @@ html.ed-grabbing * {
   --ox: 0px;
   --oy: 0px;
   --cl: calc(var(--ox) * 0.5);
+}
+/* His antique paper (the artist, 2026-12-23: "old antique paper styling", his scan 4: "Let's go ahead and use 4";
+   docs/qa/ed-paper.py): one sheet over the screen, tall or turned for wide screens, laid by its own width from the top,
+   so whatever is painted with it (the ground, the veils under the bar and over the foot wheel, the Menu) meets without a
+   seam, and an iPhone's bars coming and going never move it. `--ground` is its flat tone. */
+.ed,
+.edm {
+  --sheet: url('/ed/paper-4-p.webp');
+  --sheet-w: max(100vw, 66.667vh);
+}
+@supports (height: 1lvh) {
+  .ed,
+  .edm {
+    --sheet-w: max(100vw, 66.667lvh);
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .ed,
+  .edm {
+    --sheet: url('/ed/paper-4-w.webp');
+    --sheet-w: max(100vw, 150vh);
+  }
 }
 .ed {
   position: relative;
@@ -226,6 +248,11 @@ html.ed-grabbing * {
 .ed.is-story .ed-veil {
   opacity: 1;
 }
+.ed:not(.is-g-night, .is-g-black) .ed-veil {
+  background: var(--sheet) center top / var(--sheet-w) auto no-repeat;
+  -webkit-mask-image: linear-gradient(#000 52%, transparent);
+  mask-image: linear-gradient(#000 52%, transparent);
+}
 /* the page carried on into the next story's colour (Turn.tsx, Carry): the veil under the bar in that colour, so what
    passes under the bar fades into it as it does into the paper (Edition.tsx zoneTo) */
 .ed-zveil {
@@ -267,6 +294,25 @@ html.ed-grabbing * {
 .ed.is-story:has(.ed-tale.is-read) .ed-footveil {
   height: calc(var(--u) * 170px);
   background: linear-gradient(var(--ground-0), var(--ground) 36%);
+}
+/* on paper, the sheet itself, as it lies at the foot of the screen */
+.ed:not(.is-g-night, .is-g-black) .ed-footveil {
+  --fh: calc(var(--u) * 150px);
+  --fade: linear-gradient(transparent, #000 58%);
+  --screen: 100vh;
+  background: var(--sheet) center calc(var(--fh) - var(--screen)) / var(--sheet-w) auto no-repeat;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+@supports (height: 1dvh) {
+  .ed:not(.is-g-night, .is-g-black) .ed-footveil {
+    --screen: 100dvh;
+  }
+}
+.ed.is-story:not(.is-g-night, .is-g-black):has(.ed-tale.is-read) .ed-footveil {
+  --fh: calc(var(--u) * 170px);
+  --fade: linear-gradient(transparent, #000 36%);
+  background: var(--sheet) center calc(var(--fh) - var(--screen)) / var(--sheet-w) auto no-repeat;
 }
 
 /* ---- the wheel (ed/wheel.ts) ---- */
@@ -389,6 +435,14 @@ html.ed-grabbing * {
   fill: var(--tone);
   fill-opacity: 1;
 }
+/* on his antique paper the small names beside a story take their colour for small type, and the others more ink */
+:where(.ed:not(.is-g-night, .is-g-black)) .w .w-iname text {
+  fill-opacity: 0.66;
+}
+:where(.ed:not(.is-g-night, .is-g-black)) .w .w-iname.is-on text {
+  fill: var(--tone-text);
+  fill-opacity: 1;
+}
 /* a name under the mouse lights in its own story's colour, the colour the chosen story's name takes (the artist's
    choice, 2026-12-21; wheel.ts setHover): on the home ring, and beside a story on computers. Nothing else changes. */
 .w .w-name.is-hover:not(.is-on) text {
@@ -398,6 +452,9 @@ html.ed-grabbing * {
 .w .w-iname.is-hover:not(.is-on) text {
   fill: var(--name-t);
   fill-opacity: 1;
+}
+:where(.ed:not(.is-g-night, .is-g-black)) .w .w-iname.is-hover:not(.is-on) text {
+  fill: var(--name-l);
 }
 .w .w-fnum text {
   font: 800 4.7px var(--f-head);
@@ -1221,7 +1278,7 @@ html.ed-grabbing * {
   /* what waits, a headline's letters that wait, a scripture's ring as it is said */
   --wait: rgba(16, 16, 16, 0.2);
   --wait-hd: rgba(16, 16, 16, 0.34);
-  --said: #a8701a;
+  --said: #7c5313;
   overflow-x: clip;
 }
 .ed-story.is-read.is-night,
@@ -1621,6 +1678,24 @@ html.ed-on.ed-g-black body {
   background-size: cover;
   background-repeat: no-repeat;
 }
+.ed-ground.is-paper {
+  background: var(--ground) var(--sheet) center top / var(--sheet-w) auto no-repeat;
+}
+@supports (height: 1lvh) {
+  .ed-ground.is-paper {
+    bottom: auto;
+    height: 100lvh;
+  }
+}
+/* the home page coming up over a dark story (phones): the paper comes up with it */
+.ed-lift .ed-ground.is-paper {
+  animation: ed-sheet 0.35s both;
+}
+@keyframes ed-sheet {
+  from {
+    opacity: 0;
+  }
+}
 /* on a dark ground the wheel's names take the story's colour for the dark (wheel.ts --tone-text-d) */
 .ed.is-g-night .w,
 .ed.is-g-black .w {
@@ -1631,8 +1706,13 @@ html.ed-on.ed-g-black body {
 .ed-wheel-night.is-light .w.is-night {
   --line: #101010;
   --ink: #101010;
-  --ground: var(--foot-rise, #f6f4ef);
+  --ground: var(--foot-rise, #ead9cc);
   --tone-text: var(--tone-text-l, var(--amber-t));
+}
+
+/* and its name beside a story in its colour for small type, as on the paper */
+.ed .w.is-dawn .w-iname.is-on text {
+  fill: var(--tone-text);
 }
 
 /* the copy's markers filled with the rise itself (the night, the paper, a story's colour); in a story's colour the chosen
@@ -1775,8 +1855,14 @@ html.ed-on.ed-lift body {
   display: block;
 }
 .ed-cover.is-night img,
-.edm-cover.is-night img {
+.edm-cover.is-night img,
+.ed-cover.is-sheet img,
+.edm-cover.is-sheet img {
   object-fit: cover;
+}
+.ed-cover.is-sheet img,
+.edm-cover.is-sheet img {
+  object-position: center top;
 }
 .edm-row.is-chosen {
   position: relative;
@@ -2738,7 +2824,7 @@ dialog.ed-viewer::backdrop {
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--ground);
+  background: var(--ground) var(--sheet) center top / var(--sheet-w) auto no-repeat;
   color: var(--ink);
   font-family: var(--f-words);
   font-synthesis: none;
@@ -2746,7 +2832,7 @@ dialog.ed-viewer::backdrop {
   overscroll-behavior: contain;
 }
 .edm::backdrop {
-  background: var(--ground, #f6f4ef);
+  background: var(--ground, #ead9cc);
 }
 .edm button,
 .edm a {
@@ -2880,7 +2966,7 @@ dialog.ed-viewer::backdrop {
 }
 .edm-new {
   margin-left: calc(var(--u) * 18px);
-  color: #9a5a08;
+  color: var(--amber-t);
   position: relative;
   top: calc(var(--u) * -15px);
 }
@@ -2919,7 +3005,7 @@ dialog.ed-viewer::backdrop {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 169, 59, 0.3), rgba(231, 19, 125, 0.07) 42%, rgba(246, 244, 239, 0) 68%);
+  background: radial-gradient(circle, rgba(242, 169, 59, 0.3), rgba(231, 19, 125, 0.07) 42%, rgba(234, 217, 204, 0) 68%);
   animation: edm-glow 10s ease-in-out infinite;
 }
 .edm-flower {
@@ -3076,7 +3162,9 @@ dialog.ed-viewer::backdrop {
   position: absolute;
   inset: 0 0 auto 0;
   height: 70px;
-  background: linear-gradient(var(--ground) 62%, rgba(246, 244, 239, 0));
+  background: var(--sheet) center top / var(--sheet-w) auto no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
 }
 .edm.is-phone .edm-mark {
   left: 20px;

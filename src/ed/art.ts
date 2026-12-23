@@ -82,7 +82,7 @@ export type RiseKey = 'night' | 'magenta' | 'pink' | 'sienna' | 'grey' | 'red' |
 export const rise = (key: RiseKey, L: 'd' | 'p'): Treated & { foot: string } =>
   key === 'night'
     ? { ...night(L), foot: META.rises.night.foot }
-    : { src: `${BASE}rise-${key}-${L}.webp`, arr: `${BASE}night-${L}-arr.webp`, foot: META.rises[key].foot }
+    : { src: `${BASE}rise-${key === 'dawn' ? 'paper-4' : key}-${L}.webp`, arr: `${BASE}night-${L}-arr.webp`, foot: META.rises[key].foot }
 
 /** How far down a rise's picture (drawn from its top) its wash has closed into solid ground: below it nine pixels in ten
  * of every row are the foot's colour (measured on ed-treat.py's rises; the same for every colour and the night). */
@@ -94,5 +94,8 @@ export const PRINT = { d: `${BASE}print-d.webp`, p: `${BASE}print-p.webp`, g: `$
 
 /** The ground of a night story (the boards' B3): his darkest ink with the tooth of his paper. */
 export const GROUND_NIGHT = `${BASE}ground-night.webp`
+/** The edition's ground: his antique paper (docs/qa/ed-paper.py), a tall sheet and the same one turned for wide screens.
+ * ed.css lays it (`--sheet`); here it is asked for ahead, and spreads over the screen out of a night or black story. */
+export const groundPaper = () => `${BASE}paper-4-${innerWidth >= innerHeight ? 'w' : 'p'}.webp`
 /** The spread between stories: his clip blooming from its drop at the centre of twice the screen (spread.ts). */
 export const COVER_ARR = { d: `${BASE}cover-d-arr.webp`, p: `${BASE}cover-p-arr.webp` }

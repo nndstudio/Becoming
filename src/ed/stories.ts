@@ -31,15 +31,15 @@ const TONE: Record<ChapterId, [string, string, string]> = {
   film: ['#e7137d', '#b80b62', '#f45aa5'],
   awakening: ['#e7137d', '#b80b62', '#f45aa5'],
   prologue: ['#f31183', '#b80b62', '#f45aa5'],
-  beginning: ['#9a4521', '#9a4521', '#e39a6c'],
+  beginning: ['#9a4521', '#964320', '#e39a6c'],
   create: ['#f31183', '#b80b62', '#f45aa5'],
   listen: ['#3b3a35', '#3b3a35', '#cfc9bd'],
   explore: ['#b3261e', '#b3261e', '#ee8a80'],
-  design: ['#cdb98a', '#7a6633', '#cdb98a'],
-  believe: ['#f2a93b', '#9a5a08', '#f2c27a'],
+  design: ['#cdb98a', '#6b5a2d', '#cdb98a'],
+  believe: ['#f2a93b', '#854e07', '#f2c27a'],
   breaking: ['#b3262c', '#b3262c', '#e8a39b'],
   // its light colour as the phone board's E2 sets the wheel's name in Bell Rock (#f6d9c3)
-  life: ['#d9895b', '#a8542a', '#f6d9c3'],
+  life: ['#d9895b', '#8f4724', '#f6d9c3'],
   becoming: ['#e7137d', '#b80b62', '#f45aa5'],
 }
 

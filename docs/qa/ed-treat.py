@@ -938,7 +938,8 @@ def do_spreads(only):
 # as in B2 and D1 to D2"): the night's own shape (night-d|p.webp, the board's rise), in the next story's colour as a
 # wash with the tooth of his paper in it, or the paper itself rising out of the night or the black (dawn).
 RISES = {'magenta': '#e7137d', 'pink': '#f31183', 'sienna': '#9a4521', 'grey': '#3b3a35', 'red': '#b3261e', 'amber': '#f2a93b',
-         'sand': '#d9895b', 'dawn': '#f6f4ef'}
+         'sand': '#d9895b'}
+DAWN = '#ead9cc'    # his antique paper's flat tone; its rise is made by ed-paper.py
 
 
 def foot_of(im):
@@ -958,12 +959,12 @@ def do_rises():
             v = rgb.mean(-1)
             lo, hi = np.percentile(v, 2), np.percentile(v, 99.5)
             t = np.clip((v - lo) / max(1e-4, hi - lo), 0, 1)
-            k = 0.035 if key == 'dawn' else 0.16
-            col = tone * (1 - k + k * t)[..., None]
+            col = tone * (0.84 + 0.16 * t)[..., None]
             im = save_rgba(f'rise-{key}-{L}', col, a)
-            sheet_add(f'rise {key} {L}', im, NIGHT_INK if key == 'dawn' else PAPER)
+            sheet_add(f'rise {key} {L}', im, PAPER)
             if L == 'd':
                 out[key] = {'tone': hexc, 'foot': foot_of(im)}
+    out['dawn'] = {'tone': DAWN, 'foot': DAWN}
     return out
 
 

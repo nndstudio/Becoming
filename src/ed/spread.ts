@@ -9,7 +9,7 @@
  * spread starts at the point and covers the whole screen at its end, wherever the point is.
  */
 import { gsap } from 'gsap'
-import { COVER_ARR, GROUND_NIGHT, rise, type RiseKey } from './art'
+import { COVER_ARR, GROUND_NIGHT, groundPaper, rise, type RiseKey } from './art'
 import { arrive } from './arrive'
 
 export type Pt = { x: number; y: number }
@@ -25,6 +25,7 @@ export function preloadSpread() {
     maps[L] = im
   }
   new Image().src = GROUND_NIGHT
+  new Image().src = groundPaper()
 }
 
 /** The spread's map for a w x h screen starting at `at`: the screen's part of the map, round the point, levelled. */
@@ -88,13 +89,17 @@ export function spreadIn(host: HTMLElement, key: RiseKey, at: Pt | null, motion:
   gsap.killTweensOf(host)
   host.replaceChildren()
   host.style.background = ''
+  // his paper blooms over a dark story as the sheet itself; once the page has carried on into its flat tone (`at` null),
+  // it stays that tone, and the sheet comes up as the story opens
+  const sheet = key === 'dawn' && !!(at || fade)
   host.classList.toggle('is-night', night)
+  host.classList.toggle('is-sheet', sheet)
   gsap.set(host, { autoAlpha: 1 })
   const layer = document.createElement('div')
   const img = new Image()
   img.alt = ''
   img.decoding = 'async'
-  img.src = night ? GROUND_NIGHT : swatch(colour)
+  img.src = night ? GROUND_NIGHT : sheet ? groundPaper() : swatch(colour)
   layer.append(img)
   host.append(layer)
   const solid = () => {
@@ -120,7 +125,7 @@ export function spreadOut(host: HTMLElement, motion: boolean, done?: () => void)
   const clear = () => {
     host.replaceChildren()
     host.style.background = ''
-    host.classList.remove('is-night')
+    host.classList.remove('is-night', 'is-sheet')
     done?.()
   }
   gsap.killTweensOf(host)

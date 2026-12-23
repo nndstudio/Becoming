@@ -1985,7 +1985,9 @@ export default function Edition({
   return (
     <div ref={edRef} className={cls}>
       <h1 className="sr-only">Niels Nielsen, BECOMING: an interactive autobiography</h1>
-      {ground === 'night' && <div className="ed-ground" style={{ backgroundImage: `url(${GROUND_NIGHT})` }} aria-hidden="true" />}
+      {ground !== 'black' && (
+        <div key={ground} className={`ed-ground is-${ground}`} style={ground === 'night' ? { backgroundImage: `url(${GROUND_NIGHT})` } : undefined} aria-hidden="true" />
+      )}
       <div className="ed-wheel" ref={wheelHost} />
       {!phone && <div className="ed-wheel ed-wheel-night" ref={nightRef} aria-hidden="true" />}
 
