@@ -767,8 +767,8 @@ the best interactive sites of 2026. Since then:
   the visitor is (localtime.ts's own night), the opening and the heart of the
   rose window show the day's logo in his white, else in his gold; both read
   `NIGHT` in turn.ts, once as the page loads. The window's whites are
-  `public/house/logo-white-<n>.webp` (`docs/qa/house-logos.cjs`: his small
-  sizes' heavier lines, dimmed so BNN does not burn away). `?hour=0..23` for QA; `VITE_NIGHT=turn` in his review preview
+  `public/house/seal-white-<n>.webp` (`docs/qa/house-logos.cjs`: the sacred
+  seals' lines heavier, dimmed so BNN does not burn away). `?hour=0..23` for QA; `VITE_NIGHT=turn` in his review preview
   gives white, then gold, by turns at each visit.
   `flat` draws it in one colour, without the metal, so BNN still reads: the
   seal (it blends with the paint) and the lights that travel round the logo.
@@ -800,14 +800,14 @@ the best interactive sites of 2026. Since then:
   `mark/Reveal.tsx` draws it (a holder `.rv`: the logo still, under the same
   logo being drawn, then the place's light as children; `play` counts the
   drawings: 0 waits, the logo unseen, and each new number draws it afresh);
-  `mark/reveal.css` moves it. Its cuts (`CUTS`): **the opening** (`hero`: his Desktop level at 240 px, 60vw on
-  phones; 4 s, with the compass's arms (only where the browser registers
+  `mark/reveal.css` moves it. Its cuts (`CUTS`): **the opening** (`hero`: the `'Grand'` level, his letters in their ring, with the sacred
+  seal turning behind them, below; 5.6 s, with the compass's arms (only where the browser registers
   custom properties, `CSSPropertyRule`: elsewhere a ring is drawn by its pen
   alone, as the seal's are), the pen's points of light and the figure first
   drawn through the letters' place; a bloom as it is whole, the name as it
-  ends, then a light round its line work, `.rv-orbit`, only while the stage
-  is late (a curtain that lifts before the light is due, at 5.1 s, drops it:
-  `light`); the curtain's line goes with the curtain; `Curtain` in App.tsx, which holds the curtain `CURTAIN_HOLD`, 4.6 s, counted from
+  ends, then a light round its line work, `.rv-orn-light`, only while the stage
+  is late (a curtain that lifts before the light is due, 1.1 s after it is drawn, drops it:
+  `light`); the curtain's line goes with the curtain; `Curtain` in App.tsx, which holds the curtain `CURTAIN_HOLD`, 6.2 s, counted from
   when it is shown: the exhibition's first page or a visitor coming to it
   from the edition in place); **the seal** (`seal`: Tablet, 2.4 s, its
   shadow and its imprint in step; `Seal` in App.tsx, a second after its work
@@ -848,11 +848,26 @@ the best interactive sites of 2026. Since then:
   over the logo absolutely, `--room` larger on every side, its logo inset by
   the same padding (`box-sizing: border-box`). In the flow with a negative
   margin, WebKit grew the logo's box (the seal's and the cards' logos drawn
-  20 px low) where Chromium did not. The opening's light (`.rv-orbit`,
+  20 px low) where Chromium did not. The opening's light (`.rv-orn-light`,
   reveal.css) keeps the mockup's own rule, in the flow (`margin: -30px;
   padding: 30px`): checked in WebKitGTK, the curtain's logo keeps its box
   (the drawing's end and the still logo: one box, 0 differing pixels). A new
   light takes the absolute form.
+  **The five sacred seals** (the artist, 2026-12-23: "extremely intricate
+  sacred symbol designs around it"; "Approve all five"; "very very beautiful
+  animated for each of those as well"; "maybe have sacred symbol behing BNN
+  rotate 3d styling or something super unique"): one round each of his five
+  logos, only where the logo is large: both openings and the heart of the
+  rose window. His simpler seals stay where it is small (at 48 px the
+  engraving fades). `docs/qa/logos/sacred/make.py` (numpy, scipy, shapely)
+  works them out by compass and rule, checks every weave and writes the
+  artwork (`archive/logos/BNN-Sacred-Seals`) and the site's data
+  (`src/mark/seals/<n>.json`, 13 to 31 KB gzipped, only the day's loaded).
+  `mark/Ornament.tsx` draws them on two canvases behind his letters, which
+  stand still: each part turns in perspective on its own axes (`POSES`) as it
+  is drawn, slows, and locks flat into the approved seal. The end is the
+  approved drawing exactly, but for a finest line of 0.66 of a pixel. With
+  reduced motion there is no curtain, and the window's seal is still.
   **To check it** (after new logos or any change to the reveal):
   `docs/qa/reveal/` (a page of the places alone, `/docs/qa/reveal/?place=`,
   served by the dev server, never built; how to run each tool in its
@@ -1387,7 +1402,7 @@ mark" above.
 - **Its opening** (the artist, 2026-12-21: "logo animation isn't working still and if it is, it's to fast to notice
   it"; of the mockup's two openings he chose "1 · On black, gold"): when the site opens on the edition (no WebGL, a
   `?gl=off` link, the review build), the exhibition's own curtain plays over it (`ed/Opening.tsx`): his logo of the day
-  drawn large in his gold (the hero's cut, 4 s), his name, a moment's glow, then the curtain rolls up (`.curtain.is-lifted`,
+  drawn large in his gold (the hero's cut, 5.6 s), his name, a moment's glow, then the curtain rolls up (`.curtain.is-lifted`,
   App.css) and the home page arrives under it; the top bar's logo is drawn 0.7 s after (`barDelay`), as the curtain's
   edge leaves the bar. The arrival and the wheel's gestures wait while it is up (`held`, `paused`); a tap, a click or a
   key lifts it at once; with less motion the logo stands 1.2 s. The bloom's three.js is fetched once the drawing has

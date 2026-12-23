@@ -171,7 +171,7 @@ export function House({
 
     let scene: HouseScene
     try {
-      scene = new HouseScene(canvas, `logo-${NIGHT ? 'white-' : ''}${markToday(drawings.marks.length) + 1}`, white)
+      scene = new HouseScene(canvas, `seal-${NIGHT ? 'white-' : ''}${markToday(drawings.marks.length) + 1}`, white)
     } catch {
       const id = window.setTimeout(() => {
         cb.current.onReady()

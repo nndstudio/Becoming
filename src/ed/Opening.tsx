@@ -56,7 +56,7 @@ export function Opening({ motion, onArrive, onDone }: { motion: boolean; onArriv
 
   return (
     <div className={lifted ? 'curtain is-lifted' : 'curtain'} aria-hidden="true" style={{ ['--T' as string]: T }}>
-      <Reveal className="curtain-mark" detail="Desktop" cut="hero" theme="ex" settle light={false} play={play} motion={motion} />
+      <Reveal className="curtain-mark" detail="Grand" cut="hero" theme="ex" settle light={false} play={play} motion={motion} />
       <span>Niels Nielsen / BECOMING</span>
       <i className="curtain-line" />
     </div>

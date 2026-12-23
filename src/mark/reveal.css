@@ -43,8 +43,7 @@
   overflow: visible;
 }
 .rv .rv-anim,
-.rv .rv-bloom,
-.rv .rv-orbit {
+.rv .rv-bloom {
   display: none;
 }
 /* A logo that is still to be drawn is not there: it waits, unseen, for its moment (else the whole logo would stand
@@ -252,8 +251,7 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
 /* the opening: as the last letter fills, the logo's own light blooms and settles; then the light travels round its
    line work, as it did before the reveal (the curtain's old .cm-light), until the stage is ready. Both lie over the
    logo, never under it or between its two layers. */
-.rv-bloom,
-.rv-orbit {
+.rv-bloom {
   color: #ffd98a;
   filter: drop-shadow(0 0 6px #f2a93b) drop-shadow(0 0 14px #f2a93b88);
   opacity: 0;
@@ -267,17 +265,25 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
   15% { opacity: 0.85; }
   100% { opacity: 0; }
 }
-.rv-orbit {
-  /* A mask cuts at its element's own box, glow included, and the logo reaches that box's edge: without room the
-     light's halo ends in a straight line beside the outermost nodes. So the masked box is made larger than the logo
-     by the glow's reach; the logo itself stays where it is. */
-  margin: -30px;
-  padding: 30px;
+/* the sacred geometry round his letters (Ornament.tsx): larger than the logo's box on every side (its inset is REACH),
+   and the light that travels round it once it is drawn, while the page is late */
+.rv > .rv-orn {
+  position: absolute;
+  pointer-events: none;
+}
+.rv-orn > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rv-orn > .rv-orn-light {
+  visibility: hidden;
   -webkit-mask: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
   mask: conic-gradient(from var(--cm-a), transparent 0 290deg, #000 350deg, transparent 360deg);
 }
-.rv.is-run .rv-orbit {
-  display: block;
+.rv-orn > .rv-orn-light.is-on {
+  visibility: visible;
   animation:
     cm-sweep 2.4s linear calc(var(--T) * 1s + 1.1s) infinite,
     rv-rise 0.5s linear calc(var(--T) * 1s + 1.1s) both;

@@ -26,7 +26,7 @@ const PLACES = {
   card: { T: 1.3, sel: '.cc-mark', pad: 40, moments: [0.7, 0.9, 1.1] },
   ed: { T: 1.9, sel: '.ed-mark', pad: 24, moments: [0.9, 1.3, 1.7] },
 }
-const HIDE = `const s = document.createElement('style'); s.textContent = '.rv-bloom, .rv-orbit, .bm-light, .cc-light, .seal-light, .curtain-line { visibility: hidden !important; } .curtain > span:not(.curtain-mark) { opacity: 1 !important; animation: none !important; }'; document.head.append(s)`
+const HIDE = `const s = document.createElement('style'); s.textContent = '.rv-bloom, .rv-orn-light, .bm-light, .cc-light, .seal-light, .curtain-line { visibility: hidden !important; } .curtain > span:not(.curtain-mark) { opacity: 1 !important; animation: none !important; }'; document.head.append(s)`
 const SEEK = (t) => `for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${t * 1000} }`
 const frames = (n = 2) => `const done = arguments[arguments.length - 1]; let k = ${n}; const f = () => (--k ? requestAnimationFrame(f) : done(1)); requestAnimationFrame(f)`
 const rectOf = (sel) => `const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]`

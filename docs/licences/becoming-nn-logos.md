@@ -22,3 +22,6 @@ and dots left out, so BNN reads (his word: "Please retain the logo lines for the
 clear at all on smaller sizes"); the opening and the shared link's card have his own drawing. No effect is laid over the
 mark that he has not asked for (the cyan and pink glitch came off it at his word, 20 December 2026: "Don't want glitchy
 affect for the logo"). Any change to a mark's drawing itself is made only at his word and shown to him first.
+
+The five sacred seals round his logos (23 December 2026, approved by him: "Approve all five") were drawn for him from
+public geometry by `docs/qa/logos/sacred/make.py`; no stock and no other maker's artwork is in them.

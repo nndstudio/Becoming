@@ -40,7 +40,7 @@ const CLIP = {
   card: ['.cc-mark', 40, 40],
   ed: ['.ed-mark', 24, 0],
 }[place]
-const HIDE = '.rv-bloom, .rv-orbit, .bm-light, .cc-light, .seal-light, .curtain-line { visibility: hidden !important; }'
+const HIDE = '.rv-bloom, .rv-orn-light, .bm-light, .cc-light, .seal-light, .curtain-line { visibility: hidden !important; }'
 const url = (q) => `${SITE}/docs/qa/reveal/?place=${place}${q}${extra}`
 fs.mkdirSync(out, { recursive: true })
 

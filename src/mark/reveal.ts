@@ -318,6 +318,8 @@ const BEATS = {
   gems: [0.72, 0.16, 0.05], // the two stars and the drop: the first begins, how long one takes, the next one's lag
 }
 
+const GRAND: typeof BEATS = { ...BEATS, geo: [0.02, 0.24], trace: [0.12, 0.17, 0.009], grow: 0.11, gems: [0.32, 0.1, 0.03] }
+
 type Node = { cx: number; cy: number; r: number; i: number }
 /** A small ring or dot of the figure: `i` its shape, as a stroke's. */
 export type Dot = { ring: Ring; i: number; d: number; t: number; first: boolean }
@@ -328,7 +330,8 @@ export type Plan = { T: number; O: Pt; strokes: Stroke[]; dots: Dot[]; rails: Ra
 /** The plan of one drawing: every stroke with its moment `d` and its length `t`, in seconds. */
 export function plan(D: Drawing, cut: CutSpec): Plan {
   const T = cut.T
-  const B = BEATS
+  // in the opening his letters come first and stand while the sacred geometry turns behind them (Ornament.tsx)
+  const B = D.draw.length ? BEATS : GRAND
   const { stages, nodes, O } = strokesOf(D)
   // the geometry: each stage begins when the one before is part drawn
   let t0 = 0

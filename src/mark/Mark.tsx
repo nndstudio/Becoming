@@ -7,8 +7,9 @@
  * `drawings.json` is his files read by docs/qa/marks.cjs: the figures shape for shape, and his letters redrawn cleanly
  * on his own measures (docs/qa/logos/monogram.cjs). Every line's weight grows and shrinks with the mark.
  *
- * `detail` is the level of detail for the place. 'Desktop' is his own drawing, for the opening, where it stands about
- * 240 px as it is revealed (Reveal.tsx), and for the share card (docs/qa/share-card.cjs). 'Mobile' is for the top
+ * `detail` is the level of detail for the place. 'Grand' is for the opening of both editions: his letters in their
+ * ring alone, since the sacred geometry round them is Ornament.tsx's (2026-12-23). 'Desktop' is his own drawing, for
+ * the share card (docs/qa/share-card.cjs). 'Mobile' is for the top
  * bars, the edition's Menu and the chapter cards, and 'Tablet' for the seal pressed into a work: his lines heavier,
  * his letters 11% larger, his smallest rings and dots left out, so BNN reads where the logo is small (the artist,
  * 2026-12-21: "Please retain the logo lines for the mobile version"; "the monogram isn't clear at all on smaller
@@ -18,7 +19,9 @@ import { createElement, useId, type CSSProperties } from 'react'
 import DATA from './drawings.json'
 import { markToday } from './turn'
 
-export type Detail = 'Mobile' | 'Tablet' | 'Desktop'
+/** His files' levels, and the opening's own. */
+type Level = 'Mobile' | 'Tablet' | 'Desktop'
+export type Detail = Level | 'Grand'
 /** A shape's line: its weight, and its strength where his file draws it fainter. */
 export type Line = { w: number; o?: number }
 export type Shape = ['circle', { cx: number; cy: number; r: number }, Line] | ['polygon', { points: string }, Line] | ['path', { d: string }, Line]
@@ -50,8 +53,8 @@ type Data = {
   gold: Metal
   white: Metal
   black: Record<'rail' | 'gem', [number, number][]>
-  letters: Record<Detail, Letters>
-  marks: ({ name: string } & Record<Detail, { ring: Shape; draw: Shape[] }>)[]
+  letters: Record<Level, Letters>
+  marks: ({ name: string } & Record<Level, { ring: Shape; draw: Shape[] }>)[]
 }
 const { view, gold, white: platinum, black, letters: LETTERS, marks } = DATA as unknown as Data
 
@@ -59,8 +62,9 @@ const { view, gold, white: platinum, black, letters: LETTERS, marks } = DATA as 
 export const VIEW = view
 const BOX = `${view[0]} ${view[1]} ${view[2]} ${view[2]}`
 export const VIEW_BOX = BOX
-const at = (m: Data['marks'][number], detail: Detail): Drawing => ({ ...m[detail], letters: LETTERS[detail] })
-export const MARKS = marks.map((m) => ({ name: m.name, Mobile: at(m, 'Mobile'), Tablet: at(m, 'Tablet'), Desktop: at(m, 'Desktop') }))
+const at = (m: Data['marks'][number], detail: Level): Drawing => ({ ...m[detail], letters: LETTERS[detail] })
+const grand = (m: Data['marks'][number]): Drawing => ({ ring: [m.Desktop.ring[0], m.Desktop.ring[1], { w: 3.4 }] as Shape, draw: [], letters: LETTERS.Desktop })
+export const MARKS = marks.map((m) => ({ name: m.name, Mobile: at(m, 'Mobile'), Tablet: at(m, 'Tablet'), Desktop: at(m, 'Desktop'), Grand: grand(m) }))
 /** The logo standing today (from 0): one for the whole page, so every place and layer shows the same. */
 export const TODAY = markToday(MARKS.length)
 

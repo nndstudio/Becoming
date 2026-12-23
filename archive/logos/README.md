@@ -106,3 +106,11 @@ His seven fine-line marks, volumes 1 and 2, in black and white: 01 Seed, 02 Axis
 05 Temple Axis, 06 Crystalline Compass, 07 Hexagonal Harmony. 14 SVG files, byte for byte as in his two zips. 01 Seed
 was the site's mark for a few hours on 20 December 2026 (`src/assets/brand/becoming-nn-seed.svg`, the same file). 05
 Temple Axis is to become an animated ornament in the background designs (his word, 20 December 2026), mockup first.
+
+## BNN-Sacred-Seals (made 23 December 2026, at his word: "Approve all five")
+
+An intricate sacred seal round each of his five logos, in black, gold and white: 1 Hexagonal Seal (Metatron's Cube and
+the five Platonic solids), 2 Merkaba, 3 Seed of Life (the Flower of Life in a braid), 4 Vesica Piscis (two almonds,
+the torus and the moon's phases), 5 Eightfold Compass (a rose window and eight symbols). 15 SVG files, drawn by
+`docs/qa/logos/sacred/make.py` from geometry alone; his letters are his own, unchanged. On the site in both openings
+and at the heart of the intro's rose window (`src/mark/Ornament.tsx`, `docs/qa/house-logos.cjs`).

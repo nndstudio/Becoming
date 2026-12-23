@@ -81,7 +81,7 @@ function Curtain({ motion, up }: { motion: boolean; up: boolean }) {
   }, [motion, shown])
   useEffect(() => {
     if (up) return
-    // the light rises at the drawing's end + 1.1 s (reveal.css .rv-orbit); still in its delay it is unseen, and its
+    // the light rises at the drawing's end + 1.1 s (reveal.css .rv-orn-light); still in its delay it is unseen, and its
     // box is the logo's, so taking it away shows nothing and moves nothing
     if (began.current && performance.now() - began.current < (CUTS.hero.T + 1.1) * 1000) setLate(false)
     // the curtain's own way out (App.css .curtain): 0.15 s, then 1.2 s
@@ -93,7 +93,7 @@ function Curtain({ motion, up }: { motion: boolean; up: boolean }) {
       {gone ? (
         <span className="curtain-mark" />
       ) : (
-        <Reveal className="curtain-mark" detail="Desktop" cut="hero" theme="ex" settle light={late} play={play} motion={motion} />
+        <Reveal className="curtain-mark" detail="Grand" cut="hero" theme="ex" settle light={late} play={play} motion={motion} />
       )}
       <span>Niels Nielsen / BECOMING</span>
       {!gone && <i className="curtain-line" />}

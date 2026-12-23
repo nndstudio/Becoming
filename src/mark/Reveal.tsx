@@ -15,13 +15,15 @@ import { createElement, useId, type CSSProperties, type ReactElement, type React
 import { Cuts, Finish, MARKS, Mark, TODAY, VIEW, VIEW_BOX, cut as cutTo, finish, paints, type Detail, type Drawing, type Shape } from './Mark'
 import { NIGHT } from './turn'
 import { dOf, plan, r2, r3, ringBead, ringVars, type CutSpec, type Plan, type Ring } from './reveal'
+import { Ornament } from './Ornament'
 import './reveal.css'
 
 export type Cut = 'hero' | 'seal' | 'bar' | 'card'
 /** The approved mockup's cuts: how long each place's drawing takes, in seconds, and what it shows. */
 export const CUTS: Record<Cut, CutSpec> = {
-  /** the opening: the compass's arms, the pen's points of light, the figure first drawn through the letters' place */
-  hero: { T: 4, arms: true, beads: true, through: true },
+  /** the opening: the compass's arms, the pen's points of light, the figure first drawn through the letters' place;
+      longer since 2026-12-23, so the geometry has time to turn behind the letters (Ornament.tsx) */
+  hero: { T: 5.6, arms: true, beads: true, through: true },
   /** pressed into a work */
   seal: { T: 2.4, arms: false, beads: true, through: false },
   /** both editions' top bars */
@@ -222,6 +224,8 @@ export function Reveal({
   const cls = ['rv', className, run ? 'is-run' : motion ? 'is-wait' : '', PROP ? 'rv-prop' : ''].filter(Boolean).join(' ')
   return (
     <span className={cls} data-theme={theme} data-white={white || undefined} style={{ ['--T' as string]: spec.T }} aria-hidden="true">
+      {/* the opening's sacred geometry, behind his letters */}
+      {detail === 'Grand' && <Ornament which={which} play={play} motion={motion} T={spec.T} white={white} light={settle && light} />}
       {/* Each drawing is new elements (the key), so every part starts from its first moment. */}
       <span key={`s${play}`} className="rv-still">
         <Mark detail={detail} which={which} flat={flat} white={white} />
@@ -234,11 +238,6 @@ export function Reveal({
       {run && settle && (
         <span key={`b${play}`} className="rv-bloom">
           <Mark detail={detail} which={which} white={white} />
-        </span>
-      )}
-      {run && settle && light && (
-        <span key={`o${play}`} className="rv-orbit">
-          <Mark detail={detail} which={which} letters={false} flat />
         </span>
       )}
       {children}

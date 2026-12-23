@@ -34,7 +34,7 @@ vec3 side(bool left,float z,float y,float lod){float k=floor(-z/L);int i=int(k);
  vec3 t=textureLod(win,vec3(clamp(u,.002,.998),clamp(v,.002,.998),float(left?wl[i]:wr[i])),max(0.,lod+WLOD)).rgb;float e=lod>2.?smoothstep(-.1,.02,u)*smoothstep(1.1,.98,u)*smoothstep(-.1,.02,v)*smoothstep(1.1,.98,v):1.;return lin(t)*lit*e;}
 vec3 roseAt(vec2 q,float lod){q/=RR;float r=length(q);if(r>1.05)return vec3(0);vec2 uv=vec2(q.x,-q.y)*.5+.5;vec3 c=lin(textureLod(rose,uv,max(0.,lod+RLOD)).rgb);
  float l=textureLod(roseL,uv,max(0.,lod+RLOD)).r;c+=l*vec3(1.,.72,.32)*.7*min(1.,lod<1.?1.:.6);c+=eyeI*vec3(1.,.80,.48)*exp(-pow(r/.15,2.))*(lod>2.5?1.:.10);return c;}
-vec3 logoAt(vec2 q){q/=RR*.36;if(max(abs(q.x),abs(q.y))>1.)return vec3(0);return lin(texture(logo,vec2(q.x,-q.y)*.5+.5).rgb)*2.6;}
+vec3 logoAt(vec2 q){q/=RR*.5;if(max(abs(q.x),abs(q.y))>1.)return vec3(0);return lin(texture(logo,vec2(q.x,-q.y)*.5+.5).rgb)*2.6;}
 float inArch(vec2 q){return q.y<SP?W-abs(q.x):2.*W-length(vec2(abs(q.x)+W,q.y-SP));}
 vec3 leaf(vec2 q){float x=abs(q.x)-doorA;vec2 p=vec2(sign(q.x)*x,q.y);float d=inArch(p);if(d<0.)return vec3(0);vec2 du=vec2(p.x/17.+.5,1.-(q.y+.4)/17.);float e=(q.y<16.6?texture(door,du).r:0.);
  e+=smoothstep(.05,.0,abs(d-.10))+.7*smoothstep(.03,.0,abs(d-.34))+.5*smoothstep(.025,.0,abs(d-.48));float op=max(doorA,0.);

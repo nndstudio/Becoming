@@ -661,7 +661,7 @@ body {
 /* ---------- The opening (the artist, 2026-12-11; its reveal, 2026-12-21) ----- */
 /* His logo is revealed by line draw at his most detailed level, about 240 px (mark/Reveal.tsx, the hero's cut: 4 s;
    the mockup approved 2026-12-21: "Approve reveal build"); its light blooms and settles, then travels round its line
-   work until the stage is ready (reveal.css .rv-orbit). The name comes as the drawing ends. --cm-a and cm-sweep turn
+   work until the stage is ready (reveal.css .rv-orn-light). The name comes as the drawing ends. --cm-a and cm-sweep turn
    the lights round the logo here and elsewhere. */
 @property --cm-a {
   syntax: '<angle>';
@@ -670,7 +670,11 @@ body {
 }
 .curtain-mark {
   display: grid;
-  width: min(240px, 60vw);
+  /* his letters' box; the sacred geometry round them reaches 23.1% of it further on every side (mark/Ornament.tsx),
+     so the whole seal is 88vw on a phone and at most 541 px, and the name stands clear beneath it */
+  --box: min(370px, 60vw, 43svh);
+  width: var(--box);
+  margin-block: calc(var(--box) * 0.232);
   aspect-ratio: 1;
 }
 @keyframes cm-sweep {
