@@ -172,7 +172,7 @@ const design = (): Tale => {
   return {
     id: 'design',
     ground: 'black',
-    title: { kick: `Chapter ${CHAPTER_III.roman}`, name: [{ t: 'BEYOND THE' }, { t: 'INTERFACE', tone: true }], lead: CHAPTER_III.tagline, work: 'design' },
+    title: { kick: `Chapter ${CHAPTER_III.roman}`, name: [{ t: 'BEYOND THE' }, { t: 'INTERFACE', tone: true }], lead: CHAPTER_III.tagline, work: '' },
     intro: [block('ex', [], 0, { ex: 'opening', spoken: false })],
     sections: CHAPTER_III.scenes.map((s, k) => {
       const card = DESIGN_STEPS.findIndex((x) => x.scene === k && x.kind === 'card')

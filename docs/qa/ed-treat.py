@@ -901,7 +901,7 @@ def spread_of(story):
     return rgb, a, sharp, PAPER
 
 
-SPREAD_STORIES = ['film', 'awakening', 'prologue', 'beginning', 'create', 'listen', 'explore', 'design', 'breaking', 'life', 'becoming']
+SPREAD_STORIES = ['film', 'awakening', 'prologue', 'beginning', 'create', 'listen', 'explore', 'breaking', 'life', 'becoming']
 # the spreads whose work has generated motion from his own file (content/motion.ts): their live masks
 LIVE = {'film': 'az02', 'awakening': 'color', 'create': 'nirvana', 'listen': 'ink', 'explore': 'ornament'}
 

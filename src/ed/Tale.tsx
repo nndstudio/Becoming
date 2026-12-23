@@ -35,6 +35,8 @@ import { Blot, Seal, alt, besideWheel, blotWork, panelIn, useRoom, workAhead, ty
 import { MENDS, sayTo, Seams, seamsTo, VoiceSeal } from './VoiceSeal'
 import { useReading } from './useReading'
 import { Accord, type AccordApi } from './Accord'
+import { Interface, type InterfaceApi } from './ui/Interface'
+import type { Wire } from './ui/wire'
 import { split } from './geo'
 import type { Ink } from './read'
 import { Carry, Rise, type Night } from './Turn'
@@ -71,7 +73,7 @@ const D: Partial<Record<string, Comp>> = {
   // the wide works over their words, the number beside the name (as the board's D2)
   listen: { art: { x: 400, y: 56, w: 1000 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 592, width: 660 }, max: 118, sub: 30, lead: 26, h: 900 },
   beginning: { art: { x: 470, y: 40, w: 880 }, num: { x: 402, top: 664, cap: 112 }, col: { left: 620, top: 656, width: 700 }, max: 100, sub: 30, lead: 26, h: 900 },
-  design: { art: { x: 560, y: 30, w: 780 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 592, width: 700 }, max: 84, sub: 30, lead: 26, h: 900 },
+  design: { art: { x: 520, y: 0, w: 900, h: 600 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 592, width: 700 }, max: 84, sub: 30, lead: 26, h: 900 },
   becoming: { art: { x: 520, y: 30, w: 800 }, num: { x: 402, top: 600, cap: 112 }, col: { left: 620, top: 596, width: 700 }, max: 100, sub: 30, lead: 26, h: 900 },
   // B3 as approved: the road under dusk, the night spreading over it
   // (the name's line box stands 26 board pixels above its capitals, which the board sets at 303)
@@ -87,7 +89,7 @@ const P: Partial<Record<string, Comp>> = {
   explore: { art: { x: 100, y: 60, w: 290 }, num: { x: 20, top: 84, cap: 84 }, col: { left: 24, top: 390, width: 342 }, max: 84, sub: 22, lead: 20, h: 760 },
   listen: { art: { x: -6, y: 90, w: 402 }, num: { x: 20, top: 316, cap: 84 }, col: { left: 24, top: 430, width: 342 }, max: 84, sub: 22, lead: 20, h: 760 },
   beginning: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 370, cap: 84 }, col: { left: 24, top: 484, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 800 },
-  design: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 380, cap: 84 }, col: { left: 24, top: 494, width: 342 }, max: 64, sub: 22, lead: 20, h: 820 },
+  design: { art: { x: 0, y: 64, w: 390, h: 250 }, num: { x: 20, top: 380, cap: 84 }, col: { left: 24, top: 494, width: 342 }, max: 64, sub: 22, lead: 20, h: 820 },
   becoming: { art: { x: -6, y: 80, w: 402 }, num: { x: 20, top: 376, cap: 84 }, col: { left: 24, top: 490, width: 342 }, max: 84, split: true, sub: 22, lead: 20, h: 820 },
   breaking: { art: { x: -162, y: 312, w: 600, h: 600 }, num: { x: 20, top: 90, cap: 112 }, col: { left: 24, top: 218, width: 348 }, max: 111, split: true, sub: 23, lead: 23, h: 912 },
   life: { art: { x: -368, y: 402, w: 800, h: 450 }, num: null, col: { left: 24, top: 88, width: 344 }, max: 50, sub: 20, lead: 20, h: 860 },
@@ -187,8 +189,8 @@ const MENDED = onDark('#ffce76', [0.5, 0.29, 0.07], '#b9812f')
 /** The Beginning: each world in its own light (content/tone.ts), the sea its sea. */
 const WORLDS = [onPaper('#964320', '#f2c27a'), onPaper('#854e07', '#ffd49a'), onPaper('#785605', '#f4c867'), onPaper('#0e637d', '#8fd3e6'), onPaper('#b80b62', '#ff9acb'), onPaper('#9d2f72', '#ffa9d2')]
 const WORLD_TONES = ['#964320', '#854e07', '#785605', '#0e637d', '#b80b62', '#9d2f72']
-/** What the voice draws beside the passages that have no work of his (Accord.tsx). */
-const ACCORD: Partial<Record<string, 'strings' | 'grid'>> = { beginning: 'strings', design: 'grid' }
+/** What Beyond the Interface's title shows: his own pages, drawn as wireframes (ui/wire.ts). */
+const WIRES = 'Wireframes drawing themselves into his own designs: the Lexus performance driving school, Harley-Davidson and the APS Energy Estimator, his white NN Design emblem turning beside them.'
 const INKS: Partial<Record<string, (sec: number) => Ink>> = {
   beginning: (k) => WORLDS[k] ?? WORLDS[0],
   // the brown of his own drawing (his choice, 2026-12-23); what waits is darker, to hold on the deeper wash
@@ -347,9 +349,11 @@ export const Tale = memo(function Tale({
   /** What stands beside the words (computers): `w:<work>` or `m:<print>`. */
   const panelWork = useRef('')
 
+  /** The Beginning's strings, plucked by the voice; Beyond the Interface's designs, to use. */
   const accord = useRef<AccordApi>(null)
+  const ui = useRef<InterfaceApi>(null)
   // the wheel's name beside a story stands on two lines, or (phones) runs out to where the button is
-  const nameLines = phone ? (st.name.length > (innerWidth < 360 ? 19 : 21) ? 3 : 0) : split(st.name.toUpperCase()).length - 1
+  const nameLines = phone ? (st.name.length > 19 ? 3 : 0) : split(st.name.toUpperCase()).length - 1
   const [subLines, setSubLines] = useState(0)
   const low = nameLines + (phone ? 0 : subLines)
   const reading = useReading({
@@ -393,7 +397,7 @@ export const Tale = memo(function Tale({
     onWord: () => accord.current?.word(),
     onSay: (id, b, k) => {
       const at = flat[b]
-      if (at.block?.kind === 'pass') accord.current?.said((at.p + k) / at.n)
+      if (at.block?.kind === 'pass') ui.current?.said(at.sec, at.p, k, at.n)
       if (st.id !== 'breaking') return
       const el = ref.current?.querySelector<HTMLElement>(`[data-b="${b}"]`)
       if (id[0] === 'h') {
@@ -473,6 +477,7 @@ export const Tale = memo(function Tale({
           if (e.target === end) {
             current = -2
             leave()
+            ui.current?.show(-1, 0, 1, true)
             continue
           }
           const i = +(e.target as HTMLElement).dataset.b!
@@ -482,8 +487,9 @@ export const Tale = memo(function Tale({
           const w = whereOf(tale, f)
           onWhere(w)
           if (!phone) setSubLines(w.sub.includes('\n') ? 1 : 0)
-          accord.current?.show(f.block?.kind === 'pass' && !f.block.work && !f.block.media && f.sec >= 0, st.id === 'beginning' ? WORLD_TONES[f.sec] : undefined)
-          if (modeRef.current !== 'reading') accord.current?.said(1)
+          const told = f.block?.kind === 'pass' && f.sec >= 0
+          accord.current?.show(told, WORLD_TONES[f.sec])
+          ui.current?.show(told ? f.sec : -1, f.p, f.n, modeRef.current !== 'reading')
           show(f)
           root.current?.dispatchEvent(new CustomEvent('ed-where', { detail: { text: motion ? null : spokenOf(f) } }))
         }
@@ -600,7 +606,8 @@ export const Tale = memo(function Tale({
           aria-hidden="true"
         />
       )}
-      {ACCORD[st.id] && <Accord kind={ACCORD[st.id]!} phone={phone} api={accord} />}
+      {st.id === 'beginning' && <Accord phone={phone} api={accord} />}
+      {st.id === 'design' && <Interface phone={phone} motion={motion} api={ui} />}
       {!phone && prints && <p ref={creditRef} className="ed-credit ed-print-credit is-away" />}
 
       <Spread tale={tale} index={index} phone={phone} motion={motion} entering={entering} typed={typed} onOver={onOver} left={motion && reading.left ? leftOf(tale, reading.left) : null} onLeft={reading.readLeft} />
@@ -870,7 +877,8 @@ function Spread({
   /** E2: the reader has left the first screen (Bell Rock's foot in the paper). */
   const [away, setAway] = useState(false)
   const S = tale.title.work ? spread(tale.id) : tale.id === 'life' ? spread('life') : null
-  const art = C.art && S ? { ...C.art, h: C.art.h ?? (C.art.w * S.img[1]) / S.img[0] } : null
+  const wires = tale.id === 'design'
+  const art = C.art && (S || C.art.h) ? { ...C.art, h: C.art.h ?? (C.art.w * S!.img[1]) / S!.img[0] } : null
   const night = tale.ground === 'night'
   const dark = tale.ground !== 'paper'
   // Phones: the screen's height with its bars shown, in board pixels (fit), and where the name begins in its column,
@@ -913,7 +921,17 @@ function Spread({
     const paths = numRef.current?.querySelectorAll('path') ?? []
     const name = el.querySelectorAll('.ed-nl')
     const rest = el.querySelectorAll('[data-tr]')
+    let gone = false
+    let drawn: Wire | null = null
     const artIn = (m: boolean) => {
+      if (wires && host) {
+        void import('./ui/wire').then((w) => {
+          if (gone) return
+          drawn = w.wire(host, phone, motion)
+          drawn.start()
+        })
+        return
+      }
       if (!host || !S) return
       const layer = layerIn(host, S.src, S.arr, m, tale.id === 'life' ? '' : alt(tale.title.work), 2.6)
       if (tale.id === 'life') layer.dataset.still = ''
@@ -938,7 +956,9 @@ function Spread({
       if (paths.length) gsap.set(paths, { strokeDashoffset: 0 })
     }
     return () => {
+      gone = true
       tl.kill()
+      drawn?.end()
       host?.replaceChildren()
     }
     // the title arrives once, when the story opens (or the layout changes)
@@ -1051,10 +1071,10 @@ function Spread({
       {fa && (
         <div
           ref={artRef}
-          className={e2 ? 'ed-spread-art is-vintage' : 'ed-spread-art'}
+          className={`ed-spread-art${e2 ? ' is-vintage' : ''}`}
           style={{ left: left(fa.x), top: top(fa.y, phone), width: px(fa.w), height: px(fa.h) }}
           role={e2 ? undefined : 'img'}
-          aria-label={e2 ? undefined : alt(T.work)}
+          aria-label={e2 ? undefined : wires ? WIRES : alt(T.work)}
         />
       )}
       {clip && fa && motion && (
@@ -1242,9 +1262,10 @@ function BlockView({
     const litany = b.paras.length > 2 && b.paras.every((p) => p.trim().split(/\s+/).length <= 3)
     // The Breaking's last three lines, each growing to its full weight
     const last = tale.id === 'breaking' && f.sec === tale.sections.length - 1 && f.p >= f.n - 3
-    const art = phone && (b.blot || f.frame)
+    const ui = phone && tale.id === 'design' && f.sec >= 0
+    const art = phone && (b.blot || f.frame || ui)
     return (
-      <div className={`ed-pass${few(b.paras) ? ` is-large${b.paras.join(' ').length > 64 ? ' is-many' : ''}` : ''}${last ? ' is-last' : ''}${art ? ' has-art' : ''}`} data-b={i} style={world}>
+      <div className={`ed-pass${few(b.paras) ? ` is-large${b.paras.join(' ').length > 64 ? ' is-many' : ''}` : ''}${last ? ' is-last' : ''}${art ? ' has-art' : ''}${ui ? ' has-ui' : ''}`} data-b={i} style={world}>
         {phone && b.blot && <Blot work={b.blot} motion={motion} />}
         {phone && f.frame && <PrintBlot k={f.frame} motion={motion} />}
         {phone && f.frame && creditOf(f.frame) && <p className="ed-credit ed-pcredit">{creditOf(f.frame)}</p>}

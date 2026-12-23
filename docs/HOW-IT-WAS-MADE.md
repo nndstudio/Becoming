@@ -81,6 +81,12 @@ it is shown through his own watercolour washes, and everything below is colour, 
   and the work shows only where his pigment lies above it (Python: NumPy, SciPy, Pillow; `docs/qa/ed-treat.py`).
   Faces, eyes and lettering stay whole.
 
+## Beyond the Interface (editorial)
+
+His own designs from NNdesign.co, to use: screens in CSS 3D, moved frame by frame in TypeScript, his Lexus circuit and the title's
+wireframes in SVG, his APS Energy Estimator rebuilt in HTML and TypeScript, and his NN Design emblem extruded and lit in
+three.js. Everything is loaded only when the story needs it, and stands still with reduced motion.
+
 ## His logo (both editions)
 
 - **His five seals, one a day** (since 22 December 2026: his BNN Monogram Collection; before, his Hexagon and Star, and

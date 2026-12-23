@@ -232,6 +232,8 @@ export function useReading(
     tap: (t, count) => {
       // something of the page's own to use (an exhibit, a link): the page is the visitor's
       if (t.closest('.ed-ex button, .ed-ex a, .ed-ex input, .ed-ex label, .ed-ex [role="tab"]')) return void reader.current?.yield()
+      // his designs answer the hand while the story reads on; the estimator's own controls take the page
+      if (t.closest('.ed-ui, .ed-ui-title')) return t.closest('.ed-ui-aps button') ? void reader.current?.yield() : undefined
       // a tap on a passage: from there (never as words are being chosen, nor on a link)
       if (count > 1 || t.closest('button, a') || String(getSelection() ?? '')) return
       reader.current?.tap(t)

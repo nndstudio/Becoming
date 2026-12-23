@@ -1627,8 +1627,7 @@ mark" above.
   short lines larger. **The Breaking's seal** (`VoiceSeal.tsx`, its pieces in `src/seal-pieces.ts`, shared with
   `BreakingSeal.tsx`) cracks, parts and is mended by the voice, the gold seams staying; `MENDS` is the section.
   **`Accord.tsx`**, beside passages that have no work of his: The Beginning's six guitar strings, one plucked by each
-  word (Resonance, on paper), and Beyond the Interface's fine gold grid and spiral, drawn by the share of the section
-  said. New, not on a board: for his eye. On phones it lies under the words and gives way (`is-over`) when any word
+  word (Resonance, on paper). Beyond the Interface's gold grid stood here until 2026-12-23 (below). On phones it lies under the words and gives way (`is-over`) when any word
   comes near: his words are never crossed.
   **The end:** `.ed-end-stop` (`data-stop="foot"`) brings the next story's rise to the screen's foot and stops there;
   it never goes in by itself. The Life's sections are named by their headings (`nameOf`; their kicks are numerals).
@@ -1643,6 +1642,20 @@ mark" above.
   Pause, Read on, hand scroll and tap in four stories, on a phone and a computer; reduced motion and no WebGL in the
   four long ones; no word crossed at three sizes; `edition-loop.cjs` in all three modes (85 checks). In WebKitGTK the four
   long stories read. Not yet: a long story read whole in real time; a real iPhone.
+- **Beyond the Interface, to use** (the artist, 2026-12-23: "truly interactive and true real UI designs showing. The
+  logo should have a nice 3d motion to it"; "change airship and use a wire framed UI design that's animated"; the mockup
+  approved, then "Build the story"; built for his review). `src/ed/ui/`: `Interface.tsx` (the React side; loads the
+  rest when the story needs it), `stage.ts` (seven scenes, one a section, standing beside the words on computers and
+  above them on phones), `wire.ts` (the title: his pages as wireframes), `emblem.ts` (his NN Design emblem in 3D, white;
+  drawn flat without WebGL; the BNN seal stays in the top bar), `estimator.ts` (his APS design, working; sample
+  figures), `pictures.ts` (his own screens only, with their labels: `docs/licences/interface-screens.md`). What each scene
+  does: `docs/research/research_notes/interface-story.md`. Never put an invented interface here as client work.
+  **The hand:** across uses a design, up and down scrolls the page (`touch-action: pan-y`); a tap on a design does not
+  move the reading, and only the estimator's buttons give the visitor the page. **Phones:** `--ui-foot` is where the
+  stage ends; the words go under its veil there, never through the credit (`.has-ui`). Reduced motion: every scene
+  stands still and still answers. The airship stays in the wheel's heart and the gallery. The exhibition is untouched.
+  **QA:** `edition-loop.cjs phone` fails ten checks, the same ten on 035f623: its swipe and its tap on the foot's name
+  are from before a touch lifted the whole wheel. The script needs bringing up to date; the wheel is as he approved it.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
   `BASE=./ VITE_START=editorial VITE_HOUSE=full VITE_NIGHT=turn npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
