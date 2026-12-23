@@ -144,6 +144,11 @@ export function stage(host: HTMLElement, phone: boolean, motion: boolean): Stage
     const a = inScene(i, 64)
     return [-60, a, 560, inScene(i, 398) - a]
   }
+  /** A thing's place, by left and top: WebKit paints a move before `perspective()` with its vanishing point astray. */
+  const put = (e: HTMLElement, x: number, y: number) => {
+    e.style.left = `${x}px`
+    e.style.top = `${y}px`
+  }
   /** A screen on the ring at angle a. */
   const orbit = (e: HTMLElement, a: number, R: number, w: number, y0: number, tilt: number, k: number, vis: number) => {
     const x = Math.sin(a) * R
@@ -152,7 +157,8 @@ export function stage(host: HTMLElement, phone: boolean, motion: boolean): Stage
     e.style.width = `${w}px`
     e.style.zIndex = z > 0 ? '90' : '10'
     e.style.opacity = String(vis * mix(0.28, 1, f * f))
-    e.style.transform = `translate(${cx - w / 2}px,${y0 - w * 0.31}px) perspective(1100px) translate3d(${x * k}px,${z * tilt * k}px,${(z - R) * k}px) rotateY(${Math.sin(a) * 42}deg)`
+    put(e, cx - w / 2, y0 - w * 0.31)
+    e.style.transform = `perspective(1100px) translate3d(${x * k}px,${z * tilt * k}px,${(z - R) * k}px) rotateY(${Math.sin(a) * 42}deg)`
   }
   const screens = (root: HTMLElement, named: boolean) => CARDS.map(([src, alt]) => el(`<div class="ed-ui-card"><img src="${src}" alt="${named ? alt : ''}" draggable="false" decoding="async"></div>`, root))
 
@@ -533,7 +539,8 @@ export function stage(host: HTMLElement, phone: boolean, motion: boolean): Stage
           const d = i - 2 - x * 0.55
           p.e.style.zIndex = String(30 - Math.abs(i - 2))
           p.e.style.opacity = String((1 - Math.abs(d) * 0.16) * (wide ? sm((d + 1.75) * 3) : 1) * (1 - sm(o * (i === 2 ? 1.3 : 2) - (i === 2 ? 0.3 : 0))))
-          p.e.style.transform = `translate(${cx - p.w / 2 + d * (wide ? 200 : 128)}px,${y - p.h / 2 - (i === 2 ? 0 : 4)}px) scale(${1 / (1 - o * 0.7)}) perspective(900px) translateZ(${-Math.abs(d) * 90}px) rotateY(${-d * 26}deg)`
+          put(p.e, cx - p.w / 2 + d * (wide ? 200 : 128), y - p.h / 2 - (i === 2 ? 0 : 4))
+          p.e.style.transform = `scale(${1 / (1 - o * 0.7)}) perspective(900px) translateZ(${-Math.abs(d) * 90}px) rotateY(${-d * 26}deg)`
         })
         ring.style.opacity = String(1 - sm(o * 1.2 - 0.2))
         ring.style.transform = `translate(${cx - rw / 2 - x * 70}px,${y - rw / 2 - h * 0.012}px) scale(${1 / (1 - o * 0.72)}) rotate(${Math.sin(r * 0.03) * 46}deg)`

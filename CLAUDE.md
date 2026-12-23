@@ -1654,6 +1654,8 @@ mark" above.
   move the reading, and only the estimator's buttons give the visitor the page. **Phones:** `--ui-foot` is where the
   stage ends; the words go under its veil there, never through the credit (`.has-ui`). Reduced motion: every scene
   stands still and still answers. The airship stays in the wheel's heart and the gallery. The exhibition is untouched.
+  A screen in depth is placed by left and top (`put`), never by a `translate()` before `perspective()`: WebKitGTK then
+  paints the vanishing point astray (the rings leaned off the phone's right edge).
   **QA:** `edition-loop.cjs phone` fails ten checks, the same ten on 035f623: its swipe and its tap on the foot's name
   are from before a touch lifted the whole wheel. The script needs bringing up to date; the wheel is as he approved it.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
