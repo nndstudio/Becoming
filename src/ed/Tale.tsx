@@ -191,7 +191,8 @@ const WORLD_TONES = ['#964320', '#854e07', '#785605', '#0e637d', '#b80b62', '#9d
 const ACCORD: Partial<Record<string, 'strings' | 'grid'>> = { beginning: 'strings', design: 'grid' }
 const INKS: Partial<Record<string, (sec: number) => Ink>> = {
   beginning: (k) => WORLDS[k] ?? WORLDS[0],
-  listen: () => onPaper('#625d53', '#cfc8b8'),
+  // the brown of his own drawing (his choice, 2026-12-23); what waits is darker, to hold on the deeper wash
+  listen: () => ({ ...onPaper('#4a2c1c', '#9c755c'), trace: 'rgba(16,16,16,.36)' }),
   explore: () => onPaper('#b3261e', '#f0a79b'),
   design: () => onDark('#ffe2a0', [0.42, 0.31, 0.12], '#a88a4a'),
   becoming: () => onDark('#ff8cc4', [0.42, 0.05, 0.22], '#a01a5c'),
