@@ -10,6 +10,7 @@
  * own light (door/light.ts) rises out of the door over the paper, travels to the centre and opens to the room's door,
  * then the room's page. A modal dialog: Escape closes it and the focus returns where it was.
  */
+import { NEWS } from '../content/newsletter'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import { audio } from '../audio/engine'
@@ -110,12 +111,13 @@ export interface MenuProps {
   openDj: () => void
   openMusic: () => void
   openCredits: () => void
+  openNews: () => void
   /** The door was chosen: the way in has begun. */
   onRoom: () => void
 }
 
 export default function Menu(props: MenuProps) {
-  const { onClose, motion, setMotion, current, onChoose, onWheel, onCollection, onExhibition, openDj, openMusic, openCredits, onRoom } = props
+  const { onClose, motion, setMotion, current, onChoose, onWheel, onCollection, onExhibition, openDj, openMusic, openCredits, openNews, onRoom } = props
   const ref = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   /** The chosen story's colour or night, spreading out of its name (B2). */
@@ -401,6 +403,9 @@ export default function Menu(props: MenuProps) {
   const foot = (
     <>
       <div className="edm-foot">
+        <button className="is-news" onClick={() => (onClose(), openNews())}>
+          {NEWS.name}
+        </button>
         <button onClick={() => (onClose(), onWheel())}>The navigation</button>
         <button onClick={() => (onClose(), onCollection())}>The collection</button>
         <button data-sound-control="" onClick={() => (onClose(), openDj())}>

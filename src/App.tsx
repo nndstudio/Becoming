@@ -27,6 +27,7 @@ import { Guide } from './Guide'
 import { ChapterCard, cardOver } from './ChapterCard'
 import { toneOf, WORLD_TONE } from './content/tone'
 import { RoomDoor } from './RoomDoor'
+import { NEWS } from './content/newsletter'
 import { StudioLogo, StudioSign } from './StudioLogo'
 import { Arrow } from './Arrow'
 import { DesignChapter } from './DesignChapter'
@@ -146,6 +147,9 @@ const LiveArt = lazy(() => import('./gl/LiveArt'))
 // Opened by few visitors: loaded when first opened, not with the page.
 const DjPlayer = lazy(() => import('./DjPlayer').then((m) => ({ default: m.DjPlayer })))
 const Credits = lazy(() => import('./Credits').then((m) => ({ default: m.Credits })))
+const loadNews = () => import('./news/Page').then((m) => ({ default: m.NewsletterPage }))
+const NewsletterPage = lazy(loadNews)
+const SignUp = lazy(() => import('./news/SignUp').then((m) => ({ default: m.SignUp })))
 const Watercolour = lazy(() => import('./Watercolour').then((m) => ({ default: m.Watercolour })))
 // The editorial edition (the approved boards, 2026-12-19): its own chunk, never downloaded by the exhibition.
 const Edition = lazy(() => import('./ed/Edition'))
@@ -438,6 +442,7 @@ function Menu({
   openDj,
   openMusic,
   openCredits,
+  openNews,
   openStudio,
   openNav,
   openStory,
@@ -454,6 +459,7 @@ function Menu({
   openDj: () => void
   openMusic: () => void
   openCredits: () => void
+  openNews: () => void
   openStudio: () => void
   openNav?: () => void
   /** The editorial edition: a story is opened by the edition (src/ed/Edition.tsx), not scrolled to. */
@@ -532,6 +538,9 @@ function Menu({
         />
         </div>
         <div className="menu-foot">
+          <button className="is-news" onPointerEnter={() => void loadNews()} onClick={() => (onClose(), openNews())}>
+            {NEWS.name}
+          </button>
           {openNav && <button onClick={() => (onClose(), openNav())}>The navigation</button>}
           <a
             href="#gallery"
@@ -813,6 +822,8 @@ function App() {
     return () => removeEventListener('pageshow', back)
   }, [])
   const [creditsOpen, setCreditsOpen] = useState(false)
+  /** The newsletter's own page (src/news/), opened from a Menu or the end of the exhibition. */
+  const [newsOpen, setNewsOpen] = useState(false)
   /** The editorial edition: where it opens (a link, or the chapter the exhibition was showing) and what it answers. */
   const edStart = useRef<Start | null>(LINKED)
   const edApi = useRef<EdApi | null>(null)
@@ -1221,6 +1232,9 @@ function App() {
       </p>
     )
 
+  // the sign-up at the end of the exhibition comes once its words have, and leaves with them
+  const newsHere = gl && d.to === CHAPTER_INDEX.becoming && bay === 0 && !d.busy ? ' is-in' : ''
+
   const current = CHAPTERS[d.to]
   // His mark as a seal pressed into the work on screen (the artist,
   // 2026-12-11: "make my logo animated through the entire website … so it
@@ -1272,7 +1286,7 @@ function App() {
             barDelay={openedOnEdition ? 700 : 200}
             bloomAt={house || !stageOn ? -1 : openedOnEdition ? OPENING_DRAWN : 900}
             motion={motion}
-            paused={menuOpen || creditsOpen || !!studio || soundOpen || djOpen || held}
+            paused={menuOpen || creditsOpen || newsOpen || !!studio || soundOpen || djOpen || held}
             start={edStart.current}
             root={root}
             api={edApi}
@@ -1324,8 +1338,14 @@ function App() {
               openDj={() => (setSoundOpen(false), setDjOpen(true))}
               openMusic={() => (setDjOpen(false), setSoundOpen(true))}
               openCredits={() => setCreditsOpen(true)}
+              openNews={() => setNewsOpen(true)}
               onRoom={() => setToRoom(true)}
             />
+          </Suspense>
+        )}
+        {newsOpen && (
+          <Suspense fallback={null}>
+            <NewsletterPage edition motion={motion} onClose={() => setNewsOpen(false)} />
           </Suspense>
         )}
         {(creditsOpen || studio) && (
@@ -1443,10 +1463,16 @@ function App() {
           openDj={() => (setSoundOpen(false), setDjOpen(true))}
           openMusic={() => (setDjOpen(false), setSoundOpen(true))}
           openCredits={() => setCreditsOpen(true)}
+          openNews={() => setNewsOpen(true)}
           openStudio={() => setStudio(PAGES[0])}
           openNav={gl ? () => setNavOpen(true) : undefined}
           onRoom={() => setToRoom(true)}
         />
+      )}
+      {newsOpen && (
+        <Suspense fallback={null}>
+          <NewsletterPage edition={false} motion={motion} onClose={() => setNewsOpen(false)} />
+        </Suspense>
       )}
       {(creditsOpen || studio) && (
         <Suspense fallback={null}>
@@ -1461,7 +1487,7 @@ function App() {
       {gl && <ChapterReel still={!motion} onSkip={() => setNavOpen(true)} />}
       {gl && (
         <Guide
-          active={(d.to !== 0 || navOpen) && !menuOpen && !creditsOpen && !studio && !viewing && !soundOpen && !djOpen}
+          active={(d.to !== 0 || navOpen) && !menuOpen && !creditsOpen && !newsOpen && !studio && !viewing && !soundOpen && !djOpen}
           atNav={navOpen}
           tone={guideTone}
           atFilm={d.to === 0}
@@ -1471,7 +1497,7 @@ function App() {
           openNav={() => setNavOpen(true)}
         />
       )}
-      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
+      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !newsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (
         <p className="sr-only" aria-live="polite">
           {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}
@@ -1784,7 +1810,15 @@ function App() {
           </p>
           <h2 data-split="">Still becoming.</h2>
           <p data-split="">The first movement of an unfinished life.</p>
-          <StudioLogo className="is-outro" />
+          {/* The newsletter (src/news/): on a phone a link to its page; on a computer one line under the links. */}
+          <div className={`outro-signs${newsHere}`}>
+            <StudioLogo className="is-outro" />
+            {gl && (
+              <button className="nl-link" onClick={() => setNewsOpen(true)}>
+                {NEWS.link}
+              </button>
+            )}
+          </div>
           <div className="outro-links" data-wipe="">
             <a href="#film" onClick={(e) => (gl ? (e.preventDefault(), go(0)) : undefined)}>
               Return to the beginning ↑
@@ -1798,6 +1832,13 @@ function App() {
               </button>
             )}
           </div>
+          {gl && d.to === CHAPTER_INDEX.becoming && (
+            <div className={`outro-news${newsHere}`}>
+              <Suspense fallback={null}>
+                <SignUp place="strip" motion={motion} />
+              </Suspense>
+            </div>
+          )}
         </div>
         {gl ? (
           <GalleryUi current={bay === 1} onOpen={(k, from) => setViewing({ ids: COLLECTION_IDS, k, from })} onCredits={() => setCreditsOpen(true)} onPaint={setStudio} />

@@ -25,6 +25,7 @@ import { typeset } from '../content/typeset'
 import { Brands, Case, Directory, Disciplines, Gateway } from '../DesignChapter'
 import { SystemDemo } from '../SystemDemo'
 import { Arrow } from '../Arrow'
+import { SignUp } from '../news/SignUp'
 import { GRAIN, LIFE_FOOT, LIFE_FOOT_H, LIFE_MASK, PRINT, liveMask, panel, spread } from './art'
 import { ahead, arrive, layerIn, saving, wait } from './arrive'
 import { fitBlack, fontsReady, outlineFigures } from './type'
@@ -634,8 +635,15 @@ export const Tale = memo(function Tale({
         </section>
       ))}
 
+      {/* the last story ends on the newsletter: the reading comes to rest there, and the way on is below it */}
+      {st.id === 'becoming' && (
+        <div className="ed-news">
+          <SignUp place="end" edition motion={motion} seen={reading.theirs} />
+          <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />
+        </div>
+      )}
       <div className="ed-end is-tale">
-        <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />
+        {st.id !== 'becoming' && <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />}
         <Rise phone={phone} motion={motion} from={index} onNext={onNext} onNight={onNight} />
       </div>
       <Carry phone={phone} from={index} onNext={onNext} onZone={onZone} />

@@ -3480,6 +3480,10 @@ dialog.ed-viewer::backdrop {
   flex-wrap: wrap;
   gap: 14px calc(var(--u) * 30px);
 }
+/* the newsletter's own page (src/news/), first and in his gold as paper takes it */
+.edm .edm-foot .is-news {
+  color: var(--amber-t);
+}
 .edm .edm-credit {
   margin-left: auto;
   color: var(--soft);

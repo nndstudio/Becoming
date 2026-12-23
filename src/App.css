@@ -4560,6 +4560,7 @@
   opacity: 0.8;
 }
 .menu-foot a { color: var(--accent, #e7137d); opacity: 1; }
+.menu-foot .is-news { color: #e8c57a; opacity: 1; }
 .menu-foot a:hover,
 .menu-foot button:hover { opacity: 1; }
 .menu-foot button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }

@@ -87,6 +87,12 @@ His own designs from NNdesign.co, to use: screens in CSS 3D, moved frame by fram
 wireframes in SVG, his APS Energy Estimator rebuilt in HTML and TypeScript, and his NN Design emblem extruded and lit in
 three.js. Everything is loaded only when the story needs it, and stands still with reduced motion.
 
+## The newsletter (both editions)
+
+React and CSS for the page; the line is SVG, moved as a real string moves (six harmonics, dying away) each time a letter is
+typed; his sacred seals are pictures made from his own SVG files, and the light round them is a turning cone seen through
+the seal. PHP on his own server asks each person to confirm, then hands the address to his mailing service.
+
 ## His logo (both editions)
 
 - **His five seals, one a day** (since 22 December 2026: his BNN Monogram Collection; before, his Hexagon and Star, and

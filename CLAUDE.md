@@ -1658,6 +1658,21 @@ mark" above.
   paints the vanishing point astray (the rings leaned off the phone's right edge).
   **QA:** `edition-loop.cjs phone` fails ten checks, the same ten on 035f623: its swipe and its tap on the foot's name
   are from before a touch lifted the whole wheel. The script needs bringing up to date; the wheel is as he approved it.
+- **The newsletter** (the artist, 2026-12-23: "a section for a newsletter for updates on the website where people can
+  sign up"; the mockup approved: "Approve the design"; built that day for his review). One line for the address, a string
+  of light on black and a stroke of ink on paper, and his sacred seal of the day as Send. **Files:**
+  `content/newsletter.ts` (every word, the address check, `join`), `news/SignUp.tsx` (the form in its three places),
+  `news/Page.tsx` (its own page, from both Menus; never a pop-up), `news/String.tsx`, `news/news.css` (the boards'
+  measures as variables: change those, not the rules), `news/seals/` (`docs/qa/news-seals.cjs`). The edition ends on it
+  (`.ed-news` in Tale.tsx, the reading comes to rest there); the exhibition's closing has one line on a computer and a
+  link on phones. On a phone the page moves everything above the keyboard before the field takes the focus
+  (`is-writing`). Never rely on `submit`: his preview's frame may block it.
+  **The server** (`public/letter.php`, `public/_private/letters.php`, never cached or served as text): the way nnart.co
+  does it. One email with a yes; only then the address goes to his MailerLite, in BECOMING's own group, and is wiped from
+  the server. The key lives only in `becoming-private/config.php` above the site (or nnart.co's own); never in the repo
+  or in chat. Until it and the group are there, confirmed addresses wait in `becoming-private/letters/`. The preview and
+  the dev server send nothing and say so (`SENDS`). **Next, at his word:** the letter itself, mockup first; weekly or
+  every two weeks; it needs his postal address (US law). Research: `docs/research/research_notes/newsletter.md`.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
   `BASE=./ VITE_START=editorial VITE_HOUSE=full VITE_NIGHT=turn npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An

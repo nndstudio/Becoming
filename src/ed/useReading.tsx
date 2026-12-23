@@ -37,6 +37,8 @@ export interface Reading {
   /** The line a visitor who came back had stopped at. */
   left: string | null
   readLeft: () => void
+  /** Something on the page is in the visitor's hands (the newsletter's line): the page is theirs. */
+  theirs: () => void
   /** A tap on the page. */
   tap: (target: Element, count: number) => void
   canvas: React.ReactNode
@@ -229,7 +231,9 @@ export function useReading(
     modeRef,
     left,
     readLeft: () => left && void reader.current?.start(reader.current.lineOf(left)),
+    theirs: () => void reader.current?.yield(),
     tap: (t, count) => {
+      if (t.closest('.nl')) return
       // something of the page's own to use (an exhibit, a link): the page is the visitor's
       if (t.closest('.ed-ex button, .ed-ex a, .ed-ex input, .ed-ex label, .ed-ex [role="tab"]')) return void reader.current?.yield()
       // his designs answer the hand while the story reads on; the estimator's own controls take the page
