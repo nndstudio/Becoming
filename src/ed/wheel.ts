@@ -22,10 +22,16 @@ export interface Pose {
 }
 
 /** Which names the ring carries: round the arc (home), out from 3 o'clock (a story, desktop), the one at the top
- * with its neighbours' numbers (a story, phones), or none. */
+ * with its neighbours' names along the ring (a story, phones), or none. */
 export type NameMode = 'home' | 'index' | 'foot' | 'none'
 
 const NAME_R = 124.5
+/** Phones, in a story: the neighbours' names along the ring, and how far apart two lines of one stand. */
+const NEAR_R = RING + 4.6
+const NEAR_LINE = 4.2
+/** The story's name over the ring in a story (phones), and while a finger turns the wheel there (setBig). */
+const FOOT_SIZE = 6.9
+const BIG_SIZE = 15
 const HEART = 104
 /** The home ring's names under a pointer (wheel units, nameAt): from just inside the ring and its diamonds to beyond
  * the names. Its outer edge is also as far as the mouse can take hold of the wheel. */
@@ -95,6 +101,8 @@ export class Wheel {
       [`${uid}-nm1`, NAME_R + size * 1.16, false],
       [`${uid}-nf0`, NAME_R + size * 0.72, true],
       [`${uid}-nf1`, NAME_R + size * 1.88, true],
+      [`${uid}-nn0`, NEAR_R, false],
+      [`${uid}-nn1`, NEAR_R + NEAR_LINE, false],
     ] as const
     top.innerHTML =
       `<defs>${arcs.map(([id, r, foot]) => `<path id="${id}" d="${arcD(r, foot)}"/>`).join('')}` +
@@ -139,7 +147,7 @@ export class Wheel {
       g.style.setProperty('--name-l', st.text)
       const on = (id: string, r: number, foot: boolean, text: string) =>
         `<text><textPath href="#${id}" startOffset="${topOffset(r, foot)}" text-anchor="middle">${esc(text)}</textPath></text>`
-      const [tA, tB, fA, fB] = arcs
+      const [tA, tB, fA, fB, nA, nB] = arcs
       const topHtml =
         lines.length === 1 ? on(tA[0], tA[1], false, `${n2(i)}\u2002${lines[0]}`) : on(tB[0], tB[1], false, `${n2(i)}\u2002${lines[0]}`) + on(tA[0], tA[1], false, lines[1])
       const footHtml =
@@ -161,11 +169,12 @@ export class Wheel {
       idx.append(ig)
       this.indexNames.push(ig)
 
-      // phones in a story: the neighbours' numbers on the ring
+      // phones in a story: the neighbours' names on the ring (the artist, 2026-12-23: "switch stories with ease")
       const ng = document.createElementNS(NS, 'g')
-      ng.setAttribute('class', 'w-fnum')
+      ng.setAttribute('class', `w-fnum${lines.length > 1 ? ' is-two' : ''}`)
       ng.setAttribute('transform', `rotate(${i * 30})`)
-      ng.innerHTML = `<text x="0" y="${f(-(RING + 4.2))}" text-anchor="middle">${n2(i)}</text>`
+      ng.innerHTML =
+        lines.length === 1 ? on(nA[0], nA[1], false, `${n2(i)}\u2002${lines[0]}`) : on(nB[0], nB[1], false, `${n2(i)}\u2002${lines[0]}`) + on(nA[0], nA[1], false, lines[1])
       this.rotG.append(ng)
       this.footNums.push(ng)
     })
@@ -202,7 +211,28 @@ export class Wheel {
     this.footNums.forEach((n, k) => n.classList.toggle('is-on', k === i))
     // the index names grow from the active story's size (they are drawn at 21 px for it, 16.5 for the rest)
     this.footName.textContent = `${st.n}\u2002${st.name.toUpperCase()}`
+    this.sizeFoot()
     if (prev < 0) this.apply(true)
+  }
+
+  /** Phones, in a story: the name over the ring grows while a finger turns the wheel (Edition.tsx), as large as the
+   * screen's width lets it. */
+  setBig(on: boolean) {
+    this.big = on
+    this.sizeFoot()
+  }
+  private big = false
+  private sizeFoot() {
+    if (!this.phone) return
+    let size = FOOT_SIZE
+    if (this.big) {
+      // its width at the size it has at rest, whatever size it has now
+      const now = parseFloat(getComputedStyle(this.footName).fontSize) || FOOT_SIZE
+      const w = (this.footName.getBBox().width / now) * FOOT_SIZE
+      size = Math.max(FOOT_SIZE, Math.min(BIG_SIZE, w ? (FOOT_SIZE * 0.9 * innerWidth) / (w * this.pose.s) : FOOT_SIZE))
+    }
+    this.footName.style.fontSize = size === FOOT_SIZE ? '' : `${f(size)}px`
+    this.footName.setAttribute('y', f(-(RING + 5.8 + ((size - FOOT_SIZE) / (BIG_SIZE - FOOT_SIZE)) * 2.7)) + '')
   }
 
   /**
@@ -210,7 +240,8 @@ export class Wheel {
    * picks): the wheel's centre and the name's turn about it, and the target's box in the name's own frame (CSS pixels),
    * from the ring (its diamond) to the end of the name, at least 44 px high. Computers: the names out from 3 o'clock
    * (the story's and its neighbours'). Phones: the story's name over the ring's top, from the ring up, so nothing is
-   * tapped in the screen's last 70 board pixels (the phone board). Null where the name is not shown.
+   * tapped in the screen's last 70 board pixels (the phone board); and its neighbours' names along the ring, from the
+   * diamond out (2026-12-23). Null where the name is not shown.
    */
   nameBox(i: number): { x: number; y: number; rot: number; l: number; t: number; w: number; h: number } | null {
     const { x, y, s, rot } = this.pose
@@ -232,6 +263,16 @@ export class Wheel {
       const bottom = -RING * s
       const top = Math.min(b.y * s - 8, bottom - 44)
       return { x, y, rot: 0, l: -w / 2, t: top, w, h: bottom - top }
+    }
+    if (this.mode === 'foot') {
+      const A = mod(i * 30 + rot)
+      if (apart(A, 0) > 34) return null
+      const b = this.footNums[i].getBBox()
+      if (!b.width) return null
+      const w = Math.max(64, b.width * s + 20)
+      const top = b.y * s - 10
+      const bottom = Math.max(top + 44, -(RING - 5) * s)
+      return { x, y, rot: A, l: -w / 2, t: top, w, h: bottom - top }
     }
     return null
   }
@@ -379,8 +420,9 @@ export class Wheel {
       const on = mode === 'index' ? smooth(0.55, 1, ix) * (1 - smooth(40, 50, apart(A, 90))) : 0
       g.style.opacity = f(on) + ''
       if (on > 0.001) g.setAttribute('transform', `rotate(${f(A - 90)})`)
-      // a story (phones): the neighbours' numbers within 35° of the top, the active one's name above them
-      const fn = mode === 'foot' && i !== this.active ? 1 - smooth(32, 40, apart(A, 0)) : 0
+      // a story (phones): the neighbours' names within 35° of the top, the active one's name above them; one coming up
+      // to the top is gone before it would stand under that name (the wheel turning)
+      const fn = mode === 'foot' && i !== this.active ? smooth(14, 24, apart(A, 0)) * (1 - smooth(32, 40, apart(A, 0))) : 0
       this.footNums[i].style.opacity = f(fn) + ''
     }
   }

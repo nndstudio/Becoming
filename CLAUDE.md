@@ -1394,6 +1394,12 @@ mark" above.
   number on the song's beat with its note. Entering a story (A3, A4): the wheel slides to the left edge (computers) or
   sinks to the foot (phones) and counts the passages; the address follows (`#believe`); every story opens (`open` in
   stories.ts). The Menu opens a story through the edition (`openStory`).
+- **Phones, in a story: the wheel turns under the thumb** (his approved mockup, 2026-12-23: "be able to switch stories
+  with ease"). `Edition.tsx`'s own effect on `.ed-picks` (`.ed-rim` is where a finger takes hold): a sideways slide, or
+  a finger resting 220 ms, lifts the wheel (`is-wheeling`: the words step back, the reader holds); it turns about a
+  story every sixth of the screen's width; the story at the top as it lets go opens (`turn`), the same one carries on.
+  Up and down scrolls (`touch-action: pan-y`). The neighbours' names (`w-fnum`) are targets on phones too. Every way
+  out of a slide goes through `calm()`.
 - **Type (Couture, the artist's choice, 2026-12-19):** headings in Imbue (a condensed Didone, variable opsz 10–100,
   wght 100–900), his words in Cormorant Garamond 500 (italic for leads, verses and H3), Greek in EB Garamond, labels in
   Space Grotesk (H4–H6 at 16.96 px, his design-system direction). Numbers drawn as outlines from Imbue's own glyphs

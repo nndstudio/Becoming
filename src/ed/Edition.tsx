@@ -85,6 +85,8 @@ const poseAt = (F: Frame, id: SpotId, rot: number): Pose => {
 /** The home page's place: 0 is the arrival (A1, the Awakening at the top); from 1 the stories turned to the top
  * (A2), round and round (13 is the Awakening again). */
 const activeOf = (pos: number) => (pos === 0 ? 1 : pos % 12)
+/** The story at the top where the wheel has turned `n` stories on from the first, either way round. */
+const storyAt = (n: number) => ((n % 12) + 12) % 12
 const homeRot = (pos: number) => -30 * Math.max(1, pos)
 /** The place where story i is at the top, nearest the wheel's turn `rot`. */
 function posFor(i: number, rot: number) {
@@ -190,6 +192,8 @@ export default function Edition({
   const [beat, setBeat] = useState<number | null>(first.beat)
   /** The story on the page (its index in STORIES). */
   const [shown, setShown] = useState(first.story)
+  /** a finger is turning the wheel in a story (phones): the voice waits */
+  const [wheeling, setWheeling] = useState(false)
   const [phone, setPhone] = useState(() => measure().phone)
   const [fontsIn, setTyped] = useState(false)
   /** The faces are in and nothing is over the page: the arrival may begin. */
@@ -530,11 +534,19 @@ export default function Edition({
   /** The wheel beside a story takes the visitor on (the artist, 2026-12-21: "I can't go back to navigation wheel and
    * select another story"): its names are targets where they stand (wheel.ts nameBox), placed when the wheel is still.
    * The story's own name (and the ring by it) goes back to the wheel, turned to the story; on computers its
-   * neighbours' names go straight into those stories. Nothing is drawn: the wheel looks as it did. */
+   * neighbours' names go straight into those stories, and on phones too (2026-12-23). Nothing is drawn. */
   const placePicks = () => {
     const host = picksRef.current
     const w = wheelRef.current
     if (!host || !w) return
+    // phones: where a finger takes hold of the wheel, at the wheel's place in a story, also while it moves
+    const rim = host.querySelector<HTMLElement>('.ed-rim')
+    if (rim && live.current.view === 'story') {
+      const p = storyPose(st.current.story, w.pose.rot)
+      const r = (RING + 4) * p.s
+      rim.style.width = rim.style.height = `${(2 * r).toFixed(1)}px`
+      rim.style.transform = `translate(${(p.x - r).toFixed(1)}px, ${(p.y - r).toFixed(1)}px)`
+    }
     if (live.current.view !== 'story' || st.current.busy) return host.removeAttribute('data-placed')
     for (const b of host.querySelectorAll<HTMLElement>('[data-pick]')) {
       const box = w.nameBox(Number(b.dataset.pick))
@@ -744,6 +756,14 @@ export default function Edition({
     raf = requestAnimationFrame(tick)
   }
 
+  /** The wheel under the thumb (phones, in a story) is let go of, or something else has taken the page: the story's words
+   * come back, and the voice goes on where it waited. */
+  const calm = () => {
+    flag('is-wheeling', false)
+    wheelRef.current?.setBig(false)
+    setWheeling(false)
+  }
+
   /** Story i on the page, at its title or the passage of a link: the address, the music, the page, the wheel's words. */
   const swapTo = (i: number, at: number | null, push: boolean) => {
     const w = wheelRef.current
@@ -753,6 +773,7 @@ export default function Edition({
     if (push) history.pushState(null, '', `${location.pathname}${location.search}#${STORIES[i].id}${at ? `-${at + 1}` : ''}`)
     go(i, { instant: true })
     zoneTo(null)
+    calm()
     flushSync(() => {
       setShown(i)
       setView('story')
@@ -841,6 +862,7 @@ export default function Edition({
     w.setPassages(null)
     w.el.classList.remove('is-dim')
     w.setActive(i)
+    w.setBig(false)
     const to = storyPose(i, w.pose.rot)
     const turned = new Promise<void>((done) => {
       if (m) gsap.to(w.pose, { ...to, duration: 1.4, ease: 'power3.inOut', overwrite: true, onUpdate: () => w.apply(), onComplete: () => done() })
@@ -880,6 +902,7 @@ export default function Edition({
       const p = to === null ? 0 : posFor(to, w.pose.rot)
       const i = activeOf(p)
       s.pos = p
+      calm()
       flushSync(() => {
         setView('home')
         setEntering(false)
@@ -922,6 +945,8 @@ export default function Edition({
       // the story has gone: a swipe or a tap from here on turns the wheel or goes in at once
       soften(id)
     }
+    // (its own fade, not the one the wheel under the thumb gives it, ed.css)
+    if (storyRef.current) storyRef.current.style.transition = 'none'
     // the story fades out (or its time runs out: a fade cut short elsewhere never leaves the way back half made)
     if (m && storyRef.current) void Promise.race([gsap.to(storyRef.current, { autoAlpha: 0, duration: 0.45 }).then(), wait(1200)]).then(finish)
     else finish()
@@ -951,9 +976,9 @@ export default function Edition({
     else if (s.pos === 0) stepTo(1)
   }
 
-  const fns = useRef({ enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose })
+  const fns = useRef({ enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose, calm, storyPose })
   useLayoutEffect(() => {
-    fns.current = { enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose }
+    fns.current = { enter, turn, leave, stepTo, request, home, open, toWheel, ask, begin, end, turnTo, choose, calm, storyPose }
   })
   /** What the visitor asks, done now or as soon as the move under way allows (`ask`), by the moves as they then are. */
   const please = useCallback((what: (f: typeof fns.current) => void) => fns.current.ask(() => what(fns.current)), [])
@@ -1539,6 +1564,223 @@ export default function Edition({
     }
   }, [view, paused, please, flag])
 
+  // Phones, in a story: the wheel at the foot turns under the thumb (the artist, 2026-12-23: "The only issue I see now
+  // is be able to switch stories with ease. In the mobile version it's hard to"; his approved mockup). A finger on it
+  // that slides sideways, or rests on it, takes hold: the wheel rises to it, the story's words step back and the voice
+  // waits; it turns through the stories, each one's name large in its colour; let go, it opens the story at the top. Back
+  // on the story it was in, that one goes on. A finger moving up or down scrolls the page, as before.
+  useEffect(() => {
+    const nav = picksRef.current
+    if (view !== 'story' || !phone || paused || menuOpen || !nav) return
+    const s = st.current
+    const wheel = () => wheelRef.current
+    /** Past this (CSS pixels) a finger is sliding or scrolling, not tapping. */
+    const SLOP = 7
+    /** A finger resting this long (ms) on the wheel takes hold of it. */
+    const REST = 220
+    /** It rises this far (board pixels). */
+    const LIFT = 82
+    /** How far a finger goes for a story: any story is within one slide across the screen. */
+    const reach = () => Math.max(46, Math.min(72, innerWidth / 6.5))
+    interface Hold {
+      id: number
+      x0: number
+      y0: number
+      x: number
+      pick: HTMLElement | null
+      state: 'down' | 'turn' | 'gone'
+      moved: boolean
+      move: number
+      /** how the wheel was dressed over the page (its night or its light, onNight), for when it goes back */
+      dress: string[]
+      rot0: number
+      rot: number
+      seen: { t: number; x: number }[]
+    }
+    let hold: Hold | null = null
+    let raf = 0
+    let rest = 0
+
+    const paint = () => {
+      raf = 0
+      const w = wheel()
+      if (!w || hold?.state !== 'turn' || hold.move !== s.move) return
+      w.pose.rot = hold.rot
+      const i = storyAt(Math.round(-hold.rot / 30))
+      if (i !== w.active) {
+        w.setActive(i)
+        audio.navNote(i, 0.3)
+      }
+      w.apply(true)
+    }
+    /** The finger has the wheel: a move of its own (the wheel's slide to the foot, if still under way, to its end). */
+    const take = (h: Hold) => {
+      const w = wheel()
+      window.clearTimeout(rest)
+      if (!w || s.hard) return void (h.state = 'gone')
+      h.state = 'turn'
+      h.move = fns.current.begin(false)
+      s.tl?.progress(1)
+      s.tl = null
+      s.queued = 0
+      gsap.killTweensOf(w.pose)
+      const at = fns.current.storyPose(s.story, w.pose.rot)
+      h.rot0 = h.rot = at.rot
+      w.pose.rot = at.rot
+      h.x0 = h.x
+      flag('is-wheeling', true)
+      setWheeling(true)
+      // over the story's own ground now, what stood behind it stepped back: in that ground's ink
+      h.dress = ['is-night', 'is-dawn', 'is-dim'].filter((c) => w.el.classList.contains(c))
+      w.el.classList.remove('is-night', 'is-dawn', 'is-dim')
+      w.setBig(true)
+      const y = at.y - LIFT * (innerWidth / 390)
+      if (live.current.motion) gsap.to(w.pose, { y, duration: 0.35, ease: 'power3.out', onUpdate: () => w.apply() })
+      else {
+        w.pose.y = y
+        w.apply(true)
+      }
+    }
+    /** Back into place on the story being read, which goes on. */
+    const back = (h: Hold) => {
+      const w = wheel()
+      const move = h.move
+      if (!w || move !== s.move) return
+      fns.current.calm()
+      w.el.classList.add(...h.dress)
+      w.setActive(s.story)
+      const to = fns.current.storyPose(s.story, w.pose.rot)
+      if (!live.current.motion) {
+        gsap.killTweensOf(w.pose)
+        Object.assign(w.pose, to)
+        w.apply(true)
+        return fns.current.end(move)
+      }
+      gsap.to(w.pose, { ...to, duration: 0.45, ease: 'power3.out', overwrite: true, onUpdate: () => w.apply(true), onComplete: () => fns.current.end(move) })
+    }
+    const letGo = (h: Hold, t: number, cut: boolean) => {
+      const w = wheel()
+      cancelAnimationFrame(raf)
+      raf = 0
+      if (!w || h.move !== s.move) return
+      // a finger that rested on a name and never moved chose it
+      if (!cut && !h.moved && h.pick) {
+        const pick = h.pick
+        fns.current.calm()
+        return pick.click()
+      }
+      // the story at the top as it lets go is the one that opens; a quick slide too short to reach the next takes it
+      const b = h.seen[h.seen.length - 1]
+      let a = b
+      for (let k = h.seen.length - 2; k >= 0 && t - h.seen[k].t < 120; k--) a = h.seen[k]
+      const v = !b || cut || t - b.t > 80 || b.t - a.t < 8 ? 0 : (b.x - a.x) / (b.t - a.t)
+      const here = Math.round(-h.rot / 30)
+      const on = Math.round(-(h.rot + ((v * 110) / reach()) * 30) / 30)
+      const p = storyAt(here) === s.story ? Math.max(here - 1, Math.min(here + 1, on)) : here
+      const i = storyAt(p)
+      if (cut || i === s.story) return back(h)
+      fns.current.turn(i, { x: w.pose.x, y: w.pose.y - RING * w.pose.s })
+    }
+
+    const mine = (e: TouchEvent) => [...e.changedTouches].find((t) => t.identifier === hold?.id)
+    const onStart = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      // a second finger, or one this page no longer hears: the wheel goes back
+      if (hold) {
+        const h = hold
+        const gone = ![...e.touches].some((x) => x.identifier === h.id)
+        window.clearTimeout(rest)
+        if (h.state === 'turn') letGo(h, e.timeStamp, true)
+        h.state = 'gone'
+        if (!gone) return
+        hold = null
+      }
+      // the screen's edge is the browser's own way back
+      if (!t || e.touches.length > 1 || t.clientX < 14 || t.clientX > innerWidth - 14) return
+      const h: Hold = {
+        id: t.identifier,
+        x0: t.clientX,
+        y0: t.clientY,
+        x: t.clientX,
+        pick: (e.target as Element).closest<HTMLElement>('.ed-pick'),
+        state: 'down',
+        moved: false,
+        move: 0,
+        dress: [],
+        rot0: 0,
+        rot: 0,
+        seen: [],
+      }
+      hold = h
+      window.clearTimeout(rest)
+      rest = window.setTimeout(() => hold === h && h.state === 'down' && take(h), REST)
+    }
+    const onMove = (e: TouchEvent) => {
+      const h = hold
+      const t = h && mine(e)
+      if (!h || !t || h.state === 'gone') return
+      const dx = t.clientX - h.x0
+      const dy = t.clientY - h.y0
+      if (h.state === 'down') {
+        const sideways = Math.abs(dx) > Math.abs(dy)
+        if (Math.hypot(dx, dy) < SLOP) {
+          if (sideways && e.cancelable) e.preventDefault()
+          return
+        }
+        window.clearTimeout(rest)
+        // up or down: the page's own scroll
+        if (!sideways) return void (h.state = 'gone')
+        take(h)
+        // (take may have found a move that cannot give way)
+        if ((h.state as string) !== 'turn') return
+      }
+      if (e.cancelable) e.preventDefault()
+      // the reader takes a finger's move for a scroll of the page: this one is the wheel's
+      e.stopPropagation()
+      h.x = t.clientX
+      if (h.move !== s.move) return
+      if (Math.abs(h.x - h.x0) > SLOP) h.moved = true
+      h.rot = h.rot0 + ((h.x - h.x0) / reach()) * 30
+      h.seen.push({ t: e.timeStamp, x: h.x })
+      if (h.seen.length > 12) h.seen.shift()
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+    const onEnd = (e: TouchEvent) => {
+      const h = hold
+      if (!h || !mine(e)) return
+      hold = null
+      window.clearTimeout(rest)
+      if (h.state !== 'turn') return
+      // no click comes after a slide
+      if (e.cancelable) e.preventDefault()
+      letGo(h, e.timeStamp, e.type === 'touchcancel')
+    }
+    // a tap on the wheel between its names: what the page has there, where the paper does not cover it (a story's end)
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).classList.contains('ed-rim') || !footRef.current?.classList.contains('is-away')) return
+      const under = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.closest('.ed-reading'))
+      under?.closest<HTMLElement>('button, a, label, input')?.click()
+    }
+    nav.addEventListener('touchstart', onStart, { passive: true })
+    nav.addEventListener('touchmove', onMove, { passive: false })
+    nav.addEventListener('touchend', onEnd)
+    nav.addEventListener('touchcancel', onEnd)
+    nav.addEventListener('click', onClick)
+    return () => {
+      nav.removeEventListener('touchstart', onStart)
+      nav.removeEventListener('touchmove', onMove)
+      nav.removeEventListener('touchend', onEnd)
+      nav.removeEventListener('touchcancel', onEnd)
+      nav.removeEventListener('click', onClick)
+      window.clearTimeout(rest)
+      cancelAnimationFrame(raf)
+      const h = hold
+      hold = null
+      // a finger still on it as a dialog opens: the wheel goes back to its story
+      if (h?.state === 'turn') back(h)
+    }
+  }, [view, phone, paused, menuOpen, flag])
+
   // The screen's size: the frames, the wheel's place; the wheel made again when the layout changes.
   useEffect(() => {
     let raf = 0
@@ -1694,7 +1936,7 @@ export default function Edition({
       {view === 'story' && (
         <div className="ed-reading" ref={storyRef}>
           {shown === BELIEVE ? (
-            <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} onZone={zoneTo} hold={paused || menuOpen} />
+            <Story phone={phone} motion={motion} root={root} entering={entering} beat={beat} onWhere={onWhere} onNext={onNext} onNight={onNight} onZone={zoneTo} hold={paused || menuOpen || wheeling} />
           ) : (
             <Tale
               key={shown}
@@ -1710,15 +1952,17 @@ export default function Edition({
               onZone={zoneTo}
               onOver={onOver}
               onStudio={onStudio}
-              hold={paused || menuOpen}
+              hold={paused || menuOpen || wheeling}
             />
           )}
         </div>
       )}
-      {/* The wheel beside a story takes a tap or a click where its names stand (placePicks; nothing drawn) */}
+      {/* The wheel beside a story takes a tap or a click where its names stand (placePicks; nothing drawn), and on phones a
+          finger's slide along it */}
       <nav className="ed-picks" ref={picksRef} aria-label="The wheel of stories">
+        {view === 'story' && phone && <div className="ed-rim" aria-hidden="true" />}
         {view === 'story' &&
-          (phone ? [shown] : [(shown + 11) % 12, shown, (shown + 1) % 12]).map((k) => (
+          [(shown + 11) % 12, shown, (shown + 1) % 12].map((k) => (
             <button
               key={k}
               type="button"

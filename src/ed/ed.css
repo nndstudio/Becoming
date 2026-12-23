@@ -400,10 +400,15 @@ html.ed-grabbing * {
   fill-opacity: 1;
 }
 .w .w-fnum text {
-  font: 800 4.6px var(--f-head);
+  font: 800 4.7px var(--f-head);
   letter-spacing: 0.3px;
   fill: var(--ink);
-  fill-opacity: 0.55;
+  fill-opacity: 0.74;
+}
+/* on two lines: clear of the screen's edge */
+.w .w-fnum.is-two text {
+  font-size: 4.2px;
+  letter-spacing: 0.2px;
 }
 .w .w-footname {
   font-family: var(--f-head);
@@ -417,6 +422,9 @@ html.ed-grabbing * {
 }
 .w[data-mode='foot'] .w-footname {
   opacity: 1;
+}
+.ed.motion .w.is-phone .w-footname {
+  transition: opacity 0.5s, fill 0.6s, font-size 0.3s;
 }
 .w .w-sub {
   font: 500 2.95px var(--f-label);
@@ -1440,6 +1448,10 @@ html.ed-grabbing * {
   bottom: calc(var(--u) * 68px);
   margin: 0;
 }
+/* over the next story's dark colour as it rises (a story's end), in cream as the wheel is */
+.ed.is-phone:has(.w.is-night) .ed-say {
+  color: var(--cream);
+}
 .ed.is-phone .ed-say.is-low3 {
   /* the wheel's name runs out to where the button is: it stands over it */
   bottom: calc(var(--u) * 96px);
@@ -1680,6 +1692,54 @@ html.ed-on.ed-g-black body {
 }
 .ed .ed-pick:focus-visible {
   outline-offset: 2px;
+}
+
+/* phones, in a story: the wheel under the thumb (the artist, 2026-12-23: "be able to switch stories with ease"; his
+   approved mockup). The part of the wheel that shows takes a finger's slide sideways; up and down still scrolls the
+   page. While it turns, the story's words step back and the paper comes up behind it. Nothing of it is drawn. */
+.ed-rim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.ed-rim,
+.ed.is-phone .ed-pick {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* the names stay where a finger took hold of one, out of reach while the wheel moves (not display: none, so the slide
+   that began on one goes on) */
+.ed.is-phone .ed-picks:not([data-placed]) {
+  display: block;
+}
+.ed.is-phone .ed-picks:not([data-placed]) .ed-pick {
+  visibility: hidden;
+}
+.ed.is-phone .ed-reading {
+  transition: opacity 0.35s;
+}
+.ed.is-phone.is-wheeling .ed-reading {
+  opacity: 0.15;
+}
+.ed.is-phone .ed-footveil {
+  transition: opacity 0.5s, height 0.35s;
+}
+.ed.is-phone.is-story.is-wheeling .ed-footveil {
+  height: calc(var(--u) * 330px);
+}
+.w .w-ticks {
+  transition: opacity 0.3s;
+}
+.ed.is-wheeling .w-ticks {
+  opacity: 0;
+}
+.ed.is-wheeling .ed-say {
+  visibility: hidden;
 }
 
 /* the spread over the whole screen (spread.ts): the edition's, and the Menu's own inside its dialog (B2) */
@@ -2524,13 +2584,13 @@ dialog.ed-viewer::backdrop {
 }
 
 /* phones */
-.ed.is-phone.is-over .ed-footveil {
+.ed.is-phone.is-over:not(.is-wheeling) .ed-footveil {
   opacity: 0;
 }
-.ed.is-phone.is-over .ed-say {
+.ed.is-phone.is-over:not(.is-wheeling) .ed-say {
   color: var(--cream);
 }
-.ed.is-phone.is-over .w {
+.ed.is-phone.is-over:not(.is-wheeling) .w {
   --line: var(--cream);
   --ink: var(--cream);
   --ground: #07080a;
