@@ -3979,6 +3979,16 @@
     gap: 6px;
     align-items: center;
   }
+  /* the work and its lines stand above the arrows and Close (22px + 44px + room), never under them: the work keeps the
+     height that leaves room for its lines (77px, the gap with them) and a margin above. */
+  .viewer {
+    box-sizing: border-box;
+    height: 100dvh; /* what is seen above Safari's own bar, as the arrows are placed */
+    padding-bottom: 78px;
+  }
+  .viewer img {
+    width: min(var(--nw), 86vw, calc(min(var(--nh), 74vh, 100svh - 187px) * var(--ar)));
+  }
   .viewer-motion.is-blank {
     margin-left: 0;
   }
@@ -8376,3 +8386,99 @@
 }
 .guide-new:hover { filter: brightness(1.08); }
 .guide-where span { font-variant-numeric: tabular-nums; }
+
+/* ---------- A phone turned sideways (short and wide) -----------------------
+   The words stand between the top bar's logo (its foot at 68px) and the foot line, none of them cut: the same type,
+   a little smaller, the actions in one row, Chapter III's opening in two columns. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .is-gl .ch-create .story-copy,
+  .is-gl .ch-listen .story-copy,
+  .is-gl .ch-explore .story-copy {
+    zoom: 0.88;
+    left: 6.8vw;
+    bottom: 100px;
+    width: 50vw;
+  }
+  .is-gl .ch-listen .story-copy {
+    left: 61vw;
+    right: auto;
+    top: auto;
+    width: 44vw;
+  }
+  .is-gl .ch-listen .story-actions {
+    gap: 16px;
+  }
+  .is-gl .story-copy .story-actions {
+    flex-flow: row nowrap;
+    gap: 22px;
+    white-space: nowrap;
+  }
+  .is-gl .ch-beginning header.ch2-head[data-movement] {
+    top: 74px;
+    bottom: auto;
+    transform: none;
+  }
+  .is-gl .ch-believe .fth-head {
+    zoom: 0.82;
+    top: 90px;
+    bottom: auto;
+    left: 7.5vw;
+    transform: none;
+  }
+  .is-gl .lif-head {
+    zoom: 0.88;
+    left: 7vw;
+  }
+  .is-gl .ch-becoming .becoming-intro {
+    zoom: 0.88;
+    top: 82px;
+    left: 7vw;
+  }
+  .is-gl .ch-design .ch3-head {
+    width: 76vw;
+    max-width: none;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 7vw;
+    align-items: start;
+    zoom: 0.9;
+    margin-top: 14px;
+  }
+  .is-gl .ch3-head > :is(.ch3-crumb, .ch3-words, .ch3-tagline) {
+    grid-column: 1;
+  }
+  .is-gl .ch3-head > :is(.ch3-stats, .ch3-line, .ch3-link) {
+    grid-column: 2;
+  }
+  .is-gl .ch3-head > :is(.ch3-crumb) {
+    grid-row: 1;
+  }
+  .is-gl .ch3-head > :is(.ch3-words, .ch3-stats, .ch3-line) {
+    grid-row: 2;
+  }
+  .is-gl .ch3-head > .ch3-line {
+    align-self: end;
+    margin-bottom: 0;
+  }
+  .is-gl .ch3-head > :is(.ch3-tagline, .ch3-link) {
+    grid-row: 3;
+  }
+  .is-gl .becoming-intro .outro-links {
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .is-gl :is(.brk-passage, .fth-passage, .dz-passage) {
+    zoom: 0.78;
+  }
+}
+/* The smallest phones: the hint keeps one line, and gives way to the story's own words where there is no room for both. */
+.scroll-hint {
+  white-space: nowrap;
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 600px) {
+  .scroll-hint {
+    display: none;
+  }
+}

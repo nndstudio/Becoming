@@ -266,6 +266,12 @@ export default function Edition({
         }
       }
     }
+    // the hint stands under the ring's foot, clear of its mark; where a short screen has no room there, it is left out
+    if (ph && p && hintRef.current) {
+      const under = pose.y + RING * pose.s + 9
+      hintRef.current.style.top = `${under}px`
+      hintRef.current.style.display = under + 14 > F.H ? 'none' : ''
+    }
     return pose
   }
   /** The wheel's place beside a story: the left edge (computers), the foot (phones); the story at 3 o'clock or the top. */

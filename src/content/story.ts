@@ -254,7 +254,7 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'becoming',
     nav: 'Still becoming',
     palette: { bg: '#080807', wallTop: '#161513', wallBottom: '#050504', ink: '#efe9dc', accent: '#e7137d' }, // black, at the artist's request (2026-12-10)
-    interaction: 'Choose a work to return to it',
+    interaction: 'Swipe or drag to glide through the works',
     beats: 2, // the closing words, then the gallery: every work full screen, glided through (director/glide.ts)
   },
 ]

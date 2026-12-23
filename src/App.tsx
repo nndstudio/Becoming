@@ -775,9 +775,9 @@ function App() {
   const [openedOnEdition] = useState(mode === 'editorial')
   const [edOpening, setEdOpening] = useState(openedOnEdition)
   /** The House of Light (house/House.tsx): the way into both editions, where the site opens on its first page (a link
-      into a story goes straight there) and WebGL 2 runs. `inside`: it has the screen; after its drop the wheel does,
+      into a story goes straight there; in the exhibition #film is the way in itself) and WebGL 2 runs. `inside`: it has the screen; after its drop the wheel does,
       and only its light is left. */
-  const [house, setHouse] = useState<HouseKind | null>(() => (!LINKED && houseOpens(caps.webgl, caps.reason) ? houseKind(!prefersReducedMotion()) : null))
+  const [house, setHouse] = useState<HouseKind | null>(() => ((!LINKED || (LINKED.index === 0 && mode === 'gl')) && houseOpens(caps.webgl, caps.reason) ? houseKind(!prefersReducedMotion()) : null))
   const [inside, setInside] = useState(!!house)
   /** The stage waits until the house has given its memory back; the ring's own song, until the entrance's has had its say. */
   const [stageOn, setStageOn] = useState(!house)
@@ -910,7 +910,7 @@ function App() {
   useEffect(() => {
     if (!gl) return
     const target = initialChapter()
-    if (target) go(target.index, { instant: true, beat: target.beat })
+    if (target && !(house && target.index === 0)) go(target.index, { instant: true, beat: target.beat })
     else if (!house) {
       if (!motion) go(CHAPTER_INDEX.awakening, { instant: true })
       setNavOpen(true)
