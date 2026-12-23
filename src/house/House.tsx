@@ -18,7 +18,7 @@ import { audio } from '../audio/engine'
 import { WELCOME } from '../content/story'
 import { INDIE_GROOVES } from '../content/manifest'
 import { inputHold } from '../director/input'
-import { markToday } from '../mark/turn'
+import { markToday, NIGHT } from '../mark/turn'
 import drawings from '../mark/drawings.json'
 import { AFTER, doors, DROP, hall, score, SHORT_FROM, smooth, STILL_AT, STILL_FROM } from './score'
 import { HouseScene } from './scene'
@@ -171,7 +171,7 @@ export function House({
 
     let scene: HouseScene
     try {
-      scene = new HouseScene(canvas, markToday(drawings.marks.length), white)
+      scene = new HouseScene(canvas, `logo-${NIGHT ? 'white-' : ''}${markToday(drawings.marks.length) + 1}`, white)
     } catch {
       const id = window.setTimeout(() => {
         cb.current.onReady()

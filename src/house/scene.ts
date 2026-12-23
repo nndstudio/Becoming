@@ -121,14 +121,14 @@ export class HouseScene {
   private hdr: number
   private gone = false
   private canvas: HTMLCanvasElement
-  private logo: number
+  private logo: string
 
   private white: boolean
   private glass: Target | null = null
   /** The light over the wheel came out as no picture on this machine: it is left out, and the page simply arrives. */
   private dull = false
 
-  constructor(canvas: HTMLCanvasElement, logo: number, white: boolean) {
+  constructor(canvas: HTMLCanvasElement, logo: string, white: boolean) {
     this.white = white
     this.canvas = canvas
     this.logo = logo
@@ -263,7 +263,7 @@ export class HouseScene {
       this.geometry()
       this.doorReady = true
       onDoors()
-      await Promise.all([this.upload('rose', `rose${s}`, false), this.upload('roseL', `rose-lines${s}`, true), this.upload('logo', `logo-${this.logo + 1}`, false), this.upload('title', 'title', true), this.windows()])
+      await Promise.all([this.upload('rose', `rose${s}`, false), this.upload('roseL', `rose-lines${s}`, true), this.upload('logo', this.logo, false), this.upload('title', 'title', true), this.windows()])
       if (this.gone) return
       this.rays()
       this.ready = true

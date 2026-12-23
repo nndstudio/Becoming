@@ -755,6 +755,16 @@ the best interactive sites of 2026. Since then:
   ink is light (`.masthead.is-gold`: `lightInk(palette.ink)`, or Chapter
   II); a chapter card on a dark card (`.cc.is-gold`); the edition's bar over
   a black or night story and while one turns or is zoned dark (ed.css).
+  **Gold by day, white by night, in the way in** (the artist, 2026-12-23:
+  "maybe we can use white at night and gold during the day on rotation";
+  the white approved from a mockup beside the gold): from 20:00 to 5:00 where
+  the visitor is (localtime.ts's own night), the opening and the heart of the
+  rose window show the day's logo in his white, else in his gold; both read
+  `NIGHT` in turn.ts, once as the page loads. The window's whites are
+  `public/house/logo-white-<n>.webp` (`docs/qa/house-logos.cjs`: his small
+  sizes' heavier lines, dimmed so BNN does not burn away). Everywhere else is
+  unchanged. `?hour=0..23` for QA; `VITE_NIGHT=turn` in his review preview
+  gives white, then gold, by turns at each visit.
   `flat` draws it in one colour, without the metal, so BNN still reads: the
   seal (it blends with the paint) and the lights that travel round the logo.
   **The turn** (`mark/turn.ts`): `MARK_EPOCH` is day 1 at the visitor's
@@ -1586,7 +1596,7 @@ mark" above.
   four long ones; no word crossed at three sizes; `edition-loop.cjs` in all three modes (85 checks). In WebKitGTK the four
   long stories read. Not yet: a long story read whole in real time; a real iPhone.
 - **His working preview** (a claude.ai artifact; Preview 1 approved in his words, 2026-12-19: "Looks amazing"):
-  `BASE=./ VITE_START=editorial npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
+  `BASE=./ VITE_START=editorial VITE_HOUSE=full VITE_NIGHT=turn npx vite build --outDir <dir>` opens on the edition with the exhibition a tap away in
   place (`START_EDITORIAL` in App.tsx; a link's own `?gl=` still decides; the site's own build leaves it unset). An
   artifact's version holds at most 512 files, so the preview leaves out what its preview does not show (Preview 1: the
   other chapters' narrator lines, the `.htaccess` files, the story pages that only carry share tags; Preview 2: the

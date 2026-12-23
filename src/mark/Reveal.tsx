@@ -13,6 +13,7 @@
  */
 import { createElement, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { Cuts, Finish, MARKS, Mark, TODAY, VIEW, VIEW_BOX, cut as cutTo, finish, paints, type Detail, type Drawing, type Shape } from './Mark'
+import { NIGHT } from './turn'
 import { dOf, plan, r2, r3, ringBead, ringVars, type CutSpec, type Plan, type Ring } from './reveal'
 import './reveal.css'
 
@@ -56,7 +57,7 @@ const round = (ring: Ring) => ({ cx: ring.cx, cy: ring.cy, r: ring.r })
 
 /** His logo being drawn: one SVG, every motion a CSS animation from `.is-run` (reveal.css). Each part is painted as
     Mark.tsx paints it, in the same order, so it ends on the still logo. */
-function Drawn({ D, cut, id, flat }: { D: Drawing; cut: CutSpec; id: string; flat: boolean }) {
+function Drawn({ D, cut, id, flat, white }: { D: Drawing; cut: CutSpec; id: string; flat: boolean; white: boolean }) {
   const P = planOf(D, cut)
   const L = D.letters
   const paint = paints(id, flat)
@@ -151,7 +152,7 @@ function Drawn({ D, cut, id, flat }: { D: Drawing; cut: CutSpec; id: string; fla
   return (
     <svg className="bnn-draw" viewBox={VIEW_BOX} style={flat ? undefined : finish(id)} aria-hidden="true">
       <defs>
-        {!flat && <Finish id={id} letters={L} />}
+        {!flat && <Finish id={id} letters={L} white={white} />}
         <Cuts id={id} D={D} />
         {cut.through && (
           // the lines inside the ring, drawn whole at first, which give way as the letters come (neither mask moves)
@@ -216,21 +217,23 @@ export function Reveal({
   const run = motion && play > 0
   // pressed into a work, the logo is one colour (Mark.tsx, `flat`)
   const flat = theme === 'imprint' || theme === 'shadow'
+  // the opening by night: his white in his gold's place
+  const white = theme === 'ex' && NIGHT
   const cls = ['rv', className, run ? 'is-run' : motion ? 'is-wait' : '', PROP ? 'rv-prop' : ''].filter(Boolean).join(' ')
   return (
-    <span className={cls} data-theme={theme} style={{ ['--T' as string]: spec.T }} aria-hidden="true">
+    <span className={cls} data-theme={theme} data-white={white || undefined} style={{ ['--T' as string]: spec.T }} aria-hidden="true">
       {/* Each drawing is new elements (the key), so every part starts from its first moment. */}
       <span key={`s${play}`} className="rv-still">
-        <Mark detail={detail} which={which} flat={flat} />
+        <Mark detail={detail} which={which} flat={flat} white={white} />
       </span>
       {run && (
         <span key={`a${play}`} className="rv-anim">
-          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads }} id={`${id}p${play}`} flat={flat} />
+          <Drawn D={MARKS[which][detail]} cut={{ ...spec, arms: spec.arms && PROP, beads: spec.beads && beads }} id={`${id}p${play}`} flat={flat} white={white} />
         </span>
       )}
       {run && settle && (
         <span key={`b${play}`} className="rv-bloom">
-          <Mark detail={detail} which={which} />
+          <Mark detail={detail} which={which} white={white} />
         </span>
       )}
       {run && settle && light && (

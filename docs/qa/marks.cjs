@@ -10,7 +10,7 @@
 //
 // The figures are his, shape for shape. His upright and level lines are here too: his files paint them with a gradient
 // that a browser cannot lay on a line without width, so a browser leaves them out of the SVG; his own PNGs have them. This reader stops at anything it does not know, so a file is never drawn half
-// understood. The letters are his, redrawn (logos/monogram.cjs has why). His golds and his blacks come from his files.
+// understood. The letters are his, redrawn (logos/monogram.cjs has why). His golds, his whites and his blacks come from his files.
 //
 // Three levels of detail (the mockup he approved, 2026-12-22): Desktop is his own drawing; Mobile and Tablet, for
 // small sizes, have heavier lines and larger letters, and leave out his smallest rings and dots.
@@ -122,6 +122,7 @@ const blacks = (svg, id) => stops(svg, id).map(([o, c]) => [o, Math.max(0, Math.
 function drawings() {
   const gold = load(LOGOS[0][1], 'Gold')
   const black = load(LOGOS[0][1], 'Black')
+  const white = load(LOGOS[0][1], 'White')
   const part = (re) => {
     const all = LOGOS.map(([, f]) => (load(f, 'Gold').match(re) || [])[1])
     if (!all[0] || all.some((d) => d !== all[0])) throw new Error('his monogram is not one and the same in every file')
@@ -129,9 +130,11 @@ function drawings() {
   }
   const gems = { star: part(/<g id="left-star"><path d="([^"]*)"/), drop: part(/<path d="(M164 190[^"]*)"/), shine: part(/<path d="(M160\.2 209[^"]*)"/) }
   const levels = Object.entries(LEVELS)
+  const metal = (svg) => Object.fromEntries(['frame', 'edge', 'metal', 'rail', 'gem'].map((id) => [id, stops(svg, id)]))
   return {
     view: VIEW,
-    gold: Object.fromEntries(['frame', 'edge', 'metal', 'rail', 'gem'].map((id) => [id, stops(gold, id)])),
+    gold: metal(gold),
+    white: metal(white),
     black: { rail: blacks(black, 'rail'), gem: blacks(black, 'gem') },
     letters: Object.fromEntries(levels.map(([level, L]) => [level, monogram(gems, L.letters)])),
     marks: LOGOS.map(([name, file]) => {
@@ -141,13 +144,13 @@ function drawings() {
   }
 }
 
-/** Logo n (from 1) at a level, in his gold, as inline SVG `size` px square: what src/mark/Mark.tsx draws on black.
+/** Logo n (from 1) at a level, in his gold (or his 'white'), as inline SVG `size` px square: what src/mark/Mark.tsx draws on black.
     It is for pictures, one logo to a page (its gradients' names are fixed). */
-function mark(n, level, size) {
+function mark(n, level, size, finish = 'gold') {
   const D = drawings()
   const { draw, ring } = D.marks[n - 1][level]
   const L = D.letters[level]
-  const st = (id) => D.gold[id].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')
+  const st = (id) => D[finish][id].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')
   const [x1, y1, x2, y2] = L.light
   const at = (id) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st(id)}</linearGradient>`
   const shape = ([tag, a, { w, o }]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')} stroke-width="${w}"${o ? ` stroke-opacity="${o}"` : ''}/>`
@@ -160,7 +163,7 @@ function mark(n, level, size) {
     `<mask id="clear" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/><circle cx="500" cy="500" r="286" fill="#000"/></mask></defs>` +
     `<g fill="none" stroke="url(#frame)" stroke-linecap="round" stroke-linejoin="round"><g mask="url(#clear)">${draw.map(shape).join('')}</g>${shape(ring)}</g>` +
     `<g fill="none" stroke-miterlimit="6">${rails('edge')}${rails('metal')}${rails('rail')}</g>` +
-    `<g>${L.gems.map(([e, g]) => `<path d="${e}" fill="url(#edge)"/><path d="${g}" fill="url(#gem)" stroke="url(#metal)" stroke-width="${L.rim}"/>`).join('')}<path d="${L.shine}" fill="#fff3d2" fill-opacity="0.68"/></g></svg>`
+    `<g>${L.gems.map(([e, g]) => `<path d="${e}" fill="url(#edge)"/><path d="${g}" fill="url(#gem)" stroke="url(#metal)" stroke-width="${L.rim}"/>`).join('')}<path d="${L.shine}" fill="${finish === 'white' ? '#fff' : '#fff3d2'}" fill-opacity="0.68"/></g></svg>`
   )
 }
 

@@ -44,14 +44,16 @@ export type Letters = {
 /** One logo at one level: the ring round the letters, the figure's lines (kept outside that ring) and the letters. */
 export type Drawing = { ring: Shape; draw: Shape[]; letters: Letters }
 type Stops = [number, string][]
+type Metal = Record<'frame' | 'edge' | 'metal' | 'rail' | 'gem', Stops>
 type Data = {
   view: [number, number, number]
-  gold: Record<'frame' | 'edge' | 'metal' | 'rail' | 'gem', Stops>
+  gold: Metal
+  white: Metal
   black: Record<'rail' | 'gem', [number, number][]>
   letters: Record<Detail, Letters>
   marks: ({ name: string } & Record<Detail, { ring: Shape; draw: Shape[] }>)[]
 }
-const { view, gold, black, letters: LETTERS, marks } = DATA as unknown as Data
+const { view, gold, white: platinum, black, letters: LETTERS, marks } = DATA as unknown as Data
 
 /** The square every logo is shown on: x, y and its side. */
 export const VIEW = view
@@ -72,8 +74,11 @@ const SVG: CSSProperties = { display: 'block', width: '100%', height: '100%', ov
  * own style attribute (`--mk-line` and so on: the address and then `var(--mk-gold)`, which a place sets to any colour,
  * the paint's fallback, never seen), so where `--mk-gold` is unset the name is invalid and the part takes its ink.
  * The addresses stand in style attributes, never in a style sheet, so every engine finds them in the page itself.
+ *
+ * `white`: his white finish in the gold's place (the opening by night, turn.ts NIGHT).
  */
-export function Finish({ id, letters }: { id: string; letters: Letters }) {
+export function Finish({ id, letters, white = false }: { id: string; letters: Letters; white?: boolean }) {
+  const metal = white ? platinum : gold
   const [x1, y1, x2, y2] = letters.light
   const line = { gradientUnits: 'userSpaceOnUse', x1, y1, x2, y2 } as const
   const gem = { cx: 0.34, cy: 0.23, r: 0.82 }
@@ -82,13 +87,13 @@ export function Finish({ id, letters }: { id: string; letters: Letters }) {
   return (
     <>
       <linearGradient id={`${id}line`} gradientUnits="userSpaceOnUse" x1={60} y1={60} x2={940} y2={940}>
-        {stops(gold.frame)}
+        {stops(metal.frame)}
       </linearGradient>
-      <linearGradient id={`${id}edge`} {...line}>{stops(gold.edge)}</linearGradient>
-      <linearGradient id={`${id}metal`} {...line}>{stops(gold.metal)}</linearGradient>
-      <linearGradient id={`${id}rail`} {...line}>{stops(gold.rail)}</linearGradient>
-      <linearGradient id={`${id}shine`}>{stops([[0, '#fff3d2']])}</linearGradient>
-      <radialGradient id={`${id}gem`} {...gem}>{stops(gold.gem)}</radialGradient>
+      <linearGradient id={`${id}edge`} {...line}>{stops(metal.edge)}</linearGradient>
+      <linearGradient id={`${id}metal`} {...line}>{stops(metal.metal)}</linearGradient>
+      <linearGradient id={`${id}rail`} {...line}>{stops(metal.rail)}</linearGradient>
+      <linearGradient id={`${id}shine`}>{stops([[0, white ? '#ffffff' : '#fff3d2']])}</linearGradient>
+      <radialGradient id={`${id}gem`} {...gem}>{stops(metal.gem)}</radialGradient>
       <linearGradient id={`${id}rail-ink`} {...line}>{light(black.rail)}</linearGradient>
       <radialGradient id={`${id}gem-ink`} {...gem}>{light(black.gem)}</radialGradient>
     </>
@@ -141,7 +146,7 @@ export const cut = (id: string, name?: string) => (name ? `url(#${id}${name})` :
  * still reads. It is for the seal pressed into a work and for the lights that travel round the logo.
  * `letters={false}` draws the figure alone: the opening's travelling light passes over the line work only.
  */
-export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true, flat = false }: { detail?: Detail; which?: number; letters?: boolean; flat?: boolean }) {
+export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = true, flat = false, white = false }: { detail?: Detail; which?: number; letters?: boolean; flat?: boolean; white?: boolean }) {
   // its own names, once for each copy on the page (several stand at once: a layer for the mark, one for its light)
   const id = `mk${useId().replace(/[^A-Za-z0-9]/g, '')}`
   const D = MARKS[which][detail]
@@ -159,7 +164,7 @@ export function Mark({ detail = 'Mobile', which = TODAY, letters: lettered = tru
   return (
     <svg className="bnn" data-mark={which + 1} viewBox={BOX} style={flat ? SVG : { ...SVG, ...finish(id) }} aria-hidden="true">
       <defs>
-        {!flat && <Finish id={id} letters={L} />}
+        {!flat && <Finish id={id} letters={L} white={white} />}
         <Cuts id={id} D={D} />
       </defs>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: P.line }}>

@@ -234,6 +234,13 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
   --rv-glow: #ffc56a;
   --rv-rod: rgba(255, 217, 138, 0.5);
 }
+/* by night, in his white: drawn in white light; the glow behind it as it ends stays warm (the mockup he approved) */
+.rv[data-theme='ex'][data-white] {
+  --rv-pen: #fff;
+  --rv-bead: #fff;
+  --rv-glow: #c9d6ea;
+  --rv-rod: rgba(225, 232, 244, 0.5);
+}
 .rv[data-theme='ex'].is-run .rv-still {
   animation:
     rv-show 2ms step-end calc(var(--T) * 1s) backwards,
@@ -285,7 +292,8 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
    seen): the opening, the exhibition's top bar where its ink is light (App.tsx), the chapter cards on a dark ground
    (ChapterCard.tsx), the edition's top bar over a black or night story (ed.css). Elsewhere it is black, in the place's
    ink. The drawing (Reveal.tsx) is painted as the still logo is, so it ends exactly on it. The lights that travel
-   round the logo and the seal pressed into a work are one colour each (Mark.tsx, `flat`). */
+   round the logo and the seal pressed into a work are one colour each (Mark.tsx, `flat`). By night the opening is in
+   his white instead (the artist, 2026-12-23; turn.ts NIGHT). */
 .curtain,
 .masthead.is-gold,
 .cc.is-gold {
