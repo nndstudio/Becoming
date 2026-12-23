@@ -293,7 +293,8 @@ circle.rv-halo:not(.rv-b) { fill: var(--rv-glow); }
    (ChapterCard.tsx), the edition's top bar over a black or night story (ed.css). Elsewhere it is black, in the place's
    ink. The drawing (Reveal.tsx) is painted as the still logo is, so it ends exactly on it. The lights that travel
    round the logo and the seal pressed into a work are one colour each (Mark.tsx, `flat`). By night the opening is in
-   his white instead (the artist, 2026-12-23; turn.ts NIGHT). */
+   his white instead (the artist, 2026-12-23; turn.ts NIGHT), and both top bars always are (the artist, the same day:
+   "Always white"): --mk-gold there turns on the metal, and Reveal.tsx chooses which. */
 .curtain,
 .masthead.is-gold,
 .cc.is-gold {

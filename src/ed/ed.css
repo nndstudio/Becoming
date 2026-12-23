@@ -1847,8 +1847,8 @@ html.ed-on.ed-lift body {
 .ed.is-zone:not(.is-zone-dark) .ed-top {
   --ink: #101010;
 }
-/* his logo in his gold where the bar's ink is cream, over a black or night story (mark/reveal.css, "his gold"; the
-   artist, 2026-12-21: "Gold on black only"): the same states as the ink's, so the two change together */
+/* his logo in his white where the bar's ink is cream, over a black or night story (mark/reveal.css, "his gold"; the
+   artist, 2026-12-23: "Always white"): the same states as the ink's, so the two change together */
 .ed.is-g-night .ed-top,
 .ed.is-g-black .ed-top,
 .ed.is-turning-dark .ed-top,

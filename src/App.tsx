@@ -1382,7 +1382,7 @@ function App() {
       )}
 
       {/* the top bar's ink is the chapter's (palette), cream in Chapter II's lit worlds (App.css [data-env]); where it is
-          light the ground is dark, and his logo is in his gold */}
+          light the ground is dark, and his logo is in his white (is-gold turns its metal on; Reveal.tsx, `white`) */}
       <header className={gl && (d.to === CHAPTER_INDEX.beginning || lightInk(current.palette.ink)) ? 'masthead is-gold' : 'masthead'}>
         <a href="#awakening" onClick={(e) => (gl ? (e.preventDefault(), go(1)) : undefined)}>
           {/* His mark, drawn as the page arrives (mark/Reveal.tsx), then alive: a light travels round it. Upright, so

@@ -75,7 +75,7 @@ const SVG: CSSProperties = { display: 'block', width: '100%', height: '100%', ov
  * the paint's fallback, never seen), so where `--mk-gold` is unset the name is invalid and the part takes its ink.
  * The addresses stand in style attributes, never in a style sheet, so every engine finds them in the page itself.
  *
- * `white`: his white finish in the gold's place (the opening by night, turn.ts NIGHT).
+ * `white`: his white finish in the gold's place (both top bars; the opening by night, turn.ts NIGHT).
  */
 export function Finish({ id, letters, white = false }: { id: string; letters: Letters; white?: boolean }) {
   const metal = white ? platinum : gold

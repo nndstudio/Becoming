@@ -751,10 +751,16 @@ the best interactive sites of 2026. Since then:
   currentColor, and his greys on the rails and the gems are white laid
   thinly over it, so they suit any dark ink. The addresses stand only in
   style attributes (WebKit finds `url(#id)` from a stylesheet against the
-  sheet). Gold: the opening (`.curtain`); the exhibition's top bar where its
+  sheet). It is on in the opening (`.curtain`); the exhibition's top bar where its
   ink is light (`.masthead.is-gold`: `lightInk(palette.ink)`, or Chapter
   II); a chapter card on a dark card (`.cc.is-gold`); the edition's bar over
   a black or night story and while one turns or is zoned dark (ed.css).
+  **Both top bars are always white on dark** (the artist, 2026-12-23:
+  "Always white", from a mockup beside the gold): `--mk-gold` still says
+  where the metal shows, and Reveal.tsx gives the `bar` cut his white
+  finish. In the exhibition the light round it is white there too
+  (typography.css). On paper it is his black, as before; the chapter
+  cards keep his gold.
   **Gold by day, white by night, in the way in** (the artist, 2026-12-23:
   "maybe we can use white at night and gold during the day on rotation";
   the white approved from a mockup beside the gold): from 20:00 to 5:00 where
@@ -762,8 +768,7 @@ the best interactive sites of 2026. Since then:
   rose window show the day's logo in his white, else in his gold; both read
   `NIGHT` in turn.ts, once as the page loads. The window's whites are
   `public/house/logo-white-<n>.webp` (`docs/qa/house-logos.cjs`: his small
-  sizes' heavier lines, dimmed so BNN does not burn away). Everywhere else is
-  unchanged. `?hour=0..23` for QA; `VITE_NIGHT=turn` in his review preview
+  sizes' heavier lines, dimmed so BNN does not burn away). `?hour=0..23` for QA; `VITE_NIGHT=turn` in his review preview
   gives white, then gold, by turns at each visit.
   `flat` draws it in one colour, without the metal, so BNN still reads: the
   seal (it blends with the paint) and the lights that travel round the logo.

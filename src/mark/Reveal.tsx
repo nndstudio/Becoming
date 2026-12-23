@@ -217,8 +217,8 @@ export function Reveal({
   const run = motion && play > 0
   // pressed into a work, the logo is one colour (Mark.tsx, `flat`)
   const flat = theme === 'imprint' || theme === 'shadow'
-  // the opening by night: his white in his gold's place
-  const white = theme === 'ex' && NIGHT
+  // his white in his gold's place: both top bars always, the opening by night
+  const white = cut === 'bar' || (theme === 'ex' && NIGHT)
   const cls = ['rv', className, run ? 'is-run' : motion ? 'is-wait' : '', PROP ? 'rv-prop' : ''].filter(Boolean).join(' ')
   return (
     <span className={cls} data-theme={theme} data-white={white || undefined} style={{ ['--T' as string]: spec.T }} aria-hidden="true">

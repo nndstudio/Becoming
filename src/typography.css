@@ -741,6 +741,11 @@ body {
   filter: drop-shadow(0 0 4px #f2a93b);
   opacity: 0;
 }
+/* round his white logo, on a dark ground, the light is white too: gold over it would turn the logo gold as it passed */
+.masthead.is-gold .bm-light {
+  color: #fff;
+  filter: drop-shadow(0 0 4px #c9d6ea);
+}
 /* its first pass a breath after the drawing */
 .rv.is-run > .bm-light {
   animation: bm-orbit 6s cubic-bezier(0.6, 0, 0.3, 1) calc(var(--T) * 1s + 0.8s) infinite;
