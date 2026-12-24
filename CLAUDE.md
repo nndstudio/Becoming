@@ -935,7 +935,7 @@ the best interactive sites of 2026. Since then:
   is his direction, not supplied; the programme plays on.
 - **Beyond the Interface, a world made of code** (the artist, 2026-12-24: "need to really re think that section from the
   beginning of the story til the end"; "even more intense visuals and intense UXUI elements"; his tools and his Pirates
-  of the Caribbean work to be highlighted; the moving mockup approved: "Approve the direction"; built for his review).
+  of the Caribbean work to be highlighted; the moving mockup approved: "Approve the direction"; the build approved the same day: "Approve the story"; update 45, built from 2efc82b).
   The exhibition only: the editorial story is unchanged. It replaces the chapter's world and exhibits described above
   (64 beats, `gl/sets/Design.ts`, now unstaged; the framed screens and the conceptual Mazda comparison are the editorial
   edition's code only). Every one of his 68 paragraphs, signatures and exhibits stays.
