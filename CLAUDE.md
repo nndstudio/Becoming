@@ -933,6 +933,23 @@ the best interactive sites of 2026. Since then:
   screen; the web copy (n04) stays until the original file. Jesus is King
   gathers out of fragments for the declaration. "You Found Me" (Kazukii)
   is his direction, not supplied; the programme plays on.
+- **Beyond the Interface, a world made of code** (the artist, 2026-12-24: "need to really re think that section from the
+  beginning of the story til the end"; "even more intense visuals and intense UXUI elements"; his tools and his Pirates
+  of the Caribbean work to be highlighted; the moving mockup approved: "Approve the direction"; built for his review).
+  The exhibition only: the editorial story is unchanged. It replaces the chapter's world and exhibits described above
+  (64 beats, `gl/sets/Design.ts`, now unstaged; the framed screens and the conceptual Mazda comparison are the editorial
+  edition's code only). Every one of his 68 paragraphs, signatures and exhibits stays.
+  **Files:** `gl/code/world.ts` (the world: `go(view, lay)` for each beat, its scenes in `GO`), `tiles.ts` (the page of
+  characters that forms his pictures, strings and names), `things.ts` (the emblem in depth, the circuit, the Pirates
+  site, the kiosk's rings), `pictures.ts` and `a/` (his own screens: `docs/licences/interface-screens.md`);
+  `content/design.ts` (`VIEWS`: what each beat shows; 66 beats); `content/craft.ts` (his tools, a line of code for each);
+  `design/hand.ts` (how the words and the world talk: what is lit, where the words begin, what the hand does);
+  `DesignChapter.tsx` and `design/design.css` (the words, scoped to `.is-gl .ch-design`).
+  **The hand:** `.dx-hands` takes a tap, a press and a drag sideways; up and down still moves the story. A beat being
+  used waits ten seconds after the last touch (`hand.touched`, App.tsx). **Phones:** the world ends where the words
+  begin (`hand.top`, measured). Any label put inside a `.dz-passage` needs `data-unspoken`, or the narrator loses the
+  passage. The snippets are illustrations of each tool: never say a client's project was built with one.
+  **QA:** `docs/qa/design-walk.cjs` (any beat, any size). Notes: `docs/research/research_notes/interface-world.md`.
 - **Chapter III in black and gold** (the artist, 2026-12-11: "black
   background with gold fine lines … very very bold"): every scene of the
   design world (`gl/sets/Design.ts`) is black ground with its forms drawn as

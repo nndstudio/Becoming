@@ -1,0 +1,672 @@
+/* Beyond the Interface in the exhibition (his direction, approved 2026-12-24): his words over the world of code.
+   Large lines in Anton rising from their masks, one of them gold; the space between belongs to the hand. */
+.is-gl .ch-design {
+  --dx-pad: 6.2vw;
+  --dx-foot: 15vh;
+  --dx-gold: #f1d58c;
+  --dx-shade: 0 0 34px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.dx-hands {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.dx-hands:active {
+  cursor: grabbing;
+}
+.is-gl .chapter.is-on .dx-hands {
+  pointer-events: auto;
+}
+.is-gl .chapter:not(.is-on) .dx-hands {
+  pointer-events: none;
+}
+.is-gl .ch-design :is(.ch3-head, .dz, .dz-card, .dz-passage, .dz-names, .dz-case, .dz-pirates, .dz-skills, .dz-gateway, .dx-hud) {
+  pointer-events: none;
+}
+.is-gl .chapter.is-on .is-current :is(a, button) {
+  pointer-events: auto;
+}
+
+/* His screens can be bright at the top: the bar keeps its dark. */
+.is-gl .ch-design::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.78) 42%, transparent);
+  pointer-events: none;
+}
+
+/* ---- his signatures ---- */
+.dx-big {
+  margin: 0;
+  font-family: var(--f-chapter);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.98;
+  font-size: min(8.4vw, 17vh, calc(86vw / var(--len, 12) / 0.44));
+  color: #fbf7ee;
+  text-shadow: var(--dx-shade);
+}
+.dx-big.is-long {
+  font-size: min(4.7vw, 8.6vh, calc(64vw / var(--len, 28) / 0.44));
+  line-height: 1.05;
+}
+.dx-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.04em 0;
+  white-space: nowrap;
+  transition: color 0.6s, opacity 0.6s;
+}
+.dx-in {
+  display: inline-block;
+  transform: translateY(112%);
+}
+.dx-line.is-gold,
+.dx-line.is-lit {
+  color: var(--dx-gold);
+}
+.dx-line.is-dim {
+  opacity: 0.72;
+}
+.is-gl .ch-design .dz > .dz-card {
+  top: auto;
+  bottom: var(--dx-foot);
+  transform: none;
+  width: auto;
+  text-shadow: none;
+}
+.is-current .dx-in {
+  transform: none;
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d, 0.5s) + var(--i) * 0.13s);
+}
+.dz-2 .dz-card {
+  --d: 1s;
+}
+.dz-3 .dz-card {
+  --d: 1.8s;
+}
+.dz-6 .dz-card {
+  --d: 4.4s;
+}
+.dz-7 .dz-card {
+  --d: 4.3s;
+}
+/* The Pirates site's own bay is bright: his words stand clear of its totem, over the sand. */
+.is-gl .ch-design .dz-3 > :is(.dz-card, .dz-passage) {
+  left: 46vw;
+}
+.is-gl .ch-design .dz-3 > .dz-card {
+  bottom: 30vh;
+}
+.is-gl .ch-design .dz-3 > .dz-passage {
+  width: min(680px, 46vw);
+}
+
+/* ---- the circuit ---- */
+.dx-hud {
+  position: absolute;
+  right: var(--dx-pad);
+  top: 11vh;
+  text-align: right;
+  color: #fbf7ee;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+.dx-hud.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.9s 1.2s;
+}
+.dx-turn {
+  min-height: 1em;
+  margin: 0 0 3vh;
+  font: 400 clamp(30px, 3.4vw, 54px) / 1 var(--f-chapter);
+  color: var(--dx-gold);
+}
+.dx-hud dl {
+  display: flex;
+  gap: 44px;
+  margin: 0;
+  text-align: left;
+}
+.dx-hud dt {
+  font: 400 clamp(38px, 4.4vw, 70px) / 1 var(--f-chapter);
+  font-variant-numeric: tabular-nums;
+}
+.dx-hud dd {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #efe7d6;
+}
+
+/* ---- each brand's own language ---- */
+.is-gl .ch-design .dz > .is-brands {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 64px;
+  align-items: end;
+  top: auto;
+  bottom: 11vh;
+  right: var(--dx-pad);
+  width: auto;
+  transform: none;
+}
+.is-brands .dx-brand-on {
+  grid-row: 1 / 3;
+  align-self: end;
+  font-size: min(8.4vw, 17vh);
+}
+.is-brands .dz-p {
+  max-width: 26em;
+}
+.dx-credit {
+  margin: 12px 0 0;
+  font-family: var(--f-ui) !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+  letter-spacing: 0 !important;
+  color: #e9e2d2;
+}
+
+/* ---- the brands by name ---- */
+.is-gl .ch-design .dz > .dz-names {
+  right: auto;
+  width: 44vw;
+}
+.dx-names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dx-names li {
+  font-family: var(--f-chapter);
+  text-transform: uppercase;
+  font-size: min(calc(58vh / var(--lines)), calc(40vw / var(--len) / 0.44), 5.6vw);
+  line-height: 1.08;
+  white-space: nowrap;
+}
+.dx-names :is(a, span) {
+  display: inline-block;
+  color: #fbf7ee;
+  opacity: 0.6;
+  text-decoration: none;
+  text-shadow: 0 0 18px #000;
+  transition: color 0.4s, opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dx-names :is(.is-lit > *, a:hover, a:focus-visible) {
+  color: var(--dx-gold);
+  opacity: 1;
+  transform: translateX(0.18em);
+}
+
+/* ---- the Pirates site ---- */
+.is-gl .ch-design .dz > .dz-pirates {
+  top: auto;
+  bottom: 76px;
+  transform: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 40px;
+}
+.dz-pirates .dx-credit {
+  max-width: 31vw;
+  margin: 0;
+  text-shadow: 0 0 8px #000, 0 0 3px #000;
+}
+.dx-rooms {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dx-rooms button,
+.dx-skills button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--f-chapter);
+  text-transform: uppercase;
+  color: #fbf7ee;
+  text-shadow: 0 0 18px #000, 0 0 6px #000;
+  transition: color 0.25s, opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dx-rooms button {
+  font-size: clamp(26px, 2.6vw, 42px);
+  line-height: 44px;
+}
+:is(.dx-rooms, .dx-skills) button:is(:hover, [aria-pressed='true']) {
+  color: #f8d77e;
+}
+:is(.dx-rooms, .dx-skills) button:focus-visible {
+  outline: 2px solid var(--dx-gold);
+  outline-offset: 4px;
+}
+/* The deck of the ship is dark; the foot of the screen a little more so, for the names of its rooms. */
+.is-gl .ch-design[data-view='rooms']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 210px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.92) 12%, transparent 43%, transparent 60%, rgba(0, 0, 0, 0.92) 82%);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+.is-gl .ch-design[data-view='rooms'] .dx-hint {
+  left: var(--dx-pad);
+  top: auto;
+  bottom: 152px;
+  transform: none;
+}
+
+/* ---- his studio's name, clear of his emblem ---- */
+.is-gl .ch-design .dz-gate-mark {
+  font-size: min(11vw, 24vh);
+}
+
+/* ---- his tools ---- */
+.is-gl .ch-design .dz > .dz-skills {
+  width: auto;
+  right: var(--dx-pad);
+}
+.dx-skills {
+  width: min(50vw, 780px);
+}
+.dx-skills h4 {
+  margin: 20px 0 2px;
+  color: #f0d797;
+}
+.dx-skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.34em;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: min(4.5vw, 9vh, 74px);
+  line-height: 1.16;
+}
+.dx-skills li button {
+  opacity: 0;
+  transform: translateY(34px);
+}
+.is-current .dx-skills li button {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s, calc(0.3s + var(--i) * 55ms), calc(0.3s + var(--i) * 55ms);
+}
+.dx-snip {
+  position: absolute;
+  right: 0;
+  bottom: -9vh;
+  width: min(36vw, 520px);
+  min-height: 8em;
+  margin: 0;
+  font: 500 14px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  color: #f7e6bd;
+  white-space: pre-wrap;
+  text-shadow: 0 0 8px #000, 0 0 3px #000;
+}
+.dx-snip span {
+  display: block;
+  clip-path: inset(0 100% 0 0);
+  animation: dx-type 0.5s steps(24) calc(0.15s + var(--i) * 0.14s) forwards;
+}
+@keyframes dx-type {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---- what the hand can do ---- */
+.dx-hint {
+  position: absolute;
+  left: 50%;
+  top: 76px;
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: 86vw;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  color: #f6ecd2;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: dx-hint 7s 2.6s both;
+}
+@keyframes dx-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+}
+
+/* ---- the words beside the world ---- */
+.is-gl .ch-design .dz-w.is-em {
+  color: var(--dx-gold);
+}
+.is-gl .ch-design :is(.ch3-head, .dz-passage p, .dz-case) {
+  text-shadow: 0 0 14px #000, 0 0 5px #000;
+}
+
+/* ---- phones: the world above, his words at the foot ---- */
+@media (max-aspect-ratio: 85/100) {
+  .is-gl .ch-design {
+    --dx-pad: 5.4vw;
+    --dx-foot: 12.5vh;
+    --dz-left: 5.4vw;
+    --dz-width: 89vw;
+  }
+  .dx-big {
+    font-size: min(17.5vw, 10.5vh, calc(89vw / var(--len, 12) / 0.45));
+  }
+  .dx-big.is-long {
+    font-size: min(10vw, 6.4vh);
+  }
+  .dx-big.is-long .dx-line {
+    white-space: normal;
+  }
+  .is-gl .ch-design .dz-3 > :is(.dz-card, .dz-passage) {
+    left: var(--dz-left);
+    width: var(--dz-width);
+    bottom: var(--dx-foot);
+  }
+  .is-gl .ch-design .ch3-head {
+    --ch3-w: 89vw;
+    top: auto;
+    bottom: 12vh;
+    transform: none;
+  }
+  .ch-design .ch3-words {
+    font-size: min(17vw, 9.4vh) !important;
+  }
+  .is-gl .ch-design .ch3-words::before {
+    display: none;
+  }
+  .ch-design .ch3-crumb {
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .ch-design .ch3-head .ch3-tagline {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .ch-design .ch3-stats {
+    margin-top: 12px;
+    padding: 10px 0;
+  }
+  .ch-design .ch3-stats dt {
+    font-size: 26px;
+  }
+  .ch-design .ch3-stats dd {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .ch-design .ch3-line {
+    margin: 10px 0 8px;
+    font-size: 16px;
+  }
+  .ch-design .ch3-link-name {
+    font-size: 22px;
+  }
+  .ch-design .ch3-link-cap {
+    font-size: 13px;
+  }
+  .dx-hud {
+    left: var(--dx-pad);
+    top: 86px;
+  }
+  .dx-hud dl {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dx-hud {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .dx-turn {
+    margin: 14px 0 0;
+  }
+  .is-gl .ch-design .dz > .is-brands {
+    display: block;
+    bottom: var(--dx-foot);
+  }
+  .is-brands .dx-brand-on {
+    margin-bottom: 14px;
+    font-size: min(17.5vw, 10vh);
+  }
+  .is-gl .ch-design .dz > .dz-names {
+    top: auto;
+    bottom: var(--dx-foot);
+    width: auto;
+  }
+  .dx-names li {
+    font-size: min(calc(40vh / var(--lines)), calc(80vw / var(--len) / 0.44), 13vw);
+  }
+  .is-gl .ch-design .dz > .dz-case {
+    bottom: var(--dx-foot);
+  }
+  .is-gl .ch-design .dz > .dz-pirates {
+    top: auto;
+    bottom: var(--dx-foot);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 14px;
+  }
+  .dx-rooms {
+    display: block;
+  }
+  .dx-rooms button {
+    font-size: min(15vw, 7vh);
+    line-height: 1.02;
+    opacity: 0.78;
+  }
+  .dx-rooms button[aria-pressed='true'] {
+    opacity: 1;
+  }
+  .is-gl .ch-design:is([data-view='rooms'], [data-view='world'], [data-view='flight'])::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 58vh;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.86));
+    mask-image: none;
+  }
+  .is-gl .ch-design .dz > .dz-skills {
+    top: auto;
+    bottom: var(--dx-foot);
+    overflow: visible;
+  }
+  .dx-skills {
+    width: auto;
+  }
+  .dx-skills h4 {
+    margin: 10px 0 0;
+  }
+  .dx-skills ul {
+    font-size: min(9.2vw, 4.8vh);
+    line-height: 1.14;
+  }
+  .dx-snip {
+    display: none;
+  }
+  .dx-hint,
+  .is-gl .ch-design[data-view='rooms'] .dx-hint {
+    left: 50%;
+    top: 74px;
+    bottom: auto;
+    transform: translateX(-50%);
+    font-size: 13px;
+  }
+  .is-gl .ch-design .dz-gate-mark {
+    font-size: 17vw;
+  }
+  .dz-pirates .dx-credit {
+    max-width: 74vw;
+  }
+  .ch-design[data-view='drive'] .dx-hint {
+    top: 236px;
+  }
+}
+
+@media (max-aspect-ratio: 85/100) and (max-height: 640px) {
+  .is-gl .ch-design .ch3-crumb {
+    display: none;
+  }
+}
+
+/* ---- a phone held sideways ---- */
+@media (max-height: 500px) and (min-aspect-ratio: 85/100) {
+  .is-gl .ch-design {
+    --dx-foot: 56px;
+  }
+  .dx-big {
+    font-size: min(8.4vw, 15.5vh);
+  }
+  .is-gl .chapter.ch-design .ch3-head {
+    --ch3-w: 24vw;
+    width: 58vw;
+    grid-template-columns: 28vw 26vw;
+    column-gap: 4vw;
+  }
+  .is-gl .chapter.ch-design .ch3-tagline {
+    white-space: normal;
+  }
+  .is-gl .ch-design .dz-dir-nav [role='tab'] {
+    flex: none;
+  }
+  .is-gl .ch-design .dz-directory {
+    top: 53%;
+  }
+  .is-gl .ch-design .dz-dir {
+    grid-template-columns: 210px minmax(0, 1fr);
+    height: calc(100vh - 176px);
+    max-height: none;
+  }
+  .is-gl .ch-design .dz-disclosure {
+    padding: 6px 90px 7px 18px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .is-gl .ch-design .dz-sys {
+    max-height: calc(100vh - 116px);
+    min-height: 0;
+    overflow: auto;
+  }
+  .ch-design .ch3-stats {
+    gap: 10px;
+  }
+  .dx-hud {
+    top: 62px;
+  }
+  .dx-hud dl {
+    gap: 22px;
+  }
+  .dx-hud dt {
+    font-size: 26px;
+  }
+  .dx-hud dd {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+  .dx-turn {
+    margin: 0 0 6px;
+    font-size: 20px;
+  }
+  .dx-hint {
+    left: auto;
+    right: 20px;
+    top: auto;
+    bottom: 48px;
+    transform: none;
+    font-size: 12px;
+  }
+  .is-gl .ch-design[data-view='rooms'] .dx-hint {
+    display: none;
+  }
+  .is-gl .ch-design .dz > .is-brands {
+    left: var(--dz-left);
+    bottom: 64px;
+    width: auto;
+    zoom: 0.8;
+  }
+  .is-gl .ch-design .dz > .dz-names {
+    top: 56%;
+  }
+  .dx-names li {
+    font-size: calc(48vh / var(--lines));
+  }
+  .is-gl .ch-design .dz > .dz-pirates {
+    bottom: 50px;
+  }
+  .dz-pirates .dx-credit {
+    max-width: 44vw;
+    font-size: 11px !important;
+  }
+  .is-gl .ch-design .dz > .dz-skills {
+    top: 54%;
+  }
+  .dx-skills ul {
+    font-size: 6.6vh;
+  }
+  .dx-skills h4 {
+    margin: 5px 0 0;
+    font-size: 10px;
+  }
+  .dx-snip {
+    display: none;
+  }
+  .is-gl .ch-design .dz > .dz-gateway {
+    top: 53%;
+    max-width: 56vw;
+  }
+  .is-gl .ch-design .dz-gate-links {
+    gap: 4px 20px;
+  }
+  .is-gl .ch-design .dz-gate-links a {
+    font-size: 13px;
+  }
+  .is-gl .ch-design .dz-gate-mark {
+    font-size: 17vh;
+  }
+  .is-gl .ch-design .dz-gate-statement {
+    margin: 12px 0 6px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-in,
+  .is-current .dx-in,
+  .dx-skills li button,
+  .is-current .dx-skills li button {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .dx-snip span {
+    clip-path: none;
+    animation: none;
+  }
+  .dx-hint {
+    animation: none;
+    opacity: 1;
+  }
+}

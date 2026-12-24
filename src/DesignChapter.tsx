@@ -7,14 +7,23 @@
  * the architecture of his disciplines; an original, conceptual design system
  * to touch; the directory by industry; and the gateway, NN DESIGN.
  *
+ * The exhibition (his direction approved 2026-12-24) lays these words over a
+ * world of code that answers the hand (gl/code/world.ts, design/hand.ts), and
+ * adds his Pirates of the Caribbean site and his tools. `Brands`, `Case`,
+ * `Disciplines`, `Directory` and `Gateway` are the editorial edition's too:
+ * the exhibition's own versions of the first two are apart, below.
+ *
  * Every external link opens in a new tab, so the visitor keeps their place.
  * Interface demonstrations are original and say so: no employer's or
  * government's files, screens or data.
  */
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { SystemDemo } from './SystemDemo'
 import { Arrow } from './Arrow'
-import { caseOf, CHAPTER_III, DESIGN_SCENE_STARTS, DESIGN_STEPS, exhibitBeat, orgOf, type CaseStudy } from './content/design'
+import { caseOf, CHAPTER_III, DESIGN_SCENE_STARTS, DESIGN_STEPS, exhibitBeat, orgOf, stopsOf, type CaseStudy } from './content/design'
+import { SKILLS, SNIP } from './content/craft'
+import { act, hand, useHand } from './design/hand'
+import './design/design.css'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 const NEW_TAB = ' (opens in a new tab)'
@@ -132,10 +141,248 @@ interface Props {
   beat: number
 }
 
+/** His signatures as they are set in the exhibition: his words, his order, their lines broken to stand large; the line in gold. */
+const SET: Record<string, { lines: string[]; gold?: number }> = {
+  automotive: { lines: ['Precision.', 'Movement.', 'Experience.'], gold: 1 },
+  culture: { lines: ['Each brand', 'had its own', 'personality.'], gold: 2 },
+  humanity: { lines: ['Behind every', 'interface is a', 'human being.'], gold: 2 },
+  convergence: { lines: ['Three creative', 'languages. One', 'imagination.'], gold: 2 },
+  beyond: { lines: ['Beyond', 'the interface.'], gold: 1 },
+}
+const BRAND_ON = ['Lexus', 'Mazda', 'Harley-Davidson']
+const FROM = 'His design, from his portfolio at NNdesign.co.'
+const PIRATES = 'Pirates of the Caribbean: On Stranger Tides.'
+const ROOM = ['Parks', 'Activities', 'Games']
+
+/** What the hand can do at a beat, said once, quietly. */
+const HINT: Record<string, string> = {
+  title: 'Drag to turn the emblem', mark: 'Drag to turn the emblem', beyond: 'Drag to turn the emblem', langs: 'Touch the strings', strings: 'Touch the strings', drive: 'Hold to accelerate', brands: 'Tap for the next design',
+  rooms: 'Drag to turn the compass', human: 'Press and hold to see behind it', craft: 'Choose one. The emblem is made again in it.', one: 'Touch the painting',
+}
+
+/** The space between the words, given to the visitor's hand: a tap, a press, a drag sideways. Up and down still moves the story. */
+function Hands() {
+  const at = useRef<{ x: number; y: number; last: number; t: number; hold: number; away: boolean } | null>(null)
+  const let_go = (e: ReactPointerEvent) => {
+    const p = at.current
+    if (!p) return
+    at.current = null
+    window.clearTimeout(p.hold)
+    hand.down = false
+    act({ press: false })
+    if (e.type === 'pointerup' && !p.away && e.timeStamp - p.t < 350) act({ tap: true })
+  }
+  return (
+    <div
+      className="dx-hands"
+      aria-hidden="true"
+      onPointerDown={(e) => {
+        if (!e.isPrimary) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        hand.down = true
+        at.current = { x: e.clientX, y: e.clientY, last: e.clientX, t: e.timeStamp, away: false, hold: window.setTimeout(() => at.current && !at.current.away && act({ press: true }), 360) }
+      }}
+      onPointerMove={(e) => {
+        const p = at.current
+        if (!p) return
+        if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) p.away = true
+        const across = Math.abs(e.clientX - p.x) > Math.abs(e.clientY - p.y)
+        if (p.away && across) act({ drag: e.clientX - p.last })
+        p.last = e.clientX
+      }}
+      onPointerUp={let_go}
+      onPointerCancel={let_go}
+    />
+  )
+}
+
+/** Large lines rising out of their own masks. */
+function Big({ lines, gold, lit, className = '' }: { lines: string[]; gold?: number; lit?: number; className?: string }) {
+  return (
+    <p className={`dx-big ${className}`} style={{ '--len': Math.max(...lines.map((l) => l.length)), '--lines': lines.length } as CSSProperties}>
+      {lines.map((l, i) => (
+        <span key={l} className={`dx-line${i === gold ? ' is-gold' : ''}${lit === undefined ? '' : i === lit ? ' is-lit' : ' is-dim'}`} style={{ '--i': i } as CSSProperties}>
+          <span className="dx-in">{l}</span>{' '}
+        </span>
+      ))}
+    </p>
+  )
+}
+/** Music, art, design: the line lit is the one the world is showing. */
+function Languages({ lines }: { lines: string[] }) {
+  return <Big lines={lines} lit={useHand('lang')} className="is-long" />
+}
+
+/** The Lexus page's circuit, driven: his figures for it, and the corner at hand. */
+function Circuit({ on }: { on: boolean }) {
+  const turn = useHand('turn')
+  const miles = useRef<HTMLElement>(null)
+  useEffect(() => {
+    hand.miles = on ? miles.current : null
+    return () => void (hand.miles = null)
+  }, [on])
+  return (
+    <div className={`dx-hud${on ? ' is-on' : ''}`} aria-hidden="true">
+      <p className="dx-turn" key={turn}>{turn}</p>
+      <dl>
+        <div>
+          <dt ref={miles}>0.000</dt>
+          <dd>miles of 2.238</dd>
+        </div>
+        <div>
+          <dt>11</dt>
+          <dd>turns</dd>
+        </div>
+        <div>
+          <dt>180 ft</dt>
+          <dd>elevation change</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+/** The brand whose screen is showing, large, beside his words on each brand's own language. */
+function BrandOn() {
+  const k = useHand('brand')
+  return (
+    <div className="dx-big dx-brand-on" aria-hidden="true" data-unspoken="">
+      {BRAND_ON[k].replace('-', '-\n').split('\n').map((l, i) => (
+        <span key={k + l} className="dx-line" style={{ '--i': i } as CSSProperties}>
+          <span className="dx-in">{l}</span>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** The brands of an industry: each lights as the code draws its name, or shows his own screen of it. */
+function Names({ group, on, ...p }: ExhibitProps & { group: string; on: boolean }) {
+  const names = CHAPTER_III.brandMoments[group] ?? []
+  const lit = useHand('name')
+  return (
+    <div {...p} style={{ '--lines': names.length, '--len': Math.max(...names.map((n) => n.length)) } as CSSProperties}>
+      <p className="eyeline" data-wipe="">
+        {GROUP_LABEL[group]} · current websites
+      </p>
+      <ul className="dx-names">
+        {names.map((name, i) => {
+          const o = orgOf(name)
+          const choose = () => on && act({ name: i })
+          return (
+            <li key={name} className={on && lit === i ? 'is-lit' : ''} style={{ '--i': i } as CSSProperties} onPointerEnter={(e) => e.pointerType === 'mouse' && choose()} onFocus={choose}>
+              {o?.url ? (
+                <a href={o.url} {...ext} aria-label={`${o.name}: current website${NEW_TAB}`}>
+                  {name}
+                </a>
+              ) : (
+                <span>{name}</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/** One of his case studies, over his own screen of it, full height. */
+function Study({ study, ...p }: ExhibitProps & { study: CaseStudy }) {
+  return (
+    <div {...p}>
+      <p className="eyeline" data-wipe="">
+        Case study · {study.industry}
+      </p>
+      <h3 className="dz-case-name" data-split="">
+        {study.name}
+      </h3>
+      <p className="dz-case-title" data-wipe="">
+        {study.title}
+      </p>
+      <p className="dz-case-about" data-wipe="">
+        {study.about}
+      </p>
+      {(study.work || study.id === 'mazda') && (
+        <p className="dz-note" data-wipe="">
+          {study.workNote ?? FROM}
+        </p>
+      )}
+      {study.id === 'cdc' && (
+        <p className="dz-note" data-wipe="">
+          Shown without its interfaces: internal systems stay private.
+        </p>
+      )}
+      <a className="dz-case-link" href={study.url} {...ext} data-wipe="" aria-label={`View the ${study.name} case study on NNdesign.co${NEW_TAB}`}>
+        View the case study <span aria-hidden="true"><Arrow /></span>
+      </a>
+    </div>
+  )
+}
+
+/** His Pirates of the Caribbean site for Disney: its three rooms, turned by its own compass. */
+function Pirates(p: ExhibitProps) {
+  const room = useHand('room')
+  return (
+    <div {...p}>
+      <h3 className="sr-only">{PIRATES}</h3>
+      <p className="dx-credit">
+        {PIRATES}
+        <br />
+        Disney Entertainment. Web design, UX design. {FROM}
+      </p>
+      <ul className="dx-rooms">
+        {ROOM.map((r, k) => (
+          <li key={r}>
+            <button type="button" aria-pressed={room === k} onClick={() => act({ room: k })}>
+              {r}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** What he works in, by his own word: choose one, and his emblem is made again in it. */
+function Skills({ on, ...p }: ExhibitProps & { on: boolean }) {
+  const chosen = useHand('skill')
+  const snip = SNIP[chosen] ?? ''
+  let n = 0
+  return (
+    <div {...p} data-own-keys="">
+      <h3 className="sr-only">Code, platforms, motion and 3D</h3>
+      <div className="dx-skills">
+        {SKILLS.map(([head, list]) => (
+          <div key={head}>
+            <h4 className="eyeline">{head}</h4>
+            <ul>
+              {list.map((k) => (
+                <li key={k} style={{ '--i': n++ } as CSSProperties}>
+                  <button type="button" aria-pressed={on && chosen === k} onClick={() => act({ skill: k })}>
+                    {k}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <pre className="dx-snip" key={chosen} aria-hidden="true">
+        {snip.split('\n').map((l, i) => (
+          <span key={i} style={{ '--i': i } as CSSProperties}>
+            {l + '\n'}
+          </span>
+        ))}
+      </pre>
+    </div>
+  )
+}
+
 export function DesignChapter({ section, gl, beat }: Props) {
   const step = DESIGN_STEPS[beat] ?? DESIGN_STEPS[0]
   const sceneId = CHAPTER_III.scenes[step.scene].id
   const ref = useRef<HTMLElement>(null)
+  const here = section.className.includes('is-on')
   // The pointer, for the dimensional pieces (the architecture ring, the gateway).
   const onMove = (e: ReactPointerEvent<HTMLElement>) => {
     const el = ref.current
@@ -143,12 +390,38 @@ export function DesignChapter({ section, gl, beat }: Props) {
     el.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3))
     el.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3))
   }
+  // Where this beat's words begin: on phones the world ends there.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !gl) return
+    hand.touched = 0
+    const measure = () => {
+      const now = el.querySelector<HTMLElement>(beat === 0 ? '.ch3-head' : '.dz.is-current > .is-current')
+      if (!now) return
+      hand.top = Math.min(0.74, Math.max(beat === 0 ? 0.12 : 0.3, now.getBoundingClientRect().top / innerHeight))
+      act({ words: true })
+    }
+    measure()
+    let id = 0
+    const later = () => {
+      window.clearTimeout(id)
+      id = window.setTimeout(measure, 200)
+    }
+    void document.fonts?.ready.then(later)
+    window.addEventListener('resize', later)
+    return () => {
+      window.clearTimeout(id)
+      window.removeEventListener('resize', later)
+    }
+  }, [beat, gl])
   const now = (b: number) => !gl || beat === b
   const cls = (base: string, b: number) => `${base}${now(b) ? ' is-current' : ''}`
   const inert = (b: number) => (gl && beat !== b ? true : undefined)
+  const hint = HINT[step.view]
 
   return (
-    <section {...section} ref={ref} onPointerMove={gl ? onMove : undefined} aria-labelledby="ch3-title" data-scene={gl ? sceneId : undefined}>
+    <section {...section} ref={ref} onPointerMove={gl ? onMove : undefined} aria-labelledby="ch3-title" data-scene={gl ? sceneId : undefined} data-view={gl ? step.view.split(':')[0] : undefined}>
+      {gl && <Hands />}
       {/* The opening, as the artist drew it (his mock-up, 2026-12-11). */}
       <header className={cls('ch3-head', 0)} data-movement="0">
         <p className="ch3-crumb" data-wipe="">
@@ -187,26 +460,23 @@ export function DesignChapter({ section, gl, beat }: Props) {
       {CHAPTER_III.scenes.map((s, k) => {
         const card = DESIGN_SCENE_STARTS[k]
         const here = !gl || (step.scene === k && step.kind !== 'title')
+        const set = SET[s.id]
         return (
           <article key={s.id} id={`design-${s.id}`} data-place={s.id} className={`dz dz-${k + 1}${here ? ' is-current' : ''}`} inert={gl && !here ? true : undefined} aria-labelledby={`dz-${s.id}-title`}>
             <header className={cls('dz-card', card)} data-movement={card}>
               <p className="eyeline dz-label" data-wipe="">
                 {pad(k + 1)} / <span id={`dz-${s.id}-title`}>{s.title}</span>
               </p>
-              <p className="dz-signature" style={{ '--len': Math.max(...s.signature.map((l) => l.length)) } as CSSProperties}>
-                {s.signature.map((line, j) => (
-                  <span key={j} className={`dz-sig dz-sig-${j + 1}`} data-wipe="" style={{ '--i': j } as CSSProperties}>
-                    <span className="dz-sig-in">{line}</span>
-                  </span>
-                ))}
-              </p>
+              {k === 0 ? <Languages lines={s.signature} /> : <Big lines={set?.lines ?? s.signature} gold={set?.gold} className={set ? '' : 'is-long'} />}
             </header>
 
             {s.passages.map((ps, j) => {
               const b = card + 1 + j
               const list = ps.length > 2 && ps.every((i) => wordsOf(CHAPTER_III.paragraphs[i]) <= 3)
+              const brands = DESIGN_STEPS[b].view === 'brands'
               return (
-                <div key={j} className={`${cls('dz-passage', b)}${list ? ' is-list' : ''}`} data-movement={b} inert={inert(b)}>
+                <div key={j} className={`${cls('dz-passage', b)}${list ? ' is-list' : ''}${brands ? ' is-brands' : ''}`} data-movement={b} inert={inert(b)}>
+                  {brands && <BrandOn />}
                   {ps.map((i, n) => {
                     const text = CHAPTER_III.paragraphs[i]
                     const len = wordsOf(text)
@@ -217,16 +487,23 @@ export function DesignChapter({ section, gl, beat }: Props) {
                       </p>
                     )
                   })}
+                  {brands && (
+                    <p className="dx-credit" data-unspoken="">
+                      {FROM}
+                    </p>
+                  )}
                 </div>
               )
             })}
 
-            {(s.exhibits ?? []).map((e, j) => {
-              const b = exhibitBeat(k, j)
+            {stopsOf(s).map((e) => {
+              const b = exhibitBeat(k, e)
               const [kind, id = ''] = e.split(':')
-              const props = { className: cls(`dz-exhibit dz-${kind}`, b), 'data-movement': b, inert: inert(b) }
-              if (kind === 'brands') return <Brands key={e} {...props} group={id} />
-              if (kind === 'case') return <Case key={e} {...props} study={caseOf(id)!} />
+              const props = { className: cls(`dz-exhibit dz-${kind === 'brands' ? 'names' : kind}`, b), 'data-movement': b, inert: inert(b) }
+              if (kind === 'brands') return <Names key={e} {...props} group={id} on={beat === b} />
+              if (kind === 'case') return <Study key={e} {...props} study={caseOf(id)!} />
+              if (kind === 'pirates') return <Pirates key={e} {...props} />
+              if (kind === 'skills') return <Skills key={e} {...props} on={beat === b} />
               if (kind === 'disciplines') return <Disciplines key={e} {...props} />
               if (kind === 'system') return <SystemDemo key={e} {...props} />
               if (kind === 'directory') return <Directory key={e} {...props} />
@@ -236,6 +513,12 @@ export function DesignChapter({ section, gl, beat }: Props) {
           </article>
         )
       })}
+      {gl && <Circuit on={here && step.view === 'drive'} />}
+      {gl && here && hint && (
+        <p className="dx-hint" key={beat} aria-hidden="true">
+          {hint}
+        </p>
+      )}
     </section>
   )
 }

@@ -93,7 +93,7 @@ export function Credits({ onClose, motion }: { onClose: () => void; motion: bool
 
           <h3>Designed in code</h3>
           <p>Chapter II’s world: six strings of light, the field of strings, the dust</p>
-          <p>Beyond the Interface: its seven environments, and an original design system made to show the craft (not a client’s)</p>
+          <p>Beyond the Interface: its world of code, drawing his own designs and answering your hand, and an original design system made to show the craft (not a client’s)</p>
           <p>The opening, the House of Light: sacred geometry, water and light, with his works as its windows, drawn live in the browser</p>
           <p>Environmental sound and the strings’ voice, synthesised in the browser</p>
           <p>The works’ melodies, read from where the light sits in each work, played in the song’s key</p>

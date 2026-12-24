@@ -15,6 +15,9 @@
 import chapterIII from './chapter-03.json'
 import type { ArtworkId } from './story'
 
+/** His own screens and works in the exhibition's world (gl/code/pictures.ts), by name. `mark` is his NN Design emblem. */
+export type Pic = 'lexus' | 'mazda' | 'harley' | 'kiosk' | 'aps' | 'colour' | 'ink' | 'nirvana' | 'mark'
+
 export interface DesignScene {
   id: string
   title: string
@@ -73,7 +76,7 @@ export function orgOf(name: string): Org | undefined {
 }
 export const caseOf = (id: string) => CHAPTER_III.caseStudies.find((c) => c.id === id)
 
-export type DesignKind = 'title' | 'card' | 'passage' | 'brands' | 'case' | 'disciplines' | 'system' | 'directory' | 'gateway'
+export type DesignKind = 'title' | 'card' | 'passage' | 'brands' | 'case' | 'disciplines' | 'system' | 'directory' | 'gateway' | 'pirates' | 'skills'
 export interface DesignStep {
   scene: number
   kind: DesignKind
@@ -84,20 +87,46 @@ export interface DesignStep {
   ref: string
   /** Where this beat sits within its scene, 0..1. */
   at: number
+  /** What the world shows (gl/code/world.ts). */
+  view: string
+}
+
+/**
+ * The exhibition's own stops, before the scene's exhibit named (his words, 2026-12-24: "highlight my coding skills in
+ * react.js, angular …", "my work on pirates of Caribbean"; the moving mockup approved the same day). The editorial
+ * edition keeps the scenes' exhibits as they are in chapter-03.json.
+ */
+const OWN: Record<string, [before: string, stop: string]> = { culture: ['brands:fashion', 'pirates'], architecture: ['system', 'skills'] }
+export const stopsOf = (s: DesignScene): string[] => (s.exhibits ?? []).flatMap((e) => (OWN[s.id]?.[0] === e ? [OWN[s.id][1], e] : [e]))
+
+/**
+ * What the world shows at each beat: thousands of characters of code that are, by turns, strings, his screens, his
+ * works, his emblem and the brands' names; a circuit to drive; the Pirates site in depth; a tunnel of his kiosk's
+ * rings. `pic:` one of his pictures, `flow:` several in turn, `names:` a group's brands, `name:` one name in code.
+ */
+const VIEWS: Record<string, { card: string; passages: string[]; stops: string[] }> = {
+  'three-languages': { card: 'langs', passages: ['loose', 'langs', 'pic:mark', 'pic:aps', 'pic:kiosk', 'flow:kiosk,colour'], stops: [] },
+  automotive: { card: 'drive', passages: ['drive', 'flow:lexus,mazda,harley', 'brands'], stops: ['names:automotive', 'pic:lexus', 'pic:kiosk'] },
+  culture: { card: 'world', passages: ['world'], stops: ['rooms', 'names:fashion', 'names:culture', 'name:Cool Events'] },
+  humanity: { card: 'human', passages: ['pic:aps', 'pic:ink', 'names:humanity', 'pic:ink'], stops: ['names:humanity', 'name:CDC', 'name:SAMHSA', 'pic:aps'] },
+  architecture: { card: 'wall', passages: ['wall', 'flow:aps,kiosk,lexus,mazda', 'pic:mark', 'loose', 'wall', 'strings', 'strings', 'pic:colour'], stops: ['wall', 'craft', 'wall'] },
+  convergence: { card: 'one', passages: ['flow:lexus,colour,aps,nirvana', 'flow:kiosk,nirvana', 'loose', 'wall', 'strings', 'flight', 'pic:nirvana', 'pic:nirvana'], stops: [] },
+  beyond: { card: 'beyond', passages: ['pic:ink', 'pic:ink', 'pic:colour', 'name:BECOMING', 'flow:colour,nirvana,lexus,ink', 'pic:nirvana', 'loose', 'pic:colour', 'strings', 'flow:lexus,colour', 'pic:mark', 'flight'], stops: ['wall', 'mark'] },
 }
 
 export const DESIGN_STEPS: DesignStep[] = [
-  { scene: 0, kind: 'title', passage: -1, paragraphs: [], ref: '', at: 0 },
+  { scene: 0, kind: 'title', passage: -1, paragraphs: [], ref: '', at: 0, view: 'title' },
   ...CHAPTER_III.scenes.flatMap((s, scene) => {
-    const ex = s.exhibits ?? []
+    const ex = stopsOf(s)
+    const v = VIEWS[s.id]
     const n = 1 + s.passages.length + ex.length
     const at = (k: number) => k / Math.max(1, n - 1)
     const steps: DesignStep[] = [
-      { scene, kind: 'card', passage: -1, paragraphs: [], ref: '', at: 0 },
-      ...s.passages.map((paragraphs, passage) => ({ scene, kind: 'passage' as const, passage, paragraphs, ref: '', at: at(passage + 1) })),
+      { scene, kind: 'card', passage: -1, paragraphs: [], ref: '', at: 0, view: v.card },
+      ...s.passages.map((paragraphs, passage) => ({ scene, kind: 'passage' as const, passage, paragraphs, ref: '', at: at(passage + 1), view: v.passages[passage] })),
       ...ex.map((e, k) => {
         const [kind, ref = ''] = e.split(':') as [string, string?]
-        return { scene, kind: kind as DesignKind, passage: k, paragraphs: [], ref, at: at(1 + s.passages.length + k) }
+        return { scene, kind: kind as DesignKind, passage: k, paragraphs: [], ref, at: at(1 + s.passages.length + k), view: v.stops[k] }
       }),
     ]
     return steps
@@ -106,8 +135,11 @@ export const DESIGN_STEPS: DesignStep[] = [
 
 /** The first beat of each scene (its card). */
 export const DESIGN_SCENE_STARTS = CHAPTER_III.scenes.map((_, scene) => DESIGN_STEPS.findIndex((s) => s.scene === scene && s.kind === 'card'))
-/** The beat of a scene's exhibit k. */
-export const exhibitBeat = (scene: number, k: number) => DESIGN_SCENE_STARTS[scene] + 1 + CHAPTER_III.scenes[scene].passages.length + k
+/** The beat of a scene's exhibit ('case:lexus'). */
+export const exhibitBeat = (scene: number, e: string) => DESIGN_SCENE_STARTS[scene] + 1 + CHAPTER_III.scenes[scene].passages.length + stopsOf(CHAPTER_III.scenes[scene]).indexOf(e)
+
+/** A card holds as long as its scene needs to be seen (s). */
+const CARD_TIME: Record<string, number> = { langs: 12, drive: 13, world: 10, human: 11, one: 13, beyond: 12 }
 
 const words = (t: string) => t.split(/\s+/).length
 
@@ -121,9 +153,13 @@ export function designTime(step: DesignStep): number | null {
     case 'title':
       return 12
     case 'card':
-      return 7
+      return CARD_TIME[step.view] ?? 8
+    case 'pirates':
+      return 17
+    case 'skills':
+      return 26
     case 'brands':
-      return 4 + (CHAPTER_III.brandMoments[step.ref]?.length ?? 4) * 1.6
+      return 3 + (CHAPTER_III.brandMoments[step.ref]?.length ?? 4) * 2.1
     case 'case':
       return 11
     case 'disciplines':
@@ -133,6 +169,8 @@ export function designTime(step: DesignStep): number | null {
     case 'gateway':
       return null
   }
+  // "Each brand had its own personality." is read over three of his designs, full screen
+  if (step.view === 'brands') return 19
   const n = step.paragraphs.reduce((k, i) => k + words(CHAPTER_III.paragraphs[i]), 0)
   if (n <= 8) return 6
   return Math.max(6, 3.5 + n / 2.7)
@@ -144,9 +182,5 @@ if (import.meta.env.DEV) {
   if (all.length !== CHAPTER_III.paragraphs.length || all.some((p, i) => p !== i)) console.error('Chapter III passages do not cover the text in order')
 }
 
-/** The convergence: pigment reconstructs one of his works from this passage of the scene on. */
-export const CONVERGENCE_SCENE = 5
-export const CONVERGENCE_FROM = 4
-export const CONVERGENCE_ART: ArtworkId = 'nirvana'
-export const DESIGN_ART: ArtworkId[] = [CONVERGENCE_ART]
-export const designArtOf = (step: DesignStep): ArtworkId | null => (step.scene === CONVERGENCE_SCENE && step.kind === 'passage' && step.passage >= CONVERGENCE_FROM ? CONVERGENCE_ART : null)
+/** His work that the convergence arrives at. */
+export const DESIGN_ART: ArtworkId[] = ['nirvana']

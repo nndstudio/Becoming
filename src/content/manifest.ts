@@ -586,10 +586,10 @@ export const SCENES: Record<ChapterId, SceneRecord> = {
     // "Pull" is coming; until then one of his new songs (the artist, 2026-12-11: "use the new songs I've sent you for now").
     music: PULL.status === 'ready' ? PULL : SEVILLA,
     works: DESIGN_ART,
-    video: noFootage('Seven scenes designed in code (gl/sets/Design.ts): strings, pigment and grids; no employer or government design files.'),
+    video: noFootage('A world of code (gl/code/world.ts) that draws his own designs from his portfolio, and answers the hand; no employer or government design files.'),
     ambience: synth('None: the music carries the chapter.'),
-    camera: 'Rest; the environments move: light along the automotive floor, a corridor of the design system travelled through, grids becoming strings becoming ink.',
-    typography: 'His signature typography per scene; the brands as monumental Anton; the interface demonstrations in Space Grotesk; NN DESIGN. in Archivo Black.',
+    camera: 'Rest; the world moves: his Lexus circuit driven, the Pirates site entered, his kiosk’s rings flown through, his emblem turning in depth.',
+    typography: 'His signatures in monumental Anton, one line gold; his words in Bodoni; the interface demonstrations in Space Grotesk; NN DESIGN. in Archivo Black.',
     transition: T,
     preload: ['believe'],
   },

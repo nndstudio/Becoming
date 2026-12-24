@@ -32,6 +32,7 @@ import { StudioLogo, StudioSign } from './StudioLogo'
 import { Arrow } from './Arrow'
 import { DesignChapter } from './DesignChapter'
 import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
+import { hand } from './design/hand'
 import { PAGES, type PageId } from './content/studio'
 import { CHAPTER_VI, LIFE_STEPS, lifeTime } from './content/chapter-06'
 import { LifeChapter } from './LifeChapter'
@@ -1101,7 +1102,16 @@ function App() {
     if (d.beat >= DESIGN_STEPS.length - 1) return
     const t = designTime(DESIGN_STEPS[d.beat])
     if (t === null) return
-    const id = window.setTimeout(() => advance(CHAPTER_INDEX.design, d.beat), t * 1000)
+    // While the visitor is using what stands here, it stays: ten seconds after the last touch it moves on.
+    let id = 0
+    const wait = (ms: number) => {
+      id = window.setTimeout(() => {
+        const left = hand.touched ? hand.touched + 10000 - performance.now() : 0
+        if (left > 0) wait(left)
+        else advance(CHAPTER_INDEX.design, d.beat)
+      }, ms)
+    }
+    wait(t * 1000)
     return () => window.clearTimeout(id)
   }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 

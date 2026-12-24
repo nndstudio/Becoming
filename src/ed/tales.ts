@@ -9,7 +9,7 @@
  */
 import { CHAPTER_II, WORKS, WELCOME, type ChapterId } from '../content/story'
 import { ENVIRONMENTS, CHAPTER_II_STEPS } from '../content/manifest'
-import { CHAPTER_III, DESIGN_STEPS } from '../content/design'
+import { CHAPTER_III, DESIGN_STEPS, exhibitBeat } from '../content/design'
 import { CHAPTER_V, BREAKING_STEPS, SCRIPTURE_AFTER, artOf as breakingArtOf } from '../content/breaking'
 import { CHAPTER_VI, LIFE_STEPS, frameOfStep, type LifeFrameKey } from '../content/chapter-06'
 
@@ -183,7 +183,7 @@ const design = (): Tale => {
           DESIGN_STEPS.findIndex((x) => x.scene === k && x.kind === 'passage' && x.passage === p),
         ),
       )
-      ;(s.exhibits ?? []).forEach((e, j) => blocks.push(block('ex', [], card + 1 + s.passages.length + j, { ex: e, spoken: false })))
+      ;(s.exhibits ?? []).forEach((e) => blocks.push(block('ex', [], exhibitBeat(k, e), { ex: e, spoken: false })))
       return { id: `design-${s.id}`, number: pad(k + 1), kick: s.title, sig: s.signature, step: card, blocks }
     }),
   }

@@ -23,3 +23,19 @@ outline traced (`emblem.json`) and given depth in code.
 
 **Left out:** his portfolio's generated pictures (`images.remixer.ai/ai/…`), internal dashboards, any screen with a
 person's name, address or picture, and the organizations' current sites.
+
+## The exhibition's world (`src/gl/code/a/`, 24 December 2026)
+
+The same chapter in the exhibition draws his screens in light. All are his own uploads in his portfolio at NNdesign.co,
+made smaller; the label on the page is "His design, from his portfolio at NNdesign.co."
+
+| Files | What they are |
+| --- | --- |
+| `lexus`, `mazda`, `harley`, `kiosk`, `aps` | his screens for Lexus, Mazda, Harley-Davidson, the Mazda kiosk and the APS Energy Estimator |
+| `road` | the sky of his Lexus Performance Racing page; the circuit's line is `track.json` |
+| `p-*` | his Pirates of the Caribbean: On Stranger Tides site, taken apart into its layers (three backgrounds, the sign, the deck, the compass, three panels); where a layer covered the background it is filled from the picture's own pixels. The actor's picture is unaltered. |
+| `ink`, `colour` | two of his own drawings |
+
+**Pirates:** labelled "Pirates of the Caribbean: On Stranger Tides. Disney Entertainment. Web design, UX design.", as his
+portfolio has it. To confirm with him: the Disney name and his role. The film's names, logos and pictures belong to
+Disney.
