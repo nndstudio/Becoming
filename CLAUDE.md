@@ -1702,9 +1702,13 @@ mark" above.
   (`--mask`, `--foot-mask`, `--print-g`) is found from the stylesheet (`assets/`), so the edition's picture addresses
   are absolute (`BASE` in art.ts); until that fix (2026-12-20) the moving clips' edges, Bell Rock's foot and the
   gallery's prints were missing from the built preview, though the dev server showed them.
-- **Live:** update 44 (the newsletter sign-up, built from 3f5b087) went up by hand on 2026-12-23. becomingnn.com serves
+- **Live:** update 45 (the exhibition's Beyond the Interface, a world made of code, built from 2efc82b) went up by hand;
+  checked 2026-12-29. becomingnn.com serves `assets/index-BUgnz5pT.js`; its 42 files byte for byte; the new story opened
+  live in Chromium at computer and phone sizes and the editorial one at computer size, no errors. The next zip is diffed
+  against it.
+- **Before it:** update 44 (the newsletter sign-up, built from 3f5b087) went up by hand on 2026-12-23. becomingnn.com served
   `assets/index-C7Fp-0fO.js`; its 31 files byte for byte, `_private/` refused, `letter.php` answering and never kept by
-  the CDN; the sign-up page checked live in Chromium in both editions. The next zip is diffed against it.
+  the CDN; the sign-up page checked live in Chromium in both editions.
 - **Before it:** update 43 (Beyond the Interface to use, paper 4, I listen's ink brown, the five sacred seals; built from
   e22879e) went up by hand on 2026-12-23. becomingnn.com serves `assets/index-BfQxf-iZ.js`; all 60 files byte for byte;
   the new story checked live in Chromium on phone and computer sizes, no errors.
