@@ -40,6 +40,21 @@ const BASE = ART_BASE.replace(/artwork\/$/, '')
 const STANDARD = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
 /** How much of the narrator's voice goes to the room (0.07 read as dry to the artist). */
 const NARR_ROOM = 0.22
+/** s: between two lines of a page read aloud (its title and its heading): the same breath as in the editorial edition. */
+const LINE_GAP = 0.45
+/** A line to be read aloud, and what the page answers at which second of it. */
+export interface Telling {
+  src: string
+  marks?: [number, object][]
+}
+interface Page {
+  key: string
+  lines: readonly Telling[]
+  /** The first line's and the second's earliest moment (performance.now()). */
+  first: number
+  second: number
+  mark?: (m: object) => void
+}
 /** The music's volume until the visitor moves the slider (the artist, 2026-12-10: "maybe 40%"). */
 const DEFAULT_VOLUME = 0.4
 const FADE = 1.4 // seconds: stepping aside for the DJ, or for silence
@@ -182,12 +197,16 @@ class AudioEngine {
   })()
   /** The narrator's fader: every line passes through it, and so does its touch of the room. */
   private narrOut: GainNode | null = null
-  /** The passage being read, its sound and what waits for its end (a story's next beat). */
-  private narrKey = ''
+  /** The page being read aloud (tell): its lines, the one it is at, the sound of it, and until when it is waited for. */
+  private page: Page | null = null
+  private pageAt = 0
+  private narrRun = 0
   private narrSrc: AudioBufferSourceNode | null = null
   private narrTimer = 0
-  private narrBusy = false
-  private narrWait: (() => void)[] = []
+  private narrMarks: number[] = []
+  private narrUntil = 0
+  /** The next page's first line, fetched ahead. */
+  private narrAhead = ''
 
   /**
    * The guide's voice at the navigation (content/guide-voice.ts; the artist, 2026-12-17): the line she is saying (its
@@ -302,8 +321,7 @@ class AudioEngine {
     this.sceneSrc = null
     this.followScene(director.to)
     this.unlock()
-    this.narrKey = ''
-    this.narrate(this.narrText)
+    this.tellOn()
     this.notify()
     return resumed.catch(() => {})
   }
@@ -376,7 +394,6 @@ class AudioEngine {
     this.track?.pause()
     this.scenes.forEach((s) => s.el.pause())
     this.hush()
-    this.narrKey = ''
     this.silence()
     this.unsay()
     this.sceneSrc = null
@@ -676,10 +693,8 @@ class AudioEngine {
   hold(paused: boolean) {
     if (paused === this.held) return
     this.held = paused
-    if (paused) {
-      this.narrKey = ''
-      this.silence()
-    }
+    if (paused) this.silence()
+    else this.tellOn()
     if (this.djOn) return
     const s = this.sceneSrc ? this.scenes.get(this.sceneSrc) : null
     if (!s || !this.enabled) return
@@ -758,11 +773,10 @@ class AudioEngine {
   duck(on: boolean) {
     if (on === this.djOn) return
     this.djOn = on
-    this.narrKey = ''
     if (on) {
       this.silence()
       this.unsay()
-    } else this.narrate(this.narrText)
+    } else this.tellOn()
     if (on && this.ctx) {
       const now = this.ctx.currentTime
       for (const s of this.scenes.values()) {
@@ -1108,9 +1122,7 @@ class AudioEngine {
     } catch {
       /* private mode */
     }
-    const text = this.narrText
-    this.narrKey = ''
-    if (on) this.narrate(text)
+    if (on) this.tellOn()
     else {
       this.silence()
       this.unsay()
@@ -1130,62 +1142,101 @@ class AudioEngine {
     this.notify()
   }
 
-  /** True while the narrator is reading. */
-  get narrating() {
-    return this.narrBusy
+  /** True while a page is being read aloud, or its next line is on its way (never for longer than it can take: a line
+   * that does not come, or a call or a lock screen that stops the sound's clock, leaves the page to be read). */
+  get telling() {
+    return performance.now() < this.narrUntil
   }
-
-  /** Run fn once the narrator has finished the passage it is reading (at once if it is not). */
-  whenSpoken(fn: () => void) {
-    if (this.narrating) this.narrWait.push(fn)
-    else fn()
-  }
-
-  private narrText: string | null = null
+  /** The page that has been read aloud to its last word, and when (performance.now()). */
+  told = { key: '', at: 0 }
 
   /**
-   * Read a passage (its text, as the page shows it), once, a breath after it
-   * arrives; the music steps back under the voice. Played from a decoded
-   * buffer through the bus, so phones need no tap for each line. null stops.
+   * Read a page aloud (the exhibition's, content/spoken.ts): its lines one after another, the first `first` seconds
+   * from now and the second `second` at the earliest (a chapter's name is said as its card lands, the rest once the card
+   * has cleared), the music stepping back under the voice. Played from decoded buffers through the bus, so phones need
+   * no tap for each. The same page again goes on from the line it had stopped at. null stops.
    */
-  narrate(text: string | null) {
-    this.narrText = text
-    const line = this.narratorOn && this.enabled && !this.djOn && !this.held ? narrationOf(text) : undefined
-    const key = line ? line.src : ''
-    if (key === this.narrKey) return
-    this.narrKey = key
+  tell(key: string | null, lines: readonly Telling[] = [], first = 0.8, second = 0, mark?: (m: object) => void) {
+    if (key === null) return this.silence()
+    if (this.page?.key === key) return this.tellOn()
     this.silence()
-    if (!line || !this.ctx || !this.bus) return
-    const ctx = this.ctx
-    const bus = this.bus
-    const at = performance.now()
-    this.narrBusy = true
+    const now = performance.now()
+    this.page = { key, lines, first: now + first * 1000, second: now + second * 1000, mark }
+    this.pageAt = 0
+    this.told = { key: '', at: 0 }
+    this.tellOn()
+  }
+  /** In the reduced editorial edition: the passage in view. */
+  narrate(text: string | null) {
+    const l = narrationOf(text)
+    this.tell(l ? l.src : null, l ? [l] : [], 0.9)
+  }
+  /** The page's reading goes on (the sound, the narrator or the story on again), from the line it had stopped at. */
+  tellOn() {
+    const p = this.page
+    if (!p || !p.lines[this.pageAt] || this.telling || this.told.key === p.key || !this.canTell) return
+    this.tellLine(p, ++this.narrRun, performance.now() > p.first ? 0.3 : 0)
+  }
+  private get canTell() {
+    return this.enabled && !this.blocked && this.narratorOn && !this.djOn && !this.held && !!this.ctx && !!this.bus
+  }
+  /** The first line of the page after this one, asked for now, so it begins on time. */
+  tellNext(src: string) {
+    if (!this.canTell || src === this.narrAhead) return
+    if (this.narrAhead) this.buffers.delete(this.narrAhead)
+    this.narrAhead = src
+    void this.buffer(src)
+  }
+
+  /** Line `pageAt`, `gap` seconds after `from`: counted from the last word itself, so a slow phone adds nothing. */
+  private tellLine(p: Page, run: number, gap = 0, from = performance.now()) {
+    const ctx = this.ctx!
+    const bus = this.bus!
+    const i = this.pageAt
+    const line = p.lines[i]
+    const at = Math.max(from + gap * 1000, i === 0 ? p.first : i === 1 ? p.second : 0)
+    this.narrUntil = Math.max(at, performance.now()) + 4000
     void this.buffer(line.src).then((b) => {
-      if (this.narrKey !== key) return
+      this.buffers.delete(line.src)
+      if (this.narrRun !== run) return
+      // it never came: the page is read in its own time
       if (!b) return this.silence()
+      // the next line, one ahead (phones hold little)
+      const n = p.lines[i + 1]
+      if (n) void this.buffer(n.src)
       this.narrTimer = window.setTimeout(
         () => {
-          this.narrTimer = 0
-          if (this.narrKey !== key) return
           const src = ctx.createBufferSource()
           src.buffer = b
           src.connect(this.voiceOut(ctx, bus))
-          src.onended = () => this.narrSrc === src && this.silence()
+          src.onended = () => {
+            if (this.narrSrc !== src) return
+            this.narrSrc = null
+            this.pageAt = i + 1
+            const end = Math.min(performance.now(), began + b.duration * 1000)
+            if (n) return this.tellLine(p, run, LINE_GAP, end)
+            this.told = { key: p.key, at: end }
+            this.silence()
+          }
           this.narrSrc = src
+          const began = performance.now()
+          this.narrUntil = began + b.duration * 1000 + 2500
           this.setDip(0.45)
           src.start()
+          for (const [t, m] of line.marks ?? []) this.narrMarks.push(window.setTimeout(() => p.mark?.(m), t * 1000))
         },
-        Math.max(0, 900 - (performance.now() - at)),
+        Math.max(0, at - performance.now()),
       )
-      // One passage decoded at a time (phones hold little).
-      this.buffers.delete(line.src)
     })
   }
 
   private silence() {
+    this.narrRun++
     window.clearTimeout(this.narrTimer)
+    this.narrMarks.forEach((t) => window.clearTimeout(t))
+    this.narrMarks = []
     this.narrTimer = 0
-    this.narrBusy = false
+    this.narrUntil = 0
     const src = this.narrSrc
     this.narrSrc = null
     if (src) {
@@ -1195,11 +1246,8 @@ class AudioEngine {
       } catch {
         /* not started */
       }
-      if (!this.voiceEl && !this.saySrc) this.setDip(1)
     }
-    const wait = this.narrWait
-    this.narrWait = []
-    wait.forEach((f) => f())
+    if (!this.voiceEl && !this.saySrc) this.setDip(1)
   }
 
   /** The voices' fader (the narrator's and the guide's): the visitor's Voice slider, and a touch of the site's room. */

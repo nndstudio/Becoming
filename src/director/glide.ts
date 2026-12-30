@@ -30,11 +30,14 @@ export const glide = {
   used: false,
   /** The direction of the last move (+1 onwards, -1 back). */
   dir: 1,
+  /** It glides on by itself (onward), slowly, until the visitor's hand takes it. */
+  auto: false,
 }
 
 export const glideOwns = () => director.to === CHAPTER_INDEX.becoming && director.beat === 1 && !director.busy
 
 function touched() {
+  glide.auto = false
   glide.lastInput = performance.now()
   if (!glide.used) {
     glide.used = true
@@ -52,6 +55,15 @@ export function nudge(d: number) {
     glide.target = 0
     setBeat(0)
   }
+}
+
+/** On to the next work by itself, the visitor's hands off it (director/journey.ts). False at the last. */
+export function onward() {
+  if (glide.index >= N - 1) return false
+  glide.auto = true
+  glide.dir = 1
+  glide.target = glide.index + 1
+  return true
 }
 
 /** Jump straight to a work (the viewer, deep links). */
@@ -72,7 +84,7 @@ export function stepGlide(dt: number, reduced: boolean) {
     const stop = Math.max(0, Math.min(N - 1, raw))
     glide.target += (stop - glide.target) * (1 - Math.exp(-dt * 5.5))
   }
-  glide.x = reduced ? glide.target : glide.x + (glide.target - glide.x) * (1 - Math.exp(-dt * 7))
+  glide.x = reduced ? glide.target : glide.x + (glide.target - glide.x) * (1 - Math.exp(-dt * (glide.auto ? 2.6 : 7)))
   const i = Math.max(0, Math.min(N - 1, Math.round(glide.x)))
   if (i !== glide.index) {
     glide.index = i

@@ -366,6 +366,7 @@ export const Tale = memo(function Tale({
     low,
     link: beat ? flat.reduce((best, f, j) => (f.step <= beat && f.kind !== 'title' ? j : best), 0) : null,
     keeps: (b) => b > 0,
+    goesOn: st.id !== 'becoming',
     ink: (b) => INKS[st.id]?.(flat[b].sec) ?? MAGENTA,
     work: (i) => {
       const f = flat[i]
@@ -639,11 +640,11 @@ export const Tale = memo(function Tale({
       {st.id === 'becoming' && (
         <div className="ed-news">
           <SignUp place="end" edition motion={motion} seen={reading.theirs} />
-          <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />
+          <span className="ed-end-stop" data-b={flat.length - 1} data-rest={0.6} data-stop="foot" />
         </div>
       )}
       <div className="ed-end is-tale">
-        {st.id !== 'becoming' && <span className="ed-end-stop" data-b={flat.length - 1} data-rest={1.6} data-stop="foot" />}
+        {st.id !== 'becoming' && <span className="ed-end-stop" data-b={flat.length - 1} data-rest={0.6} data-stop="foot" />}
         <Rise phone={phone} motion={motion} from={index} onNext={onNext} onNight={onNight} />
       </div>
       <Carry phone={phone} from={index} onNext={onNext} onZone={onZone} />
@@ -1169,8 +1170,6 @@ function Spread({
               : T.by}
           </p>
         )}
-        {/* a story that is its title: the work is looked at a while before the page goes on */}
-        {!tale.sections.length && <span data-rest={3.4} style={{ position: 'absolute', top: 0 }} />}
         {leftAt && (
           <button type="button" className="ed-lab ed-left" onClick={onLeft}>
             {leftAt}
@@ -1373,14 +1372,15 @@ const EX_SAY: Partial<Record<string, [string, string][]>> = {
   brands: [['.dz-brand-list', 'n']],
   case: [['.dz-case-name', 'n'], ['.dz-case-title', 't'], ['.dz-case-about', 'a']],
   disciplines: [['.dz-disc-title', 'n']],
+  system: [['.dz-sys-head h3', 't']],
   directory: [['.dz-dir-title', 'n']],
   gateway: [['.dz-gate-statement', 'n']],
 }
 const EX_REST: Partial<Record<string, [string, number]>> = {
-  case: ['.dz-work', 3.2],
-  disciplines: ['.dz-ring-stage', 4],
-  system: ['.dz-exhibit', 5],
-  directory: ['.dz-dir', 4.5],
+  case: ['.dz-work', 2.2],
+  disciplines: ['.dz-ring-stage', 2.4],
+  system: ['.dz-sys', 3],
+  directory: ['.dz-dir', 2.4],
 }
 
 /** The exhibits: I create's watercolour studio; Beyond the Interface's opening and its exhibits (his brands, case
@@ -1422,7 +1422,7 @@ function Exhibit({
   }, [kind, f.say])
   if (kind === 'studio')
     return (
-      <div className="ed-ex ed-studio" data-b={i} data-rest={2.6} data-stop="middle">
+      <div className="ed-ex ed-studio" data-b={i} data-rest={1.6} data-stop="middle">
         <button className="ed-studio-go" data-rv="rise" onClick={onStudio} disabled={!onStudio}>
           <span className="ed-studio-name">Paint in watercolour</span>
           <span aria-hidden="true">→</span>

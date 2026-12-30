@@ -289,7 +289,7 @@ export async function createWorld(R: T.WebGLRenderer, calm: boolean): Promise<Wo
   }
 
   // ---- the scenes that take their turn
-  function lang(k: number) {
+  function lang(k: number, said = false) {
     tell({ lang: k })
     if (k === 0) strings(1, 1.8)
     else {
@@ -297,21 +297,28 @@ export async function createWorld(R: T.WebGLRenderer, calm: boolean): Promise<Wo
       strings(0, 1.5)
     }
     queue = []
-    later(k ? 4.4 : 3.6, () => lang((k + 1) % 3))
+    if (!said) later(k ? 4.4 : 3.6, () => lang((k + 1) % 3))
   }
   function brand(k: number) {
     tell({ brand: k })
     put({ pic: BRANDS[k] }, 1.5, 1.1)
     queue = []
-    later(6, () => brand((k + 1) % 3))
+    later(4.1, () => brand((k + 1) % 3))
   }
-  function name(group: string, k: number, own = false) {
+  /** `said`: as the voice says it. Names go by faster than a picture can settle: the picture stands until it has. */
+  let shown = 0
+  function name(group: string, k: number, own = false, said = false) {
     const l = namesOf(group)
     tell({ name: k })
+    if (said) {
+      queue = []
+      if (performance.now() - shown < 1500) return
+    }
+    shown = performance.now()
     const n = l[k]
     put(SCREENS[n] ? { pic: SCREENS[n] } : { name: n }, 1.05, 0.55)
     queue = []
-    if (!own) later(2.1, () => name(group, (k + 1) % l.length))
+    if (!own && !said) later(1.7, () => name(group, (k + 1) % l.length))
   }
   function room(k: number) {
     k = (k + 3) % 3
@@ -454,9 +461,9 @@ export async function createWorld(R: T.WebGLRenderer, calm: boolean): Promise<Wo
       const next = () => {
         if (hand.touched) return
         room(pir.room + 1)
-        later(5, next)
+        later(3.6, next)
       }
-      later(5.5, next)
+      later(3.9, next)
     },
     human() {
       amb(0.13)
@@ -471,10 +478,10 @@ export async function createWorld(R: T.WebGLRenderer, calm: boolean): Promise<Wo
       const next = () => {
         if (hand.touched) return
         craft(TOOLS[i++ % TOOLS.length])
-        later(4.4, next)
+        later(2.9, next)
       }
       craft(TOOLS[i++])
-      later(4.4, next)
+      later(2.9, next)
     },
     one() {
       amb(0.12)
@@ -556,6 +563,16 @@ export async function createWorld(R: T.WebGLRenderer, calm: boolean): Promise<Wo
     if (!view) return
     const [kind, of] = split(view)
     if ('words' in a) words()
+    // the voice says it: it lights (never the visitor's own doing, so nothing is held for it)
+    else if ('said' in a) {
+      const s = a.said
+      if (s.lang !== undefined && kind === 'langs') lang(s.lang, true)
+      if (s.name !== undefined && kind === 'names' && !hand.touched) name(of, s.name, false, true)
+      if (s.skill !== undefined && kind === 'craft' && !hand.touched) {
+        queue = []
+        craft(s.skill)
+      }
+    }
     else if ('drag' in a) {
       if (kind === 'rooms') {
         turned += a.drag

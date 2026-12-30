@@ -258,6 +258,7 @@ export const Story = memo(function Story({
     low,
     link: beat ? BLOCKS.reduce((best, b, j) => (b.step <= beat && b.k >= 0 ? j : best), 0) : null,
     keeps: (b) => BLOCKS[b].k >= 0,
+    goesOn: true,
     work: (i) => {
       const b = BLOCKS[i]
       if (!b.blot || !b.work) return null
@@ -658,6 +659,7 @@ function End({
         ))}
         <cite className="cite">{C.cite}</cite>
       </blockquote>
+      <span className="ed-end-stop" data-b={close} data-rest={0.6} data-stop="foot" />
       <Rise phone={phone} motion={motion} from={BELIEVE} onNext={onNext} onNight={onNight} />
     </div>
   )

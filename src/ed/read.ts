@@ -25,7 +25,8 @@ export interface Line {
   /** Each word's start and end, in hundredths of a second. */
   w: number[]
 }
-export type Mode = 'idle' | 'reading' | 'paused' | 'done'
+/** `yours`: the visitor's hand is on the page, or something stands over it; it goes on by itself. `paused`: only by Pause. */
+export type Mode = 'idle' | 'reading' | 'yours' | 'paused' | 'done'
 
 /** His work for the passage being read: its picture on the page (unseen while it is painted) and its arrival map; or a
  * film or photograph of his (`print`), which is washed in where it stands (`--p`, ed.css .is-printing). */
@@ -115,6 +116,9 @@ const beat = (now: number) => {
 /** Seconds a word stays wet, and before its ink begins to dry. */
 const DRIES = 1.5
 const seconds = () => performance.now() / 1000
+/** Seconds the visitor's hand rests before the story goes on by itself: after a scroll, and after a control was used. */
+const RESTS = 1.4
+const USED = 10
 
 export interface ReaderOptions {
   story: HTMLElement
@@ -136,6 +140,8 @@ export interface ReaderOptions {
   ahead?: (b: number) => void
   /** The page has another size, and its lines stand whole: what is measured by it is measured again. */
   onSize?: () => void
+  /** The story has been read to its end. */
+  onEnd?: () => void
   /** Whether the work being shown still stands beside part b (one whose heart beats stays alive while it does). */
   stays?: (b: number) => boolean
 }
@@ -174,6 +180,8 @@ export class Reader {
   private work: Job | null = null
   /** The line before was in the same part: the page only goes on. */
   private same = false
+  /** It goes on where the visitor left the page: no further up than it stands, where its line is in view. */
+  private keep = false
   private raf = 0
   private last = 0
   private off: (() => void)[] = []
@@ -198,16 +206,29 @@ export class Reader {
     // the visitor's own scroll, however made, and the page is theirs
     on('wheel', (e) => !e.ctrlKey && Math.abs(e.deltaY) > 1 && this.yield())
     let y0 = 0
-    on('touchstart', (e) => void (y0 = e.touches[0]?.clientY ?? 0))
-    on('touchmove', (e) => (e.touches.length > 1 || Math.abs((e.touches[0]?.clientY ?? y0) - y0) > 8) && this.yield())
+    on('touchstart', (e) => {
+      y0 = e.touches[0]?.clientY ?? 0
+      this.press()
+    })
+    const lift = (e: TouchEvent) => {
+      this.down = e.touches.length > 0
+      if (this.mode === 'yours') this.hand = seconds()
+    }
+    on('touchend', lift)
+    on('touchcancel', lift)
+    // the mouse holding the scroll bar, or choosing words
+    on('pointerdown', (e) => e.pointerType === 'mouse' && this.press())
+    on('pointerup', (e) => e.pointerType === 'mouse' && (this.down = false))
+    on('blur', () => void (this.down = false))
+    on('touchmove', (e) => (e.touches.length > 1 || Math.abs((e.touches[0]?.clientY ?? y0) - y0) > 8) && this.yield((e.target as Element | null)?.closest?.('.ed-ex') ? USED : RESTS))
     on('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const typing = e.target instanceof HTMLElement && !!e.target.closest('button, a, input')
       if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key) || (e.key === ' ' && !typing)) this.yield()
     })
-    on('scroll', () => this.mode === 'reading' && Math.abs(scrollY - this.setY) > 6 && this.yield())
+    on('scroll', () => (this.mode === 'yours' || (this.mode === 'reading' && Math.abs(scrollY - this.setY) > 6)) && this.yield(this.mode === 'yours' ? this.rest1 : RESTS))
     // a control of an exhibit in use by the keyboard: the page is the visitor's
-    const focus = (e: FocusEvent) => (e.target as Element | null)?.closest?.('.ed-ex') && this.yield()
+    const focus = (e: FocusEvent) => (e.target as Element | null)?.closest?.('.ed-ex') && this.yield(USED)
     o.story.addEventListener('focusin', focus)
     this.off.push(() => o.story.removeEventListener('focusin', focus))
     // the page's scale (--u) follows a resize a frame later (Edition.tsx): what changed is asked then
@@ -241,6 +262,7 @@ export class Reader {
   async start(i: number, from = 0, after = 0) {
     const token = ++this.token
     this.waiting = false
+    window.clearInterval(this.watch)
     await fontsReady()
     if (this.dead || token !== this.token || !this.cues[i]) return
     this.quiet()
@@ -262,33 +284,49 @@ export class Reader {
     this.raf = requestAnimationFrame(this.tick)
   }
 
-  /** The visitor's Pause (or the Menu, a hidden tab): every word whole, his work whole, the voice gone in a breath. */
+  /** The visitor's Pause: every word whole, his work whole, the voice gone in a breath. Only this waits for a tap. */
   pause() {
-    if (this.mode !== 'reading') return
+    if (this.mode !== 'reading' && this.mode !== 'yours') return
+    this.stop('paused')
+  }
+  private stop(m: Mode) {
     this.token++
-    // Read on takes up the sentence again
-    this.from = this.sentence(this.cues[this.i], this.t)
-    this.quiet()
-    this.still()
-    this.set('paused')
+    this.waiting = false
+    window.clearInterval(this.watch)
+    if (this.mode === 'reading') {
+      // it takes up the sentence again
+      this.from = this.sentence(this.cues[this.i], this.t)
+      this.quiet()
+      this.still()
+    }
+    this.set(m)
   }
 
-  /** Read on: the sentence it left, if its passage is still on the screen; else the passage that is. */
+  /** It goes on: with the sentence it left, if its passage is still on the screen; else with the passage that is. */
   resume() {
     if (this.mode === 'reading') return
     const mid = innerHeight * 0.45
     const here = this.cues[this.i]
     const r = here?.block.getBoundingClientRect()
-    if (this.mode === 'paused' && r && r.top < mid + innerHeight * 0.2 && r.bottom > mid) return void this.start(this.i, this.from)
+    if ((this.mode === 'paused' || this.mode === 'yours') && r && r.top < mid + innerHeight * 0.2 && r.bottom > mid) return void this.start(this.i, this.from)
     let best = 0
     this.cues.forEach((c, k) => {
       if (c.block.getBoundingClientRect().top <= mid && c.b !== this.cues[best].b) best = k
     })
+    // the first of its lines still to be seen (never back up to those the hand has passed); a part all but passed: the
+    // one that is coming up
+    const b = this.cues[best].b
+    const gone = this.cues[best].block.getBoundingClientRect().bottom < innerHeight * 0.28
+    const k = this.cues.findIndex((c) => c.b > b || (c.b === b && !gone && c.el.getBoundingClientRect().bottom > innerHeight * 0.15))
+    if (k < 0) best = this.cues.length - 1
+    else best = k
+    this.keep = true
     void this.start(best)
   }
 
   /** A tap on a passage: from its first word, or from the sentence that was tapped. */
   tap(target: Element) {
+    this.keep = false
     const el = target.closest<HTMLElement>('[data-say]')
     const i = el ? this.cues.findIndex((c) => c.el === el) : -1
     if (i < 0) return
@@ -300,37 +338,74 @@ export class Reader {
   private waiting = false
   /** Something stands over the page: it waits, and goes on by itself when that has gone (release). */
   hold() {
-    if (this.mode !== 'reading') return
-    this.pause()
+    if (this.mode !== 'reading' && this.mode !== 'yours') return
+    this.stop('yours')
     this.waiting = true
   }
   release() {
-    if (this.waiting) void this.start(this.i, this.from, 0.4)
+    if (!this.waiting) return
+    this.waiting = false
+    this.resume()
   }
-  /** Line i, waiting for Read on (or, `soon`, for what stands over the page to go). */
-  ready(i: number, soon = false) {
+  /** Line i, waiting: for what stands over the page to go (`held`), for the visitor's hand to rest (`yours`), or, paused
+   * by the visitor, for a tap. */
+  ready(i: number, as: 'held' | 'yours' | 'paused') {
     this.i = Math.max(0, i)
     this.from = 0
-    this.waiting = soon
-    this.set('paused')
+    this.set(as === 'paused' ? 'paused' : 'yours')
+    this.waiting = as === 'held'
+    if (as === 'yours') this.yield()
   }
 
-  /** The visitor has taken the page. */
-  yield() {
-    if (this.mode === 'reading') this.pause()
+  /** A finger, or the mouse, is down; when the hand was last on the page. */
+  private down = false
+  private downAt = 0
+  private hand = 0
+  private press() {
+    this.down = true
+    this.downAt = seconds()
+  }
+  /** How long it must rest. */
+  private rest1 = RESTS
+  /** When it last moved the page. */
+  private hand0 = 0
+  private watch = 0
+  /**
+   * The visitor has taken the page (a scroll, a touch, a key, a control): the voice gives way, and the story goes on by
+   * itself, from the passage then on the screen, once the hand has rested `rest` seconds (the artist, 2026-12-30: "It
+   * needs to be a seemless journey without having to click on keep reading button"). Never while a finger is down, words
+   * are being chosen, or something is being written.
+   */
+  yield(rest = RESTS) {
+    if (this.mode === 'reading') this.stop('yours')
+    if (this.mode !== 'yours' || this.waiting) return
+    this.rest1 = rest
+    this.hand = this.hand0 = seconds()
+    window.clearInterval(this.watch)
+    this.watch = window.setInterval(() => {
+      if (this.dead || this.mode !== 'yours' || this.waiting) return window.clearInterval(this.watch)
+      const a = document.activeElement
+      const writing = a instanceof HTMLTextAreaElement || (a instanceof HTMLInputElement && !/^(range|checkbox|radio|button)$/.test(a.type))
+      // (a lift the page never heard of, its element gone from under the finger, holds it no longer than this)
+      if (this.down && seconds() - Math.max(this.downAt, this.hand0) > 12) this.down = false
+      if (this.down || writing || String(getSelection() ?? '')) this.hand = seconds()
+      else if (seconds() - this.hand > this.rest1) {
+        window.clearInterval(this.watch)
+        this.resume()
+      }
+    }, 150)
   }
 
   /** The page is on its way elsewhere: nothing more is read, nor begun. */
   leave() {
-    this.token++
-    this.waiting = false
-    this.yield()
+    this.stop('idle')
   }
 
   /** Its end; where its page still stands (another layout, motion off) every line is whole again, as React made it. */
   end() {
     this.dead = true
     this.token++
+    window.clearInterval(this.watch)
     this.quiet()
     if (this.o.story.isConnected) {
       this.still()
@@ -352,7 +427,8 @@ export class Reader {
     if (this.mode === m) return
     this.mode = m
     if (m !== 'reading') {
-      audio.readAloud(false)
+      // (a hand on the page for a moment is no end: the music stays under the story)
+      if (m !== 'yours') audio.readAloud(false)
       void this.lock?.release().catch(() => undefined)
       this.lock = null
     }
@@ -371,11 +447,12 @@ export class Reader {
 
   // ---------------------------------------------------------------- a line
 
-  private begin(i: number, from: number, after: number) {
+  private begin(i: number, from: number, after: number, gap = 0) {
     const c = this.cues[i]
     const before = this.cues[this.i]
     this.i = i
     this.t = this.from = from
+    if (gap) this.keep = false
     this.lost = -1
     this.pressed = false
     this.same = !!before && before !== c && before.b === c.b && this.i === this.cues.indexOf(before) + 1
@@ -418,10 +495,11 @@ export class Reader {
     let d = 0
     if (far > 3) {
       if (far > innerHeight * 2.2) this.pos = this.want - Math.sign(this.want - this.pos) * innerHeight * 0.9
-      d = Math.min(1.9, 0.9 + Math.abs(this.want - this.pos) / innerHeight)
+      // (the gap is the narrator's, not the page's: the page is all but there as the first word is said)
+      d = Math.min(gap ? gap + 0.35 : 1.9, 0.9 + Math.abs(this.want - this.pos) / innerHeight)
       this.scroll = { from: this.pos, to: this.want, at: seconds() + after, d }
     } else this.scroll = null
-    this.due = seconds() + after + Math.max(0, d - 0.05)
+    this.due = seconds() + (gap && !c.rest ? gap : after + Math.max(0, d - 0.05))
     this.voice = 'none'
     // the next lines' voices, fetched ahead
     audio.prepare(
@@ -508,26 +586,26 @@ export class Reader {
     let base = b.top + y
     if ((c.el.dataset.stop ?? c.block.dataset.stop) === 'middle') base = r.top + y - Math.max(90 * u, (foot + 84 * u - r.height) / 2)
     // the end of a story: all of it, and nothing of the next
-    else if (c.el.dataset.stop === 'foot') base = r.bottom + y - innerHeight
+    else if (c.el.dataset.stop === 'foot') base = Math.max(r.bottom + y - innerHeight, Math.min(y, r.bottom + y))
     // The Breaking's seal breaks as its line is said, a work is painted: they stay in view with the headline
     else if (c.letters.length && phone && (c.block.querySelector('.ed-vseal') || c.block.classList.contains('has-art'))) base = Math.max(base, r.bottom + y - foot)
     else if (c.letters.length && phone) base = Math.max(base, r.bottom + y - foot, r.top + y - 170 * u)
     // within a part the page only goes on
-    else if (this.same) base = Math.max(base, this.pos)
+    else if (this.same || (this.keep && r.top > 90 * u && c.b === this.cues[this.i - 1]?.b)) base = Math.max(base, this.pos)
     const last = (c.block.querySelector<HTMLElement>('[data-last]') ?? c.el).getBoundingClientRect()
     const end = document.documentElement.scrollHeight - innerHeight
     this.base = Math.min(end, Math.max(0, base))
     this.max = Math.min(end, Math.max(this.base, last.bottom + y - foot))
     if (c.el.dataset.stop === 'foot') this.max = this.base
     // a tall exhibit is passed through, long enough to be looked at
-    if (c.rest) c.line.dur = Math.max(c.rest, 2 + (this.max - this.base) / (innerHeight * 0.3))
+    if (c.rest) c.line.dur = Math.max(c.rest, this.max - this.base < 1 ? 0 : 1.2 + (this.max - this.base) / (innerHeight * 0.45))
     this.want = this.glide(c, this.t)
   }
 
   /** The page's place at second t of the line: at its top while its words fit, then on line by line. */
   private glide(c: Cue, t: number) {
     // (nothing further to pass: 0 / 0 at one second would lose the page's place for good)
-    if (c.rest) return this.max - this.base < 1 ? this.base : this.base + (this.max - this.base) * ss((t - 1) / (c.line.dur - 2))
+    if (c.rest) return this.max - this.base < 1 ? this.base : this.base + (this.max - this.base) * ss((t - 0.6) / (c.line.dur - 1.2))
     if (this.max <= this.base + 2 || !c.words.length) return this.base
     const k = Math.max(0, c.words.findIndex((w) => w.b > t))
     const w = c.words[t >= c.line.dur ? c.words.length - 1 : k]
@@ -584,7 +662,7 @@ export class Reader {
         this.voice = 'on'
         this.t = Math.min(c.line.dur, t)
         this.stuck = now
-      } else if (now - (this.voice === 'on' ? this.stuck : this.asked) > (this.voice === 'on' ? 1.2 : 2.6)) {
+      } else if (now - (this.voice === 'on' ? this.stuck : this.asked) > (this.voice === 'on' ? 0.9 : 1.8)) {
         // the voice has not come, or stands still: on in silence, and the voice joins in if it comes yet
         const line = (this.lost = this.i)
         const token = this.token
@@ -744,10 +822,13 @@ export class Reader {
     if (!n) {
       this.seat(c)
       this.still()
-      return this.set('done')
+      this.set('done')
+      return this.o.onEnd?.()
     }
-    // the narrator's pause: a breath within a part, longer into the next (the page glides in it)
-    this.begin(i, 0, n.b === c.b ? 0.5 : 0.3)
+    // the narrator's pause, one rhythm for every story: a breath within a part, a longer one into the next (the page
+    // glides in it), the longest before a new section's title and before scripture
+    const title = /^[th]\d/.test(n.id) && !/^[th]\d/.test(c.id)
+    this.begin(i, 0, 0.05, n.b === c.b ? 0.45 : title || n.ring || n.el.querySelector('cite') ? 1.6 : 1.15)
   }
 
   /** Nothing waits any more: every word in ink, his work whole. */

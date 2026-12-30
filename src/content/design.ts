@@ -139,38 +139,39 @@ export const DESIGN_SCENE_STARTS = CHAPTER_III.scenes.map((_, scene) => DESIGN_S
 export const exhibitBeat = (scene: number, e: string) => DESIGN_SCENE_STARTS[scene] + 1 + CHAPTER_III.scenes[scene].passages.length + stopsOf(CHAPTER_III.scenes[scene]).indexOf(e)
 
 /** A card holds as long as its scene needs to be seen (s). */
-const CARD_TIME: Record<string, number> = { langs: 12, drive: 13, world: 10, human: 11, one: 13, beyond: 12 }
+const CARD_TIME: Record<string, number> = { langs: 12, drive: 9, world: 8, human: 9, one: 10, beyond: 9 }
 
 const words = (t: string) => t.split(/\s+/).length
 
 /**
- * How long a beat holds while the chapter reads itself, in seconds; null:
- * it waits for the visitor (the design system, the directory, the gateway:
- * things to touch, not to watch).
+ * How long a beat holds with no voice, in seconds (read aloud, the voice leads: content/spoken.ts). Nothing waits for
+ * the visitor (the artist, 2026-12-30: "every title, paragraph and section should play through automatically"); what is
+ * here to touch stays while it is touched (director/journey.ts).
  */
-export function designTime(step: DesignStep): number | null {
+export function designTime(step: DesignStep): number {
   switch (step.kind) {
     case 'title':
       return 12
     case 'card':
       return CARD_TIME[step.view] ?? 8
     case 'pirates':
-      return 17
+      return 11.5
     case 'skills':
-      return 26
-    case 'brands':
-      return 3 + (CHAPTER_III.brandMoments[step.ref]?.length ?? 4) * 2.1
-    case 'case':
-      return 11
-    case 'disciplines':
       return 16
+    case 'brands':
+      return 2 + (CHAPTER_III.brandMoments[step.ref]?.length ?? 4) * 1.7
+    case 'case':
+      return 9
+    case 'disciplines':
+      return 10
     case 'system':
     case 'directory':
+      return 12
     case 'gateway':
-      return null
+      return 9
   }
   // "Each brand had its own personality." is read over three of his designs, full screen
-  if (step.view === 'brands') return 19
+  if (step.view === 'brands') return 13
   const n = step.paragraphs.reduce((k, i) => k + words(CHAPTER_III.paragraphs[i]), 0)
   if (n <= 8) return 6
   return Math.max(6, 3.5 + n / 2.7)

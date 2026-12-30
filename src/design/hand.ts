@@ -40,11 +40,12 @@ export function useHand<K extends keyof Hand>(k: K): Hand[K] {
   return useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => state[k])
 }
 
-/** What the hand does, told to the world: a tap, a press (on, then off), a drag sideways (px), or a thing chosen by name. */
-export type Act = { tap: true } | { press: boolean } | { drag: number } | { room: number } | { name: number } | { skill: string } | { words: true }
+/** What the hand does, told to the world: a tap, a press (on, then off), a drag sideways (px), or a thing chosen by name;
+ * `said`: what the voice is saying (content/spoken.ts), which lights as it is said. */
+export type Act = { tap: true } | { press: boolean } | { drag: number } | { room: number } | { name: number } | { skill: string } | { words: true } | { said: Partial<Hand> }
 const acts = new Set<(a: Act) => void>()
 export const onAct = (f: (a: Act) => void) => (acts.add(f), () => void acts.delete(f))
 export function act(a: Act) {
-  if (!('words' in a)) hand.touched = performance.now()
+  if (!('words' in a || 'said' in a)) hand.touched = performance.now()
   acts.forEach((f) => f(a))
 }

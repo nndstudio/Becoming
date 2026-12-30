@@ -348,8 +348,8 @@ the best interactive sites of 2026. Since then:
   `content/chapter-03.json` (68 paragraphs, every line once, in order), with
   his case studies, directory, disclosure and gateway exactly as he gave
   them; `content/design.ts` makes 64 beats over seven scenes (signature card,
-  passages, exhibits), paced by `designTime` (the design system, directory
-  and gateway wait for the visitor). `DesignChapter.tsx` is the document:
+  passages, exhibits), paced by the voice, or `designTime` without it (what is here to touch
+  stays ten seconds after the last touch; nothing waits for a tap). `DesignChapter.tsx` is the document:
   each signature statement has its own choreography; the brands are
   monumental outlined Anton lit one by one, each linking to the
   organization's current site; case studies link to NNdesign.co; Mazda has a
@@ -1114,8 +1114,8 @@ the best interactive sites of 2026. Since then:
   (`NARR_ROOM` 0.22; the artist: "a mild mild reverb", then of 0.07 "it sounds
   dry"), through its own fader (`narratorVolume`, default 0.85 for the room's
   headroom, remembered; a Voice slider beside Narrator in the Menu and the sound
-  panel, the artist: "a voice volume control and also turn off voice"); the exhibition's next beat waits for it
-  (`audio.whenSpoken`); in the editorial edition it reads the passage held
+  panel, the artist: "a voice volume control and also turn off voice"); the voice sets the exhibition's pace
+  ("The seamless journey"); in the editorial edition it reads the passage held
   in the middle once the reader settles (`ed-where` `text`). On by default
   (the artist, 2026-12-12: "On by default"; it was off unless chosen), turned
   off and on by "Narrator" in the Menu (localStorage `becoming.narrator`), shown
@@ -1191,6 +1191,35 @@ to i believe and the breaking"), and both chapters open on it (his choice,
 "Feel Something", "JustAMemory", "calm roads" and "Sevilla (Demo 01)"
 (supplied 2026-12-11, rights confirmed) follow Drifting in `TRACKS`, then his own "Want Me To" (Kazukii, 2026;
 supplied 2026-12-11), credited to Niels Nielsen, "Kazukii" in its DJ line.
+
+## The seamless journey, both editions (2026-12-30)
+
+The artist: "It needs to be a seemless journey without having to click on keep reading button. This isn't what I wanted for
+either of the versions of the website." And: "stop any un necessary gaps in the playback of each story. It needs to be timed
+perfectly and every title, paragraph and section should play through automatically and have perfect timing on each. No
+exceptions." So **nothing in a story waits for a tap, except the visitor's own Pause**:
+
+- **The exhibition** is played by one hook, `src/director/journey.ts` (it replaced five timers and the narrator's effect in
+  App.tsx). Each page's words are said in order (`content/spoken.ts` `saidOn`: its title and headings from `titles.json`,
+  then its passage from `narration.json`) by `audio.tell`, and the voice sets the pace: the next page comes a breath after
+  the last word (`BREATH` 0.35 s and the new page's `FIRST` 0.8 s; `REST` before a section or scripture, `CHAPTER_REST`
+  before a chapter), or once what the page shows has been seen (`seenTime`, Beyond the Interface). With no voice, the
+  chapters' own reading times (`readTime`). A chapter's last page goes on into the next chapter; its name is said as its
+  card lands (`NAMED`), the rest once the card has cleared (`CLEARED`). The gallery glides on by itself (`glide.onward`).
+  Held by: anything over the page, the navigation, Pause in the Menu, a hidden tab, a finger down, typing, 10 s after a
+  control. The navigation after the film still waits for the visitor's choice.
+- `titles.json` is made by `docs/qa/titles.py` from the editorial edition's recordings, with five lines only the exhibition
+  shows (made by the same narrator). **Run it again after read-along.py makes a line anew.**
+- What the voice names lights as it is said (`Said.marks` → `act({ said })` → gl/code/world.ts): the three languages, the
+  brands, his tools.
+- **The editorial edition** (`src/ed/read.ts`): the mode `yours` is the visitor's hand on the page; the reading goes on by
+  itself 1.4 s after the hand rests (10 s after a control), from the passage then on the screen. `paused` only by Pause,
+  whose button then says Play. One rhythm (`next`): 0.45 s within a part, 1.15 s into the next, 1.6 s before a section's
+  title or scripture. A story's end presses its own Next (`onEnd`); Still becoming, the last, rests.
+- **The recordings have no silence of their own** (measured: 375 files, median 0.00 s before and 0.01 s after): every gap
+  is the player's. `docs/qa/journey-gaps.cjs` plays a story with its lines cut to 1.2 s and lists the gaps.
+  Measured 2026-12-30: 1.2 s from line to line in both editions, 2.8 to 3.9 s from a story into the next, up to 5 s at an
+  exhibit that is only to be looked at.
 
 ## Chapter VI — The Life I Am Still Becoming (his story)
 
@@ -1443,7 +1472,8 @@ mark" above.
   A touch on `.ed-rim` (the foot of the screen, from over the story's name down) calls `lift()` at once: the home page's
   wheel stands over the story (`up`, `is-up`, `st.up`), which stays mounted, held and unseen at its place. The same finger
   goes on turning it (`lifted`, taken over by the home gestures' effect, which answers wherever `free()` is true). Letting
-  go opens nothing: the artwork, the name or Enter does. `keep()` (Keep reading, Escape) goes back to the very word;
+  go opens nothing: the artwork, the name or Enter does. `keep()` goes back to the very word: by itself, 2.5 s
+  after the hand lets go (8 s where it was turned to another story), or at once by Keep reading or Escape;
   `drop()` makes it the home page for good, and every other way out goes through it first. A touch on Pause or Read on
   is the button's until it slides. A finger on phones: a story every 1/5.5 of the screen's width, from 4 px, and a slide
   a third of the way goes on to the next. Keep what the touch does before the first frame small (no inherited style or
@@ -1618,11 +1648,11 @@ mark" above.
   trace and take ink as they are said, over a wash of his amber; a headline's letters swell from Imbue's 100 to its
   900; his work is painted in by the share of its passage said, from the face (above the words on phones, beside them
   on computers); a scripture's ring turns gold letter by letter and his wax seal is pressed in at its end. A passage
-  longer than the screen glides on line by line. Pause / Read on beside the wheel; any scroll, touch or key gives the
-  visitor the page (every word whole); a tap on a passage reads from that sentence; the Menu or a hidden tab holds it;
+  longer than the screen glides on line by line. Pause / Play beside the wheel; any scroll, touch or key gives the
+  visitor the page (every word whole) until the hand rests, then it goes on by itself; a tap on a passage reads from that sentence; the Menu or a hidden tab holds it;
   sound off, it goes on in silence at the voice's pace and the voice joins in when sound comes on; the title offers
-  "Read on from 04" to a visitor who stopped there (localStorage `becoming.read.believe`). It ends on his last line and
-  never runs on into the next story. Reduced motion: the page still, every word in ink, the narrator as before.
+  "Read on from 04" to a visitor who stopped there (localStorage `becoming.read.believe`). Its end goes on into the
+  next story by itself (2026-12-30; Still becoming rests). Reduced motion: the page still, every word in ink, the narrator as before.
   **Files:** `read.ts` (`Reader`: cues, clock, glide, words, letters, work), `wash.ts` (one WebGL 2 canvas under the
   words: the washes, then the work being painted; without WebGL the work fades in), `Story.tsx` (`data-say` marks each
   line, `data-b` its part), ed.css "A story that reads itself" (`.is-read`), `content/read-along/believe.json` (each
@@ -1905,7 +1935,7 @@ the real projected work.
   editorial edition `window.__edition` (st: the move under way, `busy`, `pos`,
   `story`; live: view, phone, motion; the wheel; flags; fns).
 - Chapter II text is never shown behind a "Read more": each passage is a
-  director beat (`CHAPTER_II_STEPS`), paced by `readingTime` while playing.
+  director beat (`CHAPTER_II_STEPS`), paced by the voice, or `readingTime` without it.
   A `[data-movement]` element may list several beats ("4 5 6").
 - Environment typography is keyed to the article (`.env-<type>`), never to a
   changing attribute: SplitText measures lines once.

@@ -1334,6 +1334,35 @@ export default function Edition({
     return () => removeEventListener('popstate', on)
   }, [please])
 
+  // Up over a story and let be, the wheel goes back to its foot by itself and the story goes on (the artist, 2026-12-30:
+  // "a seemless journey without having to click on keep reading button"): soon while it stands on the story being read,
+  // later where it was turned to another, which only the visitor opens.
+  useEffect(() => {
+    if (!up || paused) return
+    let last = performance.now()
+    let down = 0
+    let moved = last
+    const hand = (e: Event) => {
+      last = moved = performance.now()
+      if (e instanceof TouchEvent) down = e.touches.length
+      else if (e.type === 'pointerdown') down = 1
+      else if (e.type === 'pointerup') down = 0
+    }
+    const kinds = ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'wheel', 'keydown'] as const
+    kinds.forEach((k) => addEventListener(k, hand, { passive: true, capture: true }))
+    // (the finger that brought it up may still be down, and its touchstart went before this)
+    down = lifted.current ? 1 : 0
+    const tick = window.setInterval(() => {
+      const s = st.current
+      if ((down && performance.now() - moved < 12000) || s.busy || document.hidden) return void (last = performance.now())
+      if (performance.now() - last > (activeOf(s.pos) === s.story ? 2500 : 8000)) please((f) => f.keep())
+    }, 200)
+    return () => {
+      window.clearInterval(tick)
+      kinds.forEach((k) => removeEventListener(k, hand, { capture: true }))
+    }
+  }, [up, paused, please])
+
   // The home page turns with the hand (the artist, 2026-12-20, on his iPhone: "make the wheel more fluid and touch
   // sensitive for the user on mobile"; 2026-12-21: "touch sensitive with a mouse hover as well", and "the navigation
   // wheel needs to be effortless"). His choice (2026-12-21): the wheel follows a finger as it drags, glides on a little

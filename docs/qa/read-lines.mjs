@@ -55,6 +55,7 @@ const block = (b, at) => {
     line(`${at}.t`, c.title)
     if (c.about.replace(/\W/g, '').toLowerCase() !== c.title.replace(/\W/g, '').toLowerCase()) line(`${at}.a`, c.about)
   } else if (kind === 'disciplines') line(`${at}.n`, 'The Architecture of Imagination')
+  else if (kind === 'system') line(`${at}.t`, 'Order within complexity.')
   else if (kind === 'directory') line(`${at}.n`, 'The work, by industry')
   else if (kind === 'gateway') line(`${at}.n`, CHAPTER_III.gateway.statement)
 }

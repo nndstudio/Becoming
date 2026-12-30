@@ -1,6 +1,7 @@
 /**
  * A story that reads itself, as its page holds it (Story.tsx: I believe; Tale.tsx: the other eleven): the reader
- * (read.ts, fetched as the story opens), its canvas under the words, Pause / Read on beside the wheel, the place a
+ * (read.ts, fetched as the story opens), its canvas under the words, Pause / Play beside the wheel (only Pause ever
+ * waits for a tap: a hand on the page holds the story while it is there), the next story after its end, the place a
  * visitor stopped at (kept in the browser, never sent), the Menu or a hidden tab holding it, and each headline as large
  * as its longest line allows.
  */
@@ -8,6 +9,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { createPortal } from 'react-dom'
 import { fontsReady } from './type'
 import type { Mode, Reader, ReaderOptions } from './read'
+
+/** Seconds the page stays the visitor's after a control of it was used (an exhibit, the newsletter's line). */
+const USED = 10
 
 type Kept = { get: () => string | null; set: (id: string | null) => void }
 const kept = (story: string): Kept => {
@@ -58,6 +62,8 @@ export function useReading(
     link: number | null
     /** Whether a place in part b is worth coming back to (not the title). */
     keeps: (b: number) => boolean
+    /** Read to its end, it goes on into the next story by itself (all but the last). */
+    goesOn: boolean
     /** The button stands lower by so many lines: the wheel's name, or what stands under it, has two. */
     low: number
   } & Pick<ReaderOptions, 'work' | 'ink' | 'ahead' | 'onSay' | 'onWord' | 'stays'>,
@@ -115,10 +121,12 @@ export function useReading(
         onMode: (mode) => {
           modeRef.current = mode
           setMode(mode)
-          if (place.current) place.current.on = mode === 'reading'
+          if (place.current) place.current.on = mode === 'reading' || mode === 'yours'
           if (mode !== 'reading') el.dispatchEvent(new Event('ed-look'))
           if (mode === 'done') keep.set(null)
         },
+        // as Next does, its name's colour spreading from it (Turn.tsx)
+        onEnd: () => now.current.goesOn && el.querySelector<HTMLButtonElement>('.ed-next')?.click(),
         onLine: (id, b) => {
           place.current = { id, on: true }
           if (!now.current.keeps(b)) return
@@ -133,7 +141,7 @@ export function useReading(
         // the layout changed under it
         const i = R.lineOf(was.id)
         if (was.on && !held.current) void R.start(i, 0, 0.4)
-        else R.ready(i)
+        else R.ready(i, was.on ? 'held' : 'paused')
         return
       }
       const link = now.current.link
@@ -144,8 +152,8 @@ export function useReading(
       const first = link === null ? 0 : Math.max(0, R.lineAt(link))
       const wait = Math.max(0, (link === null ? 1.7 : 1.4) - (performance.now() - at) / 1000)
       const theirs = link === null ? scrollY > 40 : from !== null && Math.abs(scrollY - from) > 40
-      if (theirs) R.ready(first)
-      else if (held.current) R.ready(first, true)
+      if (held.current) R.ready(first, 'held')
+      else if (theirs) R.ready(first, 'yours')
       else void R.start(first, 0, wait)
     })
     return () => {
@@ -225,19 +233,20 @@ export function useReading(
     }
   }, [phone, ref])
 
-  const goOn = () => (mode === 'reading' ? reader.current?.pause() : reader.current?.resume())
+  const going = mode === 'reading' || mode === 'yours'
+  const goOn = () => (going ? reader.current?.pause() : reader.current?.resume())
   return {
     mode,
     modeRef,
     left,
     readLeft: () => left && void reader.current?.start(reader.current.lineOf(left)),
-    theirs: () => void reader.current?.yield(),
+    theirs: () => void reader.current?.yield(USED),
     tap: (t, count) => {
       if (t.closest('.nl')) return
       // something of the page's own to use (an exhibit, a link): the page is the visitor's
-      if (t.closest('.ed-ex button, .ed-ex a, .ed-ex input, .ed-ex label, .ed-ex [role="tab"]')) return void reader.current?.yield()
+      if (t.closest('.ed-ex button, .ed-ex a, .ed-ex input, .ed-ex label, .ed-ex [role="tab"]')) return void reader.current?.yield(USED)
       // his designs answer the hand while the story reads on; the estimator's own controls take the page
-      if (t.closest('.ed-ui, .ed-ui-title')) return t.closest('.ed-ui-aps button') ? void reader.current?.yield() : undefined
+      if (t.closest('.ed-ui, .ed-ui-title')) return t.closest('.ed-ui-aps button') ? void reader.current?.yield(USED) : undefined
       // a tap on a passage: from there (never as words are being chosen, nor on a link)
       if (count > 1 || t.closest('button, a') || String(getSelection() ?? '')) return
       reader.current?.tap(t)
@@ -245,14 +254,14 @@ export function useReading(
     canvas: motion && <canvas key={phone ? 'p' : 'd'} ref={washRef} className="ed-wash" aria-hidden="true" />,
     button:
       motion &&
-      (mode === 'reading' || mode === 'paused') &&
+      (going || mode === 'paused') &&
       ref.current &&
       createPortal(
         <button type="button" className={`ed-lab ed-say${low ? ` is-low${low}` : ''}`} onClick={goOn}>
           <svg viewBox="0 0 11 12" aria-hidden="true">
-            <path d={mode === 'reading' ? 'M1 0H4V12H1ZM7 0H10V12H7Z' : 'M1 0L11 6L1 12Z'} />
+            <path d={going ? 'M1 0H4V12H1ZM7 0H10V12H7Z' : 'M1 0L11 6L1 12Z'} />
           </svg>
-          {mode === 'reading' ? 'Pause' : 'Read on'}
+          {going ? 'Pause' : 'Play'}
         </button>,
         ref.current.closest('.ed')!,
       ),

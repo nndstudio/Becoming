@@ -3,20 +3,21 @@ import { ARIZONA_IDS, ARTWORKS, ART_BASE, CHAPTERS, CHAPTER_II, CHAPTER_INDEX, C
 import { detectCapabilities, prefersReducedMotion, probeWebGL } from './gl/capabilities'
 import { stage, QUALITY, type QualityTier } from './gl/store'
 import { director, getVersion, go, next, on, prev, setBeat, setPaused, subscribe } from './director/director'
-import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, FAITH_MUSIC, imagesOf, readingTime, SCENES } from './content/manifest'
+import { CHAPTER_II_STEPS, ENVIRONMENT_STARTS, ENVIRONMENTS, GALLERY_MUSIC, FAITH_MUSIC, imagesOf, SCENES } from './content/manifest'
 import { PALETTES } from './content/palettes'
 import { motionLine } from './content/sequences'
 import { motionOf } from './content/motion'
 import { bindInput, initialChapter } from './director/input'
+import { useJourney } from './director/journey'
 import { audio } from './audio/engine'
-import { NARRATED, NARRATION, spokenText } from './content/narration'
+import { NARRATION } from './content/narration'
 import { typeset } from './content/typeset'
 import { breakingSound } from './audio/breaking'
 import { FaithChapter } from './FaithChapter'
 import { BreakingSeal } from './BreakingSeal'
 import { FaithSeal } from './FaithSeal'
-import { CHAPTER_IV, FAITH_STEPS, faithArtOf, faithTime } from './content/faith'
-import { artOf, BREAKING_STEPS, breakingTime, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
+import { CHAPTER_IV, FAITH_STEPS, faithArtOf } from './content/faith'
+import { artOf, BREAKING_STEPS, CHAPTER_V, SCENE_STARTS, SCRIPTURE_AFTER, sceneArt } from './content/breaking'
 import { useChapterText } from './hooks/useChapterText'
 import { House, houseKind, type HouseKind } from './house/House'
 import { layoutOf, Navigator } from './Navigator'
@@ -31,10 +32,9 @@ import { NEWS } from './content/newsletter'
 import { StudioLogo, StudioSign } from './StudioLogo'
 import { Arrow } from './Arrow'
 import { DesignChapter } from './DesignChapter'
-import { DESIGN_STEPS, designTime, NNDESIGN_URL } from './content/design'
-import { hand } from './design/hand'
+import { DESIGN_STEPS, NNDESIGN_URL } from './content/design'
 import { PAGES, type PageId } from './content/studio'
-import { CHAPTER_VI, LIFE_STEPS, lifeTime } from './content/chapter-06'
+import { CHAPTER_VI, LIFE_STEPS } from './content/chapter-06'
 import { LifeChapter } from './LifeChapter'
 import MELODIES from './content/melodies.json'
 import { NAV_VOICE, VOICE } from './content/recordings'
@@ -313,9 +313,6 @@ function Headphones() {
 
 /** The chapter the page was opened at (read before the director rewrites the address). */
 const LINKED = initialChapter()
-
-/** The exhibition's next beat, once the narrator has finished the passage (if it is reading). */
-const advance = (ch: number, beat: number) => audio.whenSpoken(() => director.to === ch && director.beat === beat && !director.paused && setBeat(beat + 1))
 
 /**
  * The narrator (content/narration.ts): on or off, and its own volume beside the
@@ -1028,18 +1025,9 @@ function App() {
     [],
   )
 
-  // The narrator reads each passage of the exhibition as it arrives
-  // (content/narration.ts; off unless chosen), and the next waits for it.
-  // Not under the navigation: there the guide's voice speaks (GuideVoice.tsx).
-  const narrator = useSyncExternalStore(audio.subscribe, () => audio.narratorOn)
-  useEffect(() => {
-    if (!gl) return
-    if (d.busy || d.paused || navOpen) return audio.narrate(null)
-    const sec = document.querySelector(`section.chapter[data-chapter="${CHAPTERS[d.to]?.id}"]`)
-    const el = [...(sec?.querySelectorAll(NARRATED) ?? [])].find((e) => e.classList.contains('is-current'))
-    audio.narrate(spokenText(el))
-  }, [gl, d.to, d.beat, d.busy, d.paused, narrator, navOpen])
-  useEffect(() => () => audio.narrate(null), [gl])
+  // The exhibition plays through by itself, its titles, headings and passages read aloud (director/journey.ts): not
+  // under the navigation, where the guide's voice speaks (GuideVoice.tsx), nor under the film, which has its own way on.
+  useJourney({ on: gl && arrived, held: navOpen || menuOpen || creditsOpen || newsOpen || djOpen || !!studio || !!viewing, to: d.to, beat: d.beat, busy: d.busy, paused: d.paused, cards: motion })
   // In the editorial edition it reads the passage held in the middle of the
   // screen, once the reader has settled on it.
   useEffect(() => {
@@ -1057,63 +1045,6 @@ function App() {
       el.removeEventListener('ed-where', on)
     }
   }, [gl])
-
-  // Chapter II reads itself at a calm pace while playing: each passage stays
-  // for its reading time, then the next one comes. The playback control
-  // holds it; every gesture still works. In every chapter that reads itself,
-  // a passage's time is counted once the curtain has lifted (`arrived`), so a
-  // link straight into a story, or a reload in one, keeps its first passage.
-  useEffect(() => {
-    if (!gl || !arrived || d.to !== CHAPTER_INDEX.beginning || d.busy || d.paused) return
-    if (d.beat >= CHAPTER_II_STEPS.length - 1) return
-    const id = window.setTimeout(() => advance(CHAPTER_INDEX.beginning, d.beat), readingTime(CHAPTER_II_STEPS[d.beat]) * 1000)
-    return () => window.clearTimeout(id)
-  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
-
-  // Chapter V reads itself the same way, more slowly ("do not rush the
-  // conclusion"); its last beat stays until the visitor moves on.
-  useEffect(() => {
-    if (!gl || !arrived || d.to !== CHAPTER_INDEX.breaking || d.busy || d.paused) return
-    if (d.beat >= BREAKING_STEPS.length - 1) return
-    const id = window.setTimeout(() => advance(CHAPTER_INDEX.breaking, d.beat), breakingTime(BREAKING_STEPS[d.beat]) * 1000)
-    return () => window.clearTimeout(id)
-  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
-
-  // I believe reads itself the same way, slowly; its last beat stays.
-  useEffect(() => {
-    if (!gl || !arrived || d.to !== CHAPTER_INDEX.believe || d.busy || d.paused) return
-    if (d.beat >= FAITH_STEPS.length - 1) return
-    const id = window.setTimeout(() => advance(CHAPTER_INDEX.believe, d.beat), faithTime(FAITH_STEPS[d.beat]) * 1000)
-    return () => window.clearTimeout(id)
-  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
-
-  // The Life I Am Still Becoming reads itself the same way, at The Breaking's pace; its last beat stays.
-  useEffect(() => {
-    if (!gl || !arrived || d.to !== CHAPTER_INDEX.life || d.busy || d.paused) return
-    if (d.beat >= LIFE_STEPS.length - 1) return
-    const id = window.setTimeout(() => advance(CHAPTER_INDEX.life, d.beat), lifeTime(LIFE_STEPS[d.beat]) * 1000)
-    return () => window.clearTimeout(id)
-  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
-
-  // Beyond the Interface reads itself the same way; the design system, the
-  // directory and the gateway wait for the visitor (designTime null).
-  useEffect(() => {
-    if (!gl || !arrived || d.to !== CHAPTER_INDEX.design || d.busy || d.paused) return
-    if (d.beat >= DESIGN_STEPS.length - 1) return
-    const t = designTime(DESIGN_STEPS[d.beat])
-    if (t === null) return
-    // While the visitor is using what stands here, it stays: ten seconds after the last touch it moves on.
-    let id = 0
-    const wait = (ms: number) => {
-      id = window.setTimeout(() => {
-        const left = hand.touched ? hand.touched + 10000 - performance.now() : 0
-        if (left > 0) wait(left)
-        else advance(CHAPTER_INDEX.design, d.beat)
-      }, ms)
-    }
-    wait(t * 1000)
-    return () => window.clearTimeout(id)
-  }, [gl, arrived, d.to, d.beat, d.busy, d.paused])
 
   // The air of each world follows the story at once, even while the stage
   // draws no frames, so one world's sound never lingers in the next.
@@ -1507,7 +1438,7 @@ function App() {
           openNav={() => setNavOpen(true)}
         />
       )}
-      {gl && <ScrollHint active={d.to !== 0 && !d.busy && !menuOpen && !creditsOpen && !newsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
+      {gl && <ScrollHint active={d.to !== 0 && d.paused && !d.busy && !menuOpen && !creditsOpen && !newsOpen && !navOpen} where={`${d.to}-${d.beat}`} />}
       {gl && (
         <p className="sr-only" aria-live="polite">
           {`Chapter ${d.to + 1} of ${CHAPTERS.length}: ${current.nav}`}
